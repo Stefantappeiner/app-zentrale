@@ -170,7 +170,7 @@ const demo = {
     {key:'m2',name:'AutoCAD LT 2025',version:'25.0.58',publisher:'Autodesk, Inc.',installLocation:'',displayIcon:'',uninstallString:'MsiExec.exe /I{ABC}',quietUninstallString:'',scope:'Alle Benutzer'},
     {key:'m3',name:'7-Zip 24.08 (x64)',version:'24.08',publisher:'Igor Pavlov',installLocation:'C:\\Program Files\\7-Zip\\',displayIcon:'C:\\Program Files\\7-Zip\\7zFM.exe',uninstallString:'x',quietUninstallString:'',scope:'Alle Benutzer'},
   ],
-  rel: {'Stefantappeiner/dico-manager':'v1.0.0','Stefantappeiner/jahresbilanz':'v1.3.0','Stefantappeiner/hydraulikschema':'v1.0.0'},
+  rel: {'Stefantappeiner/dico-manager':'v1.0.0','Stefantappeiner/jahresbilanz':'v1.3.0','Stefantappeiner/hydraulikschema':'v1.0.0','Stefantappeiner/stromlaufplan':'v1.0.0'},
 };
 async function call(cmd, args = {}) {
   if (!DEMO) return T.core.invoke(cmd, args);
@@ -202,6 +202,7 @@ const DEFAULT_APPS = [
   {id:uid(), type:'github', name:'DiCo Manager', repo:'Stefantappeiner/dico-manager', category:'Eigene Apps', notes:'Konformitätserklärungen Elektro und Sanitär/Heizung (D.M. 37/2008)', color:'#2563eb', icon:'', silent:true, regName:'DiCo Manager', exePath:'', favorite:true},
   {id:uid(), type:'github', name:'Jahresbilanz', repo:'Stefantappeiner/jahresbilanz', category:'Eigene Apps', notes:'Einnahmen, Ausgaben, MwSt-Abrechnung', color:'#059669', icon:'', silent:true, regName:'Jahresbilanz', exePath:'', favorite:true},
   {id:uid(), type:'github', name:'Hydraulikschema', repo:'Stefantappeiner/hydraulikschema', category:'Eigene Apps', notes:'Hydraulikschemata zeichnen mit automatischer Materialliste', color:'#dc2626', icon:'', silent:true, regName:'Hydraulikschema', exePath:'', favorite:true},
+  {id:uid(), type:'github', name:'Stromlaufplan', repo:'Stefantappeiner/stromlaufplan', category:'Eigene Apps', notes:'Stromlaufpläne nach CEI 64-8 mit Assistent, Detailplan und Zeichenmodus', color:'#f2a900', icon:'', silent:true, regName:'Stromlaufplan', exePath:'', favorite:true},
 ];
 // Eigene Apps, die schon in früheren Versionen voreingestellt waren (werden in bestehenden Listen nicht erneut ergänzt)
 const SEEDED_BEFORE = ['Stefantappeiner/dico-manager', 'Stefantappeiner/jahresbilanz'];
