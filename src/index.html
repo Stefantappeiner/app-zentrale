@@ -132,6 +132,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
   <h1>App-Zentrale</h1>
   <div class="search"><span>⌕</span><input id="q" placeholder="Suchen …" autocomplete="off"></div>
   <div class="sp"></div>
+  <span id="lastChk" class="muted" style="font-size:12px;white-space:nowrap"></span>
   <button id="btnRefresh" title="Installierte Programme und GitHub-Versionen neu prüfen">↻ Prüfen</button>
   <button id="btnAdd" class="primary">+ App hinzufügen</button>
 </header>
@@ -288,14 +289,32 @@ async function checkRelease(app) {
   catch (e) { rel[app.id] = {err: String(e)}; }
   render();
 }
+let lastGh = 0, lastInst = 0, lastN = 0;
+const updCount = () => cfg.apps.filter(a => appState(a).update).length;
+function showLastChk() { const el = $('#lastChk'); if (el && lastGh) el.textContent = 'zuletzt geprüft ' + new Date(lastGh).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}); }
+async function checkGithub(silent) {   // neue Versionen auf GitHub nachsehen
+  lastGh = Date.now(); showLastChk();
+  await Promise.all(cfg.apps.filter(a => a.type === 'github' && a.repo).map(checkRelease));
+  const n = updCount();
+  if (n && (!silent || n > lastN)) toast(n === 1 ? '1 Update verfügbar' : n + ' Updates verfügbar');
+  lastN = n;
+}
 async function refreshAll() {
   $('#btnRefresh').disabled = true;
-  await refreshInstalled(); render();
-  await Promise.all(cfg.apps.filter(a => a.type === 'github' && a.repo).map(checkRelease));
+  await refreshInstalled(); lastInst = Date.now(); render();
+  await checkGithub(false);
   $('#btnRefresh').disabled = false;
-  const n = cfg.apps.filter(a => appState(a).update).length;
-  if (n) toast(n === 1 ? '1 Update verfügbar' : n + ' Updates verfügbar');
 }
+// ohne Neustart aktuell bleiben: beim Zurückkommen installierte Versionen neu lesen, GitHub alle 30 Min. bzw. nach 10 Min. beim Zurückkommen
+const busyNow = () => Object.keys(prog).length > 0;
+async function onBack() {
+  if (DEMO || busyNow()) return;
+  if (Date.now() - lastInst > 5000) { await refreshInstalled(); lastInst = Date.now(); lastN = updCount(); render(); }
+  if (Date.now() - lastGh > 10 * 60 * 1000) checkGithub(true);
+}
+addEventListener('focus', onBack);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) onBack(); });
+setInterval(() => { if (!DEMO && !busyNow()) checkGithub(true); }, 30 * 60 * 1000);
 
 // ------------------------------------------------------------------ Darstellung
 function render() {
@@ -745,12 +764,8 @@ async function selfUpdate(manual) {
   } catch (e) { toast('App-Liste konnte nicht geladen werden: ' + e, 'err'); }
   tab = cfg.settings.lastTab || 'apps';
   render();
-  await refreshInstalled(); render();
-  if (cfg.settings.checkOnStart) {
-    await Promise.all(cfg.apps.filter(a => a.type === 'github' && a.repo).map(checkRelease));
-    const n = cfg.apps.filter(a => appState(a).update).length;
-    if (n) toast(n === 1 ? '1 Update verfügbar' : n + ' Updates verfügbar');
-  }
+  await refreshInstalled(); lastInst = Date.now(); render();
+  if (cfg.settings.checkOnStart) await checkGithub(false);
   selfUpdate(false);
 })();
 </script>
