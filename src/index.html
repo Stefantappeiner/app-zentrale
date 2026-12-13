@@ -150,6 +150,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
 <script>
 'use strict';
 const T = window.__TAURI__;
+async function desk(n) { try { const d = await T.path.desktopDir(); return n ? await T.path.join(d, n) : d; } catch (e) { return n || undefined; } }
 const DEMO = !T;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -510,13 +511,13 @@ async function pickExe() {
 
 async function exportList() {
   if (DEMO) return toast('Nur in der Windows-App verfügbar');
-  const path = await T.dialog.save({title: 'App-Liste exportieren', defaultPath: 'App-Zentrale Liste.json', filters: [{name: 'JSON', extensions: ['json']}]});
+  const path = await T.dialog.save({title: 'App-Liste exportieren', defaultPath: await desk('App-Zentrale Liste.json'), filters: [{name: 'JSON', extensions: ['json']}]});
   if (!path) return;
   try { await call('write_json_file', {path, data: JSON.stringify(cfg, null, 2)}); toast('Exportiert', 'ok'); } catch (e) { toast(String(e), 'err'); }
 }
 async function importList() {
   if (DEMO) return toast('Nur in der Windows-App verfügbar');
-  const path = await T.dialog.open({title: 'App-Liste importieren', multiple: false, filters: [{name: 'JSON', extensions: ['json']}]});
+  const path = await T.dialog.open({title: 'App-Liste importieren', multiple: false, defaultPath: await desk(), filters: [{name: 'JSON', extensions: ['json']}]});
   if (!path) return;
   try {
     const data = JSON.parse(await call('read_json_file', {path}));
