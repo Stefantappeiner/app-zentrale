@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "App-Zentrale",
+  "version": "1.0.0",
+  "identifier": "com.stefantappeiner.appzentrale",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "App-Zentrale",
+        "width": 1200,
+        "height": 820,
+        "minWidth": 420,
+        "minHeight": 500
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "German"
+        ]
+      }
+    },
+    "shortDescription": "Eigene und fremde Apps verwalten, installieren und aktualisieren",
+    "publisher": "Stefan Tappeiner"
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBGNUM1REI3MjNBMzMzNEYKUldSUE02TWp0MTFjRDBvQjltMmhqSytZV2dnQ3JuSjNlY0dMQ1MzNTZwS2o3OFZDbW41Y0VyRGIK",
+      "endpoints": [
+        "https://github.com/stefantappeiner/app-zentrale/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
