@@ -2,7 +2,7 @@
 
 Windows-App zum Verwalten eigener und fremder Apps an einem Ort:
 
-- **GitHub-Apps** (z. B. DiCo Manager, Jahresbilanz): installierte Version vs. neueste Veröffentlichung, Installieren und Aktualisieren mit einem Klick
+- **GitHub-Apps** (z. B. DiCo Manager, Jahresbilanz, Hydraulikschema): installierte Version vs. neueste Veröffentlichung, Installieren und Aktualisieren mit einem Klick
 - **Web-Apps / Links**: öffnen im Standard-Browser
 - **Windows-Programme**: starten, Version anzeigen, deinstallieren
 - Kategorien, Favoriten, Notizen, Suche (Strg+F), F5 = alles neu prüfen
