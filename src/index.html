@@ -17,6 +17,7 @@
 html,body{margin:0;height:100%}
 body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
+button.link{border:none;background:none;padding:0 0 0 6px;color:var(--acc,#2563eb);text-decoration:underline;font-size:12px}
 button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;transition:background .12s,border-color .12s}
 button:hover{border-color:var(--accent2)}
 button:disabled{opacity:.5;cursor:default}
@@ -203,6 +204,7 @@ const DEFAULT_APPS = [
   {id:uid(), type:'github', name:'Jahresbilanz', repo:'Stefantappeiner/jahresbilanz', category:'Eigene Apps', notes:'Einnahmen, Ausgaben, MwSt-Abrechnung', color:'#059669', icon:'', silent:true, regName:'Jahresbilanz', exePath:'', favorite:true},
   {id:uid(), type:'github', name:'Hydraulikschema', repo:'Stefantappeiner/hydraulikschema', category:'Eigene Apps', notes:'Hydraulikschemata zeichnen mit automatischer Materialliste', color:'#dc2626', icon:'', silent:true, regName:'Hydraulikschema', exePath:'', favorite:true},
   {id:uid(), type:'github', name:'Stromlaufplan', repo:'Stefantappeiner/stromlaufplan', category:'Eigene Apps', notes:'Stromlaufpläne nach CEI 64-8 mit Assistent, Detailplan und Zeichenmodus', color:'#f2a900', icon:'', silent:true, regName:'Stromlaufplan', exePath:'', favorite:true},
+  {id:uid(), type:'github', name:'Angebots-Assistent', repo:'Stefantappeiner/angebote', category:'Eigene Apps', notes:'Angebote, Aufträge, Lieferscheine und Rechnungen (SDI) mit Assistent', color:'#d90746', icon:'', silent:true, regName:'Angebots-Assistent', exePath:'', favorite:true},
 ];
 // Eigene Apps, die schon in früheren Versionen voreingestellt waren (werden in bestehenden Listen nicht erneut ergänzt)
 const SEEDED_BEFORE = ['Stefantappeiner/dico-manager', 'Stefantappeiner/jahresbilanz'];
@@ -210,6 +212,9 @@ const SEEDED_BEFORE = ['Stefantappeiner/dico-manager', 'Stefantappeiner/jahresbi
 function addNewDefaults() {
   if (!Array.isArray(cfg.seeded)) cfg.seeded = SEEDED_BEFORE.slice();
   const added = [];
+  // vorhandene Einträge eigener Apps: richtigen Programmnamen ergänzen, falls keiner hinterlegt ist
+  for (const a of cfg.apps) { const d = DEFAULT_APPS.find(x => x.repo.toLowerCase() === (a.repo || '').toLowerCase());
+    if (d && !a.regName && !a.regKey) a.regName = d.regName; }
   for (const d of DEFAULT_APPS) {
     if (cfg.seeded.includes(d.repo)) continue;
     cfg.seeded.push(d.repo);
@@ -245,10 +250,16 @@ function parseRepo(s) {
 }
 function hostOf(u) { try { return new URL(u).hostname; } catch { return ''; } }
 
+// Programmname aus dem Installer im Release, z. B. „Angebots-Assistent_1.0.2_x64-setup.exe“ → „Angebots-Assistent“
+function assetProduct(app) {
+  if (app.type !== 'github') return '';
+  const r = rel[app.id]; const a = r && r.data ? pickAsset(r.data.assets) : null; if (!a) return '';
+  const m = a.name.match(/^(.+?)_v?\d+(?:\.\d+)+/); return m ? m[1].replace(/\./g, ' ') : '';
+}
 function findInstalled(app) {
   if (app.type === 'web') return null;
   if (app.regKey) { const k = installed.find(p => p.key === app.regKey); if (k) return k; }
-  const cands = [app.regName, app.name, app.type === 'github' ? (app.repo || '').split('/')[1] : ''].map(norm).filter(Boolean);
+  const cands = [app.regName, app.name, app.type === 'github' ? (app.repo || '').split('/')[1] : '', assetProduct(app)].map(norm).filter(Boolean);
   for (const c of cands) { const p = installed.find(p => norm(p.name) === c); if (p) return p; }
   for (const c of cands) { if (c.length < 4) continue; const p = installed.find(p => norm(p.name).startsWith(c)); if (p) return p; }
   return null;
@@ -357,6 +368,7 @@ function statusHtml(app, st) {
   let parts = [];
   if (st.inst) parts.push(`<span class="dot ${st.update ? 'up' : 'ok'}"></span>v${esc(st.instVer || '?')} installiert`);
   else parts.push(`<span class="dot no"></span>Nicht installiert`);
+  if (!st.inst && installed.length) parts.push(`<button class="link" data-act="link" title="Die App ist installiert, wird aber nicht erkannt? Hier mit dem installierten Programm verknüpfen.">Nicht erkannt? Verknüpfen</button>`);
   if (st.loading) parts.push('<span class="muted">· prüfe GitHub …</span>');
   else if (st.err) parts.push(`<span style="color:var(--bad)" title="${esc(st.err)}">· GitHub: Fehler</span>`);
   else if (st.latest) parts.push(st.update ? `<b style="color:var(--warn)">· v${esc(st.latest)} verfügbar</b>` : st.inst ? '<span class="muted">· aktuell</span>' : `<span class="muted">· v${esc(st.latest)} verfügbar</span>`);
@@ -711,6 +723,7 @@ $('#tab-apps').onclick = e => {
   if (act === 'menu') { e.stopPropagation(); if ($('#popmenu')) closeMenu(); else showMenu(app, btn); }
   else if (act === 'open' || act === 'launch') launchApp(app);
   else if (act === 'install') installApp(app);
+  else if (act === 'link') { openEditor(app); setTimeout(() => { const s = $('#eLink'); if (s) { s.focus(); s.scrollIntoView({block: 'center'}); } }, 50); }
 };
 $('#tab-apps').ondblclick = e => { const c = e.target.closest('.card'); if (!c || e.target.closest('button')) return;
   const app = cfg.apps.find(a => a.id === c.dataset.id); if (app) openEditor(app); };
