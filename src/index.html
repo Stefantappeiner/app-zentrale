@@ -533,7 +533,7 @@ function kernPanel() {
 const FIRMA_FELDER = [['firma', 'Firmenname'], ['marke', 'Marke / Zusatz'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Provinz'], ['piva', 'MwSt.-Nr. (Partita IVA)'], ['cf', 'Steuernummer (Codice Fiscale)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdiEigen', 'Eigener SDI-Empfängerkodex'], ['iban', 'IBAN']];
 const KUNDE_FELDER = [['name', 'Name / Firma'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Prov.'], ['piva', 'MwSt.-Nr.'], ['cf', 'Steuernummer'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdi', 'SDI-Kodex']];
 const STO_FELDER = [['label', 'Bezeichnung (z. B. Wohnhaus, Halle)'], ['street', 'Straße'], ['nr', 'Nr.'], ['scala', 'Stiege'], ['piano', 'Stock'], ['interno', 'Wohnung / Top'], ['plz', 'PLZ'], ['comune', 'Gemeinde'], ['prov', 'Prov.'], ['kataster', 'Katasterdaten (Bp./Gp., Sub)'], ['owner', 'Eigentümer']];
-let stamm = {loaded: false, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null};
+let stamm = {loaded: false, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false};
 let stTab = 'firma', stNurDoppelt = false;
 const nowI = () => new Date().toISOString();
 const nrm = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
@@ -554,7 +554,7 @@ const kWr = (n, o) => call('write_json_file', {path: kj(cfg.settings.kernPfad, n
 // Vor jeder Änderung: Sicherung der betroffenen Datei (einmal pro Tag) in HTT-Daten\sicherung\app-zentrale
 async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + new Date().toISOString().slice(0, 10) + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
 async function loadStamm() {
-  const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null};
+  const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false};
   if (!pf) { stamm = s; return; }
   try {
     if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
@@ -563,6 +563,8 @@ async function loadStamm() {
     s.standorte = ((await kRd('standorte.json', 'standorte')).eintraege || []);
     s.projekte = ((await kRd('projekte.json', 'projekte')).eintraege || []).filter(p => !p.geloescht);
     s.imp = await readJ(kj(pf, '_import', 'dico-standorte.json'));
+    const af = await kRd('artikel.json'); s.artikelDa = !!(af && Array.isArray(af.eintraege)); s.artikel = s.artikelDa ? af.eintraege : [];
+    s.lief = ((await kRd('lieferanten.json', 'lieferanten')).eintraege || []);
   } catch (e) { s.err = String(e.message || e); }
   stamm = s;
 }
@@ -588,9 +590,9 @@ async function renderStamm() {
   if (!stamm.loaded) { el.innerHTML = '<div class="empty">Stammdaten werden gelesen …</div>'; await loadStamm(); if (tab !== 'stamm') return; }
   if (stamm.err) { el.innerHTML = `<div class="empty"><b>Datenkern nicht erreichbar</b>${esc(stamm.err)}<br><br><button data-st="reload">Erneut versuchen</button></div>`; return; }
   const nImp = impOffen().length;
-  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:420px">${[['firma', '🏢 Firma'], ['kunden', '👤 Kunden (' + kAktiv().length + ')'], ['standorte', '📍 Standorte (' + sAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
+  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:560px">${[['firma', '🏢 Firma'], ['kunden', '👤 Kunden (' + kAktiv().length + ')'], ['standorte', '📍 Standorte (' + sAktiv().length + ')'], ['artikel', '📦 Artikel (' + aAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
   const ban = nImp ? `<div class="kern" style="border-color:var(--warn)">📥 <b>${nImp} Anlagenstandort${nImp > 1 ? 'e' : ''} aus DiCo</b> noch nicht im Datenkern. <button class="link" data-st="imp">Vorschau &amp; übernehmen …</button></div>` : '';
-  el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : htmlStandorte());
+  el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : stTab === 'artikel' ? htmlArtikel() : htmlStandorte());
   if (stTab === 'firma') bindFirma();
 }
 
@@ -635,7 +637,7 @@ function formDialog(titel, inhalt, ok = 'Speichern') {
   return new Promise(res => {
     const bg = modal(`<div class="hd">${esc(titel)}</div><div class="bd">${inhalt}</div><div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="primary">${esc(ok)}</button></div>`);
     bg.querySelector('.modal').style.maxWidth = '720px';
-    bg.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === '1') { const v = {}; bg.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim()); bg.querySelectorAll('[data-chk]:checked').forEach(i => (v._chk = v._chk || []).push(i.dataset.chk)); bg.remove(); res(v); } else { bg.remove(); res(null); } };
+    bg.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === '1') { const v = {}; bg.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim()); bg.querySelectorAll('[data-chk]:checked').forEach(i => (v._chk = v._chk || []).push(i.dataset.chk)); v._lnr = [...bg.querySelectorAll('[data-lnr]')].map(r => ({lief: r.querySelector('[data-l=lief]').value, nr: r.querySelector('[data-l=nr]').value.trim()})); bg.remove(); res(v); } else { bg.remove(); res(null); } };
   });
 }
 async function kundeBearbeiten(id) {
@@ -752,12 +754,18 @@ async function impDialog() {
 
 document.addEventListener('click', async e => {
   if (tab !== 'stamm') return; const t = e.target;
-  const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel]'); if (!b || !b.closest('#tab-stamm')) return;
+  const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel],[data-anew],[data-aedit],[data-amerge],[data-adel]'); if (!b || !b.closest('#tab-stamm')) return;
   if (b.dataset.stt) { stTab = b.dataset.stt; stNurDoppelt = false; return render(); }
   const a = b.dataset.st;
   if (a === 'reload') { stamm.loaded = false; return render(); }
   if (a === 'set') { tab = 'settings'; return render(); }
   if (a === 'nurD') { stNurDoppelt = b.checked; return render(); }
+  if (a === 'nurV') { artNurVorgabe = b.checked; return render(); }
+  if (a === 'artGr') return;
+  if (b.dataset.anew) return artikelBearbeiten(null);
+  if (b.dataset.aedit) return artikelBearbeiten(b.dataset.aedit);
+  if (b.dataset.amerge) return artikelZusammen(b.dataset.amerge);
+  if (b.dataset.adel) return artikelLoeschen(b.dataset.adel);
   if (a === 'firmaSave') return firmaSpeichern();
   if (a === 'logoUp') return $('#ffFile').click();
   if (a === 'logoDel') { ffLogo = ''; $('#ffLogo').innerHTML = '<span class="muted">kein Logo</span>'; return; }
@@ -770,10 +778,136 @@ document.addEventListener('click', async e => {
   if (b.dataset.sdel) return standortLoeschen(b.dataset.sdel);
 });
 document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.st === 'artGr') { artGr = e.target.value; return render(); }
   if (e.target.id !== 'ffFile') return; const f = e.target.files[0]; if (!f) return;
   if (f.size > 1.5e6) return toast('Logo zu groß (max. 1,5 MB)', 'err');
   const r = new FileReader(); r.onload = () => { ffLogo = r.result; $('#ffLogo').innerHTML = `<img src="${ffLogo}" style="max-height:56px;max-width:240px">`; }; r.readAsDataURL(f);
 });
+
+/* Vorgaben Kennzeichnung/Norm und „in DiCo-Materialliste“ – bitte prüfen (werden als Vorgabe markiert) */
+const NORM_REGELN=[
+ [/schraub|dübel|tassell|vite|kabelbinder|fascett|klebeband|nastro|silikon|silicone|befestig|fissagg|kleinmaterial|minuteria/i,'',0],
+ [/duschrinne|canalina doccia|bodenablauf|piletta|pozzetto/i,'UNI EN 1253'],
+ [/montagesystem|struttura di montaggio|staffaggio|unterkonstruktion/i,'CE · UNI EN 1090-1'],
+ [/solarkabel|cavo solare|h1z2z2/i,'CPR (UE 305/2011) · CEI EN 50618'],
+ [/schutzkasten|quadro di campo|string ?box|generatoranschlusskasten/i,'CE · CEI EN 61439-2'],
+ [/kabeltrasse|kabelkanal|passerella|canalina|cable tray/i,'CE · CEI EN 61537 / CEI EN 50085'],
+ [/wellrohr|corrugato|isolierrohr|tubo protettivo|conduit|tubo rigido/i,'CE · CEI EN 61386'],
+ [/netzwerk|cat\s?6|cat\s?7|presa di rete|rj45/i,'CE · EN 50173'],
+ [/cee/i,'CE · CEI EN 60309-1/-2'],
+ [/unterputzdose|scatola|abzweigdose|verbindungsdose|hohlwanddose/i,'CE · CEI 23-48'],
+ [/kabel|cavo|aderleitung|FG1[678]|FS1[78]|N07V|H07|NYM|cable|wire/i,'CPR (UE 305/2011) · CEI UNEL 35016 · CEI 20-13'],
+ [/erdungsleiter|conduttore di terra|potentialausgleich|equipotenzial/i,'CEI 64-8 · CPR (UE 305/2011)'],
+ [/fi\/ls|rcbo|magnetotermico differenziale/i,'CE · CEI EN 61009-1'],
+ [/\bfi\b|fi-schalter|differenziale|rcd/i,'CE · CEI EN 61008-1'],
+ [/\bls\b|ls-schalter|magnetotermico|mcb|leitungsschutz/i,'CE · CEI EN 60898-1'],
+ [/verteiler\s*\d|verteilerkasten|unterverteil|quadro elettrico|centralino|distribution board/i,'CE · CEI EN 61439-3'],
+ [/steckdose|presa|schalter|interruttore|taster|pulsante|socket|switch/i,'CE · CEI 23-50 · CEI EN 60669-1'],
+ [/leuchte|lampada|plafoniera|faretto|luminaire|led/i,'CE · CEI EN 60598-1'],
+ [/modul|pannello fotovolt|pv-modul/i,'CE · CEI EN 61215 · CEI EN 61730'],
+ [/wechselrichter|inverter/i,'CE · CEI 0-21 · CEI EN 62109'],
+ [/batterie|batteria|accumulo elettr/i,'CE · CEI EN 62619'],
+ [/wallbox|ladestation|colonnina/i,'CE · CEI EN 61851-1'],
+ [/wärmepumpe|pompa di calore|heat pump/i,'CE · UNI EN 14511 · Reg. UE 813/2013'],
+ [/kessel|therme|caldaia|boiler a gas/i,'CE · Reg. UE 2016/426 · UNI EN 15502'],
+ [/umwälzpumpe|heizungspumpe|circolatore|pumpe/i,'CE · UNI EN 16297 · Reg. CE 641/2009'],
+ [/heizkörper|radiator|radiatore|termoarredo/i,'CE · UNI EN 442'],
+ [/fußboden|fussboden|fbh|pannello radiante|flächenheiz/i,'CE · UNI EN 1264'],
+ [/speicher|puffer|bollitore|accumulo|boiler/i,'CE · UNI EN 12897 · Reg. UE 812/2013'],
+ [/ausdehnung|vaso d.espansione|expansion/i,'CE · UNI EN 13831'],
+ [/sicherheitsventil|valvola di sicurezza/i,'CE · UNI EN ISO 4126-1'],
+ [/druckminder|riduttore di pressione/i,'UNI EN 1567'],
+ [/filter|filtro/i,'UNI EN 13443-1'],
+ [/enthärt|addolcitore/i,'UNI EN 14743'],
+ [/gas/i,'UNI 7129 · UNI EN 331'],
+ [/kupfer|rame/i,'UNI EN 1057'],
+ [/verbundrohr|mehrschicht|multistrato|alu-?verbund/i,'UNI EN ISO 21003'],
+ [/pe-?x|pex/i,'UNI EN ISO 15875'],
+ [/pe-?hd|polietilene|pe-rohr/i,'UNI EN 12201'],
+ [/abfluss|scarico|ht-rohr|pp-?ht|kg-rohr/i,'UNI EN 1451 · UNI EN 1329'],
+ [/dämm|isolier|isolante|kautschuk|armaflex/i,'CE · UNI EN 14304'],
+ [/wc|waschtisch|lavabo|bidet|dusche|doccia|wanne|vasca|urinal/i,'CE · UNI EN 997 / EN 14688 / EN 14527'],
+ [/armatur|mischbatterie|rubinett|miscelatore/i,'UNI EN 817 · UNI EN 200'],
+ [/ventil|valvola|mischer|hahn|kugelhahn/i,'CE · UNI EN 1213 / EN 13828'],
+ [/verteiler|collettore|manifold/i,'CE']];
+function artVorgabe(a){const s=[(a.n||{}).de,(a.n||{}).it,(a.n||{}).en,a.typ].filter(Boolean).join(' ');
+ if(['bau','allgemein','wartung'].includes(a.g))return{norm:'',dico:false};
+ for(const r of NORM_REGELN)if(r[0].test(s))return{norm:r[1],dico:r[2]!==0};
+ return{norm:'CE',dico:true}}
+
+// ------------------------------------------------------------------ Artikelstamm (artikel.json)
+const ART_GRUPPEN = {elektro: 'Elektro', heizung: 'Heizung', sanitaer: 'Sanitär', pv: 'Photovoltaik', industrie: 'Industrie', bau: 'Bau / Umbau', wartung: 'Wartung', allgemein: 'Allgemein'};
+const ART_EINH = ['Stk', 'm', 'm²', 'kWh', 'psch', 'h', 'kg', 'l', 'Pkg'];
+let artGr = '', artNurVorgabe = false;
+const aAktiv = () => stamm.artikel.filter(a => !a.geloescht);
+const liefName = id => (stamm.lief.find(l => l.id === id) || {}).name || id;
+function doppelArtikel() {
+  const by = {}, d = {};
+  aAktiv().forEach(a => { [nrm(a.hersteller) && nrm(a.typ) && 'h:' + nrm(a.hersteller) + '|' + nrm(a.typ), nrm((a.n || {}).de) && 'n:' + nrm((a.n || {}).de)].filter(Boolean).forEach(k => (by[k] = by[k] || []).push(a.id)); });
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { d[id] = d[id] || new Set(); ids.forEach(o => o !== id && d[id].add(o)); }); });
+  return d;
+}
+function htmlArtikel() {
+  if (!stamm.artikelDa) return `<div class="empty"><b>Noch kein Artikelstamm im Datenkern</b>Der Angebots-Assistent übernimmt seinen Katalog beim nächsten Abgleich automatisch (ab Version 1.3.0). Danach erscheinen die Artikel hier.</div>`;
+  const dop = doppelArtikel(), q = nrm(query);
+  let L = aAktiv().filter(a => (!artGr || a.g === artGr) && (!q || nrm([a.id, (a.n || {}).de, (a.n || {}).it, a.hersteller, a.typ, a.norm, ...(a.lnr || []).map(x => x.nr)].join(' ')).includes(q)));
+  if (stNurDoppelt) L = L.filter(a => dop[a.id]); if (artNurVorgabe) L = L.filter(a => a.normVorgabe);
+  L.sort((a, b) => String(a.id).localeCompare(String(b.id), 'de', {numeric: true}));
+  const nV = aAktiv().filter(a => a.normVorgabe).length, nD = Object.keys(dop).length;
+  return `<div class="hint" style="margin:-4px 0 10px">Gemeinsamer Artikelstamm für Angebot, Lager, Hydraulikschema und DiCo-Materialliste. Einkaufspreise, Pauschalen und Beschreibungstexte bleiben im Angebots-Assistenten.</div>
+  <div class="toolbar"><select data-st="artGr" style="max-width:200px"><option value="">Alle Gruppen</option>${Object.entries(ART_GRUPPEN).map(([k, v]) => `<option value="${k}" ${artGr === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+   <label class="check" style="margin:0"><input type="checkbox" data-st="nurV" ${artNurVorgabe ? 'checked' : ''}> Norm noch prüfen${nV ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nV}</span>` : ''}</label>
+   <label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label><span style="flex:1"></span><button data-anew="1" class="primary">+ Artikel</button></div>
+  ${L.length ? `<table><tr><th>Nr.</th><th>Bezeichnung</th><th>Gruppe</th><th>Einh.</th><th>Hersteller / Typ</th><th>Kennzeichnung / Norm</th><th>DiCo</th><th>Lief.-Nr.</th><th></th></tr>${L.map(a => `<tr><td class="v">${esc(a.id)}</td><td><b>${esc((a.n || {}).de || '')}</b>${dop[a.id] ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">mögl. Doppel</span>' : ''}<div class="muted" style="font-size:11.5px">${esc((a.n || {}).it || '')}</div></td><td class="v">${esc(ART_GRUPPEN[a.g] || a.g || '')}</td><td class="v">${esc(a.e || '')}</td><td>${esc([a.hersteller, a.typ].filter(Boolean).join(' ') || '–')}</td>
+   <td style="font-size:12.5px">${esc(a.norm || '–')}${a.normVorgabe ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="automatische Vorgabe – bitte prüfen">Vorgabe</span>' : ''}</td><td class="v">${a.dico === false ? '–' : '✓'}</td><td class="v" title="${esc((a.lnr || []).map(x => liefName(x.lief) + ': ' + x.nr).join('\n'))}">${(a.lnr || []).length || ''}</td>
+   <td class="a"><button data-aedit="${esc(a.id)}">Bearbeiten</button> <button data-amerge="${esc(a.id)}">Zusammenführen …</button> <button data-adel="${esc(a.id)}" class="danger" title="löschen">✕</button></td></tr>`).join('')}</table>` : '<div class="empty">Keine Artikel gefunden.</div>'}`;
+}
+const lnrZeile = (x = {}) => `<div class="row" data-lnr style="margin-top:6px"><div><select data-l="lief"><option value="">– Lieferant –</option>${stamm.lief.filter(l => !l.geloescht).map(l => `<option value="${esc(l.id)}" ${l.id === x.lief ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div><div><input data-l="nr" value="${esc(x.nr || '')}" placeholder="Art.-Nr. des Lieferanten"></div><button type="button" onclick="this.parentElement.remove()" class="danger" style="flex:none">✕</button></div>`;
+window.artVorgabeEin = btn => { const m = btn.closest('.modal'), g = k => m.querySelector(`[data-f="${k}"]`); const v = artVorgabe({g: g('g').value, n: {de: g('de').value, it: g('it').value, en: g('en').value}, typ: g('typ').value}); g('norm').value = v.norm; g('dico').checked = v.dico; g('normOk').checked = false; };
+window.lnrNeu = btn => btn.insertAdjacentHTML('beforebegin', lnrZeile());
+async function artikelBearbeiten(id) {
+  const neu = !id; const a = neu ? {id: nextId('A', stamm.artikel), g: artGr || 'elektro', e: 'Stk', n: {}, dico: true, lnr: []} : stamm.artikel.find(x => x.id === id); if (!a) return;
+  const n = a.n || {};
+  const v = await formDialog(neu ? 'Neuer Artikel' : `Artikel ${a.id} bearbeiten`, `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">
+    <div><label>Artikel-Nr.</label><input data-f="id" value="${esc(a.id)}" ${neu ? '' : 'readonly'}></div>
+    <div><label>Gruppe</label><select data-f="g">${Object.entries(ART_GRUPPEN).map(([k, l]) => `<option value="${k}" ${a.g === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div><label>Einheit</label><select data-f="e">${[...new Set([...ART_EINH, a.e || 'Stk'])].map(x => `<option ${x === a.e ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <label>Bezeichnung Deutsch</label><input data-f="de" value="${esc(n.de || '')}"><label>Bezeichnung Italienisch</label><input data-f="it" value="${esc(n.it || '')}"><label>Bezeichnung Englisch</label><input data-f="en" value="${esc(n.en || '')}">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Hersteller</label><input data-f="hersteller" value="${esc(a.hersteller || '')}"></div><div><label>Typ / Artikel</label><input data-f="typ" value="${esc(a.typ || '')}"></div></div>
+    <label>Kennzeichnung / Norm (für die DiCo-Materialliste)</label><div class="row"><div><input data-f="norm" value="${esc(a.norm || '')}"></div><button type="button" style="flex:none" onclick="artVorgabeEin(this)">Vorgabe einsetzen</button></div>
+    <label class="check"><input type="checkbox" data-f="normOk" ${a.normVorgabe ? '' : 'checked'}> Norm geprüft</label>
+    <label class="check"><input type="checkbox" data-f="dico" ${a.dico === false ? '' : 'checked'}> in der DiCo-Materialliste aufführen (nicht bei Kleinmaterial)</label>
+    <label>Lieferanten-Artikelnummern</label>${(a.lnr || []).map(lnrZeile).join('')}<button type="button" style="margin-top:6px" onclick="lnrNeu(this)">+ Lieferanten-Nr.</button>`); if (!v) return;
+  if (!v.de) return toast('Bezeichnung fehlt', 'err'); const nid = (v.id || '').trim(); if (!nid) return toast('Artikel-Nr. fehlt', 'err');
+  try {
+    await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'); let r;
+      if (neu) { if (f.eintraege.some(x => x.id === nid)) throw new Error('Artikel-Nr. ' + nid + ' gibt es schon'); r = {id: nid}; f.eintraege.push(r); } else { r = f.eintraege.find(x => x.id === id); if (!r) throw new Error('Artikel nicht mehr vorhanden'); }
+      r.g = v.g; r.e = v.e; r.n = {...(r.n || {}), de: v.de, it: v.it, en: v.en}; r.hersteller = v.hersteller; r.typ = v.typ;
+      if (neu && !v.norm) { const vg = artVorgabe(r); r.norm = vg.norm; r.normVorgabe = !!vg.norm; } else { r.norm = v.norm; r.normVorgabe = !v.normOk && !!v.norm; }
+      r.dico = !!v.dico; r.lnr = (v._lnr || []).filter(x => x.lief && x.nr); r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); });
+    stamm.loaded = false; toast(neu ? 'Artikel angelegt' : 'Artikel gespeichert', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function artikelZusammen(id) {
+  const a = stamm.artikel.find(x => x.id === id); if (!a) return; const dop = doppelArtikel()[id] || new Set();
+  const andere = aAktiv().filter(x => x.id !== id).sort((x, y) => (dop.has(y.id) - dop.has(x.id)) || String(x.id).localeCompare(String(y.id), 'de', {numeric: true}));
+  const v = await formDialog('Artikel zusammenführen', `<p><b>${esc((a.n || {}).de || '')}</b> <span class="muted">(${esc(a.id)})</span> wird zusammengeführt in:</p>
+    <select data-f="ziel">${andere.map(x => `<option value="${esc(x.id)}">${dop.has(x.id) ? '★ ' : ''}${esc(x.id)} · ${esc((x.n || {}).de || '')}${x.hersteller ? ' · ' + esc(x.hersteller + ' ' + (x.typ || '')) : ''}</option>`).join('')}</select>
+    <div class="relinfo" style="margin-top:12px">• Lieferanten-Nummern werden übernommen, leere Felder beim Ziel ergänzt.<br>• Der Angebots-Assistent stellt Pauschalen, Lagerbuchungen und Dokumente beim nächsten Abgleich auf den Ziel-Artikel um. Einkaufspreise bleiben dort.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
+  try {
+    await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'), q = f.eintraege.find(x => x.id === id), z = f.eintraege.find(x => x.id === v.ziel); if (!q || !z) throw new Error('Artikel nicht gefunden');
+      ['hersteller', 'typ', 'norm', 'e', 'g'].forEach(k => { if (!z[k] && q[k]) z[k] = q[k]; }); z.n = z.n || {}; ['de', 'it', 'en'].forEach(l => { if (!z.n[l] && (q.n || {})[l]) z.n[l] = q.n[l]; });
+      z.lnr = [...(z.lnr || [])]; (q.lnr || []).forEach(x => { if (!z.lnr.some(y => y.lief === x.lief && nrm(y.nr) === nrm(x.nr))) z.lnr.push(x); }); z.geaendert = nowI(); z.von = 'app-zentrale';
+      q.geloescht = true; q.ersetzt = z.id; q.geaendert = nowI(); q.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); });
+    stamm.loaded = false; toast('Artikel zusammengeführt', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function artikelLoeschen(id) {
+  const a = stamm.artikel.find(x => x.id === id); if (!a) return;
+  if (!await confirmBox('Artikel löschen', `„${esc((a.n || {}).de || '')}“ (${esc(a.id)}) aus dem Artikelstamm löschen? Im Angebots-Assistenten wird er ausgeblendet; bestehende Dokumente und Lagerbuchungen bleiben unverändert. Wird er noch gebraucht, besser zusammenführen.`, 'Löschen', true)) return;
+  try { await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'); const r = f.eintraege.find(x => x.id === id); if (r) { r.geloescht = true; r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); } });
+    stamm.loaded = false; toast('Artikel gelöscht', 'ok'); render(); } catch (e) { toast(String(e.message || e), 'err'); }
+}
 
 // ------------------------------------------------------------------ Aktionen
 async function launchApp(app) {
