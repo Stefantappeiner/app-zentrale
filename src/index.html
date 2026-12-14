@@ -17,6 +17,8 @@
 html,body{margin:0;height:100%}
 body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
+.kern{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px;background:var(--panel)}
+.kern .kr{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px}
 button.link{border:none;background:none;padding:0 0 0 6px;color:var(--acc,#2563eb);text-decoration:underline;font-size:12px}
 button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;transition:background .12s,border-color .12s}
 button:hover{border-color:var(--accent2)}
@@ -313,7 +315,7 @@ async function checkGithub(silent) {   // neue Versionen auf GitHub nachsehen
 }
 async function refreshAll() {
   $('#btnRefresh').disabled = true;
-  await refreshInstalled(); lastInst = Date.now(); render();
+  await refreshInstalled(); lastInst = Date.now(); render(); loadKern(false);
   await checkGithub(false);
   $('#btnRefresh').disabled = false;
 }
@@ -368,7 +370,7 @@ function statusHtml(app, st) {
   let parts = [];
   if (st.inst) parts.push(`<span class="dot ${st.update ? 'up' : 'ok'}"></span>v${esc(st.instVer || '?')} installiert`);
   else parts.push(`<span class="dot no"></span>Nicht installiert`);
-  if (!st.inst && installed.length) parts.push(`<button class="link" data-act="link" title="Die App ist installiert, wird aber nicht erkannt? Hier mit dem installierten Programm verknüpfen.">Nicht erkannt? Verknüpfen</button>`);
+  if (!st.inst && installed.length) parts.push(`<button class="link" data-act="link" title="Die App ist installiert, wird aber nicht erkannt? Hier mit dem installierten Programm verknüpfen.">Schon installiert? Verknüpfen</button>`);
   if (st.loading) parts.push('<span class="muted">· prüfe GitHub …</span>');
   else if (st.err) parts.push(`<span style="color:var(--bad)" title="${esc(st.err)}">· GitHub: Fehler</span>`);
   else if (st.latest) parts.push(st.update ? `<b style="color:var(--warn)">· v${esc(st.latest)} verfügbar</b>` : st.inst ? '<span class="muted">· aktuell</span>' : `<span class="muted">· v${esc(st.latest)} verfügbar</span>`);
@@ -415,7 +417,9 @@ function renderApps() {
   if (favs) h += chip('★', '★ Favoriten');
   if (ups) h += chip('↑', `Updates (${ups})`);
   cats.forEach(c => h += chip(c, esc(c)));
+  if (ups > 1 || (ups === 1 && updAllBusy)) h += `<span style="flex:1"></span><button class="ok" data-all="1" ${updAllBusy ? 'disabled' : ''}>${updAllBusy ? 'Wird aktualisiert …' : `⬆ Alle aktualisieren (${ups})`}</button>`;
   h += '</div>';
+  h += kernPanel();
   const list = filteredApps();
   if (!list.length) h += `<div class="empty"><b>Nichts gefunden</b>Keine App passt zu Suche oder Filter.</div>`;
   const groups = {};
@@ -469,6 +473,9 @@ async function renderSettings() {
     <div class="box"><h3>Updates</h3>
       <label class="check"><input type="checkbox" id="sCheck" ${cfg.settings.checkOnStart ? 'checked' : ''}> Beim Start automatisch nach Updates suchen</label>
       <div class="hint">Prüft für alle GitHub-Apps, ob eine neuere Version veröffentlicht wurde.</div></div>
+    <div class="box"><h3>🔗 Datenkern „HTT-Daten“</h3>
+      <p class="muted" style="margin:0 0 10px">Gleicher Ordner wie in Angebots-Assistent und DiCo. Die App-Zentrale zeigt hier nur an, ob die Apps verbunden sind – sie ändert keine Daten.</p>
+      <div style="display:flex;gap:8px"><input id="sKern" style="flex:1" value="${esc(cfg.settings.kernPfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"><button id="sKernPick">Ordner wählen …</button></div></div>
     <div class="box"><h3>App-Liste sichern</h3>
       <p class="muted" style="margin:0 0 10px">Speichert alle Einträge (Namen, Links, Kategorien, Notizen) in eine Datei – z. B. für einen zweiten PC.</p>
       <button id="sExport">Exportieren …</button> <button id="sImport">Importieren …</button></div>
@@ -477,9 +484,43 @@ async function renderSettings() {
       <button id="sSelf">Nach neuer Version der App-Zentrale suchen</button></div>
   </div>`;
   $('#sCheck').onchange = e => { cfg.settings.checkOnStart = e.target.checked; save(); };
+  $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); kern.loaded = false; loadKern(true); };
+  $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
   $('#sExport').onclick = exportList;
   $('#sImport').onclick = importList;
   $('#sSelf').onclick = () => selfUpdate(true);
+}
+
+// ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
+const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz']];
+let kern = {loaded: false, err: '', st: {}, n: {}};
+const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
+async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
+async function loadKern(manual) {
+  const pf = cfg.settings.kernPfad; if (!pf) { kern = {loaded: true, err: '', st: {}, n: {}}; return; }
+  const k = {loaded: true, err: '', st: {}, n: {}};
+  try {
+    if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
+    for (const [id] of KERN_APPS) { try { const s = await readJ(kj(pf, '_status', id + '.json')); if (s) k.st[id] = s; } catch {} }
+    for (const f of ['kunden', 'projekte', 'lieferanten']) { try { const j = await readJ(kj(pf, f + '.json')); if (j) k.n[f] = (j.eintraege || []).filter(x => !x.geloescht).length; } catch {} }
+  } catch (e) { k.err = String(e.message || e); }
+  kern = k; render(); if (manual) toast(k.err ? k.err : 'Datenkern-Status aktualisiert', k.err ? 'err' : 'ok');
+}
+function agoTxt(iso) { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (isNaN(m)) return ''; if (m < 1) return 'gerade eben'; if (m < 60) return `vor ${m} Min.`; const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`; const d = Math.round(h / 24); return `vor ${d} Tag${d === 1 ? '' : 'en'}`; }
+function kernPanel() {
+  const pf = cfg.settings.kernPfad;
+  if (!pf) return `<div class="kern muted">🔗 Datenkern „HTT-Daten“: noch kein Ordner eingestellt · <button class="link" data-kern="set">in den Einstellungen festlegen</button></div>`;
+  if (!kern.loaded) return `<div class="kern muted">🔗 Datenkern wird gelesen …</div>`;
+  if (kern.err) return `<div class="kern"><b>🔗 Datenkern</b> <span style="color:var(--bad)">⚠ ${esc(kern.err)}</span> <button class="link" data-kern="reload">erneut prüfen</button></div>`;
+  const rows = KERN_APPS.map(([id, name]) => { const s = kern.st[id];
+    if (!s) return '';
+    let dot = 'ok', txt = 'verbunden';
+    if (s.an === false) { dot = 'no'; txt = 'getrennt'; }
+    else if (s.fehler) { dot = 'err'; txt = '⚠ ' + s.fehler; }
+    else if (s.last && Date.now() - new Date(s.last) > 864e5) { dot = 'up'; txt = 'länger kein Abgleich'; }
+    return `<div class="kr"><span class="dot ${dot}"></span><b>${esc(name)}</b> <span class="muted">${esc(txt)}${s.last ? ' · zuletzt ' + agoTxt(s.last) : ''}${s.version ? ' · v' + esc(s.version) : ''}</span></div>`; }).join('');
+  return `<div class="kern"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🔗 Datenkern</b><span class="muted">${esc(pf)} · ${kern.n.kunden ?? 0} Kunden · ${kern.n.projekte ?? 0} Projekte · ${kern.n.lieferanten ?? 0} Lieferanten</span><span style="flex:1"></span><button class="link" data-kern="reload">↻ aktualisieren</button></div>
+    ${rows || '<div class="muted" style="margin-top:4px">Noch keine App hat sich gemeldet. Die Apps melden ihren Stand beim nächsten Abgleich (Angebots-Assistent ab 1.0.3, DiCo ab 1.0.30).</div>'}</div>`;
 }
 
 // ------------------------------------------------------------------ Aktionen
@@ -499,13 +540,15 @@ async function launchApp(app) {
   } catch (e) { toast(String(e), 'err'); }
 }
 
-async function installApp(app) {
+async function installApp(app, noConfirm) {
   const st = appState(app);
   if (!st.asset) return toast('Kein Windows-Installer (.exe/.msi) im neuesten Release gefunden.', 'err');
+  if (!noConfirm) {
   const what = st.update ? `auf Version ${st.latest} aktualisieren` : `Version ${st.latest} installieren`;
   if (!await confirmBox(`${app.name} ${st.update ? 'aktualisieren' : 'installieren'}`,
     `„${esc(app.name)}“ ${what}?<div class="relinfo">Datei: ${esc(st.asset.name)} (${fmtSize(st.asset.size || 0)})<br>Quelle: github.com/${esc(app.repo)}</div>${st.update ? '<div class="hint">Falls die App gerade offen ist, wird sie dafür geschlossen.</div>' : ''}`,
     st.update ? 'Aktualisieren' : 'Installieren')) return;
+  }
   prog[app.id] = {phase: 'download', done: 0, total: st.asset.size || 0}; render();
   try {
     const code = await call('install_from_url', {id: app.id, url: st.asset.url, fileName: st.asset.name, silent: app.silent !== false});
@@ -514,8 +557,21 @@ async function installApp(app) {
     if (code === 0 || code === 3010) toast(`${app.name} v${st.latest} ist installiert${code === 3010 ? ' – Neustart nötig' : ''}`, 'ok');
     else if (code === 1602 || code === 1223) toast('Installation abgebrochen.', 'err');
     else toast(`Installer beendet mit Code ${code}. Bitte prüfen.`, 'err');
+    render(); return code === 0 || code === 3010;
   } catch (e) { delete prog[app.id]; toast(String(e), 'err'); }
-  render();
+  render(); return false;
+}
+let updAllBusy = false;
+async function updateAll() {
+  if (updAllBusy) return;
+  const list = cfg.apps.filter(a => { const s = appState(a); return s.update && s.asset; });
+  if (!list.length) return toast('Alle Apps sind aktuell.');
+  if (!await confirmBox('Alle aktualisieren', `Diese Apps werden nacheinander aktualisiert:<ul style="margin:8px 0 0 18px;padding:0">${list.map(a => { const s = appState(a); return `<li>${esc(a.name)}: v${esc(s.instVer)} → <b>v${esc(s.latest)}</b></li>`; }).join('')}</ul><div class="hint">Offene Apps werden dafür kurz geschlossen.</div>`, 'Alle aktualisieren')) return;
+  updAllBusy = true; render(); let okN = 0; const fail = [];
+  try { for (const a of list) { if (await installApp(a, true)) okN++; else fail.push(a.name); } }
+  finally { updAllBusy = false; }
+  await refreshInstalled(); render();
+  toast(fail.length ? `${okN} aktualisiert, nicht geklappt: ${fail.join(', ')}` : `${okN} App${okN === 1 ? '' : 's'} aktualisiert`, fail.length ? 'err' : 'ok');
 }
 
 async function uninstallEntry(p, appId) {
@@ -717,6 +773,8 @@ $('#btnRefresh').onclick = refreshAll;
 $('#q').oninput = e => { query = e.target.value; render(); };
 $('#tab-apps').onclick = e => {
   const chip = e.target.closest('[data-cat]'); if (chip) { catFilter = chip.dataset.cat; render(); return; }
+  if (e.target.closest('[data-all]')) { updateAll(); return; }
+  if (e.target.closest('[data-kern]')) { const k = e.target.closest('[data-kern]').dataset.kern; if (k === 'reload') loadKern(true); else if (k === 'set') { tab = 'settings'; render(); } return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const app = cfg.apps.find(a => a.id === btn.closest('.card').dataset.id); if (!app) return;
   const act = btn.dataset.act;
@@ -771,7 +829,7 @@ async function selfUpdate(manual) {
     if (raw) {
       const c = JSON.parse(raw); cfg = {...cfg, ...c, settings: {...cfg.settings, ...(c.settings || {})}};
       const seededBefore = JSON.stringify(cfg.seeded || null), added = addNewDefaults();
-      if (JSON.stringify(cfg.seeded) !== seededBefore) save();
+      save();
       if (added.length) setTimeout(() => toast('Neu in „Eigene Apps“: ' + added.join(', ')), 300);
     }
     else { cfg.apps = DEFAULT_APPS; cfg.seeded = DEFAULT_APPS.map(a => a.repo); save(); }
@@ -779,6 +837,8 @@ async function selfUpdate(manual) {
   tab = cfg.settings.lastTab || 'apps';
   render();
   await refreshInstalled(); lastInst = Date.now(); render();
+  if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
+  loadKern(false);
   if (cfg.settings.checkOnStart) await checkGithub(false);
   selfUpdate(false);
 })();
