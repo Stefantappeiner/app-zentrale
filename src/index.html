@@ -474,7 +474,7 @@ async function renderSettings() {
       <label class="check"><input type="checkbox" id="sCheck" ${cfg.settings.checkOnStart ? 'checked' : ''}> Beim Start automatisch nach Updates suchen</label>
       <div class="hint">Prüft für alle GitHub-Apps, ob eine neuere Version veröffentlicht wurde.</div></div>
     <div class="box"><h3>🔗 Datenkern „HTT-Daten“</h3>
-      <p class="muted" style="margin:0 0 10px">Gleicher Ordner wie in Angebots-Assistent und DiCo. Die App-Zentrale zeigt hier nur an, ob die Apps verbunden sind – sie ändert keine Daten.</p>
+      <p class="muted" style="margin:0 0 10px">Hier stellst du den Ordner <b>für alle Apps</b> ein – Angebots-Assistent, DiCo, Hydraulikschema, Stromlaufplan und Jahresbilanz übernehmen ihn beim nächsten Start. Dort liegen auch die täglichen Sicherungen aller Apps. Updates aller Apps laufen nur noch über die App-Zentrale.</p>
       <div style="display:flex;gap:8px"><input id="sKern" style="flex:1" value="${esc(cfg.settings.kernPfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"><button id="sKernPick">Ordner wählen …</button></div></div>
     <div class="box"><h3>App-Liste sichern</h3>
       <p class="muted" style="margin:0 0 10px">Speichert alle Einträge (Namen, Links, Kategorien, Notizen) in eine Datei – z. B. für einen zweiten PC.</p>
@@ -484,18 +484,20 @@ async function renderSettings() {
       <button id="sSelf">Nach neuer Version der App-Zentrale suchen</button></div>
   </div>`;
   $('#sCheck').onchange = e => { cfg.settings.checkOnStart = e.target.checked; save(); };
-  $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); kern.loaded = false; loadKern(true); };
-  $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
+  $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); };
+  $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
   $('#sExport').onclick = exportList;
   $('#sImport').onclick = importList;
   $('#sSelf').onclick = () => selfUpdate(true);
 }
 
 // ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
-const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz']];
+const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz']];   // Statusdateien in HTT-Daten\_status
 let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
+async function htCfgDatei() { return kj(await T.path.homeDir(), '.htt', 'einstellungen.json'); }
+async function htCfgSchreiben() { if (DEMO) return; try { await call('write_json_file', {path: await htCfgDatei(), data: JSON.stringify({kernPfad: cfg.settings.kernPfad || '', updatesNurZentrale: true, geaendert: new Date().toISOString(), von: 'app-zentrale'}, null, 1)}); } catch (e) { toast('Einstellung für die Apps nicht gespeichert: ' + e, 'err'); } }
 async function loadKern(manual) {
   const pf = cfg.settings.kernPfad; if (!pf) { kern = {loaded: true, err: '', st: {}, n: {}}; return; }
   const k = {loaded: true, err: '', st: {}, n: {}};
@@ -518,8 +520,10 @@ function kernPanel() {
     if (s.an === false) { dot = 'no'; txt = 'getrennt'; }
     else if (s.fehler) { dot = 'err'; txt = '⚠ ' + s.fehler; }
     else if (s.last && Date.now() - new Date(s.last) > 864e5) { dot = 'up'; txt = 'länger kein Abgleich'; }
-    return `<div class="kr"><span class="dot ${dot}"></span><b>${esc(name)}</b> <span class="muted">${esc(txt)}${s.last ? ' · zuletzt ' + agoTxt(s.last) : ''}${s.version ? ' · v' + esc(s.version) : ''}</span></div>`; }).join('');
-  return `<div class="kern"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🔗 Datenkern</b><span class="muted">${esc(pf)} · ${kern.n.kunden ?? 0} Kunden · ${kern.n.projekte ?? 0} Projekte · ${kern.n.lieferanten ?? 0} Lieferanten</span><span style="flex:1"></span><button class="link" data-kern="reload">↻ aktualisieren</button></div>
+    const sd = s.sicherung ? Math.floor((Date.now() - new Date(s.sicherung + 'T12:00')) / 864e5) : null;
+    const sich = s.sicherung ? (sd > 3 ? ` · <b style="color:var(--warn)">⚠ letzte Sicherung vor ${sd} Tagen</b>` : ` · 💾 gesichert ${sd <= 0 ? 'heute' : sd === 1 ? 'gestern' : 'vor ' + sd + ' Tagen'}`) : ' · <span style="color:var(--warn)">noch keine Sicherung</span>';
+    return `<div class="kr"><span class="dot ${dot}"></span><b>${esc(name)}</b> <span class="muted">${esc(txt)}${s.last ? ' · zuletzt ' + agoTxt(s.last) : ''}${s.version ? ' · v' + esc(s.version) : ''}</span><span class="muted">${sich}</span></div>`; }).join('');
+  return `<div class="kern"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🔗 Datenkern</b><span class="muted">${esc(pf)} · ${kern.n.kunden ?? 0} Kunden · ${kern.n.projekte ?? 0} Projekte · ${kern.n.lieferanten ?? 0} Lieferanten</span><span style="flex:1"></span><button class="link" data-kern="backup">📂 Sicherungen</button><button class="link" data-kern="reload">↻ aktualisieren</button></div>
     ${rows || '<div class="muted" style="margin-top:4px">Noch keine App hat sich gemeldet. Die Apps melden ihren Stand beim nächsten Abgleich (Angebots-Assistent ab 1.0.3, DiCo ab 1.0.30).</div>'}</div>`;
 }
 
@@ -774,7 +778,7 @@ $('#q').oninput = e => { query = e.target.value; render(); };
 $('#tab-apps').onclick = e => {
   const chip = e.target.closest('[data-cat]'); if (chip) { catFilter = chip.dataset.cat; render(); return; }
   if (e.target.closest('[data-all]')) { updateAll(); return; }
-  if (e.target.closest('[data-kern]')) { const k = e.target.closest('[data-kern]').dataset.kern; if (k === 'reload') loadKern(true); else if (k === 'set') { tab = 'settings'; render(); } return; }
+  if (e.target.closest('[data-kern]')) { const k = e.target.closest('[data-kern]').dataset.kern; if (k === 'reload') loadKern(true); else if (k === 'set') { tab = 'settings'; render(); } else if (k === 'backup') call('reveal_path', {path: kj(cfg.settings.kernPfad, 'sicherung')}).catch(() => call('reveal_path', {path: cfg.settings.kernPfad}).catch(e => toast(String(e), 'err'))); return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const app = cfg.apps.find(a => a.id === btn.closest('.card').dataset.id); if (!app) return;
   const act = btn.dataset.act;
@@ -838,6 +842,7 @@ async function selfUpdate(manual) {
   render();
   await refreshInstalled(); lastInst = Date.now(); render();
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
+  if (cfg.settings.kernPfad) htCfgSchreiben();
   loadKern(false);
   if (cfg.settings.checkOnStart) await checkGithub(false);
   selfUpdate(false);

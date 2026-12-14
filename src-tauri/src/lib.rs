@@ -51,6 +51,7 @@ fn write_json_file(path: String, data: String) -> Result<(), String> {
     if !path.to_lowercase().ends_with(".json") {
         return Err("Nur .json-Dateien.".into());
     }
+    if let Some(d) = std::path::Path::new(&path).parent() { let _ = std::fs::create_dir_all(d); }
     std::fs::write(&path, data.as_bytes()).map_err(|e| format!("Speichern fehlgeschlagen: {e}"))
 }
 
