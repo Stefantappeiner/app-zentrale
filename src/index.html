@@ -142,11 +142,13 @@ td.a button{padding:4px 9px;font-size:12.5px}
 <nav>
   <button data-tab="apps" class="on">Meine Apps<span class="n" id="nApps">0</span></button>
   <button data-tab="progs">Installierte Programme<span class="n" id="nProgs">0</span></button>
+  <button data-tab="stamm">Stammdaten</button>
   <button data-tab="settings">Einstellungen</button>
 </nav>
 <main>
   <section id="tab-apps"></section>
   <section id="tab-progs" class="hidden"></section>
+  <section id="tab-stamm" class="hidden"></section>
   <section id="tab-settings" class="hidden"></section>
 </main>
 <div id="toasts"></div>
@@ -338,9 +340,9 @@ function render() {
   if (ups) $('#nApps').textContent = cfg.apps.length + ' · ' + ups + '↑';
   $('#nProgs').textContent = installed.length;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['apps', 'progs', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
-  $('#q').parentElement.style.visibility = tab === 'settings' ? 'hidden' : '';
-  if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else renderSettings();
+  ['apps', 'progs', 'stamm', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  $('#q').parentElement.style.visibility = tab === 'settings' || (tab === 'stamm' && stTab === 'firma') ? 'hidden' : '';
+  if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else if (tab === 'stamm') renderStamm(); else renderSettings();
 }
 
 function iconHtml(app) {
@@ -497,16 +499,16 @@ let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
 async function htCfgDatei() { return kj(await T.path.homeDir(), '.htt', 'einstellungen.json'); }
-async function htCfgSchreiben() { if (DEMO) return; try { await call('write_json_file', {path: await htCfgDatei(), data: JSON.stringify({kernPfad: cfg.settings.kernPfad || '', updatesNurZentrale: true, geaendert: new Date().toISOString(), von: 'app-zentrale'}, null, 1)}); } catch (e) { toast('Einstellung für die Apps nicht gespeichert: ' + e, 'err'); } }
+async function htCfgSchreiben() { if (DEMO) return; try { await call('write_json_file', {path: await htCfgDatei(), data: JSON.stringify({kernPfad: cfg.settings.kernPfad || '', updatesNurZentrale: true, zentraleExe: await call('self_exe').catch(() => ''), geaendert: new Date().toISOString(), von: 'app-zentrale'}, null, 1)}); } catch (e) { toast('Einstellung für die Apps nicht gespeichert: ' + e, 'err'); } }
 async function loadKern(manual) {
   const pf = cfg.settings.kernPfad; if (!pf) { kern = {loaded: true, err: '', st: {}, n: {}}; return; }
   const k = {loaded: true, err: '', st: {}, n: {}};
   try {
     if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
     for (const [id] of KERN_APPS) { try { const s = await readJ(kj(pf, '_status', id + '.json')); if (s) k.st[id] = s; } catch {} }
-    for (const f of ['kunden', 'projekte', 'lieferanten']) { try { const j = await readJ(kj(pf, f + '.json')); if (j) k.n[f] = (j.eintraege || []).filter(x => !x.geloescht).length; } catch {} }
+    for (const f of ['kunden', 'projekte', 'lieferanten', 'standorte']) { try { const j = await readJ(kj(pf, f + '.json')); if (j) k.n[f] = (j.eintraege || []).filter(x => !x.geloescht).length; } catch {} }
   } catch (e) { k.err = String(e.message || e); }
-  kern = k; render(); if (manual) toast(k.err ? k.err : 'Datenkern-Status aktualisiert', k.err ? 'err' : 'ok');
+  kern = k; stamm.loaded = false; render(); if (manual) toast(k.err ? k.err : 'Datenkern-Status aktualisiert', k.err ? 'err' : 'ok');
 }
 function agoTxt(iso) { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (isNaN(m)) return ''; if (m < 1) return 'gerade eben'; if (m < 60) return `vor ${m} Min.`; const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`; const d = Math.round(h / 24); return `vor ${d} Tag${d === 1 ? '' : 'en'}`; }
 function kernPanel() {
@@ -523,9 +525,255 @@ function kernPanel() {
     const sd = s.sicherung ? Math.floor((Date.now() - new Date(s.sicherung + 'T12:00')) / 864e5) : null;
     const sich = s.sicherung ? (sd > 3 ? ` · <b style="color:var(--warn)">⚠ letzte Sicherung vor ${sd} Tagen</b>` : ` · 💾 gesichert ${sd <= 0 ? 'heute' : sd === 1 ? 'gestern' : 'vor ' + sd + ' Tagen'}`) : ' · <span style="color:var(--warn)">noch keine Sicherung</span>';
     return `<div class="kr"><span class="dot ${dot}"></span><b>${esc(name)}</b> <span class="muted">${esc(txt)}${s.last ? ' · zuletzt ' + agoTxt(s.last) : ''}${s.version ? ' · v' + esc(s.version) : ''}</span><span class="muted">${sich}</span></div>`; }).join('');
-  return `<div class="kern"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🔗 Datenkern</b><span class="muted">${esc(pf)} · ${kern.n.kunden ?? 0} Kunden · ${kern.n.projekte ?? 0} Projekte · ${kern.n.lieferanten ?? 0} Lieferanten</span><span style="flex:1"></span><button class="link" data-kern="backup">📂 Sicherungen</button><button class="link" data-kern="reload">↻ aktualisieren</button></div>
+  return `<div class="kern"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🔗 Datenkern</b><span class="muted">${esc(pf)} · ${kern.n.kunden ?? 0} Kunden · ${kern.n.projekte ?? 0} Projekte · ${kern.n.lieferanten ?? 0} Lieferanten · ${kern.n.standorte ?? 0} Standorte</span><span style="flex:1"></span><button class="link" data-kern="backup">📂 Sicherungen</button><button class="link" data-kern="reload">↻ aktualisieren</button></div>
     ${rows || '<div class="muted" style="margin-top:4px">Noch keine App hat sich gemeldet. Die Apps melden ihren Stand beim nächsten Abgleich (Angebots-Assistent ab 1.0.3, DiCo ab 1.0.30).</div>'}</div>`;
 }
+
+// ------------------------------------------------------------------ Stammdaten (Datenkern): Firma, Kunden, Standorte
+const FIRMA_FELDER = [['firma', 'Firmenname'], ['marke', 'Marke / Zusatz'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Provinz'], ['piva', 'MwSt.-Nr. (Partita IVA)'], ['cf', 'Steuernummer (Codice Fiscale)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdiEigen', 'Eigener SDI-Empfängerkodex'], ['iban', 'IBAN']];
+const KUNDE_FELDER = [['name', 'Name / Firma'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Prov.'], ['piva', 'MwSt.-Nr.'], ['cf', 'Steuernummer'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdi', 'SDI-Kodex']];
+const STO_FELDER = [['label', 'Bezeichnung (z. B. Wohnhaus, Halle)'], ['street', 'Straße'], ['nr', 'Nr.'], ['scala', 'Stiege'], ['piano', 'Stock'], ['interno', 'Wohnung / Top'], ['plz', 'PLZ'], ['comune', 'Gemeinde'], ['prov', 'Prov.'], ['kataster', 'Katasterdaten (Bp./Gp., Sub)'], ['owner', 'Eigentümer']];
+let stamm = {loaded: false, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null};
+let stTab = 'firma', stNurDoppelt = false;
+const nowI = () => new Date().toISOString();
+const nrm = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+const stoAdr = s => [[s.street, s.nr].filter(Boolean).join(' '), [s.scala && 'Stiege ' + s.scala, s.piano && 'Stock ' + s.piano, s.interno && 'Top ' + s.interno].filter(Boolean).join(', '), [s.plz, s.comune].filter(Boolean).join(' ') + (s.prov ? ' (' + s.prov + ')' : '')].filter(x => x && x.trim()).join(', ');
+const strN = s => nrm(String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/(strasse|str\.|weg|gasse|platz|via|piazza)/g, m => ({'strasse': 'str', 'str.': 'str'})[m] || m));
+const stoKey = s => strN(s.street) + '|' + nrm(s.nr) + '|' + nrm(s.comune) + '|' + nrm(s.interno);
+const leer = typ => ({app: 'htt-daten', v: 1, typ, eintraege: []});
+function nextId(pre, list) { let mx = 0; list.forEach(c => { const m = String(c.id || '').match(/-(\d+)$/); if (m && String(c.id).startsWith(pre + '-')) mx = Math.max(mx, +m[1]); }); return `${pre}-${String(mx + 1).padStart(4, '0')}`; }
+// Sperre wie im HTT-Baustein: nur eine App schreibt gleichzeitig in den Datenkern
+async function kernSperre(fn) {
+  const pf = cfg.settings.kernPfad, lk = kj(pf, '_lock', 'kern.lock');
+  for (let i = 0; i < 30; i++) { let frei = true; try { if (await call('path_exists', {path: lk})) { const t = +(await call('read_lock', {path: lk})) || 0; if (Date.now() - t < 15000) frei = false; } } catch {} if (frei) break; await new Promise(r => setTimeout(r, 100)); }
+  try { await call('write_lock', {path: lk, data: String(Date.now())}); } catch {}
+  try { return await fn(); } finally { try { await call('remove_lock', {path: lk}); } catch {} }
+}
+const kRd = async (n, typ) => (await readJ(kj(cfg.settings.kernPfad, n))) || (typ ? leer(typ) : null);
+const kWr = (n, o) => call('write_json_file', {path: kj(cfg.settings.kernPfad, n), data: JSON.stringify(o, null, 1)});
+// Vor jeder Änderung: Sicherung der betroffenen Datei (einmal pro Tag) in HTT-Daten\sicherung\app-zentrale
+async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + new Date().toISOString().slice(0, 10) + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
+async function loadStamm() {
+  const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null};
+  if (!pf) { stamm = s; return; }
+  try {
+    if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
+    const f = await kRd('firma.json'); s.firma = f && f.daten ? f.daten : null;
+    s.kunden = ((await kRd('kunden.json', 'kunden')).eintraege || []);
+    s.standorte = ((await kRd('standorte.json', 'standorte')).eintraege || []);
+    s.projekte = ((await kRd('projekte.json', 'projekte')).eintraege || []).filter(p => !p.geloescht);
+    s.imp = await readJ(kj(pf, '_import', 'dico-standorte.json'));
+  } catch (e) { s.err = String(e.message || e); }
+  stamm = s;
+}
+const kAktiv = () => stamm.kunden.filter(k => !k.geloescht);
+const sAktiv = () => stamm.standorte.filter(s => !s.geloescht);
+const kName = id => (stamm.kunden.find(k => k.id === id) || {}).name || id;
+function doppelKunden() {
+  const by = {}, d = {};
+  kAktiv().forEach(k => { [nrm(k.name) && 'n:' + nrm(k.name), k.piva && 'p:' + nrm(k.piva), k.cf && 'c:' + nrm(k.cf)].filter(Boolean).forEach(x => (by[x] = by[x] || []).push(k.id)); });
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { d[id] = d[id] || new Set(); ids.forEach(o => o !== id && d[id].add(o)); }); });
+  return d;
+}
+function doppelStandorte() {
+  const by = {}, d = {};
+  sAktiv().forEach(s => { const k = s.kunde + '#' + stoKey(s); if (nrm(s.street)) (by[k] = by[k] || []).push(s.id); });
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { d[id] = new Set(ids.filter(o => o !== id)); }); });
+  return d;
+}
+
+async function renderStamm() {
+  const el = $('#tab-stamm'); const pf = cfg.settings.kernPfad;
+  if (!pf) { el.innerHTML = `<div class="empty"><b>Kein Datenkern eingestellt</b>Lege in den Einstellungen den Ordner „HTT-Daten“ fest.<br><br><button data-st="set">Zu den Einstellungen</button></div>`; return; }
+  if (!stamm.loaded) { el.innerHTML = '<div class="empty">Stammdaten werden gelesen …</div>'; await loadStamm(); if (tab !== 'stamm') return; }
+  if (stamm.err) { el.innerHTML = `<div class="empty"><b>Datenkern nicht erreichbar</b>${esc(stamm.err)}<br><br><button data-st="reload">Erneut versuchen</button></div>`; return; }
+  const nImp = impOffen().length;
+  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:420px">${[['firma', '🏢 Firma'], ['kunden', '👤 Kunden (' + kAktiv().length + ')'], ['standorte', '📍 Standorte (' + sAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
+  const ban = nImp ? `<div class="kern" style="border-color:var(--warn)">📥 <b>${nImp} Anlagenstandort${nImp > 1 ? 'e' : ''} aus DiCo</b> noch nicht im Datenkern. <button class="link" data-st="imp">Vorschau &amp; übernehmen …</button></div>` : '';
+  el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : htmlStandorte());
+  if (stTab === 'firma') bindFirma();
+}
+
+function htmlFirma() {
+  const f = stamm.firma || {};
+  return `<div class="settings" style="max-width:760px"><div class="box"><h3>Firmendaten – gelten für alle Apps</h3>
+    <div class="hint" style="margin-bottom:6px">Briefkopf im Angebots-Assistenten, Ausdrucke in DiCo, Schriftfelder in Hydraulikschema und Stromlaufplan, Jahresbilanz. Stempel, Unterschriften, Techniker und Messgeräte bleiben in DiCo.${stamm.firma ? '' : '<br><b style="color:var(--warn)">Im Datenkern sind noch keine Firmendaten.</b> Hier eintragen – oder den Angebots-Assistenten einmal abgleichen lassen.'}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 12px">${FIRMA_FELDER.map(([k, l]) => `<div><label>${esc(l)}</label><input data-ff="${k}" value="${esc(f[k] || '')}"></div>`).join('')}
+    <div><label>Steuerregime (SDI)</label><select data-ff="regime">${[['RF01', 'RF01 – Ordinario'], ['RF19', 'RF19 – Forfettario']].map(([v, l]) => `<option value="${v}" ${(f.regime || 'RF01') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <label>Logo</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="ffLogo" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;min-width:160px;min-height:56px;display:grid;place-items:center">${f.logo ? `<img src="${esc(f.logo)}" style="max-height:56px;max-width:240px">` : '<span class="muted">kein Logo</span>'}</div>
+    <button data-st="logoUp">Logo hochladen …</button><button data-st="logoDel" class="danger">Logo entfernen</button><input type="file" id="ffFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><span id="ffInfo" class="muted" style="margin-right:auto;font-size:12.5px">${f && stamm.firma ? '' : ''}</span><button data-st="firmaSave" class="primary">Speichern</button></div></div></div>`;
+}
+let ffLogo;
+function bindFirma() { ffLogo = (stamm.firma || {}).logo || ''; }
+async function firmaSpeichern() {
+  const d = {}; document.querySelectorAll('[data-ff]').forEach(i => d[i.dataset.ff] = i.value.trim()); d.logo = ffLogo || '';
+  if (!d.firma) return toast('Bitte den Firmennamen eintragen', 'err');
+  try {
+    await kernSperre(async () => { await kSich('firma.json'); const f = (await kRd('firma.json')) || {app: 'htt-daten', v: 1, typ: 'firma', daten: null};
+      f.daten = Object.assign(f.daten || {}, d); f.geaendert = nowI(); f.von = 'app-zentrale'; await kWr('firma.json', f); stamm.firma = f.daten; });
+    toast('Firmendaten gespeichert – die Apps übernehmen sie beim nächsten Abgleich', 'ok'); render();
+  } catch (e) { toast('Speichern fehlgeschlagen: ' + e, 'err'); }
+}
+
+function htmlKunden() {
+  const dop = doppelKunden(), q = nrm(query);
+  let L = kAktiv().filter(k => !q || nrm([k.name, k.ort, k.strasse, k.piva, k.cf, k.id].join(' ')).includes(q));
+  if (stNurDoppelt) L = L.filter(k => dop[k.id]);
+  L.sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+  const nD = Object.keys(dop).length;
+  const sto = {}, prj = {}; sAktiv().forEach(s => sto[s.kunde] = (sto[s.kunde] || 0) + 1); stamm.projekte.forEach(p => prj[p.kunde] = (prj[p.kunde] || 0) + 1);
+  return `<div class="hint" style="margin:-4px 0 10px">Neue Kunden legst du wie bisher im Angebots-Assistenten oder in DiCo an. Hier bearbeitest du sie für alle Apps und führst doppelte zusammen.</div>
+  <div class="toolbar"><label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label></div>
+  ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
+   <td class="a"><button data-kedit="${k.id}">Bearbeiten</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">Keine Kunden gefunden.</div>'}`;
+}
+const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'App-Zentrale', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan'})[id] || id;
+
+function feldForm(felder, o, attr) { return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">${felder.map(([k, l]) => `<div><label>${esc(l)}</label><input ${attr}="${k}" value="${esc(o[k] || '')}"></div>`).join('')}</div>`; }
+function formDialog(titel, inhalt, ok = 'Speichern') {
+  return new Promise(res => {
+    const bg = modal(`<div class="hd">${esc(titel)}</div><div class="bd">${inhalt}</div><div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="primary">${esc(ok)}</button></div>`);
+    bg.querySelector('.modal').style.maxWidth = '720px';
+    bg.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === '1') { const v = {}; bg.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim()); bg.querySelectorAll('[data-chk]:checked').forEach(i => (v._chk = v._chk || []).push(i.dataset.chk)); bg.remove(); res(v); } else { bg.remove(); res(null); } };
+  });
+}
+async function kundeBearbeiten(id) {
+  const k = stamm.kunden.find(x => x.id === id); if (!k) return;
+  const v = await formDialog(`Kunde ${k.id} bearbeiten`, feldForm(KUNDE_FELDER, k, 'data-f') + '<div class="hint" style="margin-top:10px">Die Änderung gilt für alle Apps (Übernahme beim nächsten Abgleich).</div>'); if (!v) return;
+  if (!v.name) return toast('Name fehlt', 'err');
+  try {
+    await kernSperre(async () => { await kSich('kunden.json'); const f = await kRd('kunden.json', 'kunden'); const r = f.eintraege.find(x => x.id === id); if (!r) throw new Error('Kunde nicht mehr vorhanden');
+      KUNDE_FELDER.forEach(([kk]) => { if ((r[kk] || '') !== v[kk]) r[kk] = v[kk]; }); r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('kunden.json', f); });
+    stamm.loaded = false; toast('Kunde gespeichert', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function kundeZusammen(id) {
+  const k = stamm.kunden.find(x => x.id === id); if (!k) return; const dop = doppelKunden()[id] || new Set();
+  const andere = kAktiv().filter(x => x.id !== id).sort((a, b) => (dop.has(b.id) - dop.has(a.id)) || String(a.name).localeCompare(String(b.name), 'de'));
+  if (!andere.length) return toast('Kein anderer Kunde vorhanden');
+  const nS = sAktiv().filter(s => s.kunde === id).length, nP = stamm.projekte.filter(p => p.kunde === id).length;
+  const v = await formDialog('Kunden zusammenführen', `<p><b>${esc(k.name)}</b> <span class="muted">(${esc(k.id)})</span> wird zusammengeführt in:</p>
+    <select data-f="ziel">${andere.map(x => `<option value="${x.id}">${dop.has(x.id) ? '★ ' : ''}${esc(x.name)} · ${esc(x.id)}${x.ort ? ' · ' + esc(x.ort) : ''}</option>`).join('')}</select>
+    <div class="relinfo" style="margin-top:12px">• ${nS} Standort(e) und ${nP} Projekt(e) gehen auf den Ziel-Kunden über.<br>• Leere Felder beim Ziel werden mit den Daten von „${esc(k.name)}“ ergänzt.<br>• ${esc(k.id)} wird als gelöscht markiert („ersetzt durch“ Ziel). Angebots-Assistent und DiCo stellen ihre Dokumente beim nächsten Abgleich auf den Ziel-Kunden um.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
+  const ziel = v.ziel;
+  try {
+    await kernSperre(async () => {
+      for (const n of ['kunden.json', 'standorte.json', 'projekte.json']) await kSich(n);
+      const kf = await kRd('kunden.json', 'kunden'), q = kf.eintraege.find(x => x.id === id), z = kf.eintraege.find(x => x.id === ziel); if (!q || !z) throw new Error('Kunde nicht gefunden');
+      KUNDE_FELDER.forEach(([f]) => { if (!z[f] && q[f]) z[f] = q[f]; }); z.geaendert = nowI(); z.von = 'app-zentrale';
+      q.geloescht = true; q.ersetzt = ziel; q.geaendert = nowI(); q.von = 'app-zentrale'; kf.geaendert = nowI(); await kWr('kunden.json', kf);
+      const sf = await kRd('standorte.json', 'standorte'); let d = false; sf.eintraege.forEach(s => { if (s.kunde === id) { s.kunde = ziel; s.geaendert = nowI(); s.von = 'app-zentrale'; d = true; } }); if (d) { sf.geaendert = nowI(); await kWr('standorte.json', sf); }
+      const pf = await kRd('projekte.json', 'projekte'); d = false; pf.eintraege.forEach(p => { if (p.kunde === id) { p.kunde = ziel; p.kundeName = z.name; d = true; } }); if (d) { pf.geaendert = nowI(); await kWr('projekte.json', pf); }
+    });
+    stamm.loaded = false; toast('Kunden zusammengeführt', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+function htmlStandorte() {
+  const dop = doppelStandorte(), q = nrm(query), prj = {};
+  stamm.projekte.forEach(p => { if (p.standort) (prj[p.standort] = prj[p.standort] || []).push(p.id); });
+  let L = sAktiv().filter(s => !q || nrm([s.label, stoAdr(s), s.kataster, s.owner, kName(s.kunde), s.id].join(' ')).includes(q));
+  if (stNurDoppelt) L = L.filter(s => dop[s.id]);
+  const by = {}; L.forEach(s => (by[s.kunde] = by[s.kunde] || []).push(s));
+  const kunden = Object.keys(by).sort((a, b) => String(kName(a)).localeCompare(String(kName(b)), 'de'));
+  const nD = Object.keys(dop).length;
+  return `<div class="hint" style="margin:-4px 0 10px">Anlagenstandorte (Baustellen) je Kunde. Im Angebots-Assistenten und in DiCo kannst du neue anlegen – ändern, zusammenführen und löschen geht hier.</div>
+  <div class="toolbar"><label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label><span style="flex:1"></span><button data-snew="" class="primary">+ Standort</button></div>
+  ${kunden.length ? kunden.map(kid => `<div class="group"><h2>${esc(kName(kid))} <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">${esc(kid)}</span> <button class="link" data-snew="${esc(kid)}">+ Standort</button></h2>
+   <table><tr><th>Nr.</th><th>Bezeichnung</th><th>Adresse</th><th>Kataster</th><th>Eigentümer</th><th>Projekte</th><th></th></tr>${by[kid].map(s => `<tr><td class="v">${esc(s.id)}</td><td><b>${esc(s.label || '–')}</b>${dop[s.id] ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">mögl. Doppel</span>' : ''}</td><td>${esc(stoAdr(s))}</td><td class="v">${esc(s.kataster || '')}</td><td class="v">${esc(s.owner || '')}</td><td class="v">${esc((prj[s.id] || []).join(', '))}</td>
+   <td class="a"><button data-sedit="${s.id}">Bearbeiten</button> <button data-smerge="${s.id}">Zusammenführen …</button> <button data-sdel="${s.id}" class="danger" title="löschen">✕</button></td></tr>`).join('')}</table></div>`).join('') : '<div class="empty">Noch keine Standorte im Datenkern.</div>'}`;
+}
+async function standortBearbeiten(id, kunde) {
+  const neu = !id; const s = neu ? {kunde: kunde || '', prov: 'BZ'} : stamm.standorte.find(x => x.id === id); if (!s) return;
+  const ks = kAktiv().slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+  const v = await formDialog(neu ? 'Neuer Anlagenstandort' : `Standort ${s.id} bearbeiten`, `<label>Kunde</label><select data-f="kunde">${neu && !kunde ? '<option value="">– Kunde wählen –</option>' : ''}${ks.map(k => `<option value="${k.id}" ${k.id === s.kunde ? 'selected' : ''}>${esc(k.name)} · ${esc(k.id)}</option>`).join('')}</select>` + feldForm(STO_FELDER, s, 'data-f')); if (!v) return;
+  if (!v.kunde) return toast('Bitte einen Kunden wählen', 'err'); if (!v.street && !v.label) return toast('Bitte Straße oder Bezeichnung angeben', 'err');
+  try {
+    await kernSperre(async () => { await kSich('standorte.json'); const f = await kRd('standorte.json', 'standorte'); let r;
+      if (neu) { r = {id: nextId('S', f.eintraege)}; f.eintraege.push(r); } else { r = f.eintraege.find(x => x.id === id); if (!r) throw new Error('Standort nicht mehr vorhanden'); }
+      r.kunde = v.kunde; STO_FELDER.forEach(([k]) => r[k] = v[k] || ''); r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('standorte.json', f); });
+    stamm.loaded = false; toast(neu ? 'Standort angelegt' : 'Standort gespeichert', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function standortZusammen(id) {
+  const s = stamm.standorte.find(x => x.id === id); if (!s) return; const dop = doppelStandorte()[id] || new Set();
+  const andere = sAktiv().filter(x => x.id !== id && x.kunde === s.kunde).sort((a, b) => dop.has(b.id) - dop.has(a.id));
+  if (!andere.length) return toast('Dieser Kunde hat keinen weiteren Standort');
+  const nP = stamm.projekte.filter(p => p.standort === id).length;
+  const v = await formDialog('Standorte zusammenführen', `<p><b>${esc(s.label || stoAdr(s))}</b> <span class="muted">(${esc(s.id)})</span> wird zusammengeführt in:</p>
+    <select data-f="ziel">${andere.map(x => `<option value="${x.id}">${dop.has(x.id) ? '★ ' : ''}${esc(x.id)} · ${esc(x.label ? x.label + ' – ' : '')}${esc(stoAdr(x))}</option>`).join('')}</select>
+    <div class="relinfo" style="margin-top:12px">• ${nP} Projekt(e) zeigen danach auf den Ziel-Standort.<br>• Leere Felder beim Ziel werden ergänzt.<br>• DiCo verknüpft seine Objekte beim nächsten Abgleich neu.</div>`, 'Zusammenführen'); if (!v) return;
+  try {
+    await kernSperre(async () => { await kSich('standorte.json'); await kSich('projekte.json');
+      const f = await kRd('standorte.json', 'standorte'), q = f.eintraege.find(x => x.id === id), z = f.eintraege.find(x => x.id === v.ziel); if (!q || !z) throw new Error('Standort nicht gefunden');
+      STO_FELDER.forEach(([k]) => { if (!z[k] && q[k]) z[k] = q[k]; }); z.dicoIds = [...new Set([...(z.dicoIds || []), ...(q.dicoIds || [])])]; z.geaendert = nowI(); z.von = 'app-zentrale';
+      q.geloescht = true; q.ersetzt = z.id; q.geaendert = nowI(); q.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('standorte.json', f);
+      const pf = await kRd('projekte.json', 'projekte'); let d = false; pf.eintraege.forEach(p => { if (p.standort === id) { p.standort = z.id; d = true; } }); if (d) { pf.geaendert = nowI(); await kWr('projekte.json', pf); } });
+    stamm.loaded = false; toast('Standorte zusammengeführt', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function standortLoeschen(id) {
+  const s = stamm.standorte.find(x => x.id === id); if (!s) return; const P = stamm.projekte.filter(p => p.standort === id);
+  if (P.length) return toast(`Wird in Projekt ${P.map(p => p.id).join(', ')} verwendet – stattdessen zusammenführen.`, 'err');
+  if (!await confirmBox('Standort löschen', `„${esc(s.label || stoAdr(s))}“ (${esc(s.id)}) aus dem Datenkern löschen? In DiCo bleibt das Objekt erhalten, ist dann aber nicht mehr verknüpft.`, 'Löschen', true)) return;
+  try { await kernSperre(async () => { await kSich('standorte.json'); const f = await kRd('standorte.json', 'standorte'); const r = f.eintraege.find(x => x.id === id); if (r) { r.geloescht = true; r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('standorte.json', f); } });
+    stamm.loaded = false; toast('Standort gelöscht', 'ok'); render(); } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+// Einmalige (und spätere) Übernahme der DiCo-Objekte: DiCo legt sie in _import\dico-standorte.json ab
+function impOffen() {
+  if (!stamm.imp) return []; const schon = new Set(); stamm.standorte.forEach(s => (s.dicoIds || []).forEach(d => schon.add(d)));
+  const ign = new Set(cfg.settings.impIgnor || []);
+  return (stamm.imp.eintraege || []).filter(o => !schon.has(o.dicoId) && !ign.has(o.dicoId) && stamm.kunden.some(k => k.id === o.kunde && !k.geloescht));
+}
+async function impDialog() {
+  const L = impOffen(); if (!L.length) return toast('Nichts zu übernehmen');
+  const vorh = o => sAktiv().find(s => s.kunde === o.kunde && nrm(s.street) && stoKey(s) === stoKey(o));
+  const seen = {}; L.forEach(o => { const k = o.kunde + '#' + stoKey(o); o._dup = seen[k] ? seen[k] : null; if (!seen[k]) seen[k] = o.dicoId; });
+  const by = {}; L.forEach(o => (by[o.kunde] = by[o.kunde] || []).push(o));
+  const v = await formDialog('Standorte aus DiCo übernehmen', `<div class="hint" style="margin:0 0 8px">Vorschau: ${L.length} Objekt(e) aus DiCo. Angehakte werden in den Datenkern übernommen. Ist der gleiche Standort schon im Datenkern, wird nur verknüpft. Vorher wird automatisch gesichert.</div>
+    ${Object.keys(by).map(kid => `<div style="margin-top:10px"><b>${esc(kName(kid))}</b> <span class="muted">${esc(kid)}</span>${by[kid].map(o => { const e = vorh(o); return `<label class="check" style="margin:4px 0 0 4px"><input type="checkbox" data-chk="${esc(o.dicoId)}" ${o._dup ? '' : 'checked'}> <span>${esc(o.label ? o.label + ' – ' : '')}${esc(stoAdr(o)) || '<i class="muted">ohne Adresse</i>'}${o.kataster ? ' · ' + esc(o.kataster) : ''} ${e ? `<span class="badge">verknüpfen mit ${esc(e.id)}</span>` : '<span class="badge" style="color:var(--ok);border-color:var(--ok)">neu</span>'}${o._dup ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">doppelt in DiCo</span>' : ''}</span></label>`; }).join('')}</div>`).join('')}
+    <label class="check" style="margin-top:14px"><input type="checkbox" data-f="ign"> Nicht angehakte künftig nicht mehr anzeigen</label>`, 'Übernehmen'); if (!v) return;
+  const sel = new Set(v._chk || []);
+  try {
+    let n = 0, l = 0;
+    await kernSperre(async () => { await kSich('standorte.json'); const f = await kRd('standorte.json', 'standorte');
+      for (const o of L) { if (!sel.has(o.dicoId)) continue;
+        let r = f.eintraege.find(s => !s.geloescht && s.kunde === o.kunde && nrm(s.street) && stoKey(s) === stoKey(o));
+        if (r) { l++; STO_FELDER.forEach(([k]) => { if (!r[k] && o[k]) r[k] = o[k]; }); }
+        else { r = {id: nextId('S', f.eintraege), kunde: o.kunde}; STO_FELDER.forEach(([k]) => r[k] = o[k] || ''); f.eintraege.push(r); n++; }
+        r.dicoIds = [...new Set([...(r.dicoIds || []), o.dicoId])]; r.geaendert = nowI(); r.von = 'app-zentrale'; }
+      f.geaendert = nowI(); await kWr('standorte.json', f); });
+    if (v.ign) { cfg.settings.impIgnor = [...new Set([...(cfg.settings.impIgnor || []), ...L.filter(o => !sel.has(o.dicoId)).map(o => o.dicoId)])]; save(); }
+    stamm.loaded = false; toast(`${n} Standort(e) neu angelegt, ${l} verknüpft – DiCo verknüpft beim nächsten Abgleich`, 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+document.addEventListener('click', async e => {
+  if (tab !== 'stamm') return; const t = e.target;
+  const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel]'); if (!b || !b.closest('#tab-stamm')) return;
+  if (b.dataset.stt) { stTab = b.dataset.stt; stNurDoppelt = false; return render(); }
+  const a = b.dataset.st;
+  if (a === 'reload') { stamm.loaded = false; return render(); }
+  if (a === 'set') { tab = 'settings'; return render(); }
+  if (a === 'nurD') { stNurDoppelt = b.checked; return render(); }
+  if (a === 'firmaSave') return firmaSpeichern();
+  if (a === 'logoUp') return $('#ffFile').click();
+  if (a === 'logoDel') { ffLogo = ''; $('#ffLogo').innerHTML = '<span class="muted">kein Logo</span>'; return; }
+  if (a === 'imp') return impDialog();
+  if (b.dataset.kedit) return kundeBearbeiten(b.dataset.kedit);
+  if (b.dataset.kmerge) return kundeZusammen(b.dataset.kmerge);
+  if (b.dataset.snew !== undefined) return standortBearbeiten(null, b.dataset.snew);
+  if (b.dataset.sedit) return standortBearbeiten(b.dataset.sedit);
+  if (b.dataset.smerge) return standortZusammen(b.dataset.smerge);
+  if (b.dataset.sdel) return standortLoeschen(b.dataset.sdel);
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'ffFile') return; const f = e.target.files[0]; if (!f) return;
+  if (f.size > 1.5e6) return toast('Logo zu groß (max. 1,5 MB)', 'err');
+  const r = new FileReader(); r.onload = () => { ffLogo = r.result; $('#ffLogo').innerHTML = `<img src="${ffLogo}" style="max-height:56px;max-width:240px">`; }; r.readAsDataURL(f);
+});
 
 // ------------------------------------------------------------------ Aktionen
 async function launchApp(app) {

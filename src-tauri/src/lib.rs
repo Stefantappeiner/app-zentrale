@@ -52,7 +52,39 @@ fn write_json_file(path: String, data: String) -> Result<(), String> {
         return Err("Nur .json-Dateien.".into());
     }
     if let Some(d) = std::path::Path::new(&path).parent() { let _ = std::fs::create_dir_all(d); }
-    std::fs::write(&path, data.as_bytes()).map_err(|e| format!("Speichern fehlgeschlagen: {e}"))
+    let tmp = format!("{path}.tmp");
+    std::fs::write(&tmp, data.as_bytes()).map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?;
+    std::fs::rename(&tmp, &path).map_err(|e| { let _ = std::fs::remove_file(&tmp); format!("Speichern fehlgeschlagen: {e}") })
+}
+
+fn is_lock(path: &str) -> bool {
+    let p = std::path::Path::new(path);
+    p.extension().map(|e| e.eq_ignore_ascii_case("lock")).unwrap_or(false)
+        && p.parent().and_then(|d| d.file_name()).map(|n| n.to_string_lossy().eq_ignore_ascii_case("_lock")).unwrap_or(false)
+}
+
+#[tauri::command]
+fn write_lock(path: String, data: String) -> Result<(), String> {
+    if !is_lock(&path) { return Err("Nur Sperrdateien.".into()); }
+    if let Some(d) = std::path::Path::new(&path).parent() { let _ = std::fs::create_dir_all(d); }
+    std::fs::write(&path, data.as_bytes()).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn read_lock(path: String) -> Result<String, String> {
+    if !is_lock(&path) { return Err("Nur Sperrdateien.".into()); }
+    std::fs::read_to_string(&path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn remove_lock(path: String) -> Result<(), String> {
+    if !is_lock(&path) { return Err("Nur Sperrdateien.".into()); }
+    std::fs::remove_file(&path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn self_exe() -> String {
+    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_default()
 }
 
 #[tauri::command]
@@ -458,6 +490,10 @@ pub fn run() {
             save_config,
             write_json_file,
             read_json_file,
+            write_lock,
+            read_lock,
+            remove_lock,
+            self_exe,
             path_exists,
             launch_path,
             open_url,
