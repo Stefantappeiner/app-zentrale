@@ -149,6 +149,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
 <body>
 <aside id="seite"></aside>
 <div id="rechts">
+<div id="altZ" class="banner hidden"><span id="altZT"></span><span class="sp"></span><button id="altZNein" class="ghost">Nicht mehr fragen</button><button id="altZGo" class="primary">Alte App-Zentrale entfernen</button></div>
 <div id="selfUpd" class="banner hidden"><span id="selfUpdT"></span><span class="sp"></span><button id="selfUpdLater" class="ghost">Später</button><button id="selfUpdGo" class="primary">Jetzt aktualisieren</button></div>
 <div id="zentrale">
 <header>
@@ -1049,10 +1050,15 @@ async function einzelEntfernen() {
   for (const id of wahl) {
     const r = R.find(x => x.id === id); if (!r || !r.p) continue;
     toast(EINZEL_REG[id] + ' wird entfernt …');
-    try { await call('uninstall_program', {uninstallString: r.p.uninstallString, quietUninstallString: r.p.quietUninstallString || '', quiet: true}); okN++;
-      cfg.apps = cfg.apps.filter(a => a.repo !== 'Stefantappeiner/' + id); } catch (e) { fail.push(EINZEL_REG[id]); }
+    try { await call('uninstall_program', {uninstallString: r.p.uninstallString, quietUninstallString: r.p.quietUninstallString || '', quiet: true}); } catch (e) { fail.push(EINZEL_REG[id] + ' (' + e + ')'); }
   }
-  save(); await refreshInstalled(); render();
+  // nachsehen, ob die Apps wirklich weg sind (Deinstallation läuft oft kurz weiter)
+  let rest = wahl;
+  for (let i = 0; i < 10; i++) { await refreshInstalled(); rest = wahl.filter(id => findInstalled(einzelApp(id))); if (!rest.length) break; await schlafe(2000); }
+  for (const id of wahl) if (!rest.includes(id)) { okN++; cfg.apps = cfg.apps.filter(a => a.repo !== 'Stefantappeiner/' + id); }
+  rest.forEach(id => { if (!fail.some(f => f.startsWith(EINZEL_REG[id]))) fail.push(EINZEL_REG[id]); });
+  save(); render();
+  if (rest.length) await confirmBox('Nicht alles entfernt', `Noch installiert: <b>${rest.map(id => esc(EINZEL_REG[id])).join(', ')}</b>.<br><br>Du kannst sie über Windows-Einstellungen → Apps entfernen. Die Daten in HTT-Daten bleiben dabei erhalten.`, 'OK');
   toast(fail.length ? `${okN} entfernt, nicht geklappt: ${fail.join(', ')}` : `${okN} Einzel-App${okN === 1 ? '' : 's'} entfernt – alles läuft jetzt in HTT Büro`, fail.length ? 'err' : 'ok');
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-einzel]')) einzelEntfernen(); });
@@ -1062,11 +1068,26 @@ async function umstellungPruefen() {
   let exe = ''; try { exe = (await call('self_exe')) || ''; } catch {}
   if (!/htt-buero\.exe$/i.test(exe)) return;
   if (!cfg.settings.lnkOk) { try { await call('desktop_verknuepfung', {name: 'HTT Büro'}); cfg.settings.lnkOk = true; save(); } catch {} }
-  const alt = installed.find(p => norm(p.name) === 'appzentrale' && exeFromEntry(p).toLowerCase() !== exe.toLowerCase());
-  if (!alt || cfg.settings.altNein) return;
-  if (await confirmBox('Alte App-Zentrale entfernen?', 'HTT Büro ist jetzt unter eigenem Namen installiert. Die alte „App-Zentrale“ ist noch zusätzlich vorhanden (alte Verknüpfung).<br><br>Soll sie entfernt werden? Einstellungen, App-Liste und alle Daten bleiben erhalten.', 'Entfernen')) {
-    try { await call('uninstall_program', {uninstallString: alt.uninstallString, quietUninstallString: alt.quietUninstallString || '', quiet: true}); await refreshInstalled(); render(); toast('Alte App-Zentrale entfernt', 'ok'); } catch (e) { toast('Entfernen nicht geklappt: ' + e, 'err'); }
-  } else { cfg.settings.altNein = true; save(); }
+  const altSuch = () => installed.find(p => norm(p.name) === 'appzentrale' && exeFromEntry(p).toLowerCase() !== exe.toLowerCase());
+  const alt = altSuch(); if (!alt || cfg.settings.altNein) return;
+  const ban = $('#altZ'), txt = $('#altZT'), go = $('#altZGo'), nein = $('#altZNein');
+  const zeige = t => { clearTimeout(window.__altT); txt.innerHTML = t; ban.classList.remove('hidden'); };
+  zeige('Die alte <b>App-Zentrale</b> ist noch zusätzlich installiert (alte Verknüpfung). HTT Büro ersetzt sie – Einstellungen, App-Liste und Daten bleiben erhalten.');
+  go.disabled = false; nein.disabled = false; go.textContent = 'Alte App-Zentrale entfernen';
+  nein.onclick = () => { cfg.settings.altNein = true; save(); ban.classList.add('hidden'); };
+  go.onclick = async () => {
+    go.disabled = true; nein.disabled = true; zeige('Alte App-Zentrale wird entfernt …');
+    let code = null, fehler = '';
+    try { code = await call('uninstall_program', {uninstallString: alt.uninstallString, quietUninstallString: alt.quietUninstallString || '', quiet: true}); } catch (e) { fehler = String(e); }
+    // Das Deinstallationsprogramm läuft oft noch kurz weiter – bis zu 20 Sekunden nachsehen
+    for (let i = 0; i < 10 && !fehler; i++) { await refreshInstalled(); if (!altSuch()) break; await schlafe(2000); }
+    if (!altSuch()) { zeige('✓ Alte App-Zentrale entfernt.'); render(); window.__altT = setTimeout(() => ban.classList.add('hidden'), 6000); return; }
+    go.disabled = false; nein.disabled = false; go.textContent = 'Mit Fenster entfernen';
+    zeige(`Das stille Entfernen hat nicht geklappt${fehler ? ' (' + esc(fehler) + ')' : code != null ? ' (Code ' + esc(code) + ')' : ''}. „Mit Fenster entfernen“ öffnet das normale Deinstallationsfenster – dort bitte <b>kein Häkchen bei „App-Daten löschen“</b> setzen.`);
+    go.onclick = async () => { go.disabled = true; try { await call('uninstall_program', {uninstallString: alt.uninstallString, quietUninstallString: '', quiet: false}); } catch (e) { zeige('Fehler: ' + esc(String(e))); go.disabled = false; return; }
+      for (let i = 0; i < 15; i++) { await refreshInstalled(); if (!altSuch()) break; await schlafe(2000); }
+      if (!altSuch()) { zeige('✓ Alte App-Zentrale entfernt.'); render(); window.__altT = setTimeout(() => ban.classList.add('hidden'), 6000); } else { go.disabled = false; zeige('Die alte App-Zentrale ist noch da. Du kannst sie auch über Windows-Einstellungen → Apps entfernen (dabei <b>keine App-Daten löschen</b>).'); } };
+  };
 }
 
 /* ================= HTT Büro: Seitenleiste und eingebaute Module ================= */
