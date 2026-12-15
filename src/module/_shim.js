@@ -4,6 +4,9 @@
 (function () {
   var P; try { P = window.parent; if (P === window || !P.__TAURI__) return; } catch (e) { return; }
   var T = P.__TAURI__;
+  // Kennzeichen „läuft in HTT Büro“ + gemeinsamer HTT-Stil (nach den eigenen Stilen des Moduls, damit er gewinnt)
+  document.documentElement.classList.add('in-buero');
+  document.addEventListener('DOMContentLoaded', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../_htt.css'; document.head.appendChild(l); });
   window.HTT_BUERO = P.HTT_BUERO || {};
   function druckHtml() {
     var orig = document.querySelectorAll('canvas'), d = document.documentElement.cloneNode(true), kopie = d.querySelectorAll('canvas');

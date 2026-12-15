@@ -18,6 +18,7 @@ body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 #nav button:hover{background:#243145}
 #nav button.on{background:var(--acc);color:#fff}
 #nav .foot{margin-top:auto;font-size:11px;color:#8b97ab;padding:8px}
+.nur-buero{display:none}
 main{flex:1;padding:24px 28px;min-width:0}
 h2{margin:0 0 16px;font-size:20px}
 h3{margin:0 0 10px;font-size:15px}
@@ -130,7 +131,7 @@ body.hmode #app{display:none}body.hmode #handy{display:block}
     <button data-v="katalog">📦 Katalog &amp; Pauschalen</button>
     <button data-v="vorlagen">🧩 Vorlagen &amp; Texte</button>
     <button data-v="settings">⚙️ Einstellungen</button>
-    <div class="foot">Entwurf v0.1 · Beispielpreise<br>Daten werden nur lokal gespeichert</div>
+    <div class="foot nur-einzel" id="footInfo"></div>
   </aside>
   <div style="flex:1;min-width:0"><div id="demoBar" style="display:none;align-items:center;gap:12px;background:#fff4e5;border-bottom:2px solid #f5a524;padding:8px 28px;font-size:13.5px">🧪 <b>Demo-Modus</b> – Beispieldaten zum Ausprobieren. Deine echten Daten und Rechnungsnummern sind getrennt gespeichert und unberührt.<span class="sp"></span><button class="btn sm" onclick="demoEnde()">Demo beenden</button></div><main id="main"></main></div>
 </div>
@@ -1604,7 +1605,7 @@ function vSettings(m){const s=S.settings;const fld=(k,l,t='text')=>`<div class="
  <div class="field"><label>Standardsprache</label><select onchange="S.settings.lang=this.value;save()">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${s.lang===k?'selected':''}>${v}</option>`).join('')}</select></div></div></div>
  <div class="card"><h3>Standard-Anzeige für neue Dokumente</h3>${showBox(k=>k in (S.settings.show||{})?S.settings.show[k]:DEF_SHOW[k],'setDefShow')}</div>
  ${kernCard()}
- <div class="card"><h3>💾 Automatische Datensicherung</h3><div class="grid">
+ <div class="card nur-buero">ℹ️ <b>Datenkern und Datensicherung</b> stellst du in HTT Büro ein (Apps &amp; Updates → Einstellungen). HTT Büro sichert den ganzen Datenkern täglich.</div><div class="card nur-einzel"><h3>💾 Automatische Datensicherung</h3><div class="grid">
  <div class="field"><label>Automatisch sichern</label><select onchange="S.sich.auto=this.value;save();render()">${[['aus','aus'],['start','bei jedem Start'],['tag','täglich'],['woche','wöchentlich']].map(([v,l])=>`<option value="${v}" ${S.sich.auto===v?'selected':''}>${l}</option>`).join('')}</select></div>
  <div class="field"><label>Speicherort</label><select onchange="S.sich.ziel=this.value;save();render()"><option value="desktop" ${S.sich.ziel==='desktop'?'selected':''}>Desktop</option><option value="cloud" ${S.sich.ziel==='cloud'?'selected':''}>Cloud-Ordner (Google Drive / OneDrive / Dropbox)</option><option value="beide" ${S.sich.ziel==='beide'?'selected':''}>Desktop und Cloud-Ordner</option></select></div>
  <div class="field"><label>Aufbewahren (letzte Sicherungen)</label><input type="number" min="1" value="${S.sich.vers}" onchange="S.sich.vers=Math.max(1,pn(this.value));save()"></div></div>
@@ -1946,7 +1947,7 @@ async function kvApply(){const K=S.kern,fsel=$('#kvFirma');K.pfad=KV.pfad;K.h={}
 function kernTrennen(){uiConfirm('Verbindung zum Datenkern trennen?\nDeine Daten bleiben in der App und im Kern-Ordner erhalten, es wird nur nicht mehr abgeglichen.',()=>{S.kern.an=false;kProt('kern','Verbindung getrennt');kStatus(false);save();render()})}
 function kernProt(){openModal('🔗 Datenkern – Protokoll',(S.kern.prot||[]).length?`<table>${S.kern.prot.map(p=>`<tr><td class="mut" style="white-space:nowrap">${new Date(p.t).toLocaleString('de-DE')}</td><td style="word-break:break-word">${esc(p.text.length>400?p.text.slice(0,400)+' …':p.text)}</td></tr>`).join('')}</table>`:'<p class="mut">Noch keine Einträge.</p>',`<button class="btn sm" onclick="closeModal()">Schließen</button>`,true)}
 function kernCard(){const K=S.kern,t=!!TAU();
- return `<div class="card"><div class="row"><h3 style="margin:0">🔗 Gemeinsame Daten (Datenkern „HTT-Daten“)</h3><span class="sp"></span>${K.an?`<span class="badge" style="background:${K.fehler?'#fde2e1;color:#b42318':'#dcfae6;color:#067647'}">${K.fehler?'⚠ nicht erreichbar':'● verbunden'}</span>`:'<span class="badge">nicht verbunden</span>'}</div>
+ return `<div class="card nur-einzel"><div class="row"><h3 style="margin:0">🔗 Gemeinsame Daten (Datenkern „HTT-Daten“)</h3><span class="sp"></span>${K.an?`<span class="badge" style="background:${K.fehler?'#fde2e1;color:#b42318':'#dcfae6;color:#067647'}">${K.fehler?'⚠ nicht erreichbar':'● verbunden'}</span>`:'<span class="badge">nicht verbunden</span>'}</div>
  <p class="mut" style="margin:6px 0 10px">Firmendaten, Kunden, Lieferanten, Mitarbeiter und Projekte liegen in einem gemeinsamen Ordner, den später auch DiCo Manager, Stromlaufplan, Hydraulikschema und Jahresbilanz nutzen. Angebote, Rechnungen und Stunden bleiben hier in der App. Jedes Projekt bekommt eine Projektnummer (z. B. ${esc(Object.values(S.pnr||{})[0]||'P-2026-001')}).</p>
  <div class="field"><label>Ordner${K.zentrale?' <span class="mut">(eingestellt in HTT Büro)</span>':''}</label><div class="row"><input id="kernPfad" style="flex:1" value="${esc(K.zentrale||(K.an?K.pfad:(K.pfad||KV_VORSCHLAG)))}" ${K.an||K.zentrale?'readonly':''} placeholder="z. B. C:\\HTT-Daten">${K.an&&K.pfad===(K.zentrale||K.pfad)?'':`${K.zentrale?'':`<button class="btn sec sm" onclick="pickFolder(p=>{$('#kernPfad').value=p})">Ordner wählen…</button>`}<button class="btn sm" onclick="kernVerbinden($('#kernPfad').value.trim())">Vorschau &amp; verbinden</button>`}</div></div>
  ${K.an?`<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="kernSync(true)">🔄 Jetzt abgleichen</button><button class="btn sec sm" onclick="inv('open_path',{path:S.kern.pfad}).catch(e=>toast(''+e))">📂 Ordner öffnen</button><button class="btn sec sm" onclick="kernProt()">📋 Protokoll (${(K.prot||[]).length})</button><button class="btn del sm" onclick="kernTrennen()">Trennen</button><span class="mut">${K.fehler?`<span style="color:#b42318">${esc(K.fehler)}</span>`:K.last?'Zuletzt abgeglichen: '+new Date(K.last).toLocaleString('de-DE'):''}</span></div>`:''}

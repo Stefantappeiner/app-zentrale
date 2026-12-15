@@ -510,6 +510,11 @@ async function renderSettings() {
     <div class="box"><h3>🔗 Datenkern „HTT-Daten“</h3>
       <p class="muted" style="margin:0 0 10px">Hier stellst du den Ordner <b>für alle Apps</b> ein – Angebots-Assistent, DiCo, Hydraulikschema, Stromlaufplan und Jahresbilanz übernehmen ihn beim nächsten Start. Dort liegen auch die täglichen Sicherungen aller Apps. Updates aller Apps laufen nur noch über HTT Büro.</p>
       <div style="display:flex;gap:8px"><input id="sKern" style="flex:1" value="${esc(cfg.settings.kernPfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"><button id="sKernPick">Ordner wählen …</button></div></div>
+    <div class="box"><h3>💾 Datensicherung</h3>
+      <p class="muted" style="margin:0 0 10px">HTT Büro sichert den <b>ganzen Datenkern</b> einmal am Tag nach <code>HTT-Daten\sicherung\taeglich</code> (die letzten 7 Tage). Auf Wunsch zusätzlich an einen zweiten Ort, z. B. Google Drive oder USB-Stick.</p>
+      <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}</div>
+      <div style="display:flex;gap:8px;align-items:center"><input id="sZweit" style="flex:1" value="${esc(cfg.settings.sichZweit || '')}" placeholder="Zweiter Ort (optional)" readonly><button id="sZweitPick">Ordner wählen …</button>${cfg.settings.sichZweit ? '<button id="sZweitWeg">entfernen</button>' : ''}</div>
+      <div style="margin-top:10px"><button id="sSichJetzt" class="primary">Jetzt sichern</button></div></div>
     <div class="box"><h3>App-Liste sichern</h3>
       <p class="muted" style="margin:0 0 10px">Speichert alle Einträge (Namen, Links, Kategorien, Notizen) in eine Datei – z. B. für einen zweiten PC.</p>
       <button id="sExport">Exportieren …</button> <button id="sImport">Importieren …</button></div>
@@ -520,6 +525,9 @@ async function renderSettings() {
   $('#sCheck').onchange = e => { cfg.settings.checkOnStart = e.target.checked; save(); };
   $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); };
   $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
+  $('#sZweitPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { cfg.settings.sichZweit = String(p); save(); render(); } } catch (e) { toast(String(e), 'err'); } };
+  if ($('#sZweitWeg')) $('#sZweitWeg').onclick = () => { delete cfg.settings.sichZweit; save(); render(); };
+  $('#sSichJetzt').onclick = () => sicherungMachen(true);
   $('#sExport').onclick = exportList;
   $('#sImport').onclick = importList;
   $('#sSelf').onclick = () => selfUpdate(true);
@@ -945,6 +953,34 @@ async function artikelLoeschen(id) {
 let heute = {loaded: false, punkte: [], lebt: {}};
 
 
+
+/* ================= Zentrale Datensicherung: ganzer Datenkern, täglich, 7 Tage, optional zweiter Ort ================= */
+let SICH_LAEUFT = false;
+const heuteISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+async function sicherungMachen(manuell) {
+  const pf = cfg.settings.kernPfad; if (DEMO || !pf || SICH_LAEUFT) return; SICH_LAEUFT = true;
+  try {
+    const tag = heuteISO(), basis = kj(pf, 'sicherung', 'taeglich'), ziel = kj(basis, tag);
+    if (manuell) toast('Datensicherung läuft …');
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung'];
+    try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
+    const n = await call('copy_dir', {from: pf, to: ziel, ohne});
+    try { const L = (await call('list_subdirs', {dir: basis})).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort(); for (const alt of L.slice(0, Math.max(0, L.length - 7))) await call('remove_sicherung_dir', {path: kj(basis, alt)}); } catch {}
+    let info = n + ' Dateien';
+    if (cfg.settings.sichZweit) {
+      try { await call('copy_dir', {from: ziel, to: kj(cfg.settings.sichZweit, 'HTT-Sicherung ' + tag), ohne: []});
+        try { const L = (await call('list_subdirs', {dir: cfg.settings.sichZweit})).filter(x => /^HTT-Sicherung \d{4}-\d{2}-\d{2}$/.test(x)).sort(); for (const alt of L.slice(0, Math.max(0, L.length - 7))) await call('remove_sicherung_dir', {path: kj(cfg.settings.sichZweit, alt)}); } catch {}
+        info += ' · auch am zweiten Ort';
+      } catch (e) { info += ' · zweiter Ort nicht erreichbar'; if (manuell) toast('Zweiter Ort nicht erreichbar: ' + e, 'err'); }
+    }
+    cfg.settings.sichLetzt = Date.now(); cfg.settings.sichTag = tag; cfg.settings.sichInfo = info; save();
+    if (manuell) { toast('Datensicherung erstellt: ' + info, 'ok'); render(); }
+  } catch (e) { if (manuell) toast('Datensicherung fehlgeschlagen: ' + e, 'err'); }
+  finally { SICH_LAEUFT = false; }
+}
+function sicherungPruefen() { if (cfg.settings.kernPfad && cfg.settings.sichTag !== heuteISO()) sicherungMachen(false); }
+setTimeout(sicherungPruefen, 20000); setInterval(sicherungPruefen, 3 * 3600 * 1000);
+
 /* ================= Jahresabschluss-Assistent ================= */
 // Ab 15. Dezember (und im Januar für das Vorjahr) unter „Heute“; Fortschritt in HTT-Daten\_jahresabschluss\<Jahr>.json
 function jaJahr(d = new Date()) { const m = d.getMonth() + 1; if (m === 12 && d.getDate() >= 15) return d.getFullYear(); if (m === 1) return d.getFullYear() - 1; return null; }
@@ -1222,8 +1258,7 @@ async function loadHeute() {
   try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
   try { if (!stamm.loaded) await loadStamm(); const n = impOffen().length; if (n) P.push({farbe: 'gelb', text: `${n} Anlagenstandort${n > 1 ? 'e' : ''} aus DiCo noch nicht im Datenkern`, ziel: {app: 'zentrale', tab: 'standorte'}, quelle: 'Stammdaten'}); } catch {}
   const up = cfg.apps.filter(a => appState(a).update); if (up.length) P.push({farbe: 'info', text: `${up.length} Update${up.length > 1 ? 's' : ''} bereit: ${up.map(a => a.name).join(', ')}`, ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'HTT Büro'});
-  const sOld = KERN_APPS.filter(([id]) => { const s = h.lebt[id]; return s && s.sicherung && (Date.now() - new Date(s.sicherung + 'T12:00')) / 864e5 > 3; }).map(x => x[1]);
-  if (sOld.length) P.push({farbe: 'gelb', text: 'Sicherung älter als 3 Tage: ' + sOld.join(', '), ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'Datenkern'});
+  if (!DEMO && (!cfg.settings.sichLetzt || Date.now() - cfg.settings.sichLetzt > 2 * 864e5)) P.push({farbe: 'gelb', text: cfg.settings.sichLetzt ? 'Letzte Datensicherung ist älter als 2 Tage' : 'Noch keine Datensicherung von HTT Büro', ziel: {app: 'zentrale', tab: 'settings'}, quelle: 'HTT Büro'});
   P.sort((a, b) => (H_ORD[a.farbe] ?? 9) - (H_ORD[b.farbe] ?? 9));
   heute = h; seiteRender();
 }
@@ -1238,7 +1273,7 @@ async function renderHeute() {
   el.innerHTML = `<div class="toolbar"><h2 style="margin:0;font-size:20px">Heute · ${esc(tag)}</h2><span style="flex:1"></span><button data-he="reload">↻ Neu lesen</button></div>
   ${jaKarte()}
   ${heute.punkte.length ? `<div class="heute">${heute.punkte.map((p, i) => `<button class="hp hp-${esc(p.farbe || 'info')}" data-hp="${i}"><span class="hic">${H_IC[p.farbe] || '•'}</span><span class="ht">${esc(p.text)}</span>${p.knopf ? `<span class="hk">${esc(p.knopf)}</span>` : `<span class="hq">${esc(p.quelle || '')} →</span>`}</button>`).join('')}</div>` : '<div class="empty"><b>Alles erledigt ✓</b>Keine offenen Punkte aus den Apps.</div>'}
-  <p class="muted" style="font-size:12.5px;margin-top:14px">${lauf.length ? 'Läuft gerade: ' + esc(lauf.join(', ')) + '. ' : ''}Die Apps melden ihre Punkte bei jedem Abgleich (Angebots-Assistent ab 1.6.0). Ein Klick öffnet die App an der richtigen Stelle.</p>`;
+  <p class="muted" style="font-size:12.5px;margin-top:14px">${lauf.length ? 'Läuft gerade: ' + esc(lauf.join(', ')) + '. ' : ''}Ein Klick öffnet das Modul an der richtigen Stelle.</p>`;
 }
 async function heuteOeffnen(p) {
   const z = p.ziel || {};
@@ -1563,7 +1598,7 @@ async function selfUpdate(manual) {
       const c = JSON.parse(raw); cfg = {...cfg, ...c, settings: {...cfg.settings, ...(c.settings || {})}};
       const seededBefore = JSON.stringify(cfg.seeded || null), added = addNewDefaults();
       save();
-      if (added.length) setTimeout(() => toast('Neu in „Eigene Apps“: ' + added.join(', ')), 300);
+
     }
     else { cfg.apps = DEFAULT_APPS; cfg.seeded = DEFAULT_APPS.map(a => a.repo); save(); }
   } catch (e) { toast('App-Liste konnte nicht geladen werden: ' + e, 'err'); }

@@ -849,7 +849,7 @@ function kApplyJ(){const sel=new Set($$('#kT [data-kk]').filter(c=>c.checked).ma
  P.aend.forEach(({x,e})=>{if(!sel.has('aend|'+x.k))return;Object.assign(e,{d:x.d,x:x.x,n:x.n,r:x.r,kz:x.z,kb:x.brutto});u++});
  const del=new Set(P.weg.filter(e=>sel.has('weg|'+e.kk)).map(e=>e.id));if(del.size){entries=entries.filter(e=>!del.has(e.id));d=del.size}
  years();render();markDirty();$('#kOv').remove();KN=0;kBadge();toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
-function kCardJ(){const K=KS();return `<div class="card" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
+function kCardJ(){const K=KS();return `<div class="card nur-einzel" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
  <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Assistenten. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
  ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in HTT Büro.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>
  <div><label class="f" for="kAb">Wareneingänge automatisch als Ausgaben ab Steuerjahr</label><input id="kAb" type="number" min="2020" max="2100" value="${esc(K.ausgAb||2027)}" style="width:120px"></div>

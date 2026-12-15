@@ -322,3 +322,28 @@ pub fn copy_dir(from: String, to: String, ohne: Vec<String>) -> Result<u32, Stri
     }
     Ok(n)
 }
+
+/// Unterordner eines Ordners (Namen)
+#[tauri::command]
+pub fn list_subdirs(dir: String) -> Result<Vec<String>, String> {
+    let mut v = Vec::new();
+    for e in std::fs::read_dir(&dir).map_err(err("Ordner nicht lesbar"))? {
+        let e = e.map_err(err("Ordner nicht lesbar"))?;
+        if e.path().is_dir() { v.push(e.file_name().to_string_lossy().to_string()); }
+    }
+    v.sort();
+    Ok(v)
+}
+
+/// Alte Tagessicherung löschen – nur Ordner „…\sicherung\taeglich\<Datum>“ oder „HTT-Sicherung <Datum>“
+#[tauri::command]
+pub fn remove_sicherung_dir(path: String) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let eltern = p.parent().and_then(|d| d.file_name()).map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let datum = name.chars().rev().take(10).collect::<String>().chars().rev().collect::<String>();
+    let ist_datum = datum.len() == 10 && datum.chars().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == '-' } else { c.is_ascii_digit() });
+    let ok = ist_datum && ((eltern == "taeglich" && name.len() == 10) || name.starts_with("HTT-Sicherung "));
+    if !ok { return Err("Nur alte Tagessicherungen dürfen gelöscht werden.".into()); }
+    std::fs::remove_dir_all(&p).map_err(err("Löschen fehlgeschlagen"))
+}
