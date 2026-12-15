@@ -128,7 +128,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
 @media (max-width:640px){header{flex-wrap:wrap}header .search{order:5;max-width:none;flex-basis:100%;margin:0}}
 .heute{display:flex;flex-direction:column;gap:8px;max-width:900px}
 .hp{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--card,#fff);cursor:pointer;font-size:14.5px}
-.hp:hover{background:var(--hover,#f6f7f9)}.hp .ht{flex:1}.hp .hq{color:var(--muted,#6b7280);font-size:12.5px;white-space:nowrap}.hp .hic{font-size:16px}
+.hp:hover{background:var(--hover,#f6f7f9)}.hp .ht{flex:1}.hp .hq{color:var(--muted,#6b7280);font-size:12.5px;white-space:nowrap}.hp .hic{font-size:16px}.hp .hk{background:#b42318;color:#fff;border-radius:6px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
 .hp-rot{border-left-color:#dc2626}.hp-orange{border-left-color:#ea580c}.hp-gelb{border-left-color:#ca8a04}.hp-gruen{border-left-color:#16a34a}.hp-info{border-left-color:#64748b}
 </style>
 </head>
@@ -941,7 +941,7 @@ async function renderHeute() {
   const d = new Date(), tag = d.toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
   const lauf = KERN_APPS.filter(([id]) => (heute.lebt[id] || {}).lebt && Date.now() - heute.lebt[id].lebt < 75000).map(x => x[1]);
   el.innerHTML = `<div class="toolbar"><h2 style="margin:0;font-size:20px">Heute · ${esc(tag)}</h2><span style="flex:1"></span><button data-he="reload">↻ Neu lesen</button></div>
-  ${heute.punkte.length ? `<div class="heute">${heute.punkte.map((p, i) => `<button class="hp hp-${esc(p.farbe || 'info')}" data-hp="${i}"><span class="hic">${H_IC[p.farbe] || '•'}</span><span class="ht">${esc(p.text)}</span><span class="hq">${esc(p.quelle || '')} →</span></button>`).join('')}</div>` : '<div class="empty"><b>Alles erledigt ✓</b>Keine offenen Punkte aus den Apps.</div>'}
+  ${heute.punkte.length ? `<div class="heute">${heute.punkte.map((p, i) => `<button class="hp hp-${esc(p.farbe || 'info')}" data-hp="${i}"><span class="hic">${H_IC[p.farbe] || '•'}</span><span class="ht">${esc(p.text)}</span>${p.knopf ? `<span class="hk">${esc(p.knopf)}</span>` : `<span class="hq">${esc(p.quelle || '')} →</span>`}</button>`).join('')}</div>` : '<div class="empty"><b>Alles erledigt ✓</b>Keine offenen Punkte aus den Apps.</div>'}
   <p class="muted" style="font-size:12.5px;margin-top:14px">${lauf.length ? 'Läuft gerade: ' + esc(lauf.join(', ')) + '. ' : ''}Die Apps melden ihre Punkte bei jedem Abgleich (Angebots-Assistent ab 1.6.0). Ein Klick öffnet die App an der richtigen Stelle.</p>`;
 }
 async function heuteOeffnen(p) {
