@@ -948,7 +948,7 @@ let heute = {loaded: false, punkte: [], lebt: {}};
 /* ================= Jahresabschluss-Assistent ================= */
 // Ab 15. Dezember (und im Januar für das Vorjahr) unter „Heute“; Fortschritt in HTT-Daten\_jahresabschluss\<Jahr>.json
 function jaJahr(d = new Date()) { const m = d.getMonth() + 1; if (m === 12 && d.getDate() >= 15) return d.getFullYear(); if (m === 1) return d.getFullYear() - 1; return null; }
-let ja = {jahr: null, stand: {}, info: {}, geladen: false, laedt: false};
+let ja = {jahr: null, stand: {}, info: {}, geladen: false, prom: null};
 const JA_SCHRITTE = [
   {id: 're', t: 'Offene Rechnungen und Mahnungen prüfen', d: 'Was ist noch offen, was überfällig? Zahlungen erfassen oder mahnen.', b: [['Offene Posten', 'angebote', {ziel: 'liste', filter: 'OP'}]]},
   {id: 'ls', t: 'Lieferscheine und Lieferantenrechnungen abgleichen', d: 'Eigene Lieferscheine ohne Rechnung verrechnen; Lieferanten-Lieferscheine ohne Rechnung klären.', b: [['Lieferscheine', 'angebote', {ziel: 'liste', filter: 'LS'}], ['Lager-Bewegungen', 'angebote', {ziel: 'lager', ort: 'bew'}]]},
@@ -959,8 +959,14 @@ const JA_SCHRITTE = [
   {id: 'sich', t: 'Jahres-Sicherung aller Daten', d: 'Kopie des ganzen Datenkerns in einen eigenen Ordner „Abschluss <Jahr>“.', b: [['Sicherung erstellen', '@sich', null]]},
   {id: 'nr', t: 'Neues Jahr: Nummernkreise', d: 'Rechnungen (RE-<Jahr+1>-001) und DiCo-Nummern beginnen im neuen Jahr automatisch neu – kurz prüfen.', b: [['Angebote → Einstellungen', 'angebote', {ziel: 'einstellungen'}], ['DiCo', 'dico-manager', null]]}
 ];
-async function jaLaden(jahr) {
-  const pf = cfg.settings.kernPfad; if (!pf || ja.laedt) return; ja.laedt = true;
+// Nur ein Lesevorgang gleichzeitig – alle Aufrufer warten auf denselben (sonst endlose Neuzeichen-Schleife)
+function jaLaden(jahr) {
+  if (ja.prom) return ja.prom;
+  ja.prom = jaLadenInner(jahr).finally(() => { ja.prom = null; });
+  return ja.prom;
+}
+async function jaLadenInner(jahr) {
+  const pf = cfg.settings.kernPfad; if (!pf) { ja.jahr = jahr; ja.geladen = true; return; }
   try {
     ja.jahr = jahr; ja.stand = (await readJ(kj(pf, '_jahresabschluss', jahr + '.json')).catch(() => null)) || {};
     const I = {}, J = String(jahr);
@@ -975,13 +981,13 @@ async function jaLaden(jahr) {
     try { const a = await readJ(kj(pf, 'angebote', 'daten.json')); const inv = ((a && a.inventuren) || []).find(i => i.d === J + '-12-31'); I.inv = inv ? '✓ Inventur zum 31.12.' + J + ' gebucht' : 'noch keine Inventur zum 31.12.' + J; } catch {}
     try { const b = await readJ(kj(pf, 'jahresbilanz', 'daten.json')); const e = ((b && b.entries) || []).filter(x => String(x.d || '').startsWith(J)).map(x => x.d).sort(); I.jb = e.length ? `${e.length} Buchungen ${J} · letzte am ${new Date(e.at(-1)).toLocaleDateString('de-DE')}` : 'noch keine Buchungen für ' + J; } catch {}
     if (ja.stand.sich) I.sich = '✓ ' + ja.stand.sich;
-    ja.info = I; ja.geladen = true;
-  } finally { ja.laedt = false; }
+    ja.info = I;
+  } catch {} finally { ja.jahr = jahr; ja.geladen = true; }
 }
 async function jaSpeichern() { const pf = cfg.settings.kernPfad; if (!pf) return; try { await call('write_json_file', {path: kj(pf, '_jahresabschluss', ja.jahr + '.json'), data: JSON.stringify(ja.stand, null, 1)}); } catch (e) { toast('Nicht gespeichert: ' + e, 'err'); } }
 function jaKarte() {
   const j = jaJahr(); if (!j || !cfg.settings.kernPfad) return '';
-  if (!ja.geladen || ja.jahr !== j) { jaLaden(j).then(() => { if (tab === 'heute' && !aktivModul) renderHeute(); }); return ''; }
+  if (!ja.geladen || ja.jahr !== j) { if (!ja.prom) jaLaden(j).then(() => { if (ja.geladen && ja.jahr === j && tab === 'heute' && !aktivModul) renderHeute(); }); return ''; }
   const n = JA_SCHRITTE.filter(x => ja.stand[x.id]).length; if (n === JA_SCHRITTE.length && ja.stand.fertigGesehen) return '';
   return `<div class="box" style="display:flex;gap:14px;align-items:center;max-width:900px;border-left:5px solid #2563eb"><div style="font-size:26px">📅</div><div style="flex:1"><b>Jahresabschluss ${j}</b><div class="hint">${n === JA_SCHRITTE.length ? 'Alles erledigt ✓' : `${n} von ${JA_SCHRITTE.length} Schritten erledigt`}</div>
     <div style="height:6px;background:var(--panel2);border-radius:3px;margin-top:6px"><div style="height:6px;width:${Math.round(n / JA_SCHRITTE.length * 100)}%;background:#2563eb;border-radius:3px"></div></div></div><button class="primary" data-ja="auf">${n ? 'Weiter' : 'Starten'}</button></div>`;
