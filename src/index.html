@@ -126,6 +126,10 @@ td.a button{padding:4px 9px;font-size:12.5px}
 .toast.err{background:var(--bad);color:#fff}
 .toast.ok{background:var(--ok);color:#fff}
 @media (max-width:640px){header{flex-wrap:wrap}header .search{order:5;max-width:none;flex-basis:100%;margin:0}}
+.heute{display:flex;flex-direction:column;gap:8px;max-width:900px}
+.hp{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--card,#fff);cursor:pointer;font-size:14.5px}
+.hp:hover{background:var(--hover,#f6f7f9)}.hp .ht{flex:1}.hp .hq{color:var(--muted,#6b7280);font-size:12.5px;white-space:nowrap}.hp .hic{font-size:16px}
+.hp-rot{border-left-color:#dc2626}.hp-orange{border-left-color:#ea580c}.hp-gelb{border-left-color:#ca8a04}.hp-gruen{border-left-color:#16a34a}.hp-info{border-left-color:#64748b}
 </style>
 </head>
 <body>
@@ -142,12 +146,14 @@ td.a button{padding:4px 9px;font-size:12.5px}
 <nav>
   <button data-tab="apps" class="on">Meine Apps<span class="n" id="nApps">0</span></button>
   <button data-tab="progs">Installierte Programme<span class="n" id="nProgs">0</span></button>
+  <button data-tab="heute">Heute</button>
   <button data-tab="stamm">Stammdaten</button>
   <button data-tab="settings">Einstellungen</button>
 </nav>
 <main>
   <section id="tab-apps"></section>
   <section id="tab-progs" class="hidden"></section>
+  <section id="tab-heute" class="hidden"></section>
   <section id="tab-stamm" class="hidden"></section>
   <section id="tab-settings" class="hidden"></section>
 </main>
@@ -340,9 +346,9 @@ function render() {
   if (ups) $('#nApps').textContent = cfg.apps.length + ' · ' + ups + '↑';
   $('#nProgs').textContent = installed.length;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['apps', 'progs', 'stamm', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
-  $('#q').parentElement.style.visibility = tab === 'settings' || (tab === 'stamm' && stTab === 'firma') ? 'hidden' : '';
-  if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else if (tab === 'stamm') renderStamm(); else renderSettings();
+  ['apps', 'progs', 'heute', 'stamm', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  $('#q').parentElement.style.visibility = tab === 'settings' || tab === 'heute' || (tab === 'stamm' && stTab === 'firma') ? 'hidden' : '';
+  if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else renderSettings();
 }
 
 function iconHtml(app) {
@@ -499,7 +505,7 @@ let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
 async function htCfgDatei() { return kj(await T.path.homeDir(), '.htt', 'einstellungen.json'); }
-async function htCfgSchreiben() { if (DEMO) return; try { await call('write_json_file', {path: await htCfgDatei(), data: JSON.stringify({kernPfad: cfg.settings.kernPfad || '', updatesNurZentrale: true, zentraleExe: await call('self_exe').catch(() => ''), geaendert: new Date().toISOString(), von: 'app-zentrale'}, null, 1)}); } catch (e) { toast('Einstellung für die Apps nicht gespeichert: ' + e, 'err'); } }
+async function htCfgSchreiben() { if (DEMO) return; try { await call('write_json_file', {path: await htCfgDatei(), data: JSON.stringify({kernPfad: cfg.settings.kernPfad || '', updatesNurZentrale: true, zentraleExe: await call('self_exe').catch(() => ''), apps: Object.fromEntries(cfg.apps.filter(a => a.type === 'github' && a.repo).map(a => { let p = a.exePath || ''; try { if (!p) p = exeFromEntry(findInstalled(a)) || ''; } catch {} return [a.repo.split('/')[1], p]; })), geaendert: new Date().toISOString(), von: 'app-zentrale'}, null, 1)}); } catch (e) { toast('Einstellung für die Apps nicht gespeichert: ' + e, 'err'); } }
 async function loadKern(manual) {
   const pf = cfg.settings.kernPfad; if (!pf) { kern = {loaded: true, err: '', st: {}, n: {}}; return; }
   const k = {loaded: true, err: '', st: {}, n: {}};
@@ -508,7 +514,7 @@ async function loadKern(manual) {
     for (const [id] of KERN_APPS) { try { const s = await readJ(kj(pf, '_status', id + '.json')); if (s) k.st[id] = s; } catch {} }
     for (const f of ['kunden', 'projekte', 'lieferanten', 'standorte']) { try { const j = await readJ(kj(pf, f + '.json')); if (j) k.n[f] = (j.eintraege || []).filter(x => !x.geloescht).length; } catch {} }
   } catch (e) { k.err = String(e.message || e); }
-  kern = k; stamm.loaded = false; render(); if (manual) toast(k.err ? k.err : 'Datenkern-Status aktualisiert', k.err ? 'err' : 'ok');
+  kern = k; stamm.loaded = false; heute.loaded = false; render(); if (manual) toast(k.err ? k.err : 'Datenkern-Status aktualisiert', k.err ? 'err' : 'ok');
 }
 function agoTxt(iso) { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (isNaN(m)) return ''; if (m < 1) return 'gerade eben'; if (m < 60) return `vor ${m} Min.`; const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`; const d = Math.round(h / 24); return `vor ${d} Tag${d === 1 ? '' : 'en'}`; }
 function kernPanel() {
@@ -909,6 +915,50 @@ async function artikelLoeschen(id) {
     stamm.loaded = false; toast('Artikel gelöscht', 'ok'); render(); } catch (e) { toast(String(e.message || e), 'err'); }
 }
 
+// ------------------------------------------------------------------ Heute: wichtige Punkte aus allen Apps
+let heute = {loaded: false, punkte: [], lebt: {}};
+const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
+const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);
+async function loadHeute() {
+  const pf = cfg.settings.kernPfad, P = []; const h = {loaded: true, punkte: P, lebt: {}};
+  if (!pf) { heute = h; return; }
+  for (const [id, name] of KERN_APPS) {
+    const d = await readJ(kj(pf, '_heute', id + '.json')); if (d && Array.isArray(d.punkte)) d.punkte.forEach(p => P.push({...p, quelle: name}));
+    const s = await readJ(kj(pf, '_status', id + '.json')); if (s) h.lebt[id] = s;
+  }
+  try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
+  try { if (!stamm.loaded) await loadStamm(); const n = impOffen().length; if (n) P.push({farbe: 'gelb', text: `${n} Anlagenstandort${n > 1 ? 'e' : ''} aus DiCo noch nicht im Datenkern`, ziel: {app: 'zentrale', tab: 'standorte'}, quelle: 'Stammdaten'}); } catch {}
+  const up = cfg.apps.filter(a => appState(a).update); if (up.length) P.push({farbe: 'info', text: `${up.length} Update${up.length > 1 ? 's' : ''} bereit: ${up.map(a => a.name).join(', ')}`, ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'App-Zentrale'});
+  const sOld = KERN_APPS.filter(([id]) => { const s = h.lebt[id]; return s && s.sicherung && (Date.now() - new Date(s.sicherung + 'T12:00')) / 864e5 > 3; }).map(x => x[1]);
+  if (sOld.length) P.push({farbe: 'gelb', text: 'Sicherung älter als 3 Tage: ' + sOld.join(', '), ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'Datenkern'});
+  P.sort((a, b) => (H_ORD[a.farbe] ?? 9) - (H_ORD[b.farbe] ?? 9));
+  heute = h;
+}
+async function renderHeute() {
+  const el = $('#tab-heute'); const pf = cfg.settings.kernPfad;
+  if (!pf) { el.innerHTML = `<div class="empty"><b>Kein Datenkern eingestellt</b>Die Seite „Heute“ sammelt die wichtigen Punkte aus allen Apps über den Datenkern „HTT-Daten“.<br><br><button data-he="set">Zu den Einstellungen</button></div>`; return; }
+  if (!heute.loaded) { el.innerHTML = '<div class="empty">Wird gelesen …</div>'; await loadHeute(); if (tab !== 'heute') return; }
+  const d = new Date(), tag = d.toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
+  const lauf = KERN_APPS.filter(([id]) => (heute.lebt[id] || {}).lebt && Date.now() - heute.lebt[id].lebt < 75000).map(x => x[1]);
+  el.innerHTML = `<div class="toolbar"><h2 style="margin:0;font-size:20px">Heute · ${esc(tag)}</h2><span style="flex:1"></span><button data-he="reload">↻ Neu lesen</button></div>
+  ${heute.punkte.length ? `<div class="heute">${heute.punkte.map((p, i) => `<button class="hp hp-${esc(p.farbe || 'info')}" data-hp="${i}"><span class="hic">${H_IC[p.farbe] || '•'}</span><span class="ht">${esc(p.text)}</span><span class="hq">${esc(p.quelle || '')} →</span></button>`).join('')}</div>` : '<div class="empty"><b>Alles erledigt ✓</b>Keine offenen Punkte aus den Apps.</div>'}
+  <p class="muted" style="font-size:12.5px;margin-top:14px">${lauf.length ? 'Läuft gerade: ' + esc(lauf.join(', ')) + '. ' : ''}Die Apps melden ihre Punkte bei jedem Abgleich (Angebots-Assistent ab 1.6.0). Ein Klick öffnet die App an der richtigen Stelle.</p>`;
+}
+async function heuteOeffnen(p) {
+  const z = p.ziel || {};
+  if (z.app === 'zentrale') { if (['artikel', 'standorte', 'kunden', 'firma'].includes(z.tab)) { tab = 'stamm'; stTab = z.tab; if (z.tab === 'artikel') artNurVorgabe = /Norm/.test(p.text); } else tab = z.tab || 'apps'; return render(); }
+  const app = appByRepo(z.app); const pf = cfg.settings.kernPfad;
+  try { await call('write_json_file', {path: kj(pf, '_auftrag', z.app + '.json'), data: JSON.stringify({id: uid(), ...z, zeit: Date.now(), von: 'app-zentrale'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
+  const s = heute.lebt[z.app] || {}; if (s.lebt && Date.now() - s.lebt < 75000) return toast((app ? app.name : z.app) + ' zeigt es gleich an', 'ok');
+  if (app) launchApp(app); else toast('Bitte die App starten – sie öffnet sich dann an der richtigen Stelle');
+}
+document.addEventListener('click', e => {
+  if (tab !== 'heute') return; const b = e.target.closest('[data-hp],[data-he]'); if (!b || !b.closest('#tab-heute')) return;
+  if (b.dataset.he === 'reload') { heute.loaded = false; return render(); }
+  if (b.dataset.he === 'set') { tab = 'settings'; return render(); }
+  const p = heute.punkte[+b.dataset.hp]; if (p) heuteOeffnen(p);
+});
+
 // ------------------------------------------------------------------ Aktionen
 async function launchApp(app) {
   try {
@@ -1224,7 +1274,7 @@ async function selfUpdate(manual) {
   render();
   await refreshInstalled(); lastInst = Date.now(); render();
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
-  if (cfg.settings.kernPfad) htCfgSchreiben();
+  if (cfg.settings.kernPfad) { htCfgSchreiben(); if (tab === 'apps') { tab = 'heute'; render(); } }
   loadKern(false);
   if (cfg.settings.checkOnStart) await checkGithub(false);
   selfUpdate(false);
