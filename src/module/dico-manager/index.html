@@ -1458,6 +1458,7 @@ async function kernSyncDInner(manuell){
 let DAUF=localStorage.getItem('dico-auftrag')||'',DLEBT=0;
 async function dicoAuftrag(){if(!kernOn())return;const pf=KC().pfad;if(Date.now()-DLEBT>25000){DLEBT=Date.now();try{await HTT.status(pf,{app:'dico-manager',lebt:DLEBT})}catch(e){}}
  try{const a=await kRd(kPj('_auftrag','dico-manager.json'));if(!a||!a.id||a.id===DAUF||Date.now()-(a.zeit||0)>600000)return;DAUF=a.id;localStorage.setItem('dico-auftrag',a.id);
+  if(a.ziel==='erklaerung'&&a.id){closeModal();if(S.decls.find(d=>d.id===a.id))go('editor',{curId:a.id,tab:'allg'});return}
   if(a.ziel==='projekt'&&a.projekt){closeModal();const d=S.decls.filter(x=>x.projekt===a.projekt).sort((x,y)=>String(y.updated||'').localeCompare(String(x.updated||'')))[0];
    if(d){go('editor',{curId:d.id});toast('Projekt '+a.projekt+': Erklärung geöffnet')}else{await projFromModal();setTimeout(()=>{try{pfSel(a.projekt)}catch(e){}},400)}}}catch(e){}}
 

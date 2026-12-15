@@ -6,8 +6,12 @@
   var T = P.__TAURI__;
   // Kennzeichen „läuft in HTT Büro“ + gemeinsamer HTT-Stil (nach den eigenen Stilen des Moduls, damit er gewinnt)
   document.documentElement.classList.add('in-buero');
+  try { var M = (location.pathname.match(/module\/([^\/]+)\//) || [])[1]; if (M) document.documentElement.classList.add('m-' + M); } catch (e) {}
+  var MOD = (location.pathname.match(/module\/([^\/]+)\//) || [])[1] || ''; if (MOD) document.documentElement.classList.add('mod-' + MOD);
   document.addEventListener('DOMContentLoaded', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../_htt.css'; document.head.appendChild(l); });
   window.HTT_BUERO = P.HTT_BUERO || {};
+  // Strg+K (Suche) auch aus dem Modul heraus
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && P.sucheOeffnen) { e.preventDefault(); P.sucheOeffnen(); } }, true);
   function druckHtml() {
     var orig = document.querySelectorAll('canvas'), d = document.documentElement.cloneNode(true), kopie = d.querySelectorAll('canvas');
     for (var i = 0; i < kopie.length && i < orig.length; i++) {

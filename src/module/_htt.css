@@ -1,3 +1,43 @@
-/* HTT-Stil – gemeinsames Aussehen aller Module in HTT Büro */
+/* ===== HTT-Stil – gemeinsames Aussehen aller Module in HTT Büro =====
+   Farben: Fläche #f4f6f9, Karten weiß, Linien #e3e7ee, Text #1d2433, grau #667085, Blau #2563eb (Hauptknopf).
+   Wird von _shim.js nach den eigenen Stilen des Moduls geladen. */
 .in-buero .nur-einzel{display:none!important}
 .in-buero .nur-buero{display:block!important}
+html.in-buero{--htt-bg:#f4f6f9;--htt-card:#fff;--htt-line:#e3e7ee;--htt-ink:#1d2433;--htt-mut:#667085;--htt-acc:#2563eb;--htt-acc-h:#1d4ed8;--htt-acc2:#e8effd}
+html.in-buero body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;background:var(--htt-bg);color:var(--htt-ink)}
+
+/* --- Angebote: eigene Seitenleiste entfällt (Unterseiten stehen in der HTT-Büro-Leiste) --- */
+.m-angebote{--bg:var(--htt-bg);--card:var(--htt-card);--ink:var(--htt-ink);--mut:var(--htt-mut);--line:var(--htt-line);--acc:var(--htt-acc);--acc2:var(--htt-acc2)}
+.m-angebote #nav{display:none!important}
+.m-angebote #main h1,.m-angebote #main>h2:first-child{font-size:20px;font-weight:600}
+
+/* --- DiCo --- */
+.m-dico-manager{--bg:var(--htt-bg);--card:var(--htt-card);--line:var(--htt-line);--txt:var(--htt-ink);--mut:var(--htt-mut);--acc:var(--htt-acc);--acc2:var(--htt-acc2)}
+.m-dico-manager #side{display:none!important}
+.m-dico-manager #main h1{font-size:20px;font-weight:600}
+.m-dico-manager .btn.pri{background:var(--htt-acc);border-color:var(--htt-acc)}
+
+/* --- Jahresbilanz --- */
+.m-jahresbilanz{--bg:var(--htt-bg);--card:var(--htt-card);--ink:var(--htt-ink);--mut:var(--htt-mut);--line:var(--htt-line);--blue:var(--htt-acc);--soft:var(--htt-acc2);color-scheme:light}
+.m-jahresbilanz .app{grid-template-columns:minmax(0,1fr)!important}
+.m-jahresbilanz .nav{display:none!important}
+.m-jahresbilanz body{font-size:14px}
+.m-jahresbilanz #title{font-size:20px!important;font-weight:600}
+
+/* --- Hydraulikschema --- */
+.m-hydraulikschema{--bg:var(--htt-bg);--ink:var(--htt-ink);--mut:var(--htt-mut);--line:var(--htt-line);--soft:var(--htt-acc2);--blue:var(--htt-acc);--blued:var(--htt-acc-h)}
+
+/* --- Stromlaufplan: helle Kopfleiste, blauer Hauptknopf statt gelb --- */
+.m-stromlaufplan{--blau:#1d2433;--akz:var(--htt-acc);--rand:var(--htt-line);--bg:var(--htt-bg);--txt:var(--htt-ink);--mut:var(--htt-mut)}
+.m-stromlaufplan header{background:#fff!important;color:var(--htt-ink)!important;border-bottom:1px solid var(--htt-line)}
+.m-stromlaufplan header h1 .blitz{color:var(--htt-acc)}
+.m-stromlaufplan header button{background:#fff!important;border-color:var(--htt-line)!important;color:var(--htt-ink)!important}
+.m-stromlaufplan button.pri,.m-stromlaufplan header button.pri{background:var(--htt-acc)!important;border-color:var(--htt-acc)!important;color:#fff!important}
+.m-stromlaufplan .wz-steps div.on{background:var(--htt-acc)}
+.m-stromlaufplan #editor h3{color:var(--htt-mut)}
+.m-stromlaufplan header{height:48px;padding:6px 12px;gap:6px}
+.m-stromlaufplan header h1{font-size:0;margin-right:6px}
+.m-stromlaufplan header h1 .blitz{font-size:18px}
+.m-stromlaufplan header button{white-space:nowrap;padding:5px 10px;font-size:13px}
+.m-stromlaufplan #appVer{display:none}
+.m-hydraulikschema #appVer,.m-hydraulikschema .ver{display:none}

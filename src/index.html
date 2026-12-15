@@ -25,6 +25,18 @@ body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var
 #seite button .sb{min-width:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
 #seite button .sp2{width:7px;height:7px;border-radius:50%;background:#16a34a}
 #seite hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+#suche{position:fixed;inset:0;background:rgba(10,15,25,.35);z-index:50;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#suche .sbox{background:var(--panel);width:min(640px,92vw);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
+#suche input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;outline:none;background:var(--panel);color:var(--text)}
+#suche .sl{max-height:55vh;overflow:auto;padding:6px}
+#suche .si{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;cursor:pointer}
+#suche .si.on,#suche .si:hover{background:var(--panel2)}
+#suche .si .st{flex:1;min-width:0}#suche .si .st div{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#suche .si .sa{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#suche .leer{padding:18px;color:var(--muted);font-size:13.5px}
+#seite .unter{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 20px;padding-left:8px;border-left:1px solid var(--line)}
+#seite .unter button{padding:5px 8px;font-size:13px;font-weight:400;color:var(--muted)}
+#seite .unter button.on{background:none;color:var(--accent2);font-weight:600}
 #rechts{flex:1;min-width:0;display:flex;flex-direction:column}
 #zentrale{flex:1;min-height:0;display:flex;flex-direction:column}
 #module{flex:1;min-height:0;position:relative}
@@ -954,6 +966,48 @@ let heute = {loaded: false, punkte: [], lebt: {}};
 
 
 
+
+/* ================= Suche über alles (Strg+K) ================= */
+let SUCHE = {idx: null, zeit: 0, wahl: 0, treffer: []};
+const sNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+async function sucheIndex() {
+  if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
+  const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
+  const rd = async n => { try { return await readJ(kj(pf, ...n.split('/'))); } catch { return null; } };
+  const [ku, pr, so, dc] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json')]);
+  const kn = {}; ((ku && ku.eintraege) || []).filter(k => !k.geloescht).forEach(k => { kn[k.id] = k.name;
+    I.push({ic: '👥', t: k.name, d: [k.strasse, [k.plz, k.ort].filter(Boolean).join(' '), k.piva || k.cf].filter(Boolean).join(' · '), art: 'Kunde', such: [k.name, k.ort, k.piva, k.cf, k.id, k.tel, k.email].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: k.id}}); });
+  ((pr && pr.eintraege) || []).filter(p => !p.geloescht).forEach(p => {
+    I.push({ic: '📁', t: p.id + ' · ' + (p.titel || ''), d: [p.kundeName, p.baustelle, p.status].filter(Boolean).join(' · '), art: 'Projekt', such: [p.id, p.titel, p.kundeName, p.baustelle].join(' '), app: 'angebote', z: {ziel: 'projekt', projekt: p.id}});
+    (p.dokumente || []).forEach(d => I.push({ic: '📄', t: d.nr, d: [p.kundeName, p.titel, d.datum ? new Date(d.datum).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: {AN: 'Angebot', AB: 'Auftrag', LS: 'Lieferschein'}[String(d.typ).slice(0, 2)] || 'Rechnung', such: [d.nr, p.kundeName, p.titel].join(' '), app: 'angebote', z: {ziel: 'dok', nr: d.nr}}));
+    if (p.hydraulik && p.hydraulik.datei) I.push({ic: '💧', t: String(p.hydraulik.datei).split(/[\\/]/).pop(), d: p.id + ' · ' + (p.kundeName || ''), art: 'Hydraulikschema', such: [p.hydraulik.datei, p.id, p.kundeName].join(' '), app: 'hydraulikschema', z: {ziel: 'projekt', projekt: p.id}});
+  });
+  ((so && so.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '📍', t: [x.label, [x.street, x.nr].filter(Boolean).join(' ')].filter(Boolean).join(' · '), d: [x.comune, kn[x.kunde], x.kataster].filter(Boolean).join(' · '), art: 'Anlage', such: [x.label, x.street, x.comune, x.kataster, kn[x.kunde]].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: x.kunde}}));
+  const dD = (dc && dc.stores && dc.stores.decls) || {}, dC = (dc && dc.stores && dc.stores.customers) || {};
+  Object.values(dD).forEach(d => { const c = dC[d.customerId] || {}; I.push({ic: '✅', t: 'DiCo ' + (d.nr || 'Entwurf'), d: [c.name, d.projekt, d.status, d.date ? new Date(d.date).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: 'Erklärung', such: ['dico', d.nr, c.name, d.projekt, d.desc].join(' '), app: 'dico-manager', z: {ziel: 'erklaerung', id: d.id}}); });
+  SUCHE.zeit = Date.now(); return (SUCHE.idx = I);
+}
+function sucheTreffer(q) {
+  const w = sNorm(q).split(/\s+/).filter(Boolean); if (!w.length) return [];
+  return (SUCHE.idx || []).map(x => { const h = sNorm(x.t + ' ' + x.such); if (!w.every(t => h.includes(t))) return null; let sc = 0; const tn = sNorm(x.t); w.forEach(t => { if (tn.startsWith(t)) sc += 3; else if (tn.includes(t)) sc += 2; }); return {...x, sc}; })
+    .filter(Boolean).sort((a, b) => b.sc - a.sc || a.t.localeCompare(b.t)).slice(0, 40);
+}
+async function sucheOeffnen() {
+  if ($('#suche')) { $('#suche input').focus(); return; }
+  const bg = document.createElement('div'); bg.id = 'suche';
+  bg.innerHTML = `<div class="sbox"><input placeholder="Kunde, Projekt, Rechnung, DiCo-Nr., Anlage, Plan …" autocomplete="off"><div class="sl"><div class="leer">Wird gelesen …</div></div></div>`;
+  document.body.appendChild(bg); const inp = bg.querySelector('input'), sl = bg.querySelector('.sl'); inp.focus();
+  const zu = () => { bg.remove(); };
+  const zeigen = () => { SUCHE.treffer = sucheTreffer(inp.value); SUCHE.wahl = Math.min(SUCHE.wahl, Math.max(0, SUCHE.treffer.length - 1));
+    sl.innerHTML = !inp.value.trim() ? '<div class="leer">Tippe einen Namen, eine Nummer (z. B. RE-2026-012, P-2026-004, 2026/015) oder einen Ort.</div>' : SUCHE.treffer.length ? SUCHE.treffer.map((x, i) => `<div class="si ${i === SUCHE.wahl ? 'on' : ''}" data-i="${i}"><span>${x.ic}</span><div class="st">${esc(x.t)}<div>${esc(x.d || '')}</div></div><span class="sa">${esc(x.art)}</span></div>`).join('') : '<div class="leer">Nichts gefunden.</div>'; };
+  const los = i => { const x = SUCHE.treffer[i]; if (!x) return; zu(); const se = SEITE.find(e => e !== '-' && e[3].modul === x.app && !e[3].auftrag); seiteWahl = se ? se[0] : null; modulZeigen(x.app, x.z); };
+  inp.addEventListener('input', () => { SUCHE.wahl = 0; zeigen(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); else if (e.key === 'ArrowDown') { SUCHE.wahl = Math.min(SUCHE.wahl + 1, SUCHE.treffer.length - 1); zeigen(); e.preventDefault(); } else if (e.key === 'ArrowUp') { SUCHE.wahl = Math.max(SUCHE.wahl - 1, 0); zeigen(); e.preventDefault(); } else if (e.key === 'Enter') los(SUCHE.wahl); });
+  bg.addEventListener('click', e => { if (e.target === bg) return zu(); const r = e.target.closest('[data-i]'); if (r) los(+r.dataset.i); });
+  await sucheIndex(); if (document.body.contains(bg)) zeigen();
+}
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); sucheOeffnen(); } });
+
 /* ================= Zentrale Datensicherung: ganzer Datenkern, täglich, 7 Tage, optional zweiter Ort ================= */
 let SICH_LAEUFT = false;
 const heuteISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -1141,11 +1195,12 @@ const MODULE = {
   'jahresbilanz': {name: 'Jahresbilanz'}
 };
 const SEITE = [
+  ['suche', '🔍', 'Suchen …', {suche: true}],
   ['heute', '📋', 'Heute', {tab: 'heute'}],
   ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'liste', filter: 'PR'}}],
+  ['kunden', '👥', 'Kunden', {modul: 'angebote', auftrag: {ziel: 'kunden'}}],
   ['angebote', '📝', 'Angebote', {modul: 'angebote'}],
   ['dico', '✅', 'DiCo', {modul: 'dico-manager'}],
-  ['lager', '📦', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
   ['stamm', '🗂', 'Stammdaten', {tab: 'stamm'}],
   ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema'}],
   ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan'}],
@@ -1155,17 +1210,33 @@ const SEITE = [
 ];
 const IFR = {}; let seiteWahl = null, aktivModul = null;
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
+// Menüs der Module (ihre eigene Leiste ist in HTT Büro ausgeblendet) – als Unterpunkte in der einen Seitenleiste
+const MENU = {
+  'angebote': {sel: '#nav [data-v]:not([data-v=kunden])', an: el => el.classList.contains('on')},
+  'dico-manager': {sel: '#side nav [data-nav]:not(.nur-einzel)', an: el => el.classList.contains('on')},
+  'jahresbilanz': {sel: '.app>.nav [data-v]', an: el => el.getAttribute('aria-current') === 'page'}
+};
+const MENU_OBS = {};
+function menuPunkte(app) {
+  const m = MENU[app], f = IFR[app]; if (!m || !f) return [];
+  try { const d = f.contentDocument; if (!d) return [];
+    if (!MENU_OBS[app]) { const nav = d.querySelector(m.sel); const box = nav && nav.parentElement; if (box) { MENU_OBS[app] = new MutationObserver(() => seiteRender()); MENU_OBS[app].observe(box, {attributes: true, subtree: true, attributeFilter: ['class', 'aria-current']}); } }
+    return [...d.querySelectorAll(m.sel)].map((el, i) => ({i, t: (el.textContent || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(), an: m.an(el)})).filter(x => x.t);
+  } catch { return []; }
+}
+function menuKlick(app, i) { const m = MENU[app], f = IFR[app]; try { const el = f.contentDocument.querySelectorAll(m.sel)[i]; if (el) el.click(); } catch {} setTimeout(seiteRender, 60); }
 function seiteRender() {
   const el = $('#seite'); if (!el) return;
   const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
   const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
   const html = `<div class="marke"><div class="logo"><i></i><i></i><i></i><i></i></div>HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
-    `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[3].modul && IFR[e[3].modul] && e[3].auftrag == null ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`).join('');
+    `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].auftrag == null ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>${e[3].modul && !e[3].auftrag && aktivModul === e[3].modul && MENU[e[3].modul] ? `<div class="unter">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an && wahl === e[0] ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>` : ''}`).join('');
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
 }
 function zeigeZentrale() { aktivModul = null; $('#zentrale').classList.remove('hidden'); $('#module').classList.add('hidden'); }
 async function seiteKlick(id) {
   const e = SEITE.find(x => x !== '-' && x[0] === id); if (!e) return; const z = e[3];
+  if (z.suche) return sucheOeffnen();
   if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
   seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
 }
@@ -1198,7 +1269,7 @@ async function modulZeigen(app, auftrag) {
     const f = document.createElement('iframe'); f.dataset.app = app; f.src = 'module/' + app + '/index.html';
     $('#module').appendChild(f); IFR[app] = f;
     zeigeModulRahmen(app);
-    await new Promise(r => { f.onload = r; setTimeout(r, 8000); }); await schlafe(1200); try { localStorage.setItem('buero-offen-' + app, String(Date.now())); } catch {}
+    await new Promise(r => { f.onload = r; setTimeout(r, 8000); }); await schlafe(1200); try { localStorage.setItem('buero-offen-' + app, String(Date.now())); } catch {} seiteRender();
     buLebt();
   } else zeigeModulRahmen(app);
   if (auftrag) await modulAuftrag(app, auftrag);
@@ -1244,7 +1315,7 @@ window.HTT_BUERO = {
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   name: 'HTT Büro'
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
+document.addEventListener('click', e => { const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); const se = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = se ? se[0] : seiteWahl; menuKlick(app, +i); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
 
 const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
 const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);
