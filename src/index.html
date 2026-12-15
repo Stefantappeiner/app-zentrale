@@ -15,7 +15,21 @@
   --accent:#9cc3f5;--accent2:#60a5fa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--shadow:none;}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:row}
+#seite{width:196px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+#seite .marke{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-weight:700;font-size:16px}
+#seite button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;color:var(--text);font-weight:500;font-size:14px}
+#seite button:hover{background:var(--panel2)}
+#seite button.on{background:color-mix(in srgb,var(--accent2) 14%,var(--panel));color:var(--text);font-weight:700}
+#seite button .si{width:20px;text-align:center}#seite button .sl{flex:1}
+#seite button .sb{min-width:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
+#seite button .sp2{width:7px;height:7px;border-radius:50%;background:#16a34a}
+#seite hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+#rechts{flex:1;min-width:0;display:flex;flex-direction:column}
+#zentrale{flex:1;min-height:0;display:flex;flex-direction:column}
+#module{flex:1;min-height:0;position:relative}
+#module iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+nav button[data-tab="heute"],nav button[data-tab="stamm"]{display:none}
 button,input,select,textarea{font:inherit;color:inherit}
 .kern{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px;background:var(--panel)}
 .kern .kr{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px}
@@ -133,10 +147,13 @@ td.a button{padding:4px 9px;font-size:12.5px}
 </style>
 </head>
 <body>
+<aside id="seite"></aside>
+<div id="rechts">
 <div id="selfUpd" class="banner hidden"><span id="selfUpdT"></span><span class="sp"></span><button id="selfUpdLater" class="ghost">Später</button><button id="selfUpdGo" class="primary">Jetzt aktualisieren</button></div>
+<div id="zentrale">
 <header>
   <div class="logo"><i></i><i></i><i></i><i></i></div>
-  <h1>App-Zentrale</h1>
+  <h1 id="kopfTitel">App-Zentrale</h1>
   <div class="search"><span>⌕</span><input id="q" placeholder="Suchen …" autocomplete="off"></div>
   <div class="sp"></div>
   <span id="lastChk" class="muted" style="font-size:12px;white-space:nowrap"></span>
@@ -157,6 +174,9 @@ td.a button{padding:4px 9px;font-size:12.5px}
   <section id="tab-stamm" class="hidden"></section>
   <section id="tab-settings" class="hidden"></section>
 </main>
+</div>
+<div id="module" class="hidden"></div>
+</div>
 <div id="toasts"></div>
 
 <script>
@@ -349,6 +369,9 @@ function render() {
   ['apps', 'progs', 'heute', 'stamm', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
   $('#q').parentElement.style.visibility = tab === 'settings' || tab === 'heute' || (tab === 'stamm' && stTab === 'firma') ? 'hidden' : '';
   if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else renderSettings();
+  const kt = {heute: 'Heute', stamm: 'Stammdaten'}[tab] || 'Apps & Updates'; $('#kopfTitel').textContent = kt;
+  $('nav').style.display = tab === 'heute' || tab === 'stamm' ? 'none' : '';
+  seiteRender();
 }
 
 function iconHtml(app) {
@@ -917,6 +940,106 @@ async function artikelLoeschen(id) {
 
 // ------------------------------------------------------------------ Heute: wichtige Punkte aus allen Apps
 let heute = {loaded: false, punkte: [], lebt: {}};
+/* ================= HTT Büro: Seitenleiste und eingebaute Module ================= */
+const MODULE = {
+  'angebote': {name: 'Angebots-Assistent', poll: 'auftragPruefen', direkt: 'auftragAusfuehren'},
+  'dico-manager': {name: 'DiCo Manager', poll: 'dicoAuftrag'},
+  'hydraulikschema': {name: 'Hydraulikschema', poll: 'hsAuftrag'},
+  'stromlaufplan': {name: 'Stromlaufplan', poll: 'slpAuftrag'},
+  'jahresbilanz': {name: 'Jahresbilanz'}
+};
+const SEITE = [
+  ['heute', '📋', 'Heute', {tab: 'heute'}],
+  ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'liste', filter: 'PR'}}],
+  ['angebote', '📝', 'Angebote', {modul: 'angebote'}],
+  ['dico', '✅', 'DiCo', {modul: 'dico-manager'}],
+  ['lager', '📦', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
+  ['stamm', '🗂', 'Stammdaten', {tab: 'stamm'}],
+  ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema'}],
+  ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan'}],
+  ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz'}],
+  '-',
+  ['apps', '⚙', 'Apps & Updates', {tab: 'apps'}]
+];
+const IFR = {}; let seiteWahl = null, aktivModul = null;
+const schlafe = ms => new Promise(r => setTimeout(r, ms));
+function seiteRender() {
+  const el = $('#seite'); if (!el) return;
+  const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab));
+  const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
+  const html = `<div class="marke"><div class="logo"><i></i><i></i><i></i><i></i></div>HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
+    `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[3].modul && IFR[e[3].modul] && e[3].auftrag == null ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`).join('');
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+}
+function zeigeZentrale() { aktivModul = null; $('#zentrale').classList.remove('hidden'); $('#module').classList.add('hidden'); }
+async function seiteKlick(id) {
+  const e = SEITE.find(x => x !== '-' && x[0] === id); if (!e) return; const z = e[3];
+  if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
+  seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
+}
+// Läuft das Modul noch als eigene App? (Lebenszeichen der Einzel-App, nicht von HTT Büro)
+async function modulDarf(app) {
+  const pf = cfg.settings.kernPfad; if (!pf) return true;
+  try {
+    const s = await readJ(kj(pf, '_status', app + '.json')); const jetzt = Date.now();
+    if (s && s.lebt && jetzt - s.lebt < 75000 && !(s.buero && jetzt - s.buero < 75000)) {
+      return await confirmBox(MODULE[app].name + ' ist noch offen', `${esc(MODULE[app].name)} läuft noch als eigene App. Bitte dort schließen, damit sich die beiden nicht gegenseitig die Daten überschreiben.<br><br><span class="muted">Falls du sie gerade erst geschlossen hast: „Trotzdem öffnen“ ist dann in Ordnung.</span>`, 'Trotzdem öffnen');
+    }
+  } catch {}
+  return true;
+}
+// Einmalig die Einstellungen/Zwischenstände der Einzel-App übernehmen (HTT-Daten\_uebergabe\<app>.json)
+async function uebergabeHolen(app) {
+  const pf = cfg.settings.kernPfad; if (!pf) return;
+  let d = null; try { d = await readJ(kj(pf, '_uebergabe', app + '.json')); } catch {}
+  if (!d || !d.ls || !d.stand) return;
+  const key = 'buero-ueb-' + app, last = +localStorage.getItem(key) || 0; if (d.stand <= last) return;
+  if (last && !(await confirmBox('Neuere Daten aus der Einzel-App', `${esc(MODULE[app].name)} wurde zwischendurch als eigene App benutzt (Stand ${esc(new Date(d.stand).toLocaleString('de-DE'))}).<br>Diesen Stand in HTT Büro übernehmen?`, 'Übernehmen'))) { localStorage.setItem(key, String(d.stand)); return; }
+  let n = 0; for (const [k, v] of Object.entries(d.ls)) { if (/^(buero-|az-)/.test(k) || typeof v !== 'string') continue; try { localStorage.setItem(k, v); n++; } catch {} }
+  localStorage.setItem(key, String(d.stand)); if (n) toast(MODULE[app].name + ': Einstellungen aus der Einzel-App übernommen', 'ok');
+}
+async function modulZeigen(app, auftrag) {
+  if (!MODULE[app]) return;
+  if (!IFR[app]) {
+    if (!(await modulDarf(app))) { seiteWahl = null; seiteRender(); return; }
+    await uebergabeHolen(app);
+    const f = document.createElement('iframe'); f.dataset.app = app; f.src = 'module/' + app + '/index.html';
+    $('#module').appendChild(f); IFR[app] = f;
+    zeigeModulRahmen(app);
+    await new Promise(r => { f.onload = r; setTimeout(r, 8000); }); await schlafe(1200);
+    buLebt();
+  } else zeigeModulRahmen(app);
+  if (auftrag) await modulAuftrag(app, auftrag);
+}
+function zeigeModulRahmen(app) {
+  aktivModul = app; $('#zentrale').classList.add('hidden'); $('#module').classList.remove('hidden');
+  Object.entries(IFR).forEach(([a, f]) => { f.style.visibility = a === app ? 'visible' : 'hidden'; f.style.zIndex = a === app ? '2' : '1'; });
+  try { IFR[app].contentWindow.dispatchEvent(new Event('resize')); IFR[app].contentWindow.focus(); } catch {}
+  seiteRender();
+}
+async function modulAuftrag(app, a) {
+  const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow;
+  try { if (m.direkt && w && typeof w[m.direkt] === 'function') { w[m.direkt](a); return; } } catch {}
+  const pf = cfg.settings.kernPfad; if (!pf || !m.poll) return;
+  try { await call('write_json_file', {path: kj(pf, '_auftrag', app + '.json'), data: JSON.stringify({id: uid(), ...a, zeit: Date.now(), von: 'htt-buero'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
+  try { if (w && typeof w[m.poll] === 'function') w[m.poll](); } catch {}
+}
+// Lebenszeichen „läuft in HTT Büro“ für geöffnete Module (damit die Einzel-Apps warnen)
+async function buLebt() {
+  const pf = cfg.settings.kernPfad; if (!pf) return;
+  for (const app of Object.keys(IFR)) {
+    try { const f = kj(pf, '_status', app + '.json'); let s = {}; try { s = (await readJ(f)) || {}; } catch {}
+      s.app = s.app || app; s.buero = Date.now(); await call('write_json_file', {path: f, data: JSON.stringify(s, null, 1)}); } catch {}
+  }
+}
+setInterval(buLebt, 25000);
+// Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Assistenten)
+window.HTT_BUERO = {
+  zeige: async (app) => { const e = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = e ? e[0] : null; await modulZeigen(app); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
+  name: 'HTT Büro'
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
+
 const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
 const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);
 async function loadHeute() {
@@ -932,8 +1055,10 @@ async function loadHeute() {
   const sOld = KERN_APPS.filter(([id]) => { const s = h.lebt[id]; return s && s.sicherung && (Date.now() - new Date(s.sicherung + 'T12:00')) / 864e5 > 3; }).map(x => x[1]);
   if (sOld.length) P.push({farbe: 'gelb', text: 'Sicherung älter als 3 Tage: ' + sOld.join(', '), ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'Datenkern'});
   P.sort((a, b) => (H_ORD[a.farbe] ?? 9) - (H_ORD[b.farbe] ?? 9));
-  heute = h;
+  heute = h; seiteRender();
 }
+// Zahl bei „Heute“ regelmäßig auffrischen (auch wenn gerade ein Modul offen ist)
+setInterval(async () => { if (!cfg.settings.kernPfad) return; try { await loadHeute(); if (tab === 'heute' && !aktivModul) renderHeute(); } catch {} }, 60000);
 async function renderHeute() {
   const el = $('#tab-heute'); const pf = cfg.settings.kernPfad;
   if (!pf) { el.innerHTML = `<div class="empty"><b>Kein Datenkern eingestellt</b>Die Seite „Heute“ sammelt die wichtigen Punkte aus allen Apps über den Datenkern „HTT-Daten“.<br><br><button data-he="set">Zu den Einstellungen</button></div>`; return; }
@@ -947,6 +1072,7 @@ async function renderHeute() {
 async function heuteOeffnen(p) {
   const z = p.ziel || {};
   if (z.app === 'zentrale') { if (['artikel', 'standorte', 'kunden', 'firma'].includes(z.tab)) { tab = 'stamm'; stTab = z.tab; if (z.tab === 'artikel') artNurVorgabe = /Norm/.test(p.text); } else tab = z.tab || 'apps'; return render(); }
+  if (MODULE[z.app]) { const {app: _a, ...rest} = z; const e = SEITE.find(x => x !== '-' && x[3].modul === z.app && !x[3].auftrag); seiteWahl = e ? e[0] : null; return modulZeigen(z.app, rest); }
   const app = appByRepo(z.app); const pf = cfg.settings.kernPfad;
   try { await call('write_json_file', {path: kj(pf, '_auftrag', z.app + '.json'), data: JSON.stringify({id: uid(), ...z, zeit: Date.now(), von: 'app-zentrale'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
   const s = heute.lebt[z.app] || {}; if (s.lebt && Date.now() - s.lebt < 75000) return toast((app ? app.name : z.app) + ' zeigt es gleich an', 'ok');
@@ -1276,6 +1402,7 @@ async function selfUpdate(manual) {
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
   if (cfg.settings.kernPfad) { htCfgSchreiben(); if (tab === 'apps') { tab = 'heute'; render(); } }
   loadKern(false);
+  if (cfg.settings.kernPfad) loadHeute().catch(() => {});
   if (cfg.settings.checkOnStart) await checkGithub(false);
   selfUpdate(false);
 })();

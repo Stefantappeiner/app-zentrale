@@ -2,6 +2,8 @@
 // Liest installierte Programme aus der Windows-Registry, lädt Installer von GitHub,
 // installiert/deinstalliert Programme und startet Apps oder Web-Links.
 
+mod modul;
+
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::io::Write;
@@ -485,7 +487,11 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
+            modul::list_dir, modul::read_text, modul::write_text, modul::write_b64, modul::read_b64,
+            modul::make_dir, modul::move_file, modul::copy_file, modul::remove_backup, modul::open_path,
+            modul::ocr_image, modul::save_pdf, modul::save_pdf_html,
             load_config,
             save_config,
             write_json_file,

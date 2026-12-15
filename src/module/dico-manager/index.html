@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="../_shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DiCo Manager – Konformitätserklärungen</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--line:#dde2ea;--txt:#1c2430;--mut:#6b7685;--acc:#1f5fbf;--acc2:#e8f0fc;--ok:#1a8a4a;--okb:#e5f5ec;--bad:#c62828;--badb:#fdecec;--warn:#b26a00;--warnb:#fff4e0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--txt);background:var(--bg)}
+#app{display:flex;height:100vh}
+#side{width:215px;background:#14233a;color:#cfd8e6;display:flex;flex-direction:column;flex-shrink:0}
+#side .brand{padding:18px 16px 14px;font-weight:700;color:#fff;font-size:17px;border-bottom:1px solid #22344f}
+#side .brand small{display:block;font-weight:400;font-size:11.5px;color:#8fa1ba;margin-top:2px}
+#side nav{padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+#side nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:7px;font-size:14px}
+#side nav button:hover{background:#1d3150}
+#side nav button.on{background:var(--acc);color:#fff}
+#side .foot{margin-top:auto;padding:12px 16px;font-size:11px;color:#6f819b}
+#main{flex:1;overflow:auto;padding:22px 28px 60px}
+h1{font-size:21px;margin:0 0 16px}
+h2{font-size:16px;margin:22px 0 10px}
+h3{font-size:14px;margin:16px 0 8px;color:#33405a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:12px;color:var(--mut)}
+.fld.w2{grid-column:span 2}.fld.full{grid-column:1/-1}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c9d1dd;border-radius:6px;background:#fff;color:inherit;min-width:0;width:100%}
+textarea{resize:vertical;min-height:60px}
+input:focus,select:focus,textarea:focus{outline:2px solid #9dbdf0;border-color:var(--acc)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+fieldset:disabled input,fieldset:disabled select,fieldset:disabled textarea{background:#f4f5f7;color:#555}
+.chk{display:flex;align-items:flex-start;gap:7px;cursor:pointer;padding:3px 0}
+.chk input{width:auto;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:flex;gap:5px;align-items:center;border:1px solid var(--line);padding:5px 10px;border-radius:20px;cursor:pointer;background:#fff}
+.chips input{width:auto;margin:0}
+.btn{cursor:pointer;border:1px solid #c3cbd8;background:#fff;border-radius:7px;padding:7px 13px;font:inherit;color:inherit;white-space:nowrap}
+.btn:hover{background:#f1f4f9}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#174f9f}
+.btn.sm{padding:3px 8px;font-size:12.5px}
+.btn.del{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:9px 14px;border-bottom:2px solid transparent;color:var(--mut)}
+.tabs button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+table.t{width:100%;border-collapse:collapse;background:#fff}
+table.t th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:5px 6px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#f6f9fe}
+table.t td input,table.t td select{padding:4px 6px;font-size:13px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1f5;color:#445;margin-right:3px;white-space:nowrap}
+.badge.g{background:var(--acc2);color:var(--acc)}
+.st-entwurf{background:var(--warnb);color:var(--warn)}
+.st-abgeschlossen{background:var(--okb);color:var(--ok)}
+.st-storniert{background:var(--badb);color:var(--bad)}
+.res-ok{color:var(--ok);font-weight:700}.res-nok{color:var(--bad);font-weight:700}
+.hint{font-size:12.5px;color:var(--mut)}
+.hint.ok{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.stat b{display:block;font-size:22px}
+.stat span{color:var(--mut);font-size:12.5px}
+.split{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.list-item{padding:9px 12px;border-bottom:1px solid #eef1f5;cursor:pointer}
+.list-item:hover{background:#f6f9fe}.list-item.on{background:var(--acc2)}
+.list-item small{display:block;color:var(--mut)}
+.edhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.edhead h1{margin:0}
+.spacer{flex:1}
+.lock{background:var(--okb);border:1px solid #b9e2c8;color:#145f34;padding:8px 12px;border-radius:8px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.schema-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.grp{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:#fafbfd}
+.grp-h{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}
+.grp-h .fld{width:110px}
+.grp-h .fld.w-dev{width:160px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.att-thumb{width:46px;height:46px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+#modal{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+#modal.hidden{display:none}
+#modal .box{background:#fff;border-radius:12px;padding:20px;max-width:92vw;max-height:92vh;overflow:auto;min-width:420px}
+#updBar{position:fixed;top:0;left:215px;right:0;background:#e8f5ec;border-bottom:1px solid #b9e2c8;color:#145f34;padding:9px 20px;display:flex;gap:12px;align-items:center;z-index:40}
+#updBar.hidden{display:none}
+#normBar{position:fixed;bottom:0;left:215px;right:0;background:#e8f0fc;border-top:1px solid #b6cdf0;color:#14406f;padding:9px 20px;display:flex;gap:12px;align-items:center;z-index:40}
+#normBar.hidden{display:none}
+body.upd #main{padding-top:62px}
+#toast{position:fixed;bottom:18px;right:18px;background:#14233a;color:#fff;padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+#toast.show{opacity:1}
+.preview{background:#8b95a5;padding:20px;border-radius:8px;overflow:auto}
+.preview .page{background:#fff;width:210mm;min-height:297mm;padding:12mm 13mm;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+/* ---------- Dokument ---------- */
+.doc{font:9.6pt/1.38 Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.doc .it{color:#3c3c3c;font-style:italic}
+.doc .dh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:10px;gap:12px}
+.doc .dh img{max-height:48px;max-width:190px}
+.doc .dh .firm{text-align:right;font-size:8pt;line-height:1.3;color:#222}
+.doc .title{text-align:center;font-weight:700;font-size:12pt;margin:6px 0 2px}
+.doc .title .it{font-size:11pt}
+.doc .sub{text-align:center;font-size:8.6pt;margin-bottom:8px}
+.doc .nr{text-align:right;font-weight:700;margin-bottom:6px}
+.doc p{margin:4px 0}
+.doc .v{border-bottom:1px dotted #555;padding:0 3px;font-weight:600;font-style:normal;color:#000}
+.doc .cb{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:5px;vertical-align:-1px;font-size:8px;line-height:9px;text-align:center;font-weight:700;font-style:normal;color:#000}
+.doc .opts{display:flex;flex-wrap:wrap;gap:3px 16px;margin:3px 0}
+.doc .lst div{margin:2px 0}
+.doc .dekl{text-align:center;font-weight:700;margin:8px 0 4px;font-size:10.5pt}
+.doc .sig{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:14px;align-items:end}
+.doc .sig .box{border-top:1px solid #000;padding-top:3px;font-size:8.4pt;text-align:center;min-height:16px}
+.doc .sig img{max-height:60px;max-width:100%;display:block;margin:0 auto 2px}
+.doc .warn{border:1px solid #000;padding:5px 7px;font-size:8.3pt;margin-top:12px}
+.doc h4{font-size:11pt;margin:4px 0 8px;border-bottom:1px solid #000;padding-bottom:3px}
+.doc table.dt{width:100%;border-collapse:collapse;font-size:8.4pt;margin:4px 0 8px}
+.doc table.dt th,.doc table.dt td{border:1px solid #777;padding:3px 4px;text-align:left;vertical-align:top}
+.doc table.dt th{background:#eee}
+.doc .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 14px;font-size:8.8pt;margin-bottom:6px}
+.doc .schema{height:auto}
+.doc .attimg{max-width:100%;max-height:200mm;display:block;margin:6px auto;border:1px solid #ccc}
+
+.numprev{background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.doc .titlebox{border:1.5px solid #000;padding:7px 10px;text-align:center;margin:2px 0 4px}
+.doc .titlebox .t1{font-weight:700;font-size:11.5pt;letter-spacing:.2px}
+.doc .titlebox .t2{font-weight:700;font-size:10pt;color:#444;font-style:italic;margin-top:1px}
+.doc .titlebox .t3{font-size:8.3pt;margin-top:3px;color:#222}
+.doc .meta{display:flex;justify-content:space-between;font-size:9.5pt;margin:2px 2px 4px}
+.doc .sec{display:flex;align-items:center;gap:7px;background:#eceff3;border-left:3px solid #1f5fbf;padding:3px 8px;font-weight:700;font-size:9.5pt;margin:9px 0 3px;break-after:avoid}
+.doc .sec .it{font-weight:400}
+.doc .secn{display:inline-block;width:16px;height:16px;border-radius:50%;background:#1f5fbf;color:#fff;font-size:8pt;line-height:16px;text-align:center}
+.doc table.kv4{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}
+.doc table.kv4 th{width:21%;text-align:left;font-weight:400;color:#333;font-size:8pt;padding:3px 6px;vertical-align:top;border-bottom:1px solid #e2e2e2;line-height:1.2}
+.doc table.kv4 th i{display:block;color:#777;font-size:7.3pt}
+.doc table.kv4 td{width:29%;padding:3px 6px;border-bottom:1px solid #e2e2e2;font-weight:600;vertical-align:top;line-height:1.3}
+.doc table.kv4 td .it{font-weight:400;font-size:8pt}
+.doc .opt{display:inline-block;margin-right:12px;font-weight:400;white-space:nowrap}
+.doc .opt .it{font-size:7.8pt}
+.doc .empty-v{color:#999;font-weight:400}
+.doc .bi{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:justify;margin:4px 0;font-size:8.6pt;line-height:1.35}
+.doc .bi .it{border-left:1px solid #ccc;padding-left:10px}
+.doc table.dk{width:100%;border-collapse:collapse;font-size:8.8pt}
+.doc table.dk td{padding:3px 4px;vertical-align:top;border-bottom:1px solid #eee}
+.doc table.dk td.c{width:18px}
+.doc table.dk .it{font-size:8pt}
+.doc .dv{font-weight:600;margin-top:1px}
+.doc .contd{font-size:8.5pt;color:#444;margin:-2px 0 4px}
+.doc .sig-sp{height:46px}
+.doc .sigarea{height:54px;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding-bottom:2px}
+.doc .sigarea img{max-height:52px;max-width:48%;margin:0}
+.doc .sec+.sig{align-items:start}
+.doc .small{font-size:7.5pt;color:#555}
+.doc .warn{border:1px solid #888;border-radius:3px;padding:5px 8px;margin-top:14px;font-size:8pt}
+.doc .warn .wt{font-weight:700;font-size:8.3pt;margin-bottom:2px}
+.doc .warn .bi{font-size:7.8pt}
+.doc .annex{display:flex;gap:12px;align-items:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin:2px 0 10px}
+.doc .annex .al{background:#1f5fbf;color:#fff;font-weight:700;padding:4px 10px;border-radius:3px;font-size:10pt;white-space:nowrap}
+.doc .annex .al .it{color:#dce6f7}
+.doc .annex .at{font-weight:700;font-size:11pt}
+.doc .annex .as{font-size:8.3pt;color:#444}
+#print{display:none}
+#slpOverlay{position:fixed;inset:0;z-index:60;background:#fff}
+#slpOverlay iframe{width:100%;height:100%;border:0;display:block}
+#slpWait{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:#fff;border:1px solid #d8dde4;border-radius:10px;padding:16px 20px;box-shadow:0 6px 24px rgba(0,0,0,.15);font-size:15px;display:flex;gap:12px;align-items:center}
+.slp-empty{text-align:center;padding:34px 20px}
+.slp-prev{overflow:auto;border:1px solid #e2e6ec;border-radius:6px;background:#fff}
+.slp-prev svg{width:100%;height:auto;display:block}
+.preview .page.land{width:297mm;min-height:210mm;padding:8mm}
+@media print{
+  @page{size:A4;margin:11mm 12mm}
+  html,body{background:#fff;height:auto}
+  #app,#modal,#toast{display:none!important}
+  #print{display:block}
+  @page land{size:A4 landscape;margin:7mm}
+  #print .page.land{page:land;padding:0}
+  #print .page{page-break-after:always;break-after:page}
+  #print .page:last-child{page-break-after:auto;break-after:auto}
+  .doc table.dt tr{break-inside:avoid}
+}
+input.ro{background:var(--bg,#f3f5f8);color:var(--muted,#64748b);cursor:default}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">DiCo Manager<small>Konformitätserklärungen<br>D.M. 37/2008</small></div>
+    <nav>
+      <button data-nav="list">Erklärungen</button>
+      <button data-nav="customers">Kunden &amp; Objekte</button>
+      <button data-nav="company">Firmendaten</button>
+      <button data-nav="backup">Datensicherung</button>
+      <button data-nav="kern">🔗 Datenkern</button>
+    </nav>
+    <div class="foot">Daten werden lokal auf diesem PC gespeichert.<br>Regelmäßig sichern!<br><span id="appVer"></span></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="print"></div>
+<div id="modal" class="hidden"></div>
+<div id="toast"></div>
+<div id="updBar" class="hidden"></div>
+<div id="normBar" class="hidden"></div>
+
+<script>
+'use strict';
+/* ================= Stammdaten / Konstanten ================= */
+const GEW = {
+  a:{s:'Elektro',de:'Anlagen zur Erzeugung, Umwandlung, Übertragung, Verteilung und Nutzung elektrischer Energie, Blitzschutzanlagen sowie Automatisierung von Türen, Toren und Schranken',it:"impianti di produzione, trasformazione, trasporto, distribuzione, utilizzazione dell'energia elettrica, impianti di protezione contro le scariche atmosferiche, nonché impianti per l'automazione di porte, cancelli e barriere"},
+  b:{s:'Elektronik/TV',de:'Radio- und Fernsehanlagen, Antennen und elektronische Anlagen im Allgemeinen',it:'impianti radiotelevisivi, antenne e impianti elettronici in genere'},
+  c:{s:'Heizung/Klima',de:'Heizungs-, Klima- und Kälteanlagen jeder Art, einschließlich Abgas- und Kondensatabführung sowie Be- und Entlüftung der Räume',it:'impianti di riscaldamento, di climatizzazione, di condizionamento e di refrigerazione di qualsiasi natura o specie, comprese le opere di evacuazione dei prodotti della combustione e delle condense, e di ventilazione ed aerazione dei locali'},
+  d:{s:'Sanitär',de:'Wasser- und Sanitäranlagen jeder Art',it:'impianti idrici e sanitari di qualsiasi natura o specie'},
+  e:{s:'Gas',de:'Anlagen zur Verteilung und Nutzung von Gas jeder Art, einschließlich Abgasabführung sowie Be- und Entlüftung der Räume',it:"impianti per la distribuzione e l'utilizzazione di gas di qualsiasi tipo, comprese le opere di evacuazione dei prodotti della combustione e ventilazione ed aerazione dei locali"},
+  f:{s:'Aufzüge',de:'Hebeanlagen für Personen oder Sachen (Aufzüge, Lastenaufzüge, Rolltreppen u. Ä.)',it:'impianti di sollevamento di persone o di cose per mezzo di ascensori, di montacarichi, di scale mobili e simili'},
+  g:{s:'Brandschutz',de:'Brandschutzanlagen',it:'impianti di protezione antincendio'}
+};
+const NORMS_URL='https://raw.githubusercontent.com/Stefantappeiner/dico-manager/main/normen.json';
+const NORM_DEF = {a:'CEI 64-8:2024; CEI 0-21:2026; CEI EN 61439-3',b:'CEI 100-7; CEI 64-100/2',c:'UNI EN 12828:2014; UNI 10412-1; UNI 10339',d:'UNI 9182:2014; UNI EN 806-1÷5; UNI EN 12056',e:'UNI 7129-1÷5:2015; UNI 11137:2019',f:'UNI EN 81-20; UNI EN 81-50',g:'UNI 10779; UNI 9795; UNI EN 12845'};
+const ART = [['neu','neue Anlage','nuovo impianto'],['umbau','Umbau','trasformazione'],['erw','Erweiterung','ampliamento'],['wart','außerordentliche Instandhaltung','manutenzione straordinaria'],['andere','andere','altro']];
+const USE = [['ind','Industrie','industriale'],['civ','Wohn-/Zivilbau','civile'],['com','Handel','commercio'],['alt','andere Nutzung','altri usi']];
+const ALLEG = [
+  ['progetto','Projekt gemäß Art. 5 und 7','progetto ai sensi degli articoli 5 e 7'],
+  ['relazione','Bericht mit Art der verwendeten Materialien','relazione con tipologie dei materiali utilizzati'],
+  ['schema','Schema der ausgeführten Anlage','schema di impianto realizzato'],
+  ['precedenti','Verweis auf frühere oder Teil-Konformitätserklärungen','riferimento a dichiarazioni di conformità precedenti o parziali, già esistenti'],
+  ['certificato','Kopie der Bescheinigung über die technisch-beruflichen Voraussetzungen','copia del certificato di riconoscimento dei requisiti tecnico-professionali'],
+  ['nonnorm','Konformitätsbescheinigung für nicht genormte Materialien oder Systeme','attestazione di conformità per impianto realizzato con materiali o sistemi non normalizzati']
+];
+const ATT_CAT = {progetto:'Projekt',relazione:'Materialbericht / Datenblätter',schema:'Schaltschema / Plan',precedenti:'Frühere DiCo',certificato:'Kammerauszug / Befähigung',nonnorm:'Nicht genormte Materialien',mess:'Messprotokoll (extern)',foto:'Foto',sonst:'Sonstiges'};
+const GAS = [['','–'],['metano','Erdgas, Netz (1./2. Familie) / gas canalizzato'],['gpl_mob','Flüssiggas aus ortsbeweglichen Behältern / GPL da recipienti mobili'],['gpl_fix','Flüssiggas aus festem Tank / GPL da serbatoio fisso']];
+const STATUS = [['entwurf','Entwurf'],['abgeschlossen','Abgeschlossen'],['storniert','Storniert']];
+const VISUAL = [
+  ['direkt','Schutz gegen direktes Berühren (Isolierung, Abdeckungen)','protezione contro i contatti diretti'],
+  ['leiter','Kennzeichnung der Leiter (Farben N/PE)','identificazione dei conduttori'],
+  ['quer','Querschnitte entspr. Belastbarkeit und Spannungsfall','sezioni adeguate a portata e caduta di tensione'],
+  ['pe','Schutz- und Potentialausgleichsleiter vorhanden','conduttori di protezione ed equipotenziali'],
+  ['schutz','Auswahl und Einstellung der Schutzeinrichtungen','scelta e taratura dei dispositivi di protezione'],
+  ['trenn','Trenn- und Schaltgeräte vorhanden und zugänglich','dispositivi di sezionamento e comando'],
+  ['beschr','Beschriftung der Stromkreise im Verteiler','identificazione dei circuiti nel quadro'],
+  ['bad','Räume mit Badewanne/Dusche (CEI 64-8/7 Abs. 701)','locali contenenti bagni o docce (sez. 701)'],
+  ['ip','Schutzart (IP) der Betriebsmittel angemessen','grado di protezione IP adeguato']
+];
+const MAT_PRESET = {
+  a:[['Kabel / cavi','','FG16OR16 / FG17 / FS17','CE'],['Leitungsschutzschalter / interruttori magnetotermici','','','CE, CEI EN 60898'],['FI-Schutzschalter / interruttori differenziali','','Typ A','CE, CEI EN 61008/61009'],['Verteilerkasten / quadro elettrico','','','CE, CEI EN 61439'],['Schalter und Steckdosen / frutti','','','CE, IMQ'],['Schutzrohre / tubi protettivi','','','CE, CEI EN 61386'],['Abzweigdosen / cassette di derivazione','','','CE, CEI EN 60670']],
+  c:[['Wärmeerzeuger / generatore di calore','','','CE'],['Ausdehnungsgefäß / vaso di espansione','','','CE, PED'],['Sicherheitsventil / valvola di sicurezza','','','CE, INAIL'],['Umwälzpumpe / circolatore','','','CE, ErP'],['Heizkörper / radiatori','','','CE, UNI EN 442'],['Rohrleitungen / tubazioni','','','CE'],['Wärmedämmung / isolamento','','','CE']],
+  d:[['Mehrschichtverbundrohr / tubo multistrato','','','CE, UNI EN ISO 21003'],['Pressfittings / raccordi a pressare','','',''],['Absperrventile / valvole di intercettazione','','','CE'],['Druckminderer / riduttore di pressione','','','CE, UNI EN 1567'],['Rückflussverhinderer / disconnettore','','','UNI EN 1717'],['Abwasserrohre / tubi di scarico','','PP / PE','UNI EN 12056'],['Rohrdämmung / isolamento tubi','','','CE']],
+  e:[['Gasrohr / tubazione gas','','Stahl / Kupfer / Multilayer','UNI 7129-1'],['Gashahn / rubinetto gas','','','UNI EN 331'],['Edelstahl-Wellschlauch / tubo flessibile','','','UNI EN 14800'],['Abgasleitung / condotto fumi','','','UNI EN 1856'],['Lüftungsöffnung / apertura di ventilazione','','','UNI 7129-2']]
+};
+
+/* ================= Helfer ================= */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num = x=>{const v=parseFloat(String(x??'').replace(',','.').replace(/[^\d.\-]/g,''));return isNaN(v)?null:v};
+const today = ()=>new Date().toISOString().slice(0,10);
+const fmtD = s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${d}.${m}.${y}`};
+const fmtSize = b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?undefined:a[k],o)}
+function setPath(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};a=a[ks[i]]}a[ks[ks.length-1]]=v}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function fileToDataURL(f){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})}
+function downloadBrowser(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+/* Speichern: in der Windows-App öffnet sich ein „Speichern unter“-Fenster auf dem Desktop */
+async function download(blob,name){
+  const W=window.__TAURI__;
+  if(!W||!W.dialog||!W.fs||!W.path)return downloadBrowser(blob,name);
+  try{
+    let def=name;try{def=await W.path.join(await W.path.desktopDir(),name)}catch(e){}
+    const ext=(name.match(/\.([A-Za-z0-9]+)$/)||[])[1];
+    const p=await W.dialog.save({defaultPath:def,filters:ext?[{name:ext.toUpperCase()+'-Datei',extensions:[ext]}]:[]});
+    if(!p)return false;
+    await W.fs.writeFile(p,new Uint8Array(await blob.arrayBuffer()));
+    toast('Gespeichert: '+String(p).split(/[\\/]/).pop());return true;
+  }catch(e){toast('Speichern fehlgeschlagen: '+e);return false}
+}
+
+/* ================= Datenbank (IndexedDB) ================= */
+const STORES=['settings','customers','objects','decls','files'];
+const IDB={db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('dico-manager',1);r.onupgradeneeded=()=>{const db=r.result;STORES.forEach(s=>{if(!db.objectStoreNames.contains(s))db.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  tx(s,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(s,mode);const req=fn(t.objectStore(s));t.oncomplete=()=>res(req&&req.result);t.onerror=()=>rej(t.error)})},
+  all(s){return this.tx(s,'readonly',st=>st.getAll())},
+  get(s,id){return this.tx(s,'readonly',st=>st.get(id))},
+  put(s,o){return this.tx(s,'readwrite',st=>st.put(JSON.parse(JSON.stringify(o))))},
+  putRaw(s,o){return this.tx(s,'readwrite',st=>st.put(o))},
+  del(s,id){return this.tx(s,'readwrite',st=>st.delete(id))},
+  clear(s){return this.tx(s,'readwrite',st=>st.clear())}
+};
+/* ================= Datei-Speicher (A2): HTT-Daten\dico\daten.json + anhaenge\ ================= */
+const FDB={an:false,ohne:false,dir:'',pfad:'',d:{settings:{},customers:{},objects:{},decls:{}},fn:{},cache:{},schreibt:false,wieder:false,fehler:'',warn:0,
+  F(){return window.__TAURI__.fs},
+  j(...a){return HTT.j(...a)},
+  async open(){},
+  async all(s){if(s==='files'){const r=[];for(const id of Object.keys(this.fn)){const f=await this.get('files',id);if(f)r.push(f)}return r}return Object.values(this.d[s]||{}).map(o=>JSON.parse(JSON.stringify(o)))},
+  async get(s,id){if(s==='files'){if(this.cache[id])return{id,blob:this.cache[id]};const n=this.fn[id];if(!n)return undefined;try{const u8=await this.F().readFile(this.j(this.dir,'anhaenge',n.f));const blob=new Blob([u8],{type:n.t||''});this.cache[id]=blob;return{id,blob}}catch(e){return undefined}}
+    const o=(this.d[s]||{})[id];return o?JSON.parse(JSON.stringify(o)):undefined},
+  put(s,o){(this.d[s]=this.d[s]||{})[o.id]=JSON.parse(JSON.stringify(o));return this.schreiben()},
+  async putRaw(s,o){if(s!=='files')return this.put(s,o);const b=o.blob,ext=((b.name||'').match(/\.[A-Za-z0-9]{1,6}$/)||[''])[0]||({'image/jpeg':'.jpg','image/png':'.png','application/pdf':'.pdf'}[b.type]||'');
+    const nm=String(b.name||'').replace(/\.[A-Za-z0-9]{1,6}$/,'').replace(/[\\/:*?"<>|]+/g,'-').trim().slice(0,60);const f=o.id+(nm?'_'+nm:'')+ext.toLowerCase();
+    const p=this.j(this.dir,'anhaenge',f);try{await this.F().mkdir(this.j(this.dir,'anhaenge'),{recursive:true})}catch(e){}
+    await this.F().writeFile(p+'.tmp',new Uint8Array(await b.arrayBuffer()));await this.F().rename(p+'.tmp',p);
+    this.fn[o.id]={f,t:b.type||''};this.cache[o.id]=b;return this.schreiben()},
+  async del(s,id){if(s==='files'){const n=this.fn[id];delete this.fn[id];delete this.cache[id];if(n){try{await this.F().remove(this.j(this.dir,'anhaenge',n.f))}catch(e){}}}else if(this.d[s])delete this.d[s][id];return this.schreiben()},
+  async clear(s){if(s==='files'){for(const id of Object.keys(this.fn))await this.del('files',id)}else this.d[s]={};return this.schreiben()},
+  text(){return JSON.stringify({app:'dico-manager',version:1,stores:this.d,files:this.fn})},
+  async schreiben(){if(!this.an)return;if(this.schreibt){this.wieder=true;return}this.schreibt=true;
+    try{do{this.wieder=false;const t=this.text();await this.F().writeTextFile(this.pfad+'.tmp',t);await this.F().rename(this.pfad+'.tmp',this.pfad);this.fehler=''}while(this.wieder)}
+    catch(e){this.fehler=String(e&&e.message||e);if(Date.now()-this.warn>10000){this.warn=Date.now();alert('Achtung: Speichern in die Datei fehlgeschlagen:\n'+this.fehler+'\n\nOrdner: '+this.dir+'\nBitte prüfen, ob der Ordner erreichbar ist.')}}
+    finally{this.schreibt=false}},
+  async lesen(){const o=JSON.parse(await this.F().readTextFile(this.pfad));this.d=Object.assign({settings:{},customers:{},objects:{},decls:{}},o.stores||{});this.fn=o.files||{};this.cache={}}
+};
+let DB=IDB;
+// Start: Datenkern aus App-Zentrale (oder in DiCo verbunden) -> Datei-Speicher; erster Start beginnt leer, Einstellungen bleiben
+async function dsStartD(){await IDB.open();if(!TAURI||!window.__TAURI__.fs)return;
+  let kp='';try{kp=await HTT.kernPfad()}catch(e){}
+  let comp=null;try{comp=await IDB.get('settings','company')}catch(e){}
+  if(!comp&&window.HTT_BUERO){try{comp=JSON.parse(localStorage.getItem('dico-ueb-company')||'null')}catch(e){}}
+  if(!kp&&comp&&comp.kern&&comp.kern.an&&comp.kern.pfad)kp=comp.kern.pfad;
+  if(!kp){FDB.ohne=true;return}
+  FDB.dir=HTT.j(kp,'dico');FDB.pfad=HTT.j(FDB.dir,'daten.json');
+  try{if(await FDB.F().exists(FDB.pfad)){await FDB.lesen();FDB.an=true;DB=FDB;dsAufrD();return}
+    try{await FDB.F().mkdir(FDB.dir,{recursive:true})}catch(e){}
+    FDB.d={settings:comp?{company:comp}:{},customers:{},objects:{},decls:{}};FDB.fn={};FDB.an=true;await FDB.schreiben();
+    const soll=FDB.text();let ok=!FDB.fehler;if(ok){try{ok=(await FDB.F().readTextFile(FDB.pfad))===soll}catch(e){ok=false}}
+    if(!ok){FDB.an=false;DB=IDB;alert('Die Umstellung auf den Datei-Speicher hat nicht geklappt – DiCo arbeitet vorerst wie bisher weiter.\n'+(FDB.fehler||'Kontrolle der Datei fehlgeschlagen'));return}
+    DB=FDB;try{localStorage.setItem('dico-a2',today())}catch(e){}
+    setTimeout(()=>alert('Die DiCo-Daten liegen jetzt als Datei im Datenkern:\n'+FDB.pfad+'\n\nDiCo beginnt mit leeren Erklärungen. Firmendaten und Einstellungen wurden übernommen, Kunden und Anlagen kommen aus dem Datenkern.'),400)}
+  catch(e){FDB.an=false;DB=IDB;alert('Datei-Speicher nicht verfügbar:\n'+String(e&&e.message||e)+'\nDiCo arbeitet vorerst wie bisher weiter.')}}
+// alte interne Datenbank bleibt 30 Tage als Reserve, dann wird sie geleert
+async function dsAufrD(){try{const d=localStorage.getItem('dico-a2');if(d&&(Date.now()-new Date(d).getTime())>30*864e5&&!localStorage.getItem('dico-a2-leer')){for(const s of STORES)await IDB.clear(s);localStorage.setItem('dico-a2-leer','1')}}catch(e){}}
+const pending={};
+function saveLater(store,obj,ms=350){if(!store||!obj)return;pending[obj.id]={store,obj};clearTimeout(pending[obj.id].t);pending[obj.id].t=setTimeout(()=>flushOne(obj.id),ms)}
+function flushOne(id){const p=pending[id];if(!p)return;clearTimeout(p.t);delete pending[id];p.obj.updated=Date.now();return DB.put(p.store,p.obj)}
+async function flush(){await Promise.all(Object.keys(pending).map(flushOne))}
+window.addEventListener('beforeunload',()=>{flush()});
+
+/* ================= Zustand ================= */
+const S={company:null,customers:[],objects:[],decls:[],view:'list',curId:null,tab:'allg',custSel:null,
+  filter:{q:'',g:'',y:'',st:''},tmp:{},schemaBoard:0};
+const cur=()=>S.decls.find(d=>d.id===S.curId);
+const custById=id=>S.customers.find(c=>c.id===id);
+const objById=id=>S.objects.find(o=>o.id===id);
+
+function defaultCompany(){return {id:'company',name:'',owner:'',resp:'',street:'',zip:'',city:'',prov:'BZ',phone:'',email:'',pec:'',vat:'',
+  regImp:true,cciaaCity:'Bozen / Bolzano',cciaaNr:'',albo:false,alboCity:'Bozen / Bolzano',alboNr:'',abil:['a'],resp2:'',resp2Abil:[],sigResp2:'',logo:'',sigOwner:'',sigResp:'',stamp:'',norms:{...NORM_DEF},lang:'both',numFmt:'{JJJJ}/{NNN}',numReset:'year',numStart:'',numStartYear:null,numPerGewerk:false}}
+
+function pickResp(gew){const c=S.company;if(c.resp2&&(gew||[]).some(g=>(c.resp2Abil||[]).includes(g)))return c.resp2;return c.resp||''}
+function sigFor(co,name){return name&&co.resp2&&name.trim()===co.resp2.trim()?co.sigResp2:co.sigResp}
+function respPicker(d,f,label,cls){
+  const c=S.company;const techs=[];
+  if(c.resp)techs.push([c.resp,(c.abil||[]).filter(g=>!(c.resp2&&(c.resp2Abil||[]).includes(g)))]);
+  if(c.resp2)techs.push([c.resp2,c.resp2Abil||[]]);
+  const cur=getPath(d,f)||'';const names=techs.map(t=>t[0]);
+  const other=getPath(d,f+'Other')||(cur&&!names.includes(cur));
+  const sug=pickResp(d.gewerke);
+  const gtxt=gs=>gs.length?' – '+gs.map(g=>`${g}) ${GEW[g].s}`).join(', '):'';
+  let h=`<label class="fld ${cls||''}"><span>${label}</span><select data-f="${f}" data-sel="resp">
+    ${!cur&&!other?'<option value="" selected>– bitte wählen –</option>':''}
+    ${techs.map(([n,gs])=>`<option value="${esc(n)}" ${!other&&cur===n?'selected':''}>${esc(n)}${esc(gtxt(gs))}</option>`).join('')}
+    <option value="__other" ${other?'selected':''}>Andere Person …</option></select></label>`;
+  if(other)h+=inp(f,'Name (andere Person)',d,{});
+  let hint='';
+  if(!techs.length)hint=`<span class="hint">Techniker in den <a href="#" data-nav="company">Firmendaten</a> eintragen.</span>`;
+  else if(sug&&sug!==cur)hint=`<span class="hint" style="color:var(--warn)">💡 Vorschlag für ${d.gewerke.map(g=>GEW[g].s).join(', ')||'die gewählten Gewerke'}: <b>${esc(sug)}</b></span> <button class="btn sm" data-act="useSug" data-f="${f}">Übernehmen</button>`;
+  else if(sug&&sug===cur)hint=`<span class="hint ok">✓ passt zu den gewählten Gewerken</span>`;
+  return {field:h,hint};
+}
+function respDatalist(){const c=S.company;return `<datalist id="respList">${[c.resp,c.resp2].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+/* ---- Nummernkreis ---- */
+function formatNr(fmt,year,seq,g){
+  return String(fmt||'{JJJJ}/{NNN}').replace(/\{JJJJ\}/g,year).replace(/\{JJ\}/g,String(year).slice(-2))
+    .replace(/\{(N+)\}/g,(m,n)=>String(seq).padStart(n.length,'0')).replace(/\{G\}/g,String(g||'').toUpperCase());
+}
+function nextSeq(year,g,exceptId){
+  const c=S.company,perYear=c.numReset!=='never',perG=!!c.numPerGewerk;
+  const pool=S.decls.filter(d=>d.id!==exceptId&&(!perYear||d.year===year)&&(!perG||(d.numG||d.gewerke[0])===g));
+  let n=1+Math.max(0,...pool.map(d=>d.seq||0));
+  const st=parseInt(c.numStart,10);
+  if(st>0&&(!perYear||c.numStartYear===year))n=Math.max(n,st);
+  return n;
+}
+function assignNr(d){d.year=new Date(d.date||today()).getFullYear()||new Date().getFullYear();d.numG=d.gewerke[0]||'a';d.seq=nextSeq(d.year,d.numG,d.id);d.nr=formatNr(S.company.numFmt,d.year,d.seq,d.numG)}
+function numPreviewHTML(){
+  const c=S.company,y=new Date().getFullYear();
+  const gs=c.numPerGewerk?((c.abil&&c.abil.length)?c.abil:['a']):[(c.abil||['a'])[0]];
+  const rows=gs.map(g=>{const n=nextSeq(y,g);return `<tr>${c.numPerGewerk?`<td>${g}) ${esc(GEW[g].s)}</td>`:''}<td><b>${esc(formatNr(c.numFmt,y,n,g))}</b></td><td class="hint">${esc(formatNr(c.numFmt,y,n+1,g))}</td><td class="hint">${esc(formatNr(c.numFmt,y,n+2,g))}</td></tr>`}).join('');
+  const ny=c.numReset!=='never'?`<div class="hint" style="margin-top:6px">Im neuen Jahr beginnt es mit: <b>${esc(formatNr(c.numFmt,y+1,1,gs[0]))}</b></div>`:'';
+  const warn=!/\{N+\}/.test(c.numFmt||'{NNN}')?'<div class="res-nok" style="margin-top:6px">Achtung: Das Muster enthält keine laufende Nummer ({NNN}) – alle Erklärungen bekämen dieselbe Nummer!</div>':'';
+  const st=c.numReset!=='never'&&c.numStart?`<div class="hint">Startwert ${esc(c.numStart)} gilt für das Jahr ${c.numStartYear||'–'}. ${c.numStartYear!==y?`<button class="btn sm" data-act="numStartSet">für ${y} anwenden</button>`:''}</div>`:'';
+  return `<div class="hint" style="margin-bottom:4px"><b>Vorschau</b> – so werden die nächsten Erklärungen nummeriert:</div>
+   <table class="t" style="width:auto;min-width:380px"><thead><tr>${c.numPerGewerk?'<th>Gewerk</th>':''}<th>nächste</th><th>danach</th><th></th></tr></thead><tbody>${rows}</tbody></table>${ny}${st}${warn}`;
+}
+function newDecl(gIn){
+  const y=new Date().getFullYear();
+  const g=gIn||(S.company.abil&&S.company.abil[0])||'a';
+  const seq=nextSeq(y,g);
+  return {id:uid(),year:y,seq,numG:g,nr:formatNr(S.company.numFmt,y,seq,g),date:today(),status:'entwurf',lang:S.company.lang||'both',
+    gewerke:[g],customerId:'',objectId:'',desc:'',art:'neu',artOther:'',powerKW:'',gasType:'',usage:'civ',usageOther:'',
+    project:{mode:'tecnico',by:''},norms:S.company.norms?.[g]||NORM_DEF[g],
+    dk:{proj:true,norm:true,comp:true,check:true},
+    alleg:{progetto:false,relazione:true,schema:false,precedenti:false,certificato:true,nonnorm:false},
+    allegRef:{},optional:'',respTech:pickResp([g]),notes:'',
+    materials:[],
+    mess:{date:today(),tester:pickResp([g]),instrument:S.company.mInstr||'',serial:S.company.mSerial||'',calib:S.company.mCalib||'',
+      elec:{on:['a','b'].includes(g),net:'TT',volt:'230/400 V',re:'',idnMain:'30',visual:{},rows:[]},
+      press:{on:['c','d','e','g'].includes(g),rows:[],flush:false,remark:''},
+      flue:{on:['c','e'].includes(g),gen:'',fuel:'',co:'',co2:'',o2:'',tf:'',ta:'',eta:''}},
+    boards:[],attachments:[],created:Date.now(),updated:Date.now()};
+}
+
+/* ================= Bindung Formularfelder ================= */
+function scopeObj(sc){
+  if(sc==='decl')return [cur(),'decls'];
+  if(sc==='company')return [S.company,'settings'];
+  if(sc==='tmp')return [S.tmp,null];
+  const [k,id]=sc.split(':');
+  if(k==='c')return [custById(id),'customers'];
+  if(k==='o')return [objById(id),'objects'];
+  return [null,null];
+}
+function onField(e){
+  const el=e.target;if(!el.dataset||el.dataset.f===undefined)return;
+  const scEl=el.closest('[data-scope]');if(!scEl)return;
+  const [o,store]=scopeObj(scEl.dataset.scope);if(!o)return;
+  let v;
+  if(el.type==='checkbox'){
+    if(el.dataset.v!==undefined){const arr=getPath(o,el.dataset.f)||[];const i=arr.indexOf(el.dataset.v);if(el.checked&&i<0)arr.push(el.dataset.v);if(!el.checked&&i>=0)arr.splice(i,1);v=arr}
+    else v=el.checked;
+  }else if(el.type==='radio'){if(!el.checked)return;v=el.value}
+  else v=el.value;
+  if(el.dataset.sel==='resp'){if(e.type!=='change')return;const f=el.dataset.f;if(v==='__other'){setPath(o,f,'');setPath(o,f+'Other',true)}else{setPath(o,f,v);setPath(o,f+'Other',false)}saveLater(store,o);rerender();return}
+  if(el.dataset.f==='customerId'&&String(v).startsWith('k:')){if(e.type!=='change')return;kCustFrom(String(v).slice(2)).then(c=>{if(c){o.customerId=c.id;o.objectId='';saveLater(store,o);rerender();toast('Kunde „'+c.name+'“ aus dem Datenkern übernommen')}});return}
+  setPath(o,el.dataset.f,v);
+  if(scEl.dataset.scope.startsWith('c:')&&e.type==='change')kAfterCustEdit(o);
+  if(scEl.dataset.scope.startsWith('c:')&&e.type==='change'&&['name','tax','city'].includes(el.dataset.f))setTimeout(()=>custDubPruef(o),50);
+  if(scEl.dataset.scope==='decl'&&o.projekt&&['status','nr','date','gewerke','respTech'].includes(el.dataset.f))kDicoBald();
+  if(el.dataset.f==='gewerke'&&scEl.dataset.scope==='decl'){const c=S.company,known=['',c.resp,c.resp2];if(known.includes(o.respTech||''))o.respTech=pickResp(o.gewerke);if(known.includes(o.mess.tester||''))o.mess.tester=pickResp(o.gewerke)}
+  if(el.dataset.f==='status'&&e.type==='change')onStatusChange(o);
+  if(el.dataset.f==='numStart'&&scEl.dataset.scope==='company')o.numStartYear=new Date().getFullYear();
+  if(scEl.dataset.scope==='company'&&/^num/.test(el.dataset.f)){const np=$('#numPrev');if(np)np.innerHTML=numPreviewHTML()}
+  saveLater(store,o);
+  if(S.view==='editor'&&S.tab==='schema'){const p=$('#schemaPreview');if(p)p.innerHTML=schemaSVGs(cur())}
+  if(e.type==='change'&&el.dataset.rr!==undefined)rerender();
+}
+document.addEventListener('input',onField);
+document.addEventListener('change',onField);
+
+function rerender(){
+  const a=document.activeElement;const key=a&&a.dataset&&a.dataset.f?[a.closest('[data-scope]')?.dataset.scope,a.dataset.f]:null;
+  const st=$('#main').scrollTop;render();$('#main').scrollTop=st;
+  if(key){const el=$(`[data-scope="${key[0]}"] [data-f="${CSS.escape(key[1])}"]`);if(el&&el.type!=='checkbox'&&el.type!=='radio')el.focus()}
+}
+
+/* Feld-Bausteine */
+function inp(f,label,o,opt={}){const v=getPath(o,f)??'';return `<label class="fld ${opt.cls||''}"><span>${label}</span><input data-f="${f}" value="${esc(v)}" ${opt.ro?'readonly tabindex="-1" class="ro"':''} ${opt.type?`type="${opt.type}"`:''} ${opt.ph?`placeholder="${esc(opt.ph)}"`:''} ${opt.rr?'data-rr':''} ${opt.list?`list="${opt.list}"`:''}></label>`}
+function txa(f,label,o,opt={}){const v=getPath(o,f)??'';return `<label class="fld ${opt.cls||'full'}"><span>${label}</span><textarea data-f="${f}" rows="${opt.rows||3}" ${opt.ph?`placeholder="${esc(opt.ph)}"`:''}>${esc(v)}</textarea></label>`}
+function sel(f,label,o,options,opt={}){const v=getPath(o,f)??'';return `<label class="fld ${opt.cls||''}"><span>${label}</span><select data-f="${f}" ${opt.rr?'data-rr':''}>${options.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
+function chk(f,label,o,opt={}){return `<label class="chk ${opt.cls||''}"><input type="checkbox" data-f="${f}" ${getPath(o,f)?'checked':''} ${opt.rr?'data-rr':''}><span>${label}</span></label>`}
+function cell(f,o,opt={}){const v=getPath(o,f)??'';if(opt.options)return `<select data-f="${f}" ${opt.rr?'data-rr':''}>${opt.options.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;return `<input data-f="${f}" value="${esc(v)}" ${opt.rr?'data-rr':''} ${opt.w?`style="width:${opt.w}px"`:''} ${opt.ph?`placeholder="${esc(opt.ph)}"`:''}>`}
+
+/* ================= Navigation / Aktionen ================= */
+document.addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav]');if(n){go(n.dataset.nav);return}
+  const a=e.target.closest('[data-act]');if(a&&!a.disabled){act(a.dataset.act,a.dataset,e,a)}
+});
+async function go(view,extra={}){await flush();S.view=view;Object.assign(S,extra);render();$('#main').scrollTop=0}
+
+function render(){
+  $$('#side nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===S.view||(S.view==='editor'&&b.dataset.nav==='list')));
+  const m=$('#main');
+  if(S.view==='list')m.innerHTML=vList();
+  else if(S.view==='customers')m.innerHTML=vCustomers();
+  else if(S.view==='company')m.innerHTML=vCompany();
+  else if(S.view==='backup')m.innerHTML=vBackup();
+  else if(S.view==='kern')m.innerHTML=vKern();
+  else if(S.view==='editor'){if(!cur()){S.view='list';return render()}m.innerHTML=vEditor();if(S.tab==='prev')fillPreview()}
+}
+
+async function act(name,ds,ev,el){
+  const d=cur();
+  if(name==='slpClose'){closeSlp();return}
+  if(name==='slpEdit'){openSlp(d,'edit');return}
+  if(name==='slpAssist'){openSlp(d,'assist');return}
+  if(name==='slpEmpty'){openSlp(d,'empty');return}
+  if(name==='slpConvert'){openSlp(d,'convert');return}
+  if(name==='slpSheet'){S.slpSheet=+ds.i;render();return}
+  switch(name){
+  /* Erklärungen */
+  case 'newDecl':{const nd=newDecl();S.decls.push(nd);await DB.put('decls',nd);go('editor',{curId:nd.id,tab:'allg'});break}
+  case 'open':go('editor',{curId:ds.id,tab:S.curId===ds.id?S.tab:'allg'});break;
+  case 'tab':await flush();S.tab=ds.tab;render();break;
+  case 'dup':{await flush();const src=S.decls.find(x=>x.id===ds.id)||d;const nd=JSON.parse(JSON.stringify(src));const base=newDecl(src.gewerke[0]);
+    Object.assign(nd,{id:base.id,year:base.year,seq:base.seq,numG:base.numG,nr:base.nr,date:today(),status:'entwurf',attachments:[],snap:null,created:Date.now(),projekt:''});
+    S.decls.push(nd);await DB.put('decls',nd);toast('Kopie '+nd.nr+' erstellt (ohne Anhänge)');go('editor',{curId:nd.id,tab:'allg'});break}
+  case 'delDecl':{const x=S.decls.find(q=>q.id===ds.id);if(!x||!confirm(`Erklärung ${x.nr} wirklich löschen?`))return;
+    for(const a of x.attachments||[])await DB.del('files',a.id);
+    S.decls=S.decls.filter(q=>q.id!==x.id);await DB.del('decls',x.id);if(S.curId===x.id)S.curId=null;if(x.projekt)kDicoBald();go('list');break}
+  case 'print':{const x=S.decls.find(q=>q.id===ds.id)||d;await doPrint(x);break}
+  case 'unlock':d.status='entwurf';saveLater('decls',d);render();break;
+  case 'useSug':setPath(d,ds.f,pickResp(d.gewerke));setPath(d,ds.f+'Other',false);saveLater('decls',d);render();break;
+  case 'renum':{const old=d.nr;assignNr(d);saveLater('decls',d);render();toast(`Nummer ${old} → ${d.nr}`);break}
+  case 'numStartSet':{S.company.numStartYear=new Date().getFullYear();saveLater('settings',S.company);render();break}
+  case 'setNorms':{d.norms=[...new Set(d.gewerke)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');saveLater('decls',d);render();break}
+  case 'autoAlleg':{const h=allegHints(d);for(const k in h)if(h[k])d.alleg[k]=true;saveLater('decls',d);render();toast('Pflichtanlagen angehakt');break}
+  case 'quickCust':openQuickCustomer();break;
+  case 'quickSave':await quickSave();break;
+  /* Material */
+  case 'matAdd':d.materials.push({name:'',maker:'',type:'',qty:'',mark:''});saveLater('decls',d);render();break;
+  case 'matProj':await matAusProjekt();break;
+   case 'matProjOk':{if(!MATP)break;let n=0;document.querySelectorAll('.mpChk:checked').forEach(c=>{const r=MATP[+c.dataset.i];if(r){d.materials.push({name:r.name,maker:r.maker,type:r.type,qty:r.qty,mark:r.mark});n++}});MATP=null;saveLater('decls',d);closeModal();render();toast(n+' Zeile(n) übernommen');break}
+   case 'matDel':d.materials.splice(+ds.i,1);saveLater('decls',d);render();break;
+  case 'matPreset':{(MAT_PRESET[ds.g]||[]).forEach(([name,maker,type,mark])=>d.materials.push({name,maker,type,qty:'',mark}));saveLater('decls',d);render();break}
+  /* Messprotokoll */
+  case 'mrowAdd':d.mess.elec.rows.push({circ:'',dev:'',mm2:'',cont:'',riso:'',idn:'',trip:'',zs:'',note:''});saveLater('decls',d);render();break;
+  case 'mrowDel':d.mess.elec.rows.splice(+ds.i,1);saveLater('decls',d);render();break;
+  case 'mFromSchema':{const rows=circuitsFromBoards(d);if(!rows.length){toast('Kein Schaltschema vorhanden');return}
+    if(d.mess.elec.rows.length&&!confirm('Vorhandene Messzeilen ersetzen?'))return;
+    d.mess.elec.rows=rows;d.mess.elec.on=true;saveLater('decls',d);render();toast(rows.length+' Stromkreise übernommen');break}
+  case 'visAll':VISUAL.forEach(([k])=>d.mess.elec.visual[k]=d.mess.elec.visual[k]||'ok');saveLater('decls',d);render();break;
+  case 'prowAdd':d.mess.press.rows.push({sect:'',medium:'Wasser',ptest:'',dur:'',p0:'',p1:'',maxDrop:''});saveLater('decls',d);render();break;
+  case 'prowDel':d.mess.press.rows.splice(+ds.i,1);saveLater('decls',d);render();break;
+  /* Schaltschema */
+  case 'bAdd':d.boards.push({name:d.boards.length?'Unterverteiler '+d.boards.length:'Hauptverteiler',net:'TT 230 V 1~',kw:'3',feed:'FG16OR16 3G6',main:'Lasttrennschalter 2P 40 A',spd:false,groups:[]});S.schemaBoard=d.boards.length-1;saveLater('decls',d);render();break;
+  case 'bDel':if(!confirm('Verteiler löschen?'))return;d.boards.splice(+ds.b,1);cleanFeeds(d);S.schemaBoard=0;saveLater('decls',d);render();break;
+  case 'bSel':S.schemaBoard=+ds.b;render();break;
+  case 'gAdd':{const b=d.boards[+ds.b];const rcd=ds.rcd==='1',rcbo=ds.rcd==='rcbo';b.groups.push({rcd,rcbo,head:'rcd',ch:'C',label:rcd?'FI '+(b.groups.filter(g=>g.rcd).length+1):'',In:'40',idn:'30',type:'A',poles:'2',circuits:[]});saveLater('decls',d);render();break}
+  case 'gDel':d.boards[+ds.b].groups.splice(+ds.g,1);cleanFeeds(d);saveLater('decls',d);render();break;
+  case 'gUp':{const gs=d.boards[+ds.b].groups,i=+ds.g;if(i>0){[gs[i-1],gs[i]]=[gs[i],gs[i-1]];saveLater('decls',d);render()}break}
+  case 'cAdd':{const g=d.boards[+ds.b].groups[+ds.g];const p=g.circuits[g.circuits.length-1];g.circuits.push(p?{...p,name:'',id:uid()}:g.rcbo?{name:'',dev:'RCBO',ch:'C',In:'16',poles:'2',idn:'30',rtype:'A',cable:'FG17 3G2,5',len:''}:{name:'',dev:'LS',ch:'C',In:'16',poles:'1',idn:'30',rtype:'A',cable:'FG17 3G2,5',len:''});saveLater('decls',d);render();break}
+  case 'cDel':d.boards[+ds.b].groups[+ds.g].circuits.splice(+ds.c,1);cleanFeeds(d);saveLater('decls',d);render();break;
+  case 'cUp':{const cs=d.boards[+ds.b].groups[+ds.g].circuits,i=+ds.c;if(i>0){[cs[i-1],cs[i]]=[cs[i],cs[i-1]];saveLater('decls',d);render()}break}
+  case 'svgExport':{const b=d.boards[+ds.b];download(new Blob([svgBoard(b,d)],{type:'image/svg+xml'}),`Schaltschema_${d.nr.replace('/','-')}_${b.name}.svg`);break}
+  /* Anhänge */
+  case 'attView':viewAttachment(ds.id);break;
+  case 'attDl':{const f=await DB.get('files',ds.id);const a=d.attachments.find(x=>x.id===ds.id);if(f)download(f.blob,a.name);break}
+  case 'attDel':{if(!confirm('Anhang löschen?'))return;d.attachments=d.attachments.filter(x=>x.id!==ds.id);await DB.del('files',ds.id);saveLater('decls',d);render();break}
+  /* Kunden */
+  case 'custNew':{const c={id:uid(),name:'Neuer Kunde',street:'',zip:'',city:'',prov:'BZ',tax:'',phone:'',email:'',notes:''};S.customers.push(c);await DB.put('customers',c);S.custSel=c.id;render();break}
+  case 'custSel':S.custSel=ds.id;render();break;
+  case 'custDel':{const c=custById(ds.id);const used=S.decls.filter(x=>x.customerId===c.id).length;
+    if(used){alert(`Kunde wird in ${used} Erklärung(en) verwendet und kann nicht gelöscht werden.`);return}
+    if(!confirm(`Kunde „${c.name}“ mit allen Objekten löschen?`))return;
+    for(const o of S.objects.filter(o=>o.customerId===c.id))await DB.del('objects',o.id);
+    S.objects=S.objects.filter(o=>o.customerId!==c.id);S.customers=S.customers.filter(x=>x.id!==c.id);await DB.del('customers',c.id);S.custSel=null;render();break}
+  case 'objKern':{const o=objById(ds.id);if(o)await objInKern(o);break}
+   case 'objNew':{const c=custById(ds.id);const o={id:uid(),customerId:ds.id,label:'',comune:c.city||'',prov:c.prov||'BZ',street:c.street||'',nr:'',scala:'',piano:'',interno:'',owner:c.name||'',usage:'civ',kataster:''};S.objects.push(o);await DB.put('objects',o);render();break}
+  case 'objDel':{const used=S.decls.filter(x=>x.objectId===ds.id).length;if(used){alert(`Objekt wird in ${used} Erklärung(en) verwendet.`);return}
+    if(!confirm('Objekt löschen?'+(objById(ds.id)&&objById(ds.id).sid?'\nIm Datenkern bleibt der Standort erhalten (löschen dort in der App-Zentrale).':'')))return;{const o=objById(ds.id);if(o&&o.sid){const k=KC();k.stoIgn=[...new Set([...(k.stoIgn||[]),o.sid])];saveLater('settings',S.company,10)}}S.objects=S.objects.filter(o=>o.id!==ds.id);await DB.del('objects',ds.id);render();break}
+  /* Firma */
+  case 'imgDel':S.company[ds.k]='';saveLater('settings',S.company);render();break;
+  /* Backup */
+  case 'export':exportAll();break;
+  case 'closeModal':closeModal();break;
+  case 'updCheck':checkUpdate(true);break;
+  case 'normCheck':checkNorms(true);break;
+  case 'normShow':showNormDiff();break;
+  case 'normApply':applyNorms();break;
+  case 'normLater':S.company.normsDismissed=S.normsRemote?.stand;saveLater('settings',S.company);$('#normBar').classList.add('hidden');break;
+  case 'updInstall':installUpdate();break;
+  /* Datenkern */
+  case 'mGeraet':d.mess.instrument=S.company.mInstr||'';d.mess.serial=S.company.mSerial||'';d.mess.calib=S.company.mCalib||'';saveLater('decls',d);render();break;
+  case 'kPick':kPick();break;
+  case 'kConnect':kConnect();break;
+  case 'kApply':kApply();break;
+  case 'kSync':kernSyncD(true);break;
+  case 'kProt':openModal(`<h2 style="margin-top:0">🔗 Datenkern – Protokoll</h2><div style="max-height:60vh;overflow:auto"><table class="t"><tbody>${(KC().prot||[]).map(p=>`<tr><td class="hint" style="white-space:nowrap">${new Date(p.t).toLocaleString('de-DE')}</td><td>${esc(p.text)}</td></tr>`).join('')||'<tr><td>Noch keine Einträge.</td></tr>'}</tbody></table></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn" data-act="closeModal">Schließen</button></div>`);break;
+  case 'kOff':if(!confirm('Verbindung zum Datenkern trennen?\nDie Daten bleiben in DiCo und im Ordner erhalten.'))return;KC().an=false;kLog('Verbindung getrennt');kStatusD(false);saveLater('settings',S.company,10);render();break;
+  case 'kCustPush':case 'kCustKeep':case 'kCustPull':kCustAct(name,ds.id);break;
+  case 'kImport':S.kq='';kImportModal();break;
+  case 'kImp':{const c=await kCustFrom(ds.id);closeModal();if(c){S.custSel=c.id;go('customers');toast('Kunde übernommen')}break}
+  case 'projFrom':projFromModal();break;
+  case 'pfSel':pfSel(ds.id);break;
+  case 'pfBack':projListDraw();break;
+  case 'pfMake':pfMake();break;
+  case 'pdfSave':{const x=S.decls.find(q=>q.id===ds.id)||d;await pdfSave(x);break}
+  case 'updLater':$('#updBar').classList.add('hidden');document.body.classList.remove('upd');break;
+  }
+}
+
+/* ================= Ansicht: Liste ================= */
+function declMatches(d){
+  const f=S.filter;const c=custById(d.customerId),o=objById(d.objectId);
+  if(f.g&&!d.gewerke.includes(f.g))return false;
+  if(f.y&&String(d.year)!==f.y)return false;
+  if(f.st&&d.status!==f.st)return false;
+  if(f.q){const hay=[d.nr,d.desc,c?.name,o?.comune,o?.street,o?.label,d.notes].join(' ').toLowerCase();if(!f.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false}
+  return true;
+}
+function vList(){
+  const years=[...new Set(S.decls.map(d=>d.year))].sort((a,b)=>b-a);
+  const y=new Date().getFullYear();
+  const rows=S.decls.filter(declMatches).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.seq-a.seq);
+  const noFirm=!S.company.name;
+  return `<div class="edhead"><h1>Konformitätserklärungen</h1><div class="spacer"></div>${kernOn()?'<button class="btn" data-act="projFrom">📋 Aus Projekt…</button>':''}<button class="btn pri" data-act="newDecl">+ Neue Erklärung</button></div>
+  ${TAURI&&FDB.ohne?`<div class="card" style="border-color:#f0c36d;background:#fffaf0">⚠️ <b>Kein Datenkern eingestellt</b> – die Daten liegen nur im internen Programmspeicher. Bitte in der App-Zentrale den Datenkern-Ordner einstellen.</div>`:''}
+  ${noFirm?`<div class="card" style="border-color:#f0c36d;background:#fffaf0">Bitte zuerst die <a href="#" data-nav="company">Firmendaten</a> ausfüllen (Name, Handelskammer-Nr., Logo, Unterschrift).</div>`:''}
+  <div class="stats">
+    <div class="stat"><b>${S.decls.length}</b><span>Erklärungen gesamt</span></div>
+    <div class="stat"><b>${S.decls.filter(d=>d.year===y).length}</b><span>im Jahr ${y}</span></div>
+    <div class="stat"><b>${S.decls.filter(d=>d.status==='entwurf').length}</b><span>Entwürfe offen</span></div>
+    <div class="stat"><b>${S.customers.length}</b><span>Kunden</span></div>
+  </div>
+  <div class="card" data-scope="filter">
+    <div class="row">
+      <label class="fld" style="flex:1;min-width:220px"><span>Suche (Nr., Kunde, Ort, Beschreibung)</span><input id="fq" value="${esc(S.filter.q)}" placeholder="z. B. Brixen Badsanierung"></label>
+      <label class="fld"><span>Gewerk</span><select id="fg"><option value="">alle</option>${Object.entries(GEW).map(([k,g])=>`<option value="${k}" ${S.filter.g===k?'selected':''}>${k}) ${g.s}</option>`).join('')}</select></label>
+      <label class="fld"><span>Jahr</span><select id="fy"><option value="">alle</option>${years.map(v=>`<option ${S.filter.y==v?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="fld"><span>Status</span><select id="fs"><option value="">alle</option>${STATUS.map(([k,t])=>`<option value="${k}" ${S.filter.st===k?'selected':''}>${t}</option>`).join('')}</select></label>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:auto">
+  ${rows.length?`<table class="t"><thead><tr><th>Nr.</th><th>Datum</th><th>Gewerk</th><th>Kunde</th><th>Objekt</th><th>Beschreibung</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(d=>{const c=custById(d.customerId),o=objById(d.objectId);return `<tr class="click" data-act="open" data-id="${d.id}">
+    <td><b>${esc(d.nr)}</b></td><td>${fmtD(d.date)}</td><td>${d.gewerke.map(g=>`<span class="badge g" title="${esc(GEW[g].s)}">${g}) ${esc(GEW[g].s)}</span>`).join('')}</td>
+    <td>${esc(c?.name||'–')}</td><td>${esc(o?[o.label,o.comune].filter(Boolean).join(', '):'–')}</td><td>${esc((d.desc||'').slice(0,60))}</td>
+    <td><span class="badge st-${d.status}">${STATUS.find(s=>s[0]===d.status)?.[1]}</span></td>
+    <td style="white-space:nowrap"><button class="btn sm" data-act="print" data-id="${d.id}">PDF/Druck</button> <button class="btn sm" data-act="dup" data-id="${d.id}">Kopie</button> <button class="btn sm del" data-act="delDecl" data-id="${d.id}">Löschen</button></td></tr>`}).join('')}
+  </tbody></table>`:`<div class="empty">${S.decls.length?'Keine Treffer für diesen Filter.':'Noch keine Erklärungen. Mit „+ Neue Erklärung“ beginnen.'}</div>`}
+  </div>`;
+}
+document.addEventListener('input',e=>{
+  if(S.view!=='list')return;const id=e.target.id;
+  if(['fq','fg','fy','fs'].includes(id)){S.filter={q:$('#fq').value,g:$('#fg').value,y:$('#fy').value,st:$('#fs').value};
+    const pos=e.target.selectionStart;rerenderKeep(id,pos)}
+});
+function rerenderKeep(id,pos){render();const el=$('#'+id);if(el){el.focus();if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(_){}}}
+
+/* ================= Ansicht: Editor ================= */
+const TABS=[['allg','Allgemein'],['erkl','Erklärung & Pflichtanlagen'],['mat','Materialliste'],['schema','Schaltschema'],['mess','Messprotokoll'],['att','Anhänge'],['prev','Vorschau / Druck']];
+function vEditor(){
+  const d=cur();const locked=d.status==='abgeschlossen';
+  const c=custById(d.customerId);
+  const tabFn={allg:tAllg,erkl:tErkl,mat:tMat,mess:tMess,schema:tSchema,att:tAtt,prev:tPrev}[S.tab]||tAllg;
+  return `<div class="edhead"><button class="btn" data-nav="list">← Liste</button><h1>DiCo ${esc(d.nr)}</h1><span class="hint">${esc(c?.name||'')}</span>${d.projekt?`<span class="badge g" title="Projekt aus dem Angebots-Assistenten">📁 ${esc(d.projekt)}</span>`:''}<div class="spacer"></div>
+    <div data-scope="decl" style="width:160px">${sel('status','',d,STATUS,{rr:1})}</div>
+    <button class="btn" data-act="dup" data-id="${d.id}">Duplizieren</button>
+    ${window.__TAURI__&&window.__TAURI__.core?`<button class="btn pri" data-act="pdfSave" data-id="${d.id}">📄 PDF auf Desktop</button><button class="btn" data-act="print" data-id="${d.id}">Drucken</button>`:`<button class="btn pri" data-act="print" data-id="${d.id}">PDF / Drucken</button>`}</div>
+  ${locked?`<div class="lock">🔒 Diese Erklärung ist abgeschlossen. Kunden- und Firmendaten wurden eingefroren. <button class="btn sm" data-act="unlock">Zur Bearbeitung entsperren</button></div>`:''}
+  <div class="tabs">${TABS.map(([k,t])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${tabBadge(d,k)}</button>`).join('')}</div>
+  <div data-scope="decl"><fieldset ${locked&&S.tab!=='prev'?'disabled':''}>${tabFn(d)}</fieldset></div>`;
+}
+function tabBadge(d,k){
+  const n={mat:d.materials.length,mess:d.mess.elec.rows.length+d.mess.press.rows.length,schema:d.boards.reduce((s,b)=>s+b.groups.reduce((t,g)=>t+g.circuits.length,0),0),att:d.attachments.length}[k];
+  return n?` <span class="badge">${n}</span>`:'';
+}
+function onStatusChange(d){
+  if(d.status==='abgeschlossen'){d.snap={company:JSON.parse(JSON.stringify(S.company)),customer:JSON.parse(JSON.stringify(custById(d.customerId)||null)),object:JSON.parse(JSON.stringify(objById(d.objectId)||null)),at:Date.now()};toast('Abgeschlossen – Daten eingefroren')}
+  else d.snap=null;
+}
+
+function tAllg(d){
+  const objs=S.objects.filter(o=>o.customerId===d.customerId);
+  const o=objById(d.objectId);
+  return `<div class="card"><h3 style="margin-top:0">Grunddaten</h3><div class="grid">
+    <div class="fld"><span>Erklärungs-Nr.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input data-f="nr" value="${esc(d.nr)}"><button class="btn sm" data-act="renum" title="Nächste freie Nummer nach dem eingestellten Nummernkreis vergeben">neu vergeben</button></div></div>${inp('date','Datum',d,{type:'date'})}
+    ${sel('lang','Sprache des Dokuments',d,[['both','Zweisprachig DE / IT'],['de','Deutsch'],['it','Italiano']])}
+  </div>
+  <h3>Gewerk(e) nach Art. 1 D.M. 37/08</h3>
+  <div class="chips">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}"><input type="checkbox" data-f="gewerke" data-v="${k}" data-rr ${d.gewerke.includes(k)?'checked':''}> ${k}) ${g.s}</label>`).join('')}</div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Auftraggeber &amp; Anlagenstandort</h3><div class="grid">
+    ${sel('customerId','Auftraggeber (Kunde)',d,[['','– bitte wählen –'],...S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.id,c.name]),...(kernOn()?KD.kunden.filter(r=>!S.customers.some(c=>c.kid===r.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>['k:'+r.id,'🔗 '+r.name+(r.ort?' ('+r.ort+')':'')+' – aus Datenkern']):[])],{rr:1,cls:'w2'})}
+    ${sel('objectId','Objekt / Anlagenstandort',d,[['','– bitte wählen –'],...objs.map(o=>[o.id,[o.label,o.street,o.nr,o.comune].filter(Boolean).join(' ')])],{rr:1,cls:'w2'})}
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="quickCust">+ Neuer Kunde mit Objekt</button><button class="btn sm" data-nav="customers">Kunden verwalten</button>
+  ${o?`<span class="hint">Eigentümer: <b>${esc(o.owner||'–')}</b> · Nutzung: ${esc(USE.find(u=>u[0]===o.usage)?.[1]||'')}</span>`:''}</div></div>
+  <div class="card"><h3 style="margin-top:0">Anlage</h3><div class="grid">
+    ${txa('desc','Kurzbeschreibung der Anlage (descrizione schematica)',d,{rows:3,ph:'z. B. Elektroanlage Wohnung im 2. OG, Verteiler mit 3 FI-Gruppen, 14 Stromkreise'})}
+    ${sel('art','Art der Arbeiten',d,ART.map(a=>[a[0],a[1]+' / '+a[2]]),{rr:1})}
+    ${d.art==='andere'?inp('artOther','andere – Angabe',d):''}
+    ${sel('usage','Gebäude-Nutzung',d,USE.map(a=>[a[0],a[1]+' / '+a[2]]),{rr:1})}
+    ${d.usage==='alt'?inp('usageOther','andere Nutzung – Angabe',d):''}
+    ${d.gewerke.includes('a')?inp('powerKW','Max. verfügbare Leistung (kW) – potenza max impegnabile',d,{ph:'z. B. 4,5'}):''}
+    ${d.gewerke.includes('e')?sel('gasType','Art des Gases',d,GAS,{cls:'w2'}):''}
+    ${txa('notes','Interne Notizen (werden nicht gedruckt)',d,{rows:2})}
+  </div></div>`;
+}
+
+function allegHints(d){
+  return {progetto:d.attachments.some(a=>a.cat==='progetto'),
+    relazione:d.materials.length>0||d.attachments.some(a=>a.cat==='relazione'),
+    schema:d.boards.length>0||d.attachments.some(a=>a.cat==='schema'),
+    precedenti:d.attachments.some(a=>a.cat==='precedenti')||!!d.allegRef?.precedenti,
+    certificato:d.attachments.some(a=>a.cat==='certificato'),
+    nonnorm:d.attachments.some(a=>a.cat==='nonnorm')};
+}
+function allegHintText(d,k){
+  const att=d.attachments.filter(a=>a.cat===k).length;const p=[];
+  if(k==='relazione'&&d.materials.length)p.push(`Materialliste (${d.materials.length} Pos.)`);
+  if(k==='schema'&&d.slp&&d.slpSheets)p.push(`Stromlaufplan (${d.slpSheets.length} Blätter)`);
+  else if(k==='schema'&&d.boards.length)p.push(`Schaltschema (${d.boards.length} Verteiler)`);
+  if(att)p.push(`${att} Anhang/Anhänge`);
+  return p.length?`<span class="hint ok">✓ vorhanden: ${p.join(', ')}</span>`:'';
+}
+function tErkl(d){
+  const pm=d.project.mode;
+  return `<div class="card"><h3 style="margin-top:0">Erklärung (DICHIARA)</h3>
+  ${(()=>{const r=respPicker(d,'respTech','Technischer Verantwortlicher (responsabile tecnico)','w2');return `<div class="grid">${r.field}</div><div class="row" style="margin-top:6px;align-items:center">${r.hint}</div>`})()}
+  <h3>Projekt</h3>
+  <div class="row" style="gap:18px">
+    ${[['tecnico','vom techn. Verantwortlichen (unter Projektpflichtgrenze, Art. 5 c.1)'],['prof','von befähigtem Freiberufler (Art. 5 c.2)'],['none','kein Projekt']].map(([k,t])=>`<label class="chk"><input type="radio" name="pm" data-f="project.mode" value="${k}" data-rr ${pm===k?'checked':''}><span>${t}</span></label>`).join('')}
+  </div>
+  ${pm!=='none'?`<div class="grid" style="margin-top:6px">${inp('project.by','Projekt erstellt von (Name, Berufskammer, Nr.)',d,{cls:'full',ph:pm==='tecnico'?(d.respTech||'Name des techn. Verantwortlichen'):'z. B. Ing. Max Muster, Ingenieurkammer BZ Nr. 1234'})}</div>`:''}
+  <h3>Angewandte technische Normen</h3>
+  <div class="grid">${txa('norms','',d,{rows:2})}</div>
+  <button class="btn sm" data-act="setNorms" style="margin-top:6px">Standardnormen für gewählte Gewerke einsetzen</button>
+  <h3>Erklärungspunkte</h3>
+  ${chk('dk.proj','das Projekt gemäß Art. 5 eingehalten',d)}
+  ${chk('dk.norm','die anwendbare technische Norm befolgt',d)}
+  ${chk('dk.comp','für den Installationsort geeignete Komponenten und Materialien eingebaut (Art. 5 und 6)',d)}
+  ${chk('dk.check','die Anlage auf Sicherheit und Funktion mit positivem Ergebnis geprüft',d)}
+  </div>
+  <div class="card"><div class="row"><h3 style="margin:0">Pflichtanlagen (allegati obbligatori)</h3><div class="spacer"></div><button class="btn sm" data-act="autoAlleg">Vorhandene automatisch anhaken</button></div>
+  <table class="t" style="margin-top:8px"><tbody>
+  ${ALLEG.map(([k,de,it])=>`<tr><td style="width:30px"><input type="checkbox" data-f="alleg.${k}" ${d.alleg[k]?'checked':''} style="width:auto"></td>
+    <td><b>${de}</b><br><span class="hint">${it}</span><br>${allegHintText(d,k)}</td>
+    <td style="width:40%"><input data-f="allegRef.${k}" value="${esc(d.allegRef?.[k]||'')}" placeholder="Hinweis / Verweis (optional)"></td></tr>`).join('')}
+  </tbody></table>
+  <p class="hint">Fehlende Unterlagen im Reiter „Anhänge“ hochladen (Kategorie wählen) – dann werden sie hier erkannt.</p>
+  <div class="grid">${txa('optional','Freiwillige Anlagen (allegati facoltativi)',d,{rows:2,ph:'z. B. Messprotokoll, Fotodokumentation, Bedienungsanleitungen'})}</div>
+  </div>`;
+}
+
+function tMat(d){
+  return `<div class="card"><div class="row"><h3 style="margin:0">Bericht über die verwendeten Materialien</h3><div class="spacer"></div>
+   ${d.projekt&&kernOn()?`<button class="btn sm pri" data-act="matProj">📋 Aus Projekt ${esc(d.projekt)} füllen</button>`:''}${Object.keys(MAT_PRESET).map(g=>`<button class="btn sm" data-act="matPreset" data-g="${g}">+ Vorlage ${GEW[g].s}</button>`).join('')}</div>
+   <p class="hint">Relazione con tipologie dei materiali utilizzati – wird als Anlage gedruckt.</p>
+   ${d.materials.length?`<table class="t"><thead><tr><th>#</th><th>Material / Komponente</th><th>Hersteller</th><th>Typ / Artikel</th><th>Menge</th><th>Kennzeichnung / Norm</th><th></th></tr></thead><tbody>
+   ${d.materials.map((m,i)=>`<tr><td>${i+1}</td><td>${cell(`materials.${i}.name`,d)}</td><td>${cell(`materials.${i}.maker`,d)}</td><td>${cell(`materials.${i}.type`,d)}</td><td>${cell(`materials.${i}.qty`,d,{w:70})}</td><td>${cell(`materials.${i}.mark`,d)}</td><td><button class="btn sm del" data-act="matDel" data-i="${i}">✕</button></td></tr>`).join('')}
+   </tbody></table>`:'<div class="empty">Noch keine Materialien – Vorlage wählen oder Position hinzufügen.</div>'}
+   <button class="btn sm" data-act="matAdd" style="margin-top:8px">+ Position</button></div>`;
+}
+
+/* ---- Messprotokoll ---- */
+function evalElecRow(r,m){
+  const res=[];const ri=num(r.riso),tr=num(r.trip),zs=num(r.zs);
+  if(ri!=null)res.push(ri>=1);
+  if(tr!=null)res.push(tr<=300);
+  if(m.net.startsWith('TN')&&zs!=null){const mm=String(r.dev).match(/([BCDK])\s*(\d+)/i);if(mm){const k={B:5,C:10,D:20,K:14}[mm[1].toUpperCase()];res.push(zs<=230/(k*+mm[2]))}}
+  if(!res.length)return '';return res.every(Boolean)?'ok':'nok';
+}
+function ttCheck(m){
+  const re=num(m.re);if(m.net!=='TT'||re==null)return null;
+  const idns=m.rows.map(r=>num(r.idn)).filter(v=>v!=null);const idn=Math.max(num(m.idnMain)||0,...idns);
+  if(!idn)return null;const u=re*idn/1000;return {u,ok:u<=50,idn};
+}
+function evalPress(r){const a=num(r.p0),b=num(r.p1),mx=num(r.maxDrop);if(a==null||b==null)return '';const dr=a-b;if(mx==null)return dr<=0?'ok':'';return dr<=mx?'ok':'nok'}
+function resCell(v){return v==='ok'?'<span class="res-ok">✓ i.O.</span>':v==='nok'?'<span class="res-nok">✗ n.i.O.</span>':'<span class="hint">–</span>'}
+function tMess(d){
+  const m=d.mess,e=m.elec,p=m.press,f=m.flue;const tt=ttCheck(e);
+  return `<div class="card"><h3 style="margin-top:0">Prüfung allgemein</h3><div class="grid">
+   ${(S.company.mInstr||S.company.mSerial)&&(d.mess.instrument!==(S.company.mInstr||'')||d.mess.serial!==(S.company.mSerial||'')||d.mess.calib!==(S.company.mCalib||''))?`<div class="row" style="margin-bottom:8px"><span class="hint">Messgerät aus den Firmendaten: <b>${esc([S.company.mInstr,S.company.mSerial].filter(Boolean).join(' · '))}</b></span><button class="btn sm" data-act="mGeraet">übernehmen</button></div>`:''}
+   ${inp('mess.date','Prüfdatum',d,{type:'date'})}${respPicker(d,'mess.tester','Prüfer').field}${inp('mess.instrument','Messgerät (Hersteller/Typ)',d)}${inp('mess.serial','Seriennummer',d)}${inp('mess.calib','Kalibriert am / bis',d)}</div>
+   <div class="row" style="margin-top:10px;gap:20px">${chk('mess.elec.on','Elektrische Prüfung (CEI 64-8/6)',d,{rr:1})}${chk('mess.press.on','Druck-/Dichtheitsprüfung',d,{rr:1})}${chk('mess.flue.on','Abgas-/Verbrennungsanalyse',d,{rr:1})}</div></div>
+  ${e.on?`<div class="card"><h3 style="margin-top:0">Elektrische Prüfung – Verifiche CEI 64-8/6</h3>
+   <div class="grid">${sel('mess.elec.net','Netzsystem',d,[['TT','TT'],['TN-S','TN-S'],['TN-C-S','TN-C-S'],['IT','IT']],{rr:1})}${inp('mess.elec.volt','Nennspannung',d)}
+   ${inp('mess.elec.re','Erdungswiderstand RE (Ω)',d,{rr:1})}${inp('mess.elec.idnMain','größter IΔn (mA)',d,{rr:1})}</div>
+   ${tt?`<p class="${tt.ok?'res-ok':'res-nok'}">TT-Bedingung RE · IΔn = ${tt.u.toFixed(1).replace('.',',')} V ${tt.ok?'≤':'>'} 50 V → ${tt.ok?'erfüllt':'NICHT erfüllt'}</p>`:''}
+   <div class="row" style="margin-top:12px"><h3 style="margin:0">Sichtprüfung</h3><button class="btn sm" data-act="visAll">alle „in Ordnung“</button></div>
+   <table class="t" style="margin-top:6px"><tbody>${VISUAL.map(([k,de,it])=>{const mg=d.mess.elec.visual[k]==='mangel';return `<tr${mg?' style="background:#fdf3f3"':''}><td>${de}<br><span class="hint">${it}</span>
+     ${mg?`<div style="margin-top:6px"><input data-f="mess.elec.visualNote.${k}" value="${esc(d.mess.elec.visualNote?.[k]||'')}" placeholder="Mangel kurz beschreiben (z. B. Abdeckung Verteiler fehlt, Leiter nicht gekennzeichnet …)" style="border-color:#e3a5a5">
+       <label class="chk" style="margin-top:4px"><input type="checkbox" data-f="mess.elec.visualFixed.${k}" ${d.mess.elec.visualFixed?.[k]?'checked':''}><span>Mangel behoben</span></label></div>`:''}</td>
+     <td style="width:170px;vertical-align:top">${cell(`mess.elec.visual.${k}`,d,{rr:1,options:[['','–'],['ok','in Ordnung'],['na','nicht zutreffend'],['mangel','Mangel']]})}</td></tr>`}).join('')}</tbody></table>
+   <div class="row" style="margin-top:14px"><h3 style="margin:0">Messungen je Stromkreis</h3><div class="spacer"></div><button class="btn sm" data-act="mFromSchema">Stromkreise aus Schaltschema übernehmen</button></div>
+   <p class="hint">Grenzwerte: Isolationswiderstand ≥ 1 MΩ (Prüfspannung 500 V) · FI-Auslösezeit bei IΔn ≤ 300 ms · TN: Zs ≤ U₀ / Ia (B=5·In, C=10·In, D=20·In)</p>
+   ${e.rows.length?`<div style="overflow:auto"><table class="t"><thead><tr><th>#</th><th>Stromkreis</th><th>Schutzorgan</th><th>mm²</th><th>R PE (Ω)</th><th>R iso (MΩ)</th><th>IΔn (mA)</th><th>t (ms)</th><th>Zs (Ω)</th><th>Bemerkung</th><th>Ergebnis</th><th></th></tr></thead><tbody>
+   ${e.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${cell(`mess.elec.rows.${i}.circ`,d)}</td><td>${cell(`mess.elec.rows.${i}.dev`,d,{w:80,rr:1})}</td><td>${cell(`mess.elec.rows.${i}.mm2`,d,{w:50})}</td><td>${cell(`mess.elec.rows.${i}.cont`,d,{w:60})}</td><td>${cell(`mess.elec.rows.${i}.riso`,d,{w:60,rr:1})}</td><td>${cell(`mess.elec.rows.${i}.idn`,d,{w:55,rr:1})}</td><td>${cell(`mess.elec.rows.${i}.trip`,d,{w:55,rr:1})}</td><td>${cell(`mess.elec.rows.${i}.zs`,d,{w:55,rr:1})}</td><td>${cell(`mess.elec.rows.${i}.note`,d)}</td><td>${resCell(evalElecRow(r,e))}</td><td><button class="btn sm del" data-act="mrowDel" data-i="${i}">✕</button></td></tr>`).join('')}
+   </tbody></table></div>`:''}
+   <button class="btn sm" data-act="mrowAdd" style="margin-top:8px">+ Zeile</button></div>`:''}
+  ${p.on?`<div class="card"><h3 style="margin-top:0">Druck- / Dichtheitsprüfung</h3>
+   <p class="hint">Wasser: UNI EN 806-4 · Heizung: UNI EN 14336 · Gas: UNI 7129-1 / UNI 11137. Ergebnis i.O., wenn Druckabfall ≤ zulässiger Abfall.</p>
+   ${p.rows.length?`<div style="overflow:auto"><table class="t"><thead><tr><th>#</th><th>Anlagenteil</th><th>Medium</th><th>Prüfdruck (bar/mbar)</th><th>Dauer (min)</th><th>Druck Beginn</th><th>Druck Ende</th><th>zul. Abfall</th><th>Ergebnis</th><th></th></tr></thead><tbody>
+   ${p.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${cell(`mess.press.rows.${i}.sect`,d,{ph:'z. B. Trinkwasser KW/WW'})}</td><td>${cell(`mess.press.rows.${i}.medium`,d,{options:[['Wasser','Wasser'],['Luft','Luft'],['Inertgas','Inertgas (N₂)'],['Gas','Betriebsgas']]})}</td><td>${cell(`mess.press.rows.${i}.ptest`,d,{w:80})}</td><td>${cell(`mess.press.rows.${i}.dur`,d,{w:60})}</td><td>${cell(`mess.press.rows.${i}.p0`,d,{w:70,rr:1})}</td><td>${cell(`mess.press.rows.${i}.p1`,d,{w:70,rr:1})}</td><td>${cell(`mess.press.rows.${i}.maxDrop`,d,{w:70,rr:1})}</td><td>${resCell(evalPress(r))}</td><td><button class="btn sm del" data-act="prowDel" data-i="${i}">✕</button></td></tr>`).join('')}
+   </tbody></table></div>`:''}
+   <button class="btn sm" data-act="prowAdd" style="margin-top:8px">+ Prüfabschnitt</button>
+   <div class="grid" style="margin-top:10px">${chk('mess.press.flush','Anlage gespült / Inbetriebnahme durchgeführt',d)}${txa('mess.press.remark','Bemerkungen',d,{rows:2})}</div></div>`:''}
+  ${f.on?`<div class="card"><h3 style="margin-top:0">Abgas- / Verbrennungsanalyse (UNI 10389-1)</h3><div class="grid">
+   ${inp('mess.flue.gen','Wärmeerzeuger (Hersteller/Typ)',d,{cls:'w2'})}${inp('mess.flue.fuel','Brennstoff',d)}${inp('mess.flue.tf','Abgastemperatur (°C)',d)}${inp('mess.flue.ta','Verbrennungsluft (°C)',d)}
+   ${inp('mess.flue.o2','O₂ (%)',d)}${inp('mess.flue.co2','CO₂ (%)',d)}${inp('mess.flue.co','CO unverdünnt (ppm)',d)}${inp('mess.flue.eta','Verbrennungswirkungsgrad (%)',d)}</div></div>`:''}`;
+}
+
+/* ---- Schaltschema ---- */
+function circuitsFromBoards(d){
+  const rows=[];
+  d.boards.forEach(b=>b.groups.forEach(g=>g.circuits.forEach(c=>{
+    const mm=String(c.cable||'').match(/\d+\s*[xXgG]\s*(\d+(?:[.,]\d+)?)/);
+    rows.push({circ:(d.boards.length>1?b.name+': ':'')+c.name,dev:devLabel(c),mm2:mm?mm[1]:'',cont:'',riso:'',idn:c.dev==='RCBO'?c.idn:(g.rcd?g.idn:''),trip:'',zs:'',note:''});
+  })));
+  return rows;
+}
+function devLabel(c){if(c.dev==='Sich')return `Sich. ${c.In} A`;if(c.dev==='TS')return `TS ${c.In} A`;return `${c.dev==='RCBO'?'FI/LS ':''}${c.ch||''}${c.In||''}`}
+/* ---- Verteiler-Hierarchie ---- */
+function ensureIds(d){d.boards.forEach(b=>{b.id=b.id||uid();b.groups.forEach(g=>g.circuits.forEach(c=>{c.id=c.id||uid()}))})}
+function boardCircuits(b){const out=[];let nr=0;b.groups.forEach(g=>g.circuits.forEach(c=>{nr++;out.push({c,g,nr})}));return out}
+function findCircuit(d,cid){for(const b of d.boards)for(const x of boardCircuits(b))if(x.c.id===cid)return {...x,b};return null}
+function feederOf(d,b){return b.feedFrom?findCircuit(d,b.feedFrom):null}
+function childrenOfCircuit(d,cid){return d.boards.filter(x=>x.feedFrom&&x.feedFrom===cid)}
+function descendants(d,b){const out=new Set();const walk=bb=>{boardCircuits(bb).forEach(({c})=>childrenOfCircuit(d,c.id).forEach(ch=>{if(!out.has(ch)){out.add(ch);walk(ch)}}))};walk(b);return out}
+function cleanFeeds(d){const ids=new Set();d.boards.forEach(b=>boardCircuits(b).forEach(({c})=>ids.add(c.id)));d.boards.forEach(b=>{if(b.feedFrom&&!ids.has(b.feedFrom))b.feedFrom=''})}
+function feedOptions(d,b){const bad=descendants(d,b);bad.add(b);const o=[['','Netz / Zähler (eigene Einspeisung)']];
+  d.boards.filter(x=>!bad.has(x)).forEach(x=>boardCircuits(x).forEach(({c,nr})=>o.push([c.id,`${x.name||'Verteiler'} – Abgang ${nr}: ${c.name||'(ohne Name)'} · ${devLabel(c)}`])));return o}
+function svgTree(d){
+  ensureIds(d);const roots=d.boards.filter(b=>!feederOf(d,b));if(!roots.length)return '';
+  const BW=170,BH=46,GX=24,GY=56;let col=0;const pos=new Map();
+  const place=(b,depth)=>{const kids=[];boardCircuits(b).forEach(({c})=>childrenOfCircuit(d,c.id).forEach(k=>kids.push(k)));
+    let x;if(!kids.length){x=col*(BW+GX);col++}else{const xs=kids.map(k=>place(k,depth+1));x=(Math.min(...xs)+Math.max(...xs))/2}
+    pos.set(b,{x,y:depth*(BH+GY)});return x};
+  roots.forEach(r=>place(r,0));
+  const W=Math.max(...[...pos.values()].map(p=>p.x))+BW+20,H=Math.max(...[...pos.values()].map(p=>p.y))+BH+20;
+  let s='';
+  pos.forEach((p,b)=>{const f=feederOf(d,b);if(f){const pp=pos.get(f.b);if(pp){const x1=pp.x+10+BW/2,y1=pp.y+10+BH,x2=p.x+10+BW/2,y2=p.y+10,ym=y1+GY/2-4;
+    s+=`<path d="M${x1},${y1} V${ym} H${x2} V${y2}" fill="none" stroke="#1f5fbf" stroke-width="1.5"/><path d="M${x2-4},${y2-7} L${x2},${y2} L${x2+4},${y2-7}" fill="#1f5fbf"/>`;
+    s+=`<text x="${x2+5}" y="${ym+12}" font-size="8.5" fill="#14406f">Abgang ${f.nr}: ${esc(devLabel(f.c))}${f.c.cable?' · '+esc(shortCable(f.c.cable)):''}</text>`}}});
+  pos.forEach((p,b)=>{const f=feederOf(d,b);s+=`<rect x="${p.x+10}" y="${p.y+10}" width="${BW}" height="${BH}" rx="6" fill="${f?'#fff':'#eef4fd'}" stroke="#1f5fbf" stroke-width="1.3"/>
+    <text x="${p.x+10+BW/2}" y="${p.y+29}" text-anchor="middle" font-size="11" font-weight="bold">${esc(b.name||'Verteiler')}</text>
+    <text x="${p.x+10+BW/2}" y="${p.y+44}" text-anchor="middle" font-size="8.5" fill="#444">${f?esc(b.main||''):esc([b.net,b.kw&&b.kw+' kW'].filter(Boolean).join(' · '))}</text>`});
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="schema" font-family="Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+}
+/* ================= Stromlaufplan-Editor (gleicher Programmteil wie die Stromlaufplan-App) =================
+   Der Plan wird in der Erklärung gespeichert: d.slp (Plandaten), d.slpSheets (Blätter als SVG), d.slpCheck (Prüfung).
+   d.boards wird daraus automatisch erzeugt – für Messprotokoll, Pflichtanlage und Liste. */
+const svgImg=(svg,st='')=>`<img alt="Planblatt" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" style="width:100%;height:auto;display:block;${st}">`;
+function slpCtx(d){const c=custById(d.customerId),o=objById(d.objectId);
+  const adr=o?[[o.street,o.nr].filter(Boolean).join(' '),o.comune].filter(Boolean).join(', '):c?[c.street,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
+  return {nr:d.nr,kunde:c?.name||'',adresse:adr,anlage:o?.label||'',firma:S.company.name||'',ersteller:d.respTech||pickResp(d.gewerke)||S.company.resp||'',datum:d.date||today(),sprache:S.company.lang==='it'?'it':'de',locked:d.status==='abgeschlossen'}}
+function openSlp(d,mode){
+  if(d.status==='abgeschlossen'){toast('Die Erklärung ist abgeschlossen.');return}
+  S.slpOpen={id:d.id,mode};
+  const ov=document.createElement('div');ov.id='slpOverlay';ov.innerHTML='<iframe src="slp.html?embed=1" title="Stromlaufplan bearbeiten"></iframe><div id="slpWait">Stromlaufplan wird geladen …</div>';document.body.appendChild(ov);
+  S.slpReady=false;clearTimeout(S.slpTimer);
+  S.slpTimer=setTimeout(()=>{if(S.slpOpen&&!S.slpReady){const w=$('#slpWait');if(w)w.innerHTML='Der Stromlaufplan-Editor reagiert nicht. <button class="btn sm pri" data-act="slpClose">Schließen</button>'}},6000);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.slpOpen&&!S.slpReady)closeSlp()});
+function closeSlp(){clearTimeout(S.slpTimer);const ov=$('#slpOverlay');if(ov)ov.remove();S.slpOpen=null;flush();render()}
+window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m.type!=='string'||!m.type.startsWith('slp-')||!S.slpOpen)return;
+  const d=S.decls.find(x=>x.id===S.slpOpen.id);if(!d)return;
+  if(m.type==='slp-ready'){S.slpReady=true;const w=$('#slpWait');if(w)w.remove()}
+  if(m.type==='slp-ready')e.source.postMessage({type:'slp-load',mode:S.slpOpen.mode,state:d.slp||null,boards:S.slpOpen.mode==='convert'?d.boards:null,ctx:slpCtx(d)},'*');
+  if(m.type==='slp-change'){if(!d.slp&&d.alleg)d.alleg.schema=true;d.slp=m.state;d.slpSheets=m.sheets;d.slpCheck=m.check;d.boards=m.boards||[];saveLater('decls',d,600)}
+  if(m.type==='slp-done')closeSlp();
+});
+function tSchema(d){
+  const locked=d.status==='abgeschlossen';
+  if(!d.slp){
+    if(d.boards.length&&d.slpVorschlag)return `<div class="card"><h3 style="margin-top:0">Schaltschema-Vorschlag aus Projekt ${esc(d.slpVorschlag)}</h3>
+      <p>Aus den Elektro-Positionen des Angebots wurde ein Vorschlag erstellt (Verteiler, FI-Gruppen, Stromkreise). Im Stromlaufplan öffnen, prüfen und ergänzen – Leistungen, Verlegeart und Längen bitte kontrollieren.</p>
+      <div class="row"><button class="btn pri" data-act="slpConvert" ${locked?'disabled':''}>Im Stromlaufplan öffnen und prüfen</button></div></div>
+      <div class="card"><h3 style="margin-top:0">Vorschau Vorschlag</h3><div class="schema-wrap">${d.boards.map(b=>svgBoard(b,d)).join('')}</div></div>`;
+    if(d.boards.length)return `<div class="card"><h3 style="margin-top:0">Schaltschema (alte Version)</h3>
+      <p>Diese Erklärung hat noch ein einfaches Schaltschema. Es lässt sich in einen Stromlaufplan umwandeln – Verteiler, FI-Gruppen, LS und Kabel bleiben erhalten; fehlende Angaben (Leistung, Verlegeart) werden geschätzt und in der Prüfung markiert.</p>
+      <div class="row"><button class="btn pri" data-act="slpConvert" ${locked?'disabled':''}>In Stromlaufplan umwandeln und bearbeiten</button></div></div>
+      <div class="card"><h3 style="margin-top:0">Vorschau (alte Version)</h3><div class="schema-wrap">${d.boards.map(b=>svgBoard(b,d)).join('')}</div></div>`;
+    return `<div class="card slp-empty"><div style="font-size:30px">⚡</div><h3 style="margin:6px 0 4px">Noch kein Stromlaufplan</h3>
+      <p class="hint" style="margin:0 0 14px">Kunde und Anlagenstandort werden aus dieser Erklärung übernommen.</p>
+      <div class="row" style="justify-content:center"><button class="btn pri" data-act="slpAssist" ${locked?'disabled':''}>Mit Assistent erstellen</button><button class="btn" data-act="slpEmpty" ${locked?'disabled':''}>Leeren Plan beginnen</button></div></div>`;
+  }
+  const sh=d.slpSheets||[],si=Math.min(S.slpSheet||0,Math.max(0,sh.length-1)),ck=d.slpCheck||{},n=(d.slp.kreise||[]).length;
+  return `<div class="card"><div class="row" style="align-items:center"><h3 style="margin:0">⚡ Stromlaufplan</h3>
+      <span class="badge">${n} Stromkreise</span><span class="badge">${sh.length} Blätter</span>
+      ${ck.err?`<span class="badge" style="background:#fde7e7;color:#b42318">${ck.err} Fehler</span>`:`<span class="badge" style="background:#e3f4ea;color:#17703a">Prüfung ✓</span>`}${ck.warn?`<span class="badge" style="background:#fff3d6;color:#8a5a00">${ck.warn} Hinweise</span>`:''}
+      <div class="spacer"></div>
+      <button class="btn" data-act="mFromSchema" ${locked?'disabled':''}>Stromkreise ins Messprotokoll</button>
+      <button class="btn pri" data-act="slpEdit" ${locked?'disabled':''}>Plan bearbeiten</button></div>
+    ${locked?'<p class="hint" style="margin:8px 0 0">Die Erklärung ist abgeschlossen – der Plan kann nur angesehen werden.</p>':''}
+    <p class="hint" style="margin:8px 0 0">Alle Blätter werden mit der Erklärung gedruckt (A4 quer).</p></div>
+  <div class="card"><div class="row" style="margin-bottom:10px">${sh.map((s,i)=>`<button class="btn sm ${i===si?'pri':''}" data-act="slpSheet" data-i="${i}">${esc(s.title)}</button>`).join('')}</div>
+    <div class="slp-prev">${sh[si]?svgImg(sh[si].svg):''}</div></div>`;
+}
+function schemaSVGs(d,bi){if(bi==null)bi=Math.min(S.schemaBoard,d.boards.length-1);const b=d.boards[bi];return b?svgBoard(b,d):''}
+
+function svgBoard(b,d){
+  const feeder=d?feederOf(d,b):null;
+  const COLW=64,X0=125,YB=140,YD=262;
+  const L=(x1,y1,x2,y2,w=1.2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="${w}" ${extra}/>`;
+  const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||10}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.bold?'font-weight="bold"':''} ${o.tr?`transform="${o.tr}"`:''}>${esc(t)}</text>`;
+  const ticks=(x,y,n)=>{let s='';const k=n==='2'?2:n==='3'?3:n==='4'?4:+n||1;if(k<2)return '';for(let i=0;i<k;i++){const yy=y+i*4;s+=L(x-4,yy+3,x+4,yy-3,1)}return s};
+  const brk=(x,y1,y2,kind)=>{let s='';
+    if(kind==='Sich'){return L(x,y1,x,y1+8)+`<rect x="${x-5}" y="${y1+8}" width="10" height="${y2-y1-16}" fill="#fff" stroke="#000" stroke-width="1.2"/>`+L(x,y1+8,x,y2-8,.8)+L(x,y2-8,x,y2)}
+    s+=L(x,y1,x,y1+10);
+    if(kind!=='TS'&&kind!=='rcd')s+=L(x-3.5,y1+6.5,x+3.5,y1+13.5)+L(x-3.5,y1+13.5,x+3.5,y1+6.5);
+    s+=L(x,y2-10,x,y2)+L(x,y2-10,x-12,y1+13);
+    if(kind==='rcd'||kind==='RCBO'){const ym=(y1+y2)/2;s+=L(x-7,ym,x-20,ym,1,'stroke-dasharray="2,2"')+`<ellipse cx="${x-25}" cy="${ym}" rx="5" ry="8" fill="#fff" stroke="#000" stroke-width="1"/>`}
+    return s};
+  const groups=b.groups||[];let x=X0+(b.spd?COLW:0);
+  const pos=groups.map(g=>{const n=Math.max(1,g.circuits.length);const p={n,xs:[]};for(let i=0;i<n;i++)p.xs.push(x+COLW*i+COLW/2);x+=n*COLW+(g.rcd?10:0);return p});
+  const W=Math.max(x+20,460),xi=58;let H=560;let s='';
+  s+=T(10,18,b.name||'Verteiler',{bold:1,fs:13});
+  if(feeder){s+=T(xi-50,34,'von / da: '+(feeder.b.name||''),{fs:9,bold:1})+T(xi-50,46,`Abgang ${feeder.nr}: ${devLabel(feeder.c)}`,{fs:8.5})+(feeder.c.name?T(xi-50,57,feeder.c.name,{fs:8}):'');
+    s+=`<path d="M${xi-4},62 L${xi},70 L${xi+4},62" fill="none" stroke="#000"/>`+L(xi,62,xi,80);}
+  else{s+=T(xi,40,b.net||'',{anchor:'middle'})+T(xi,52,b.kw?b.kw+' kW':'',{anchor:'middle',fs:9});
+  s+=L(xi,56,xi,62)+`<rect x="${xi-15}" y="62" width="30" height="18" fill="#fff" stroke="#000"/>`+T(xi,75,'kWh',{anchor:'middle',fs:9});}
+  s+=L(xi,80,xi,92)+ (b.feed?T(xi+6,88,b.feed,{fs:8.5}):'');
+  s+=brk(xi,92,124,'TS')+ticks(xi,128,2)+T(xi+8,112,b.main||'',{fs:8.5});
+  s+=L(xi,124,xi,YB)+L(xi,YB,W-12,YB,3);
+  if(b.spd){const xs=X0+COLW/2;s+=L(xs,YB,xs,166)+`<rect x="${xs-8}" y="166" width="16" height="26" fill="#fff" stroke="#000"/>`+L(xs,170,xs,186,1)+`<path d="M${xs-3},182 L${xs},188 L${xs+3},182" fill="none" stroke="#000"/>`+L(xs,192,xs,210)+L(xs-9,210,xs+9,210,1.5)+L(xs-6,214,xs+6,214,1.2)+L(xs-3,218,xs+3,218,1)+T(xs,234,'SPD',{anchor:'middle',fs:9})}
+  groups.forEach((g,gi)=>{const p=pos[gi];const xc=(p.xs[0]+p.xs[p.n-1])/2;let ytop=YB;
+    if(g.rcd){const kombi=g.head==='rcbo';s+=L(xc,YB,xc,168)+brk(xc,168,204,kombi?'RCBO':'rcd')+ticks(xc,209,g.poles)+L(xc,204,xc,232);
+      s+=T(xc+8,182,g.label||'FI',{fs:8.5,bold:1})+T(xc+8,192,kombi?`FI/LS ${g.ch||'C'}${g.In||''} ${g.poles||2}P`:`${g.In||''} A ${g.poles||2}P`,{fs:8})+T(xc+8,202,`${g.idn||''} mA Typ ${g.type||''}`,{fs:8});
+      if(p.n>1)s+=L(p.xs[0],232,p.xs[p.n-1],232,2.2);ytop=232}
+    if(!g.circuits.length){s+=T(p.xs[0],ytop+30,'(leer)',{anchor:'middle',fs:8});return}
+    g.circuits.forEach((c,ci)=>{const cx=p.xs[ci];s+=L(cx,ytop,cx,YD)+brk(cx,YD,YD+36,c.dev)+ticks(cx,YD+44,c.poles)+L(cx,YD+36,cx,330)+(d&&childrenOfCircuit(d,c.id).length?`<rect x="${cx-14}" y="318" width="28" height="15" fill="#eef4fd" stroke="#1f5fbf"/><text x="${cx}" y="329" text-anchor="middle" font-size="8" font-weight="bold" fill="#14406f">UV</text>`:`<path d="M${cx-4},324 L${cx},332 L${cx+4},324" fill="none" stroke="#000"/>`);
+      if(c.dev==='RCBO')s+=T(cx+4,YD-4,(c.idn||30)+'mA '+(c.rtype||''),{fs:7.5})});
+  });
+  // Tabelle – Höhe der Bezeichnungszeile passt sich dem längsten Namen an
+  const wrapName=n=>{n=String(n||'').trim();if(n.length<=24)return [n];const w=n.split(/\s+/);let a='';while(w.length&&(a+' '+w[0]).trim().length<=Math.ceil(n.length/2)+3)a=(a+' '+w.shift()).trim();if(!a)a=w.shift();let b=w.join(' ');if(b.length>32)b=b.slice(0,31)+'…';return b?[a,b]:[a]};
+  const allC=groups.flatMap(g=>g.circuits);
+  const circLabel=c=>{const kids=d?childrenOfCircuit(d,c.id).filter(k=>!(c.name||'').toLowerCase().includes((k.name||'').toLowerCase())):[];return (c.name||'')+(kids.length?' → '+kids.map(k=>k.name).join(', '):'')};
+  const maxLen=Math.max(6,...allC.map(c=>Math.max(...wrapName(circLabel(c)).map(l=>l.length))));
+  const nameH=Math.round(Math.max(48,maxLen*5.3+16));
+  const yN=388,yL=yN+nameH,yLen=yL+36,yEnd=yLen+16;
+  H=yEnd+10;
+  [340,356,372,yN,yL,yLen,yEnd].forEach(y=>{s+=L(4,y,W-12,y,.5)});
+  [['Schutz',352],['Pole',368],['Nr.',384],['Bezeichnung',yN+nameH/2+4],['Leitung',yL+22],['Länge',yLen+12]].forEach(([t,y])=>{s+=T(8,y,t,{fs:8.5,bold:1})});
+  let nr=0;
+  groups.forEach((g,gi)=>{const p=pos[gi];g.circuits.forEach((c,ci)=>{const cx=p.xs[ci];nr++;
+    s+=T(cx,352,devLabel(c),{anchor:'middle',fs:8.5})+T(cx,368,{1:'1P',2:'1P+N',3:'3P',4:'3P+N'}[c.poles]||'',{anchor:'middle',fs:8})+T(cx,384,String(nr),{anchor:'middle',fs:9,bold:1});
+    const ls=wrapName(circLabel(c));const off=ls.length>1?[5,-7]:[-3];
+    ls.forEach((l,i)=>{const x=cx+off[i];s+=T(x,yN+6,l,{fs:9.5,tr:`rotate(90 ${x} ${yN+6})`})});
+    s+=T(cx,yL+16,shortCable(c.cable),{anchor:'middle',fs:8})+T(cx,yL+29,c.cable?cableType(c.cable):'',{anchor:'middle',fs:7})+T(cx,yLen+12,c.len?c.len+' m':'',{anchor:'middle',fs:8});
+  })});
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="schema" font-family="Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+}
+function shortCable(c){const m=String(c||'').match(/\d+\s*[xXgG]\s*\d+(?:[.,]\d+)?/);return m?m[0]:String(c||'').slice(0,10)}
+function cableType(c){return String(c||'').replace(/\d+\s*[xXgG]\s*\d+(?:[.,]\d+)?/,'').trim().slice(0,12)}
+
+/* ---- Anhänge ---- */
+function tAtt(d){
+  return `<div class="card"><h3 style="margin-top:0">Anhänge</h3>
+   <p class="hint">PDF, Bilder, Pläne, Kammerauszug, Datenblätter … Dateien werden in der App gespeichert. Bilder werden beim Druck mit ausgegeben, PDFs bitte separat beilegen.</p>
+   <div class="row"><label class="fld"><span>Kategorie für neue Dateien</span><select id="attCat">${Object.entries(ATT_CAT).map(([k,t])=>`<option value="${k}" ${k==='sonst'?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="btn pri" style="display:inline-block">Dateien hinzufügen…<input type="file" id="attFile" multiple style="display:none"></label></div>
+   <div id="dropzone" style="margin-top:10px;border:2px dashed #c9d1dd;border-radius:8px;padding:16px;text-align:center;color:var(--mut)">… oder Dateien hierher ziehen</div>
+   ${d.attachments.length?`<table class="t" style="margin-top:12px"><thead><tr><th></th><th>Datei</th><th>Kategorie</th><th>Notiz</th><th>Größe</th><th>Drucken</th><th></th></tr></thead><tbody>
+   ${d.attachments.map((a,i)=>`<tr><td>${a.type.startsWith('image/')?`<img class="att-thumb" data-thumb="${a.id}">`:'<span class="badge">'+esc((a.name.split('.').pop()||'').toUpperCase())+'</span>'}</td>
+     <td>${esc(a.name)}</td><td>${cell(`attachments.${i}.cat`,d,{options:Object.entries(ATT_CAT)})}</td><td>${cell(`attachments.${i}.note`,d)}</td><td>${fmtSize(a.size)}</td>
+     <td>${a.type.startsWith('image/')?`<input type="checkbox" style="width:auto" data-f="attachments.${i}.print" ${a.print!==false?'checked':''}>`:''}</td>
+     <td style="white-space:nowrap"><button class="btn sm" data-act="attView" data-id="${a.id}">Ansehen</button> <button class="btn sm" data-act="attDl" data-id="${a.id}">Speichern</button> <button class="btn sm del" data-act="attDel" data-id="${a.id}">✕</button></td></tr>`).join('')}
+   </tbody></table>`:'<div class="empty">Keine Anhänge.</div>'}</div>`;
+}
+async function addFiles(files){
+  const d=cur();if(!d||d.status==='abgeschlossen')return;const cat=$('#attCat')?.value||'sonst';
+  for(const f of files){const id=uid();await DB.putRaw('files',{id,blob:f});d.attachments.push({id,name:f.name,type:f.type||'application/octet-stream',size:f.size,cat:f.type.startsWith('image/')&&cat==='sonst'?'foto':cat,note:'',print:true})}
+  saveLater('decls',d,10);render();toast(files.length+' Datei(en) hinzugefügt');
+}
+document.addEventListener('change',e=>{if(e.target.id==='attFile'){addFiles([...e.target.files])}else if(e.target.dataset.img){imgUpload(e.target)}});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#dropzone')){e.preventDefault()}});
+document.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('#dropzone')){e.preventDefault();addFiles([...e.dataTransfer.files])}});
+const thumbURLs={};
+async function loadThumbs(){for(const img of $$('img[data-thumb]')){const id=img.dataset.thumb;if(!thumbURLs[id]){const f=await DB.get('files',id);if(f)thumbURLs[id]=URL.createObjectURL(f.blob)}img.src=thumbURLs[id]||''}}
+new MutationObserver(()=>{if($('img[data-thumb]:not([src])'))loadThumbs()}).observe(document.getElementById('main'),{childList:true,subtree:true});
+async function viewAttachment(id){
+  const d=cur();const a=d.attachments.find(x=>x.id===id);const f=await DB.get('files',id);if(!f)return;
+  const url=URL.createObjectURL(f.blob);let body;
+  if(a.type.startsWith('image/'))body=`<img src="${url}" style="max-width:85vw;max-height:78vh;display:block">`;
+  else if(a.type==='application/pdf')body=`<iframe src="${url}" style="width:80vw;height:78vh;border:0"></iframe>`;
+  else body=`<p>Vorschau für diesen Dateityp nicht möglich. Bitte „Speichern“ verwenden.</p>`;
+  openModal(`<div class="row" style="margin-bottom:10px"><b>${esc(a.name)}</b><div class="spacer"></div><button class="btn" data-act="closeModal">Schließen</button></div>${body}`);
+}
+function openModal(html){const m=$('#modal');m.innerHTML=`<div class="box">${html}</div>`;m.classList.remove('hidden')}
+function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---- Schnell-Kunde ---- */
+function openQuickCustomer(){
+  S.tmp={name:'',street:'',zip:'',city:'',prov:'BZ',tax:'',phone:'',objSame:true,ostreet:'',onr:'',ocomune:'',oprov:'BZ',oowner:'',ousage:'civ',olabel:''};
+  openModal(`<h2 style="margin-top:0">Neuer Kunde mit Objekt</h2><div data-scope="tmp"><div class="grid" style="grid-template-columns:repeat(3,1fr)">
+   ${inp('name','Name / Firma *',S.tmp,{cls:'full'})}${inp('street','Straße, Nr.',S.tmp)}${inp('zip','PLZ',S.tmp)}${inp('city','Ort',S.tmp)}${inp('tax','Steuer-Nr. / MwSt.',S.tmp)}${inp('phone','Telefon',S.tmp)}${inp('prov','Prov.',S.tmp)}</div>
+   <h3>Anlagenstandort</h3>${chk('objSame','gleich wie Kundenadresse',S.tmp,{rr:0})}
+   <div class="grid" style="grid-template-columns:repeat(3,1fr)">${inp('olabel','Bezeichnung (z. B. Wohnung Top 5)',S.tmp,{cls:'full'})}${inp('ostreet','Straße (falls abweichend)',S.tmp)}${inp('onr','Nr.',S.tmp)}${inp('ocomune','Gemeinde (falls abweichend)',S.tmp)}</div></div>
+   <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="quickSave">Anlegen &amp; übernehmen</button></div>`);
+}
+/* Doppelte Kunden erkennen: gleiche MwSt-/Steuernr. oder gleicher Name (Wortreihenfolge egal) am selben Ort */
+const DUB_FORM=/^(srl|snc|sas|spa|gmbh|kg|og|ohg|ag|sa|ss|di|des|der|die|das|und|e|&|co)$/;
+const dubName=n=>String(n||'').toLowerCase().replace(/s\.r\.l\.|s\.n\.c\.|s\.a\.s\.|s\.p\.a\./g,' ').split(/[^a-zäöüßàèéìòù0-9]+/).filter(w=>w&&!DUB_FORM.test(w)).sort().join(' ');
+const dubOrt=o=>String(o||'').toLowerCase().split(/[\s\/-]+/)[0];
+function custDublette(c,selfId){const t=String(c.tax||'').toUpperCase().replace(/[\s.]/g,'').replace(/^IT/,''),n=dubName(c.name),ort=dubOrt(c.city);
+  return S.customers.find(k=>k.id!==selfId&&((t.length>=8&&String(k.tax||'').toUpperCase().replace(/[\s.]/g,'').replace(/^IT/,'')===t)||(n.length>=4&&n!=='neuer kunde'&&dubName(k.name)===n&&(!ort||!k.city||dubOrt(k.city)===ort))))}
+const DUB_OK=new Set();
+async function custDubPruef(c){if(!c||c.kid||DUB_OK.has(c.id)||!custById(c.id))return;const dup=custDublette(c,c.id);if(!dup)return;
+  const frei=!S.decls.some(d=>d.customerId===c.id);
+  if(confirm(`„${dup.name}“${dup.city?', '+dup.city:''} gibt es schon.\n\nOK = zu diesem Kunden wechseln${frei?' (der neue Eintrag wird entfernt)':''}\nAbbrechen = trotzdem als eigenen Kunden behalten`)){
+    if(frei){for(const o of S.objects.filter(o=>o.customerId===c.id))await DB.del('objects',o.id);S.objects=S.objects.filter(o=>o.customerId!==c.id);S.customers=S.customers.filter(x=>x.id!==c.id);if(pending[c.id]){clearTimeout(pending[c.id].t);delete pending[c.id]}await DB.del('customers',c.id)}
+    S.custSel=dup.id;render();toast('Bestehender Kunde gewählt')}else DUB_OK.add(c.id)}
+async function quickSave(){
+  const t=S.tmp;if(!t.name.trim()){alert('Bitte Namen eingeben');return}
+  {const dup=custDublette({name:t.name,tax:t.tax,city:t.city});if(dup&&confirm(`„${dup.name}“${dup.city?', '+dup.city:''} gibt es schon.\n\nOK = diesen Kunden nehmen\nAbbrechen = trotzdem neu anlegen`)){const d=cur();d.customerId=dup.id;const ob=S.objects.find(o=>o.customerId===dup.id);d.objectId=ob?ob.id:'';saveLater('decls',d);closeModal();render();toast('Bestehender Kunde übernommen');return}}
+  const c={id:uid(),name:t.name.trim(),street:t.street,zip:t.zip,city:t.city,prov:t.prov,tax:t.tax,phone:t.phone,email:'',notes:''};
+  const sm=t.street.match(/^(.*?)[\s,]+(\d+\S*)$/);
+  const o={id:uid(),customerId:c.id,label:t.olabel,comune:t.objSame||!t.ocomune?t.city:t.ocomune,prov:t.prov,street:t.objSame||!t.ostreet?(sm?sm[1]:t.street):t.ostreet,nr:t.objSame||!t.ostreet?(sm?sm[2]:''):t.onr,scala:'',piano:'',interno:'',owner:c.name,usage:'civ',kataster:''};
+  S.customers.push(c);S.objects.push(o);await DB.put('customers',c);await DB.put('objects',o);
+  const d=cur();d.customerId=c.id;d.objectId=o.id;saveLater('decls',d);closeModal();render();toast('Kunde angelegt');
+}
+
+/* ---- Vorschau ---- */
+function tPrev(d){
+  const issues=checkDecl(d);
+  return `<div class="card">${issues.length?`<b>Hinweise vor dem Druck:</b><ul style="margin:6px 0">${issues.map(i=>`<li>${i}</li>`).join('')}</ul>`:'<span class="res-ok">✓ Alle wichtigen Angaben sind vorhanden.</span>'}
+   <div class="row" style="margin-top:8px"><button class="btn pri" data-act="print" data-id="${d.id}">PDF / Drucken</button><span class="hint">Im Druckdialog „Als PDF speichern“ / „Microsoft Print to PDF“ wählen.</span></div></div>
+   <div class="preview" id="prevBox"><div class="empty" style="color:#fff">Vorschau wird erstellt…</div></div>`;
+}
+async function fillPreview(){const d=cur();const html=await buildPrint(d);const b=$('#prevBox');if(b&&S.tab==='prev')b.innerHTML=html}
+function checkDecl(d){
+  const i=[];const co=S.company;
+  if(!co.name)i.push('Firmendaten fehlen (Firmenname).');
+  if(!co.owner)i.push('Inhaber / gesetzlicher Vertreter fehlt in den Firmendaten.');
+  if(!co.cciaaNr&&!co.alboNr)i.push('Handelskammer- bzw. Handwerksalbum-Nr. fehlt.');
+  if(!d.customerId)i.push('Kein Auftraggeber gewählt.');
+  if(!d.objectId)i.push('Kein Anlagenstandort gewählt.');
+  if(!d.desc)i.push('Kurzbeschreibung der Anlage fehlt.');
+  if(!d.gewerke.length)i.push('Kein Gewerk gewählt.');
+  if(d.gewerke.includes('a')&&!d.powerKW)i.push('Elektro: maximal verfügbare Leistung (kW) fehlt.');
+  if(d.gewerke.includes('e')&&!d.gasType)i.push('Gas: Gasart fehlt.');
+  if(d.gewerke.some(g=>!(co.abil||[]).includes(g)))i.push('Achtung: Firma ist laut Firmendaten nicht für alle gewählten Gewerke befähigt.');
+  if(!d.alleg.relazione)i.push('Pflichtanlage „Materialbericht“ nicht angehakt.');
+  if(!d.alleg.schema)i.push('Pflichtanlage „Schema der ausgeführten Anlage“ nicht angehakt.');
+  if(!d.alleg.certificato)i.push('Pflichtanlage „Kammerauszug / Befähigungsnachweis“ nicht angehakt.');
+  if(d.mess.elec.on){const m=VISUAL.filter(([k])=>d.mess.elec.visual[k]==='mangel');
+    if(m.some(([k])=>!(d.mess.elec.visualNote?.[k]||'').trim()))i.push('Sichtprüfung: Mangel ohne Beschreibung.');
+    const open=m.filter(([k])=>!d.mess.elec.visualFixed?.[k]);if(open.length)i.push(`<span class="res-nok">Sichtprüfung: ${open.length} offene(r) Mangel – ${open.map(([,de])=>esc(de)).join('; ')}</span>`)}
+  if(d.mess.elec.on&&d.mess.elec.rows.some(r=>evalElecRow(r,d.mess.elec)==='nok'))i.push('<span class="res-nok">Messprotokoll enthält nicht bestandene Messungen!</span>');
+  const tt=ttCheck(d.mess.elec);if(d.mess.elec.on&&tt&&!tt.ok)i.push('<span class="res-nok">TT-Bedingung RE·IΔn ≤ 50 V nicht erfüllt!</span>');
+  if(d.mess.press.on&&d.mess.press.rows.some(r=>evalPress(r)==='nok'))i.push('<span class="res-nok">Druckprüfung nicht bestanden!</span>');
+  return i;
+}
+
+/* ================= Druckdokument ================= */
+async function buildPrint(d){
+  const co=d.snap?.company||S.company,cu=d.snap?d.snap.customer:custById(d.customerId),ob=d.snap?d.snap.object:objById(d.objectId);
+  const lang=d.lang||'both';
+  const L=(de,it)=>lang==='de'?de:lang==='it'?it:`${de} <span class="it">/ ${it}</span>`;
+  const LB=(de,it)=>lang==='de'?de:lang==='it'?it:`${de}<br><span class="it">${it}</span>`;
+  const V=v=>`<span class="v">${esc(v||'        ')}</span>`;
+  const CB=on=>`<span class="cb">${on?'X':''}</span>`;
+  const addr=(s,z,c,p)=>[s,[z,c].filter(Boolean).join(' ')+(p?` (${p})`:'')].filter(x=>x&&x.trim()).join(', ');
+  const head=`<div class="dh"><div>${co.logo?`<img src="${co.logo}">`:`<b style="font-size:13pt">${esc(co.name)}</b>`}</div>
+    <div class="firm"><b>${esc(co.name)}</b><br>${esc(addr(co.street,co.zip,co.city,co.prov))}<br>${[co.phone&&'Tel. '+co.phone,co.email,co.vat&&(lang==='it'?'P.IVA ':'MwSt. ')+co.vat].filter(Boolean).map(esc).join(' · ')}</div></div>`;
+  const pages=[];
+  /* ---------- Bausteine für ein aufgeräumtes Layout ---------- */
+  const TH=(de,it)=>lang==='de'?de:lang==='it'?it:`${de}<i>${it}</i>`;            // Feldbeschriftung (IT klein darunter)
+  const TX=(de,it)=>lang==='de'?`<p>${de}</p>`:lang==='it'?`<p>${it}</p>`:`<div class="bi"><div>${de}</div><div class="it">${it}</div></div>`; // Langtext nebeneinander
+  const SEC=(n,de,it)=>`<div class="sec"><span class="secn">${n}</span>${L(de,it)}</div>`;
+  const VAL=v=>v?esc(v):'<span class="empty-v">–</span>';
+  const OPT=(on,de,it)=>`<span class="opt">${CB(on)}${lang==='it'?it:de}${lang==='both'?` <span class="it">${it}</span>`:''}</span>`;
+  const row2=(a,b)=>`<tr><th>${a[0]}</th><td>${a[1]}</td>${b?`<th>${b[0]}</th><td>${b[1]}</td>`:'<th></th><td></td>'}</tr>`;
+  const row1=(a)=>`<tr><th>${a[0]}</th><td colspan="3">${a[1]}</td></tr>`;
+  const tbl=rows=>`<table class="kv4">${rows.join('')}</table>`;
+  const sigImg=src=>src?`<img src="${src}">`:'';
+  const gewTxt=d.gewerke.map(g=>`<b>${g})</b> ${lang==='it'?GEW[g].it:esc(GEW[g].s)}${lang==='both'?` <span class="it">– ${GEW[g].it}</span>`:''}`).join('<br>');
+  const projBy=d.project.mode==='none'?'':(d.project.by||(d.project.mode==='tecnico'?d.respTech:''));
+  const gt=GAS.find(g=>g[0]===d.gasType);
+
+  /* Seite 1: Erklärung */
+  let p=head;
+  p+=`<div class="titlebox"><div class="t1">${lang==='it'?'DICHIARAZIONE DI CONFORMITÀ DELL\'IMPIANTO ALLA REGOLA DELL\'ARTE':'KONFORMITÄTSERKLÄRUNG DER ANLAGE MIT DEN REGELN DER TECHNIK'}</div>
+    ${lang==='both'?'<div class="t2">DICHIARAZIONE DI CONFORMITÀ DELL\'IMPIANTO ALLA REGOLA DELL\'ARTE</div>':''}
+    <div class="t3">${L('gemäß Art. 7 M.D. Nr. 37/2008 – Anlage I','ai sensi dell\'art. 7 D.M. n. 37/2008 – Allegato I')}</div></div>
+    <div class="meta"><span>${L('Nr.','N.')} <b>${esc(d.nr)}</b></span><span>${L('Datum','Data')} <b>${fmtD(d.date)}</b></span></div>`;
+
+  p+=SEC(1,'Unternehmen','Impresa installatrice');
+  p+=tbl([
+    row2([TH('Der Unterfertigte (Inhaber / gesetzl. Vertreter)','Il sottoscritto (titolare / legale rappr.)'),VAL(co.owner)],[TH('Unternehmen','Impresa'),VAL(co.name)]),
+    row2([TH('Sitz','Sede'),VAL(addr(co.street,co.zip,co.city,co.prov))],[TH('MwSt.-Nr. / Tel.','P.IVA / tel.'),VAL([co.vat,co.phone].filter(Boolean).join(' · '))]),
+    row2([TH('Handelsregister Handelskammer','Registro imprese C.C.I.A.A.'),co.regImp?`${CB(1)}${esc(co.cciaaCity)} – ${L('Nr.','n.')} ${VAL(co.cciaaNr)}`:CB(0)],
+         [TH('Landesverzeichnis Handwerk','Albo prov. imprese artigiane'),co.albo?`${CB(1)}${esc(co.alboCity)} – ${L('Nr.','n.')} ${VAL(co.alboNr)}`:CB(0)])
+  ]);
+
+  p+=SEC(2,'Anlage','Impianto');
+  p+=tbl([
+    row1([TH('Bereich (Art. 1)','Settore (art. 1)'),gewTxt]),
+    row1([TH('Beschreibung','Descrizione schematica'),VAL(d.desc)]),
+    row1([TH('Art der Arbeiten','Inteso come'),ART.map(a=>OPT(d.art===a[0],a[1],a[2])).join('')+(d.art==='andere'&&d.artOther?`: <b>${esc(d.artOther)}</b>`:'')]),
+    ...(d.gewerke.includes('a')||d.gewerke.includes('e')?[row2(
+      d.gewerke.includes('a')?[TH('Max. verfügbare Leistung','Potenza max impegnabile'),VAL(d.powerKW?d.powerKW+' kW':'')]:[TH('Gasart','Tipo di gas'),VAL(gt&&gt[0]?gt[1]:'')],
+      d.gewerke.includes('a')&&d.gewerke.includes('e')?[TH('Gasart','Tipo di gas'),VAL(gt&&gt[0]?gt[1]:'')]:null)]:[]),
+    row1([TH('Gebäudenutzung','Edificio adibito ad uso'),USE.map(u=>OPT(d.usage===u[0],u[1],u[2])).join('')+(d.usage==='alt'&&d.usageOther?`: <b>${esc(d.usageOther)}</b>`:'')])
+  ]);
+
+  p+=SEC(3,'Auftraggeber und Standort','Committente e ubicazione');
+  p+=tbl([
+    row1([TH('Auftraggeber','Commissionato da'),VAL(cu?[cu.name,addr(cu.street,cu.zip,cu.city,cu.prov)].filter(Boolean).join(', '):'')]),
+    row2([TH('Gemeinde (Prov.)','Comune (prov.)'),VAL(ob?[ob.comune,ob.prov&&`(${ob.prov})`].filter(Boolean).join(' '):'')],[TH('Straße, Nr.','Via, n.'),VAL(ob?[ob.street,ob.nr].filter(Boolean).join(' '):'')]),
+    row2([TH('Stiege / Stock / Wohnung','Scala / piano / interno'),VAL(ob?[ob.scala,ob.piano,ob.interno].map(x=>x||'–').join(' / '):'')],[TH('Kataster','Dati catastali'),VAL(ob?.kataster)]),
+    row1([TH('Eigentümer','Proprietario'),VAL(ob?.owner||cu?.name)])
+  ]);
+
+  p+=SEC(4,'Erklärung','Dichiarazione');
+  p+=TX('<b>ERKLÄRT</b> unter seiner persönlichen Verantwortung, dass die Anlage gemäß den Regeln der Technik nach Art. 6 ausgeführt wurde, unter Berücksichtigung der Betriebsbedingungen und der Nutzung des Gebäudes, wobei insbesondere:',
+        '<b>DICHIARA</b> sotto la propria personale responsabilità che l\'impianto è stato realizzato in modo conforme alla regola dell\'arte, secondo quanto previsto dall\'art. 6, tenuto conto delle condizioni di esercizio e degli usi a cui è destinato l\'edificio, avendo in particolare:');
+  const DK=(on,de,it,val)=>`<tr><td class="c">${CB(on)}</td><td>${L(de,it)}${val!==undefined?`<div class="dv">${VAL(val)}</div>`:''}</td></tr>`;
+  p+=`<table class="dk">
+    ${DK(d.dk.proj&&d.project.mode!=='none','das Projekt nach Art. 5 eingehalten wurde, erstellt von','rispettato il progetto redatto ai sensi dell\'art. 5 da',projBy)}
+    ${DK(d.dk.norm,'die anwendbare technische Norm befolgt wurde','seguito la norma tecnica applicabile all\'impiego',d.norms)}
+    ${DK(d.dk.comp,'für den Installationsort geeignete Komponenten und Materialien eingebaut wurden (Art. 5, 6)','installato componenti e materiali adatti al luogo di installazione (artt. 5, 6)')}
+    ${DK(d.dk.check,'die Anlage auf Sicherheit und Funktion mit positivem Ergebnis geprüft wurde (gesetzlich und normativ vorgeschriebene Prüfungen)','controllato l\'impianto ai fini della sicurezza e della funzionalità con esito positivo, eseguendo le verifiche richieste')}
+  </table>`;
+  pages.push(p);
+
+  /* Seite 2: Anlagen, Unterschriften, Hinweise */
+  let q=head+`<div class="contd">${L('Konformitätserklärung','Dichiarazione di conformità')} ${L('Nr.','n.')} <b>${esc(d.nr)}</b> – ${L('Fortsetzung','segue')}</div>`;
+  q+=SEC(5,'Pflichtanlagen','Allegati obbligatori');
+  q+=`<table class="dk">${ALLEG.map(([k,de,it])=>`<tr><td class="c">${CB(d.alleg[k])}</td><td>${L(de,it)}${d.allegRef?.[k]?`<div class="dv">${esc(d.allegRef[k])}</div>`:''}</td></tr>`).join('')}</table>`;
+  q+=tbl([row1([TH('Freiwillige Anlagen','Allegati facoltativi'),VAL(d.optional)])]);
+  q+=SEC(6,'Haftungsausschluss','Declinazione di responsabilità');
+  q+=TX('<b>LEHNT</b> jede Verantwortung für Schäden an Personen oder Sachen ab, die durch Manipulation der Anlage durch Dritte oder durch mangelnde Wartung oder Reparatur entstehen.',
+        '<b>DECLINA</b> ogni responsabilità per sinistri a persone o a cose derivanti da manomissione dell\'impianto da parte di terzi ovvero da carenze di manutenzione o riparazione.');
+  q+=SEC(7,'Unterschriften','Firme');
+  q+=`<div class="sig">
+    <div><div class="sigarea">${esc(co.city||'')}, ${fmtD(d.date)}</div><div class="box">${L('Ort, Datum','Luogo, data')}</div></div>
+    <div><div class="sigarea">${sigImg(sigFor(co,d.respTech))}</div><div class="box">${L('Der technische Verantwortliche','Il responsabile tecnico')}<br><b>${esc(d.respTech)}</b><br><span class="small">(${L('Stempel und Unterschrift','timbro e firma')})</span></div></div>
+    <div><div class="sigarea">${co.stamp?`<img src="${co.stamp}">`:''}${sigImg(co.sigOwner)}</div><div class="box">${L('Der Erklärende','Il dichiarante')}<br><b>${esc(co.owner)}</b><br><span class="small">(${L('Stempel und Unterschrift','timbro e firma')})</span></div></div></div>`;
+  q+=`<div class="warn"><div class="wt">${L('HINWEISE FÜR DEN AUFTRAGGEBER – Art. 8','AVVERTENZE PER IL COMMITTENTE – art. 8')}</div>
+    ${TX('Der Auftraggeber ist verpflichtet, die Arbeiten befähigten Unternehmen anzuvertrauen. Der Eigentümer der Anlage trifft die notwendigen Maßnahmen, um die vorgeschriebenen Sicherheitsmerkmale zu erhalten, unter Beachtung der Gebrauchs- und Wartungsanleitungen des Installationsunternehmens und der Hersteller der installierten Geräte.',
+         'Il committente è tenuto ad affidare i lavori ad imprese abilitate. Il proprietario dell\'impianto adotta le misure necessarie per conservarne le caratteristiche di sicurezza previste dalla normativa vigente, tenendo conto delle istruzioni per l\'uso e la manutenzione predisposte dall\'impresa installatrice e dai fabbricanti delle apparecchiature installate.')}</div>`;
+  pages.push(q);
+
+  let annexNo=0;
+  const sub=(de,it)=>{const letter=String.fromCharCode(65+annexNo++);return `${head}<div class="annex"><div class="al">${L('Anlage','Allegato')} ${letter}</div><div><div class="at">${L(de,it)}</div><div class="as">${L('zur Konformitätserklärung Nr.','alla dichiarazione di conformità n.')} ${esc(d.nr)} ${L('vom','del')} ${fmtD(d.date)}</div></div></div>`};
+  /* Materialliste */
+  if(d.materials.length){
+    pages.push(sub('Bericht über die verwendeten Materialien','Relazione con tipologie dei materiali utilizzati')+
+     `<table class="dt"><thead><tr><th>#</th><th>${L('Material / Komponente','Materiale / componente')}</th><th>${L('Hersteller','Produttore')}</th><th>${L('Typ','Tipo')}</th><th>${L('Menge','Q.tà')}</th><th>${L('Kennzeichnung / Norm','Marcatura / norma')}</th></tr></thead><tbody>
+     ${d.materials.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.name)}</td><td>${esc(m.maker)}</td><td>${esc(m.type)}</td><td>${esc(m.qty)}</td><td>${esc(m.mark)}</td></tr>`).join('')}</tbody></table>
+     <p>${L('Alle verwendeten Materialien und Komponenten entsprechen den geltenden Normen, sind – sofern vorgeschrieben – CE-gekennzeichnet und für den Installationsort geeignet.','Tutti i materiali e componenti utilizzati sono conformi alle norme vigenti, provvisti – ove prescritto – di marcatura CE e adatti al luogo di installazione.')}</p>`);
+  }
+  /* Messprotokoll */
+  const m=d.mess;
+  if(m.elec.on||m.press.on||m.flue.on){
+    let q=sub('Prüf- und Messprotokoll','Verbale di verifica e misure');
+    q+=`<div class="kv"><div>${L('Prüfdatum','Data verifica')}: <b>${fmtD(m.date)}</b></div><div>${L('Prüfer','Verificatore')}: <b>${esc(m.tester)}</b></div><div>${L('Messgerät','Strumento')}: <b>${esc([m.instrument,m.serial&&'SN '+m.serial].filter(Boolean).join(' '))}</b></div><div>${L('Kalibrierung','Taratura')}: <b>${esc(m.calib)}</b></div></div>`;
+    if(m.elec.on){const e=m.elec;const tt=ttCheck(e);
+      q+=`<h4 style="font-size:10pt">${L('Elektrische Prüfung nach CEI 64-8 Teil 6','Verifiche impianto elettrico secondo CEI 64-8 parte 6')}</h4>
+      <div class="kv"><div>${L('Netzsystem','Sistema')}: <b>${esc(e.net)}</b></div><div>${L('Spannung','Tensione')}: <b>${esc(e.volt)}</b></div><div>R<sub>E</sub>: <b>${esc(e.re?e.re+' Ω':'–')}</b></div>
+      ${tt?`<div style="grid-column:1/-1">R<sub>E</sub> · I<sub>Δn</sub> = ${tt.u.toFixed(1).replace('.',',')} V ${tt.ok?'≤':'>'} 50 V → <b>${tt.ok?L('erfüllt','verificato'):L('NICHT erfüllt','NON verificato')}</b></div>`:''}</div>
+      <table class="dt"><thead><tr><th>${L('Sichtprüfung','Esame a vista')}</th><th style="width:90px">${L('Ergebnis','Esito')}</th></tr></thead><tbody>
+      ${VISUAL.map(([k,de,it])=>{const mg=e.visual[k]==='mangel',note=e.visualNote?.[k],fx=e.visualFixed?.[k];return `<tr><td>${L(de,it)}${mg&&note?`<div style="margin-top:2px"><b>${L('Mangel','Difetto')}:</b> ${esc(note)}</div>`:''}</td><td>${mg?(fx?`<b>${L('Mangel – behoben','difetto – eliminato')}</b>`:`<b style="color:#b00">${L('Mangel','difetto')}</b>`):({ok:L('i.O.','positivo'),na:L('n.z.','n.a.')}[e.visual[k]]||'–')}</td></tr>`}).join('')}</tbody></table>`;
+      if(e.rows.length)q+=`<table class="dt"><thead><tr><th>#</th><th>${L('Stromkreis','Circuito')}</th><th>${L('Schutz','Protezione')}</th><th>mm²</th><th>R<sub>PE</sub> Ω</th><th>R<sub>iso</sub> MΩ</th><th>I<sub>Δn</sub> mA</th><th>t ms</th><th>Z<sub>s</sub> Ω</th><th>${L('Bem.','Note')}</th><th>${L('Ergebnis','Esito')}</th></tr></thead><tbody>
+      ${e.rows.map((r,i)=>{const v=evalElecRow(r,e);return `<tr><td>${i+1}</td><td>${esc(r.circ)}</td><td>${esc(r.dev)}</td><td>${esc(r.mm2)}</td><td>${esc(r.cont)}</td><td>${esc(r.riso)}</td><td>${esc(r.idn)}</td><td>${esc(r.trip)}</td><td>${esc(r.zs)}</td><td>${esc(r.note)}</td><td>${v==='ok'?L('i.O.','positivo'):v==='nok'?'<b>'+L('n.i.O.','negativo')+'</b>':''}</td></tr>`}).join('')}</tbody></table>
+      <p style="font-size:8pt">${L('Grenzwerte: R<sub>iso</sub> ≥ 1 MΩ bei 500 V DC; FI-Auslösezeit bei I<sub>Δn</sub> ≤ 300 ms.','Limiti: R<sub>iso</sub> ≥ 1 MΩ a 500 V c.c.; tempo di intervento differenziale a I<sub>Δn</sub> ≤ 300 ms.')}</p>`;
+    }
+    if(m.press.on){const pr=m.press;
+      q+=`<h4 style="font-size:10pt">${L('Druck- / Dichtheitsprüfung','Prova di tenuta / a pressione')}</h4>
+      <table class="dt"><thead><tr><th>#</th><th>${L('Anlagenteil','Tratto di impianto')}</th><th>${L('Medium','Fluido')}</th><th>${L('Prüfdruck','Pressione di prova')}</th><th>${L('Dauer min','Durata min')}</th><th>${L('Beginn','Inizio')}</th><th>${L('Ende','Fine')}</th><th>${L('zul. Abfall','Caduta amm.')}</th><th>${L('Ergebnis','Esito')}</th></tr></thead><tbody>
+      ${pr.rows.map((r,i)=>{const v=evalPress(r);return `<tr><td>${i+1}</td><td>${esc(r.sect)}</td><td>${esc(r.medium)}</td><td>${esc(r.ptest)}</td><td>${esc(r.dur)}</td><td>${esc(r.p0)}</td><td>${esc(r.p1)}</td><td>${esc(r.maxDrop)}</td><td>${v==='ok'?L('dicht / i.O.','a tenuta / positivo'):v==='nok'?'<b>'+L('n.i.O.','negativo')+'</b>':''}</td></tr>`}).join('')}</tbody></table>
+      <p>${CB(pr.flush)}${L('Anlage gespült und in Betrieb genommen','Impianto lavato e messo in servizio')}${pr.remark?'<br>'+esc(pr.remark):''}</p>`;
+    }
+    if(m.flue.on){const f=m.flue;
+      q+=`<h4 style="font-size:10pt">${L('Verbrennungsanalyse (UNI 10389-1)','Analisi di combustione (UNI 10389-1)')}</h4>
+      <table class="dt"><tbody><tr><th>${L('Wärmeerzeuger','Generatore')}</th><td colspan="3">${esc(f.gen)}</td><th>${L('Brennstoff','Combustibile')}</th><td>${esc(f.fuel)}</td></tr>
+      <tr><th>${L('Abgastemp.','T fumi')}</th><td>${esc(f.tf)} °C</td><th>${L('Lufttemp.','T aria')}</th><td>${esc(f.ta)} °C</td><th>O₂</th><td>${esc(f.o2)} %</td></tr>
+      <tr><th>CO₂</th><td>${esc(f.co2)} %</td><th>CO</th><td>${esc(f.co)} ppm</td><th>η</th><td>${esc(f.eta)} %</td></tr></tbody></table>`;
+    }
+    q+=`<div class="sig" style="grid-template-columns:1fr 1fr"><div><div style="height:40px"></div><div class="box">${L('Ort, Datum','Luogo, data')}: ${esc(co.city||'')}, ${fmtD(m.date)}</div></div><div>${sigFor(co,m.tester)?`<img src="${sigFor(co,m.tester)}">`:'<div style="height:40px"></div>'}<div class="box">${L('Prüfer','Il verificatore')}: ${esc(m.tester)}</div></div></div>`;
+    pages.push(q);
+  }
+  /* Schaltschema */
+  if(d.slp&&d.slpSheets&&d.slpSheets.length){d.slpSheets.forEach(sh=>pages.push('\u0001'+svgImg(sh.svg)))}
+  else{
+  if(d.boards.length>1)pages.push(sub('Verteilerstruktur','Struttura dei quadri')+svgTree(d).replace(/width="(\d+)" height="\d+"/,(m,w)=>`style="width:${w}px;max-width:100%;height:auto;display:block;margin:10px auto"`));
+  d.boards.forEach(b=>pages.push(sub('Schema der ausgeführten Anlage','Schema di impianto realizzato')+svgBoard(b,d).replace(/width="(\d+)" height="\d+"/,(m,w)=>`style="width:${w}px;max-width:100%;height:auto;display:block;margin:0 auto"`)));
+  }
+  /* Anhänge */
+  if(d.attachments.length){
+    let q=sub('Verzeichnis der Anhänge','Elenco allegati')+`<table class="dt"><thead><tr><th>#</th><th>${L('Datei','File')}</th><th>${L('Kategorie','Categoria')}</th><th>${L('Notiz','Nota')}</th></tr></thead><tbody>
+      ${d.attachments.map((a,i)=>`<tr><td>${i+1}</td><td>${esc(a.name)}</td><td>${esc(ATT_CAT[a.cat]||a.cat)}</td><td>${esc(a.note)}</td></tr>`).join('')}</tbody></table>`;
+    pages.push(q);
+    for(const a of d.attachments.filter(a=>a.type.startsWith('image/')&&a.print!==false)){
+      const f=await DB.get('files',a.id);if(!f)continue;const url=await fileToDataURL(f.blob);
+      pages.push(sub(ATT_CAT[a.cat]||'Anhang','allegato')+`<p><b>${esc(a.name)}</b>${a.note?' – '+esc(a.note):''}</p><img class="attimg" src="${url}">`);
+    }
+  }
+  return pages.map(x=>x.startsWith('\u0001')?`<div class="page doc land">${x.slice(1)}</div>`:`<div class="page doc">${x}</div>`).join('');
+}
+async function doPrint(d){
+  await flush();const pr=$('#print');pr.innerHTML=await buildPrint(d);
+  await Promise.all($$('img',pr).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const c=custById(d.customerId);const old=document.title;
+  document.title=`DiCo_${d.nr.replace(/\//g,'-')}${c?'_'+c.name.replace(/[^\wäöüÄÖÜß -]/g,''):''}`;
+  setTimeout(()=>{window.print();document.title=old},50);
+}
+
+/* ================= Ansicht: Kunden ================= */
+function vCustomers(){
+  const q=(S.custQ||'').toLowerCase();
+  const list=S.customers.filter(c=>!q||[c.name,c.city,c.street].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  const c=custById(S.custSel);
+  return `<div class="edhead"><h1>Kunden &amp; Objekte</h1><div class="spacer"></div>${kernOn()?'<button class="btn" data-act="kImport">🔗 Aus Datenkern übernehmen…</button>':''}<button class="btn pri" data-act="custNew">+ Neuer Kunde</button></div>
+  <div class="split"><div class="card" style="padding:0"><div style="padding:10px"><input id="custQ" placeholder="Kunde suchen…" value="${esc(S.custQ||'')}"></div>
+   ${list.map(x=>`<div class="list-item ${x.id===S.custSel?'on':''}" data-act="custSel" data-id="${x.id}"><b>${esc(x.name)}</b>${x.kPend?' <span title="Änderung noch nicht im Datenkern">✏️</span>':x.kid?' <span class="hint" title="mit Datenkern verknüpft">🔗</span>':''}<small>${esc([x.city,S.objects.filter(o=>o.customerId===x.id).length+' Objekt(e)',S.decls.filter(d=>d.customerId===x.id).length+' DiCo'].filter(Boolean).join(' · '))}</small></div>`).join('')||'<div class="empty">Keine Kunden</div>'}</div>
+  <div>${c?custDetail(c):'<div class="card empty">Kunden links auswählen oder neu anlegen.</div>'}</div></div>`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='custQ'){S.custQ=e.target.value;rerenderKeep('custQ',e.target.selectionStart)}});
+function custDetail(c){
+  const objs=S.objects.filter(o=>o.customerId===c.id);const decls=S.decls.filter(d=>d.customerId===c.id);
+  return `<div class="card" data-scope="c:${c.id}"><div id="kBan">${kBanner(c)}</div><div class="row"><h3 style="margin:0">Kundendaten</h3><div class="spacer"></div><button class="btn sm del" data-act="custDel" data-id="${c.id}">Kunde löschen</button></div>
+   <div class="grid" style="margin-top:10px">${inp('name','Name / Firma',c,{cls:'w2'})}${inp('street','Straße, Nr.',c,{cls:'w2'})}${inp('zip','PLZ',c)}${inp('city','Ort',c)}${inp('prov','Prov.',c)}${inp('tax','Steuer-Nr. / MwSt.-Nr.',c)}${inp('phone','Telefon',c)}${inp('email','E-Mail',c)}${txa('notes','Notizen',c,{rows:2})}</div></div>
+  <div class="row"><h2>Objekte / Anlagenstandorte</h2><div class="spacer"></div><button class="btn sm" data-act="objNew" data-id="${c.id}">+ Objekt</button></div>
+  ${objs.map(o=>{const ro=kernOn()&&!!o.sid&&!o.sidGone;return `<div class="card" data-scope="o:${o.id}">${ro?`<div class="hint" style="margin:-2px 0 8px">🔗 Standort ${esc(o.sid)} aus dem Datenkern · Adresse, Kataster und Eigentümer änderst du in der App-Zentrale (Stammdaten → Standorte)</div>`:o.sidGone?`<div class="hint" style="margin:-2px 0 8px">Standort ${esc(o.sid)} wurde im Datenkern gelöscht – nur noch in DiCo.</div>`:''}<div class="grid">${inp('label','Bezeichnung',o,{cls:'w2',ph:'z. B. Wohnhaus, Top 3',ro})}${inp('comune','Gemeinde',o,{ro})}${inp('prov','Prov.',o,{ro})}${inp('street','Straße',o,{ro})}${inp('nr','Nr.',o,{ro})}${inp('scala','Stiege',o,{ro})}${inp('piano','Stock',o,{ro})}${inp('interno','Wohnung / Top',o,{ro})}
+   ${inp('owner','Eigentümer',o,{cls:'w2',ro})}${sel('usage','Nutzung',o,USE.map(u=>[u[0],u[1]]))}${inp('kataster','Katasterdaten (Bp./Gp., Sub)',o,{ro})}</div>
+   <div class="row" style="margin-top:8px">${kernOn()&&c.kid&&!o.sid?`<button class="btn sm" data-act="objKern" data-id="${o.id}">🔗 In den Datenkern übernehmen</button>`:''}<div class="spacer"></div><button class="btn sm del" data-act="objDel" data-id="${o.id}">Objekt löschen</button></div></div>`}).join('')||'<div class="card empty">Noch keine Objekte.</div>'}
+  ${decls.length?`<h2>Erklärungen dieses Kunden</h2><div class="card" style="padding:0"><table class="t"><tbody>${decls.map(d=>`<tr class="click" data-act="open" data-id="${d.id}"><td><b>${esc(d.nr)}</b></td><td>${fmtD(d.date)}</td><td>${d.gewerke.map(g=>`<span class="badge g">${GEW[g].s}</span>`).join('')}</td><td>${esc(d.desc)}</td><td><span class="badge st-${d.status}">${d.status}</span></td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+
+/* ================= Ansicht: Firma ================= */
+function imgField(k,label){const v=S.company[k];if(k==='logo'&&firmaZD())return `<div class="fld"><span>${label}</span><div class="row" style="align-items:center">${v?`<img src="${v}" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">kein Logo</span>'}<span class="hint">wird in der App-Zentrale gepflegt</span></div></div>`;return `<div class="fld"><span>${label}</span><div class="row" style="align-items:center">${v?`<img src="${v}" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">kein Bild</span>'}
+  <label class="btn sm">Bild wählen…<input type="file" accept="image/*" data-img="${k}" style="display:none"></label>${v?`<button class="btn sm del" data-act="imgDel" data-k="${k}">entfernen</button>`:''}</div></div>`}
+async function imgUpload(el){const f=el.files[0];if(!f)return;let url=await fileToDataURL(f);url=await shrinkImg(url,900);S.company[el.dataset.img]=url;saveLater('settings',S.company,10);render()}
+function shrinkImg(url,max){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));if(k===1)return r(url);const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r(url);i.src=url})}
+function vCompany(){
+  const c=S.company;
+  return `<h1>Firmendaten</h1><div data-scope="company">
+  <div class="card"><h3 style="margin-top:0">Unternehmen</h3><div class="grid">
+   ${firmaZD()?`<div class="hint full" style="margin-bottom:4px">🔗 Name, Adresse, Kontakt, MwSt-Nr. und Logo gelten für alle Apps und werden in der <b>App-Zentrale</b> (Stammdaten → Firma) gepflegt. Inhaber, Verantwortliche, Eintragungen, Stempel und Unterschriften bleiben hier in DiCo.</div>`:''}
+   ${inp('name','Firmenname',c,{cls:'w2',ro:firmaZD()})}${inp('owner','Inhaber / gesetzl. Vertreter (Erklärender)',c)}${inp('resp','Technischer Verantwortlicher (1)',c)}
+   ${inp('street','Straße, Nr.',c,{cls:'w2',ro:firmaZD()})}${inp('zip','PLZ',c,{ro:firmaZD()})}${inp('city','Ort',c,{ro:firmaZD()})}${inp('prov','Prov.',c,{ro:firmaZD()})}
+   ${inp('phone','Telefon',c,{ro:firmaZD()})}${inp('email','E-Mail',c,{ro:firmaZD()})}${inp('pec','PEC',c,{ro:firmaZD()})}${inp('vat','MwSt.-Nr. / P.IVA',c,{ro:firmaZD()})}</div></div>
+  <div class="card"><h3 style="margin-top:0">Eintragungen</h3>
+   ${chk('regImp','eingetragen im Handelsregister der Handelskammer',c,{rr:1})}
+   ${c.regImp?`<div class="grid">${inp('cciaaCity','Handelskammer',c)}${inp('cciaaNr','Nr. (REA / Handelsregister)',c)}</div>`:''}
+   ${chk('albo','eingetragen im Landesverzeichnis der Handwerksunternehmen',c,{rr:1})}
+   ${c.albo?`<div class="grid">${inp('alboCity','Provinz',c)}${inp('alboNr','Nr.',c)}</div>`:''}
+   <h3>Befähigungen nach Art. 1 D.M. 37/08</h3>
+   <div class="chips">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}"><input type="checkbox" data-f="abil" data-v="${k}" ${(c.abil||[]).includes(k)?'checked':''}> ${k}) ${g.s}</label>`).join('')}</div></div>
+  <div class="card"><h3 style="margin-top:0">Zusätzlicher technischer Verantwortlicher</h3>
+   <p class="hint">Falls im selben Handelskammerauszug ein weiterer technischer Verantwortlicher eingetragen ist (z. B. einer für Elektro, einer für Sanitär/Heizung). Bei neuen Erklärungen wird er automatisch für seine Gewerke eingesetzt.</p>
+   <div class="grid">${inp('resp2','Name 2. techn. Verantwortlicher',c,{cls:'w2'})}</div>
+   <h3>Zuständig für Gewerke</h3>
+   <div class="chips">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}"><input type="checkbox" data-f="resp2Abil" data-v="${k}" ${(c.resp2Abil||[]).includes(k)?'checked':''}> ${k}) ${g.s}</label>`).join('')}</div>
+   <div class="grid" style="margin-top:10px">${imgField('sigResp2','Unterschrift 2. techn. Verantwortlicher')}</div></div>
+  <div class="card"><h3 style="margin-top:0">Logo, Stempel &amp; Unterschriften</h3><div class="grid" style="grid-template-columns:1fr 1fr">
+   ${imgField('logo','Logo (Briefkopf)')}${imgField('stamp','Firmenstempel')}${imgField('sigOwner','Unterschrift Inhaber / Erklärender')}${imgField('sigResp','Unterschrift techn. Verantwortlicher (1)')}</div>
+   <p class="hint">Tipp: Unterschrift auf weißem Papier fotografieren/scannen, zuschneiden, als PNG hochladen.</p></div>
+  <div class="card"><h3 style="margin-top:0">Messgerät (Vorgabe für neue Messprotokolle)</h3><div class="grid">${inp('mInstr','Messgerät (Hersteller/Typ)',c,{ph:'z. B. Fluke 1664 FC'})}${inp('mSerial','Seriennummer',c)}${inp('mCalib','Kalibriert am / bis',c,{ph:'z. B. 03/2026 – 03/2027'})}</div>
+   <p class="hint">Wird in jede neue Erklärung eingetragen. Im Messprotokoll kann es pro Erklärung überschrieben werden.</p></div>
+  <div class="card"><h3 style="margin-top:0">Vorgaben</h3><div class="grid">${sel('lang','Standard-Sprache neuer Erklärungen',c,[['both','Zweisprachig DE / IT'],['de','Deutsch'],['it','Italiano']])}</div>
+   <h3>Nummernkreis der Erklärungen</h3>
+   <div class="grid">
+    ${inp('numFmt','Muster',c,{ph:'{JJJJ}/{NNN}'})}
+    ${sel('numReset','Zähler',c,[['year','jedes Jahr neu beginnen'],['never','fortlaufend (kein Neustart)']],{rr:1})}
+    ${inp('numStart','Startwert / nächste Nummer mind.',c,{type:'number'})}
+   </div>
+   ${chk('numPerGewerk','eigener Zähler je Gewerk (sinnvoll mit {G} im Muster)',c,{rr:1})}
+   <p class="hint">Platzhalter: <b>{JJJJ}</b> Jahr 2026 · <b>{JJ}</b> Jahr 26 · <b>{NNN}</b> laufende Nummer mit 3 Stellen ({NNNN} = 4 Stellen) · <b>{G}</b> Gewerk-Buchstabe (A = Elektro, D = Sanitär …)<br>
+   Beispiele: <code>{JJJJ}/{NNN}</code> → 2026/001 · <code>DiCo-{JJ}-{NNNN}</code> → DiCo-26-0001 · <code>{G}-{JJJJ}-{NNN}</code> → A-2026-001</p>
+   <div id="numPrev" class="numprev">${numPreviewHTML()}</div>
+   <p class="hint">Bestehende Erklärungen behalten ihre Nummer. Einzelne Nummern lassen sich in der Erklärung ändern oder mit „neu vergeben“ neu ziehen.</p>
+   <div class="row" style="align-items:center;margin-top:16px"><h3 style="margin:0">Standardnormen je Gewerk</h3><span class="hint">${c.normsStand?'Stand der Normenliste: '+fmtD(c.normsStand):'noch nicht abgeglichen'}</span><div class="spacer"></div><button class="btn sm" data-act="normCheck">Auf aktuelle Normen prüfen</button></div><div class="grid">${Object.keys(GEW).map(k=>inp('norms.'+k,`${k}) ${GEW[k].s}`,c,{cls:'w2'})).join('')}</div></div>
+  </div>`;
+}
+
+/* ================= Ansicht: Datensicherung ================= */
+function vBackup(){
+  const files=S.decls.reduce((s,d)=>s+d.attachments.length,0);
+  return `<h1>Datensicherung</h1>
+  <div class="card"><h3 style="margin-top:0">Sicherung erstellen</h3><p>Exportiert <b>alle</b> Daten (Firmendaten, ${S.customers.length} Kunden, ${S.objects.length} Objekte, ${S.decls.length} Erklärungen, ${files} Anhänge) in eine einzige JSON-Datei. Diese Datei z. B. auf USB-Stick, NAS oder Cloud speichern.</p>
+   <button class="btn pri" data-act="export">Sicherung herunterladen</button></div>
+  <div class="card"><h3 style="margin-top:0">Sicherung wiederherstellen</h3><p class="res-nok">Achtung: ersetzt alle aktuellen Daten in der App.</p>
+   <label class="btn">Sicherungsdatei wählen…<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label></div>
+  <div class="card"><h3 style="margin-top:0">Programm-Updates</h3><p>Installierte Version: <b>${esc(S.version||'– (Browser)')}</b>. Die App prüft beim Start automatisch auf neue Versionen.</p>
+   <button class="btn" data-act="updCheck">Jetzt nach Updates suchen</button></div>
+  <div class="card"><h3 style="margin-top:0">Speicher</h3><p id="storeInfo" class="hint">wird ermittelt…</p></div>`;
+}
+document.addEventListener('change',e=>{if(e.target.id==='importFile'&&e.target.files[0])importAll(e.target.files[0])});
+async function exportAll(){
+  await flush();toast('Sicherung wird erstellt…');
+  const files=await DB.all('files');const f2=[];for(const f of files)f2.push({id:f.id,data:await fileToDataURL(f.blob)});
+  const data={app:'dico-manager',version:1,exported:new Date().toISOString(),company:S.company,customers:S.customers,objects:S.objects,decls:S.decls,files:f2};
+  download(new Blob([JSON.stringify(data)],{type:'application/json'}),`DiCo-Sicherung_${today()}.json`);
+}
+async function importAll(file){
+  let data;try{data=JSON.parse(await file.text())}catch(e){alert('Datei ist keine gültige Sicherung.');return}
+  if(data.app!=='dico-manager'){alert('Datei ist keine DiCo-Manager-Sicherung.');return}
+  if(!confirm(`Sicherung vom ${String(data.exported).slice(0,10)} wiederherstellen?\n${data.decls.length} Erklärungen, ${data.customers.length} Kunden.\nAlle aktuellen Daten werden ersetzt!`))return;
+  for(const s of STORES)await DB.clear(s);
+  await DB.put('settings',data.company);
+  for(const c of data.customers)await DB.put('customers',c);
+  for(const o of data.objects)await DB.put('objects',o);
+  for(const d of data.decls)await DB.put('decls',d);
+  for(const f of data.files){const blob=await (await fetch(f.data)).blob();await DB.putRaw('files',{id:f.id,blob})}
+  await loadAll();toast('Sicherung wiederhergestellt');go('list');
+}
+async function storeInfo(){const el=$('#storeInfo');if(!el)return;if(navigator.storage?.estimate){const e=await navigator.storage.estimate();el.textContent=`Belegt: ${fmtSize(e.usage||0)} von ca. ${fmtSize(e.quota||0)} verfügbar.`}else el.textContent='Keine Angabe verfügbar.'}
+new MutationObserver(()=>{if($('#storeInfo')&&$('#storeInfo').textContent.startsWith('wird'))storeInfo()}).observe(document.getElementById('main'),{childList:true});
+
+/* ================= Normen-Aktualisierung ================= */
+async function checkNorms(manual){
+  try{
+    const r=await fetch(NORMS_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();S.normsRemote=j;
+    const c=S.company;const diff=Object.keys(j.normen||{}).filter(g=>(c.norms?.[g]||'').trim()!==String(j.normen[g]).trim());
+    if(!diff.length){c.normsStand=j.stand;saveLater('settings',c);if(manual)toast('Standardnormen sind aktuell (Stand '+fmtD(j.stand)+')');if(S.view==='company')render();return}
+    if(!manual&&c.normsDismissed===j.stand)return;
+    const bar=$('#normBar');bar.innerHTML=`<b>📘 Aktualisierte Normenliste verfügbar</b><span class="hint" style="color:#14406f">(Stand ${fmtD(j.stand)} · ${diff.length} Gewerk(e) betroffen)</span><div class="spacer"></div><button class="btn sm pri" data-act="normShow">Ansehen</button><button class="btn sm" data-act="normLater">Später</button>`;
+    bar.classList.remove('hidden');if(manual)showNormDiff();
+  }catch(e){if(manual)toast('Normenliste konnte nicht geladen werden (Internet?): '+(e.message||e))}
+}
+function showNormDiff(){
+  const j=S.normsRemote;if(!j)return;const c=S.company;
+  const gs=Object.keys(j.normen).filter(g=>(c.norms?.[g]||'').trim()!==String(j.normen[g]).trim());
+  S.tmp={sel:Object.fromEntries(gs.map(g=>[g,true])),drafts:true};
+  const drafts=S.decls.filter(d=>d.status==='entwurf').length;
+  openModal(`<h2 style="margin-top:0">Normenliste aktualisieren <span class="hint">Stand ${fmtD(j.stand)}</span></h2>
+   <div data-scope="tmp"><table class="t" style="max-width:900px"><thead><tr><th></th><th>Gewerk</th><th>bisher</th><th>neu</th></tr></thead><tbody>
+   ${gs.map(g=>`<tr><td><input type="checkbox" style="width:auto" data-f="sel.${g}" checked></td><td><b>${g}) ${esc(GEW[g].s)}</b></td>
+     <td style="color:#888;text-decoration:line-through">${esc(c.norms?.[g]||'–')}</td>
+     <td><b>${esc(j.normen[g])}</b>${j.aenderungen?.[g]?`<div class="hint">${esc(j.aenderungen[g])}</div>`:''}</td></tr>`).join('')}
+   </tbody></table>
+   ${drafts?`<div style="margin-top:10px">${chk('drafts',`auch in den ${drafts} offenen Entwürfen aktualisieren (abgeschlossene Erklärungen bleiben unverändert)`,S.tmp)}</div>`:''}</div>
+   <p class="hint">Bitte kurz prüfen – die Liste ist eine Hilfe und ersetzt nicht die fachliche Kontrolle.</p>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="normApply">Ausgewählte übernehmen</button></div>`);
+}
+function applyNorms(){
+  const j=S.normsRemote,c=S.company,t=S.tmp;const take=Object.keys(t.sel||{}).filter(g=>t.sel[g]);
+  const oldN={...c.norms};
+  take.forEach(g=>{c.norms[g]=j.normen[g]});c.normsStand=j.stand;c.normsDismissed=j.stand;saveLater('settings',c);
+  let n=0;
+  if(t.drafts)S.decls.filter(d=>d.status==='entwurf').forEach(d=>{let s=d.norms||'',ch=false;
+    take.forEach(g=>{if(d.gewerke.includes(g)&&oldN[g]&&s.includes(oldN[g])){s=s.replace(oldN[g],j.normen[g]);ch=true}});
+    if(ch){d.norms=s;saveLater('decls',d);n++}});
+  closeModal();$('#normBar').classList.add('hidden');document.body.classList.remove('upd');render();
+  toast(`${take.length} Gewerk(e) aktualisiert`+(n?`, ${n} Entwürfe angepasst`:''));
+}
+
+/* ================= Auto-Update (Tauri) ================= */
+const TAURI=window.__TAURI__;
+async function checkUpdate(manual){
+  if(!TAURI||!TAURI.updater){if(manual)toast('Updates gibt es nur in der installierten App.');return}
+  try{
+    if(manual)toast('Suche nach Updates…');
+    const u=await TAURI.updater.check();
+    if(!u){if(manual)toast('Du hast die neueste Version.');return}
+    if(await HTT.zentrale()){const bar=$('#updBar');bar.innerHTML=`<b>Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">– bitte über die App-Zentrale aktualisieren</span><div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`;bar.classList.remove('hidden');document.body.classList.add('upd');return}
+    S.update=u;
+    const bar=$('#updBar');
+    bar.innerHTML=`<b>Neue Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">(installiert: ${esc(u.currentVersion)})</span><div class="spacer"></div><button class="btn sm pri" data-act="updInstall">Jetzt aktualisieren</button><button class="btn sm" data-act="updLater">Später</button>`;
+    bar.classList.remove('hidden');document.body.classList.add('upd');
+  }catch(e){if(manual)toast('Update-Prüfung fehlgeschlagen: '+(e.message||e))}
+}
+async function installUpdate(){
+  const u=S.update;if(!u)return;
+  await flush();
+  const bar=$('#updBar');let total=0,done=0;
+  bar.innerHTML='<b>Update wird heruntergeladen…</b> <span id="updProg"></span>';
+  try{
+    await u.downloadAndInstall(ev=>{
+      if(ev.event==='Started')total=ev.data.contentLength||0;
+      else if(ev.event==='Progress'){done+=ev.data.chunkLength;const p=$('#updProg');if(p&&total)p.textContent=Math.round(done/total*100)+' %'}
+      else if(ev.event==='Finished'){bar.innerHTML='<b>Update wird installiert – die App startet gleich neu…</b>'}
+    });
+    if(TAURI.process)await TAURI.process.relaunch();
+  }catch(e){bar.innerHTML=`<b>Update fehlgeschlagen:</b> ${esc(e.message||e)}<div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`}
+}
+
+/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus der App-Zentrale, Sperre, Status, Sicherung ===== */
+const HTT={fs:null,
+ j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
+ heute:()=>new Date().toISOString().slice(0,10),
+ async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
+ async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
+ async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
+ async zentrale(){return !!(await HTT.cfg())},
+ // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
+ async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
+  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
+  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
+  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
+ async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
+  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
+ // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
+ async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
+  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
+  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
+
+if(window.__TAURI__&&window.__TAURI__.fs){const F=window.__TAURI__.fs;HTT.fs={exists:p=>F.exists(p),read:p=>F.readTextFile(p),write:(p,d)=>F.writeTextFile(p,d),mkdir:p=>F.mkdir(p,{recursive:true}).catch(()=>{}),list:async d=>(await F.readDir(d)).map(e=>e.name),remove:p=>F.remove(p),home:()=>window.__TAURI__.path.homeDir()}}
+/* ================= Datenkern „HTT-Daten“ (gemeinsam mit dem Angebots-Assistenten) ================= */
+const KF=()=>window.__TAURI__&&window.__TAURI__.fs;
+const kPj=(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\');
+const KC=()=>S.company.kern||(S.company.kern={an:false,pfad:'',hf:'',prot:[],last:'',fehler:''});
+const kernOn=()=>!!(KF()&&KC().an&&KC().pfad);
+const kNowI=()=>new Date().toISOString();
+let KD={kunden:[],projekte:[],firma:null},KBUSY=false,KVOR='';
+async function kEx(p){try{return await KF().exists(p)}catch(e){return false}}
+async function kRd(n,pf){const p=kPj(pf||KC().pfad,n);if(!(await kEx(p)))return null;return JSON.parse(await KF().readTextFile(p))}
+async function kWr(n,o){await KF().writeTextFile(kPj(KC().pfad,n),JSON.stringify(o,null,1))}
+function kLog(t){const k=KC();k.prot=k.prot||[];k.prot.unshift({t:kNowI(),text:t});k.prot=k.prot.slice(0,150)}
+const kNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+/* Kunde: Datenkern ↔ DiCo */
+const C_F=['name','street','zip','city','prov','tax','phone','email'];
+const k2c=r=>({name:r.name||'',street:r.strasse||'',zip:r.plz||'',city:r.ort||'',prov:r.prov||'',tax:r.piva||r.cf||'',phone:r.tel||'',email:r.email||''});
+const cH=c=>JSON.stringify(C_F.map(f=>String(c[f]??'').trim()));
+const ksH=c=>c.ks?cH(c.ks):(c.kh||'');
+function c2k(c,r){r.name=c.name||'';r.strasse=c.street||'';r.plz=c.zip||'';r.ort=c.city||'';r.prov=c.prov||'';const t=String(c.tax||'').replace(/\s/g,'');
+ if(!t){r.piva='';r.cf=''}else if(/^\d{11}$/.test(t))r.piva=t;else r.cf=t.toUpperCase();r.tel=c.phone||'';r.email=c.email||'';return r}
+/* Firma: Datenkern ↔ DiCo */
+const F_MAP=[['name','firma'],['street','strasse'],['zip','plz'],['city','ort'],['prov','prov'],['phone','tel'],['email','email'],['pec','pec'],['vat','piva'],['logo','logo']];
+const fFromCo=()=>{const o={};F_MAP.forEach(([a,b])=>o[b]=S.company[a]||'');return o};
+const fH=o=>JSON.stringify(F_MAP.map(([,b])=>String(o[b]??'')));
+function fToCo(o){F_MAP.forEach(([a,b])=>{if(b in o)S.company[a]=o[b]||''})}
+/* Gewerke Angebots-Assistent → D.M. 37/08 */
+const POS_GEW=p=>{const r=p.ref||'';if(/^PE03$/.test(r))return ['b'];if(r==='PH02')return ['c','e'];if(/^(PA|PW|PB)/.test(r)||r==='PI01')return [];
+ return ({elektro:['a'],pv:['a'],industrie:['a'],heizung:['c'],sanitaer:['d']})[p.g]||[]};
+const projGew=P=>[...new Set([...(P.positionen||[]).flatMap(POS_GEW),...(P.hydraulik&&P.hydraulik.gas?['e']:[])])].sort();
+const gasTypOf=g=>!g?'':g.art==='gpl'?(g.supply==='tank'?'gpl_fix':'gpl_mob'):'metano';
+const gasText=g=>g?`Gasanlage: ${g.art==='gpl'?'Flüssiggas (GPL)':'Erdgas'}, ${String(g.kw).replace('.',',')} kW gesamt (${g.norm})${(g.geraete||[]).length?' – '+g.geraete.map(x=>`${x.name} ${String(x.kw).replace('.',',')} kW${x.raum?' ('+x.raum+')':''}`).join(', '):''}`:'';
+
+async function kernSyncD(manuell){if(!kernOn()||KBUSY)return kernSyncDInner(manuell);return HTT.sperre(KC().pfad,()=>kernSyncDInner(manuell))}
+async function kernSyncDInner(manuell){
+ if(!kernOn()){if(manuell)toast(KF()?'Datenkern ist nicht verbunden':'Der Datenkern geht nur in der Windows-App');return false}
+ if(KBUSY)return false;KBUSY=true;const k=KC();let upd=0;
+ try{
+  if(!(await kEx(k.pfad)))throw new Error('Ordner nicht erreichbar: '+k.pfad);
+  const kf=(await kRd('kunden.json'))||{app:'htt-daten',v:1,typ:'kunden',eintraege:[]};
+  const pf=(await kRd('projekte.json'))||{app:'htt-daten',v:1,typ:'projekte',eintraege:[]};
+  const ff=await kRd('firma.json');
+  KD={kunden:(kf.eintraege||[]).filter(r=>!r.geloescht),projekte:(pf.eintraege||[]).filter(r=>!r.geloescht),firma:ff&&ff.daten,alle:kf.eintraege||[]};
+  // Firma: gepflegt in der App-Zentrale – hier nur übernehmen; fehlende Felder im Kern werden einmalig ergänzt
+  const fo=fFromCo(),hl=fH(fo);
+  if(!ff||!ff.daten){if(S.company.name){await kWr('firma.json',{app:'htt-daten',v:1,typ:'firma',daten:fo,geaendert:kNowI(),von:'dico-manager'});k.hf=hl}k.firmaKern=false}
+  else{const kd={},fehlt={};F_MAP.forEach(([,b])=>{if(b in ff.daten)kd[b]=ff.daten[b]??'';else if(fo[b])fehlt[b]=fo[b]});
+   if(Object.keys(kd).some(b=>String(kd[b])!==String(fo[b]??''))){fToCo(kd);upd++;kLog('Firmendaten aus '+(ff.von==='app-zentrale'?'der App-Zentrale':ff.von||'dem Datenkern')+' übernommen.')}
+   if(Object.keys(fehlt).length){Object.assign(ff.daten,fehlt);await kWr('firma.json',ff)}
+   k.hf=fH(fFromCo());k.firmaKern=true}
+  // verknüpfte Kunden
+  for(const c of S.customers){if(!c.kid)continue;const r=KD.alle.find(x=>x.id===c.kid);
+   if(r&&r.geloescht&&r.ersetzt){let z=r.ersetzt,g=0;while(KD.alle.find(x=>x.id===z&&x.geloescht&&x.ersetzt)&&g++<9)z=KD.alle.find(x=>x.id===z).ersetzt;const zr=KD.alle.find(x=>x.id===z&&!x.geloescht);
+    if(zr){kLog(`Kunde „${c.name}“ wurde in der App-Zentrale mit „${zr.name}“ zusammengeführt – Verknüpfung umgestellt.`);c.kid=zr.id;Object.assign(c,k2c(zr));c.ks=k2c(zr);c.lh=cH(c);c.kPend=false;c.kBoth=false;c.kidGone=false;upd++;await DB.put('customers',c);continue}}
+   if(!r||r.geloescht){if(!c.kidGone){c.kidGone=true;kLog(`Kunde „${c.name}“ wurde im Datenkern gelöscht – bleibt in DiCo erhalten.`);await DB.put('customers',c)}continue}
+   if(c.kidGone){c.kidGone=false}
+   const nk=k2c(r),hk=cH(nk),hc=cH(c);
+   if(hc===hk){if(ksH(c)!==hk||c.lh!==hk||c.kPend){c.ks=nk;c.lh=hk;c.kPend=false;c.kBoth=false;await DB.put('customers',c)}}
+   else if(hc===c.lh&&hk!==ksH(c)){const alt=c.ks||{};const gf=C_F.filter(f=>!c.ks||String(nk[f]??'')!==String(alt[f]??''));gf.forEach(f=>c[f]=nk[f]);c.ks=nk;c.lh=cH(c);c.kPend=false;c.kBoth=false;upd++;kLog(`Kunde „${c.name}“ aus ${r.von||'Datenkern'} aktualisiert.`);await DB.put('customers',c)}
+   else if(hc!==c.lh){const both=hk!==ksH(c);if(!c.kPend||c.kBoth!==both){c.kPend=true;c.kBoth=both;await DB.put('customers',c)}}}
+  // Anlagenstandorte (gepflegt in der App-Zentrale)
+  upd+=await kStoSync();
+  // Erklärungen → Projekt (Feld „dico“)
+  await kDicoProjekte(pf);
+  k.last=kNowI();k.fehler='';saveLater('settings',S.company,10);await kStatusD(true);
+  if(upd&&!manuell)toast(`🔗 Datenkern: ${upd} Änderung${upd>1?'en':''} übernommen`);
+  if(manuell)toast('🔗 Datenkern abgeglichen'+(upd?` · ${upd} übernommen`:''));
+  if(!$('#modal').classList.contains('hidden'))return true;
+  if(S.view!=='editor')render();return true}
+ catch(e){k.fehler=String(e&&e.message||e);saveLater('settings',S.company,10);if(manuell)alert('Datenkern-Abgleich fehlgeschlagen:\n'+k.fehler);return false}
+ finally{KBUSY=false}}
+/* Aufträge aus dem Angebots-Assistenten / der App-Zentrale abholen (Projekt öffnen) + Lebenszeichen */
+let DAUF=localStorage.getItem('dico-auftrag')||'',DLEBT=0;
+async function dicoAuftrag(){if(!kernOn())return;const pf=KC().pfad;if(Date.now()-DLEBT>25000){DLEBT=Date.now();try{await HTT.status(pf,{app:'dico-manager',lebt:DLEBT})}catch(e){}}
+ try{const a=await kRd(kPj('_auftrag','dico-manager.json'));if(!a||!a.id||a.id===DAUF||Date.now()-(a.zeit||0)>600000)return;DAUF=a.id;localStorage.setItem('dico-auftrag',a.id);
+  if(a.ziel==='projekt'&&a.projekt){closeModal();const d=S.decls.filter(x=>x.projekt===a.projekt).sort((x,y)=>String(y.updated||'').localeCompare(String(x.updated||'')))[0];
+   if(d){go('editor',{curId:d.id});toast('Projekt '+a.projekt+': Erklärung geöffnet')}else{await projFromModal();setTimeout(()=>{try{pfSel(a.projekt)}catch(e){}},400)}}}catch(e){}}
+
+/* Materialliste aus dem Projekt füllen (Artikelstamm aus der App-Zentrale) */
+let MATP=null;
+const ART_GEW={elektro:['a','b'],pv:['a'],industrie:['a','b'],heizung:['c','e'],sanitaer:['d']};
+const mQty=v=>String(Math.round((+v||0)*100)/100).replace('.',',');
+async function matAusProjekt(){const d=cur();if(!d||!d.projekt||!kernOn())return;
+ let P=null,A=[];try{const pf=await kRd('projekte.json');P=((pf&&pf.eintraege)||[]).find(x=>x.id===d.projekt);const af=await kRd('artikel.json');A=(af&&af.eintraege)||[]}catch(e){}
+ if(!P){toast('Projekt '+d.projekt+' nicht im Datenkern gefunden');return}
+ const art=id=>{let a=A.find(x=>x.id===id),g=0;while(a&&a.geloescht&&a.ersetzt&&g++<9)a=A.find(x=>x.id===a.ersetzt);return a&&!a.geloescht?a:null};
+ const gw=d.gewerke||[],schon=new Set(d.materials.map(m=>kNorm(m.name)+'|'+kNorm(m.type))),rows=[];
+ const bau=(P.artikelBaustelle||[]).length>0,L=bau?P.artikelBaustelle:(P.artikelPlan||[]);
+ L.forEach(x=>{const a=x.art?art(x.art):null,ge=a?(ART_GEW[a.g]||[]):[],passt=ge.some(k=>gw.includes(k));
+  const r={name:a?((a.n||{}).de||x.n):x.n,maker:a?a.hersteller||'':'',type:a?a.typ||'':'',qty:`${mQty(x.menge)} ${x.e||''}`.trim(),mark:a?a.norm||'':''};
+  r.hint=!a?'kein Stamm-Artikel':a.dico===false?'Kleinmaterial':!passt?'anderes Gewerk':a.normVorgabe?'Norm ist Vorgabe – bitte prüfen':'';r.on=!!a&&a.dico!==false&&passt;rows.push(r)});
+ if(P.hydraulik&&(P.hydraulik.material||[]).length&&gw.some(k=>['c','d','e'].includes(k)))P.hydraulik.material.forEach(m=>{const a=m.art?art(m.art):null;
+  rows.push({name:[m.name,m.dim].filter(Boolean).join(' '),maker:a?a.hersteller||'':'',type:a?a.typ||'':String(m.typ||'').replace(/\s*\[[^\]]+\]\s*$/,''),qty:`${m.menge} ${m.einheit||''}`.trim(),mark:a?a.norm||'':'',on:!a||a.dico!==false,hint:'aus dem Hydraulikschema',hs:1})});
+ rows.forEach(r=>{if(schon.has(kNorm(r.name)+'|'+kNorm(r.type))){r.on=false;r.hint='schon in der Liste'}});
+ if(!rows.length){toast('Im Projekt ist noch kein Material erfasst');return}
+ MATP=rows;
+ openModal(`<h2 style="margin-top:0">📋 Materialliste aus Projekt ${esc(P.id)}</h2>
+  <p class="hint">Quelle: ${bau?'<b>auf die Baustelle gebuchtes Material</b> (Lager)':'<b>Positionen aus dem Angebot</b> (noch nichts auf die Baustelle gebucht)'}${rows.some(r=>r.hs)?' + Materialliste aus dem Hydraulikschema':''}. Hersteller, Typ und Norm kommen aus dem Artikelstamm (App-Zentrale). Angehakte Zeilen werden angehängt, bestehende bleiben.</p>
+  <table class="t"><thead><tr><th></th><th>Material</th><th>Hersteller</th><th>Typ</th><th>Menge</th><th>Kennzeichnung / Norm</th><th></th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td><input type="checkbox" class="mpChk" data-i="${i}" ${r.on?'checked':''}></td><td>${esc(r.name)}</td><td>${esc(r.maker)}</td><td>${esc(r.type)}</td><td>${esc(r.qty)}</td><td>${esc(r.mark)}</td><td class="hint">${esc(r.hint||'')}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn" onclick="closeModal()">Abbrechen</button><button class="btn pri" data-act="matProjOk">Übernehmen</button></div>`)}
+
+/* Anlagenstandorte: Datenkern (standorte.json) ↔ DiCo-Objekte */
+const O_F=['label','street','nr','scala','piano','interno','comune','prov','kataster','owner'];
+const firmaZD=()=>kernOn()&&!!KC().firmaKern;
+const stoN=x=>String(x||'').toLowerCase().replace(/ß/g,'ss').replace(/strasse|str\./g,'str').replace(/[^a-z0-9äöü]/g,'');
+const stoKeyD=s=>[s.street,s.nr,s.comune,s.interno].map(stoN).join('|');
+async function kStoSync(){const k=KC();k.stoIgn=k.stoIgn||[];let upd=0;
+ const sf=await kRd('standorte.json');const all=(sf&&sf.eintraege)||[];const byId={};all.forEach(s=>byId[s.id]=s);KD.std=all.filter(s=>!s.geloescht);
+ for(const o of S.objects.slice()){const c=custById(o.customerId);
+  if(!o.sid){const s=KD.std.find(s=>(s.dicoIds||[]).includes(o.id));if(!(s&&c&&c.kid===s.kunde))continue;o.sid=s.id;await DB.put('objects',o);kLog(`Objekt „${o.label||o.street}“ mit Standort ${s.id} verknüpft.`)}
+  let s=byId[o.sid],g=0;while(s&&s.geloescht&&s.ersetzt&&g++<9)s=byId[s.ersetzt];
+  if(!s||s.geloescht){if(!o.sidGone){o.sidGone=true;kLog(`Standort ${o.sid} wurde im Datenkern gelöscht – Objekt „${o.label||o.street}“ bleibt in DiCo.`);await DB.put('objects',o)}continue}
+  if(s.id!==o.sid){const other=S.objects.find(x=>x!==o&&x.sid===s.id);
+   if(other){for(const d of S.decls)if(d.objectId===o.id){d.objectId=other.id;await DB.put('decls',d)}S.objects=S.objects.filter(x=>x!==o);await DB.del('objects',o.id);kLog(`Standort ${o.sid} wurde mit ${s.id} zusammengeführt – Erklärungen umgestellt.`);upd++;continue}
+   kLog(`Standort ${o.sid} wurde mit ${s.id} zusammengeführt.`);o.sid=s.id;await DB.put('objects',o)}
+  const ch=O_F.some(f=>String(o[f]??'')!==String(s[f]??''))||o.sidGone;
+  if(ch){O_F.forEach(f=>o[f]=s[f]??'');o.sidGone=false;upd++;await DB.put('objects',o)}}
+ for(const s of KD.std){if(k.stoIgn.includes(s.id)||S.objects.some(o=>o.sid===s.id))continue;const c=S.customers.find(c=>c.kid===s.kunde);if(!c)continue;
+  const m=S.objects.find(o=>!o.sid&&o.customerId===c.id&&stoN(o.street)&&stoKeyD(o)===stoKeyD(s));
+  if(m){m.sid=s.id;O_F.forEach(f=>m[f]=s[f]??'');await DB.put('objects',m);kLog(`Objekt „${m.label||m.street}“ mit Standort ${s.id} verknüpft.`);continue}
+  const o={id:uid(),customerId:c.id,usage:'civ',sid:s.id};O_F.forEach(f=>o[f]=s[f]||'');S.objects.push(o);await DB.put('objects',o);upd++;kLog(`Standort „${s.label||s.street}“ (${s.id}) aus dem Datenkern übernommen.`)}
+ // Vorschlagsliste für die App-Zentrale: Objekte von Kern-Kunden, die noch keinen Standort im Datenkern haben
+ const imp=S.objects.filter(o=>!o.sid).map(o=>{const c=custById(o.customerId);if(!c||!c.kid)return null;const r={dicoId:o.id,kunde:c.kid,kundeName:c.name};O_F.forEach(f=>r[f]=o[f]||'');return r}).filter(Boolean);
+ const ip=kPj(k.pfad,'_import'),ipf=kPj(ip,'dico-standorte.json'),h=JSON.stringify(imp);
+ if(h!==k.impH){try{if(imp.length||await kEx(ipf)){if(!(await kEx(ip)))await KF().mkdir(ip,{recursive:true});await KF().writeTextFile(ipf,JSON.stringify({app:'dico-manager',erstellt:kNowI(),eintraege:imp},null,1))}k.impH=h}catch(e){}}
+ return upd}
+async function objInKern(o){const c=custById(o.customerId);if(!kernOn()||!c||!c.kid)return;
+ if(!confirm(`Standort „${o.label||[o.street,o.nr].join(' ')}“ in den Datenkern übernehmen?\nEr steht dann auch im Angebots-Assistenten und in der App-Zentrale zur Verfügung.`))return;
+ try{await HTT.sperre(KC().pfad,async()=>{const f=(await kRd('standorte.json'))||{app:'htt-daten',v:1,typ:'standorte',eintraege:[]};f.eintraege=f.eintraege||[];
+  let s=f.eintraege.find(s=>!s.geloescht&&s.kunde===c.kid&&stoN(s.street)&&stoKeyD(s)===stoKeyD(o));
+  if(!s){let mx=0;f.eintraege.forEach(x=>{const m=String(x.id||'').match(/^S-(\d+)$/);if(m)mx=Math.max(mx,+m[1])});s={id:'S-'+String(mx+1).padStart(4,'0'),kunde:c.kid};O_F.forEach(x=>s[x]=o[x]||'');f.eintraege.push(s)}
+  s.dicoIds=[...new Set([...(s.dicoIds||[]),o.id])];s.geaendert=kNowI();s.von='dico-manager';f.geaendert=kNowI();await kWr('standorte.json',f);o.sid=s.id;o.sidGone=false;KD.std=f.eintraege.filter(x=>!x.geloescht)});
+  await DB.put('objects',o);kLog(`Objekt „${o.label||o.street}“ als ${o.sid} in den Datenkern übernommen.`);toast('🔗 Standort '+o.sid+' im Datenkern');render()}
+ catch(e){alert('Übernahme fehlgeschlagen:\n'+(e.message||e))}}
+function dicoEintrag(d){return{nr:d.nr,datum:d.date,gewerke:d.gewerke.slice(),status:d.status,techniker:d.respTech||''}}
+async function kDicoProjekte(pf){if(!pf&&kernOn())return HTT.sperre(KC().pfad,()=>kDicoProjekteInner(null));return kDicoProjekteInner(pf)}
+async function kDicoProjekteInner(pf){
+ pf=pf||(await kRd('projekte.json'));if(!pf)return;let dirty=false;const by={};
+ S.decls.filter(d=>d.projekt).forEach(d=>(by[d.projekt]=by[d.projekt]||[]).push(dicoEintrag(d)));
+ (pf.eintraege||[]).forEach(r=>{const neu=(by[r.id]||[]).sort((a,b)=>String(a.nr).localeCompare(String(b.nr)));const alt=r.dico||[];
+  if(JSON.stringify(neu)!==JSON.stringify(alt)&&(neu.length||alt.length)){r.dico=neu;r.dicoGeaendert=kNowI();dirty=true}});
+ if(dirty){pf.geaendert=kNowI();await kWr('projekte.json',pf)}
+ KD.projekte=(pf.eintraege||[]).filter(r=>!r.geloescht)}
+async function kStatusD(an){await kSichD();return HTT.status(KC().pfad,{app:'dico-manager',name:'DiCo Manager',version:S.version||'',an,fehler:''});try{const dir=kPj(KC().pfad,'_status');if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().writeTextFile(kPj(dir,'dico-manager.json'),JSON.stringify({app:'dico-manager',name:'DiCo Manager',version:S.version||'',an,last:KC().last||kNowI(),fehler:''},null,1))}catch(e){}}
+async function kSichD(){const k=KC();if(k.sichApp===HTT.heute())return;try{await flush();const files=await DB.all('files'),f2=[];for(const f of files)f2.push({id:f.id,data:await fileToDataURL(f.blob)});
+ await HTT.sicherung(k.pfad,'dico-manager',JSON.stringify({app:'dico-manager',version:1,exported:new Date().toISOString(),company:S.company,customers:S.customers,objects:S.objects,decls:S.decls,files:f2}));k.sichApp=HTT.heute();saveLater('settings',S.company,10)}catch(e){}}
+let KDT=null;function kDicoBald(){if(!kernOn())return;clearTimeout(KDT);KDT=setTimeout(()=>kDicoProjekte().catch(()=>{}),1500)}
+
+/* ---- Ansicht „Datenkern“ ---- */
+function vKern(){const k=KC(),t=!!KF();
+ const links=S.customers.filter(c=>c.kid).length,pend=S.customers.filter(c=>c.kPend).length;
+ return `<h1>🔗 Gemeinsame Daten (Datenkern „HTT-Daten“)</h1>
+ <div class="card"><div class="row"><h3 style="margin:0">Verbindung</h3><div class="spacer"></div>${k.an?`<span class="badge ${k.fehler?'st-storniert':'st-abgeschlossen'}">${k.fehler?'⚠ nicht erreichbar':'● verbunden'}</span>`:'<span class="badge">nicht verbunden</span>'}</div>
+ <p class="hint">Gleicher Ordner wie im Angebots-Assistenten. Firmendaten (Name, Adresse, MwSt-Nr., Logo) werden abgeglichen; Stempel und Unterschriften bleiben nur in DiCo.
+ Kunden aus dem Datenkern kommen <b>nur dann</b> in DiCo, wenn du sie in einer Erklärung auswählst oder ausdrücklich übernimmst.</p>
+ ${S.kernZ?'<div class="hint" style="margin-bottom:4px">Ordner eingestellt in der App-Zentrale.</div>':''}<div class="row"><input id="kPfad" style="flex:1" value="${esc(S.kernZ||(k.an?k.pfad:(k.pfad||KVOR)))}" ${k.an||S.kernZ?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten">
+ ${k.an&&(!S.kernZ||S.kernZ===k.pfad)?'':`${S.kernZ?'':'<button class="btn" data-act="kPick">Ordner wählen…</button>'}<button class="btn pri" data-act="kConnect">Vorschau &amp; verbinden</button>`}</div>
+ ${k.an?`<div class="row" style="margin-top:10px"><button class="btn" data-act="kSync">🔄 Jetzt abgleichen</button><button class="btn" data-act="kProt">📋 Protokoll (${(k.prot||[]).length})</button><button class="btn del" data-act="kOff">Trennen</button>
+  <span class="hint">${k.fehler?`<span class="res-nok">${esc(k.fehler)}</span>`:k.last?'Zuletzt abgeglichen: '+new Date(k.last).toLocaleString('de-DE'):''}</span></div>
+  <p class="hint" style="margin-top:10px">${links} Kunde(n) verknüpft${pend?` · <b style="color:var(--warn)">${pend} mit offener Änderung</b> (siehe Kunden)`:''} · ${KD.kunden.length} Kunden und ${KD.projekte.length} Projekte im Datenkern.</p>`:''}
+ ${t?'':'<p class="hint">ℹ️ Der Datenkern funktioniert nur in der installierten Windows-App.</p>'}</div>`}
+async function kPick(){const W=window.__TAURI__;if(!W||!W.dialog){toast('Nur in der Windows-App');return}try{const p=await W.dialog.open({directory:true,multiple:false});if(p)$('#kPfad').value=String(p)}catch(e){alert('Ordnerauswahl nicht möglich: '+e)}}
+let KVW=null;
+async function kConnect(){const pf=($('#kPfad')||{}).value?.trim();if(!KF()){toast('Nur in der Windows-App');return}if(!pf){toast('Bitte Ordner wählen');return}
+ if(!(await kEx(pf))){alert('Ordner nicht gefunden:\n'+pf+'\n\nBitte zuerst im Angebots-Assistenten den Datenkern anlegen oder einen vorhandenen Ordner wählen.');return}
+ let kun=[],fir=null;try{kun=(((await kRd('kunden.json',pf))||{}).eintraege||[]).filter(r=>!r.geloescht);fir=((await kRd('firma.json',pf))||{}).daten||null}catch(e){alert('Dateien nicht lesbar: '+e);return}
+ const used=new Set();
+ const m=S.customers.map(c=>{const t=kNorm(c.tax);let r=t?kun.find(x=>!used.has(x.id)&&(kNorm(x.piva)===t||kNorm(x.cf)===t)):null;let art=r?'gleich':'';
+  if(!r){r=kun.find(x=>!used.has(x.id)&&kNorm(x.name)===kNorm(c.name)&&kNorm(x.ort)===kNorm(c.city));if(r)art='gleich'}
+  if(!r){r=kun.find(x=>!used.has(x.id)&&kNorm(x.name)===kNorm(c.name));if(r)art='verdacht'}
+  if(r)used.add(r.id);return{c,r,art,link:art==='gleich',neu:false}});
+ KVW={pf,m,fir,kun};
+ const gl=m.filter(x=>x.art==='gleich'),ve=m.filter(x=>x.art==='verdacht'),nur=m.filter(x=>!x.r);
+ const fd=fir&&fH(fir)!==fH(fFromCo());
+ openModal(`<h2 style="margin-top:0">🔗 Datenkern verbinden – Vorschau</h2><p>Ordner: <b>${esc(pf)}</b> · ${kun.length} Kunden im Datenkern</p>
+ <p class="hint">Es wird nichts ohne „Verbinden“ geändert. Kunden aus dem Datenkern werden <b>nicht</b> automatisch in DiCo angelegt.</p>
+ ${fd?`<label class="fld full"><span>Firmendaten unterscheiden sich (Datenkern: ${esc(fir.firma||'')}, ${esc(fir.ort||'')})</span><select id="kvF"><option value="kern">Daten aus dem Datenkern übernehmen</option><option value="dico">Daten aus DiCo verwenden</option></select></label>`:''}
+ <h3>Gleiche Kunden (werden verknüpft): ${gl.length}</h3>${gl.length?`<div class="hint">${gl.slice(0,12).map(x=>esc(x.c.name)).join(', ')}${gl.length>12?' …':''}</div>`:''}
+ ${ve.length?`<h3>Gleicher Name, andere Daten – gleiche Person/Firma?</h3><table class="t"><tbody>${ve.map(x=>`<tr><td><b>${esc(x.c.name)}</b><br><span class="hint">DiCo: ${esc([x.c.street,x.c.city,x.c.tax].filter(Boolean).join(', '))}</span><br><span class="hint">Kern: ${esc([x.r.strasse,x.r.ort,x.r.piva||x.r.cf].filter(Boolean).join(', '))}</span></td><td><select data-kv="${m.indexOf(x)}"><option value="0">nein, getrennt</option><option value="1">ja, verknüpfen</option></select></td></tr>`).join('')}</tbody></table>`:''}
+ ${nur.length?`<h3>Nur in DiCo: ${nur.length}</h3><label class="chk"><input type="checkbox" id="kvNeu"> diese Kunden auch in den Datenkern eintragen (erscheinen dann auch im Angebots-Assistenten)</label>`:''}
+ <div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="kApply">🔗 Verbinden</button></div>`)}
+async function kApply(){const V=KVW,k=KC();$$('[data-kv]').forEach(s=>{V.m[+s.dataset.kv].link=s.value==='1'});const neu=$('#kvNeu')&&$('#kvNeu').checked;
+ k.pfad=V.pf;k.an=true;k.fehler='';
+ for(const x of V.m){if(x.r&&x.link){x.c.kid=x.r.id;C_F.forEach(f=>{if(!x.c[f])x.c[f]=k2c(x.r)[f]});x.c.lh=cH(x.c);x.c.ks=k2c(x.r);x.c.kPend=x.c.lh!==ksH(x.c);x.c.kBoth=false;await DB.put('customers',x.c)}}
+ if(V.fir){if(($('#kvF')||{}).value==='dico')k.hf='';else{fToCo(V.fir);k.hf=fH(fFromCo())}}
+ if(neu){const kf=(await kRd('kunden.json'))||{app:'htt-daten',v:1,typ:'kunden',eintraege:[]};
+  for(const x of V.m.filter(x=>!x.r||!x.link)){const id=kNextK(kf.eintraege);const r=c2k(x.c,{id});r.land='IT';r.geaendert=kNowI();r.von='dico-manager';kf.eintraege.push(r);x.c.kid=id;x.c.ks=k2c(r);x.c.lh=cH(x.c);await DB.put('customers',x.c)}
+  kf.geaendert=kNowI();await kWr('kunden.json',kf)}
+ kLog('Mit Datenkern verbunden: '+V.pf);saveLater('settings',S.company,10);closeModal();await kernSyncD(true);render()}
+function kNextK(list){let mx=0;list.forEach(r=>{const m=String(r.id||'').match(/^K-(\d+)$/);if(m)mx=Math.max(mx,+m[1])});return 'K-'+String(mx+1).padStart(4,'0')}
+/* Kunde aus dem Datenkern in DiCo anlegen (nur auf ausdrücklichen Wunsch) */
+async function kCustFrom(kid){const r=KD.kunden.find(x=>x.id===kid);if(!r)return null;let c=S.customers.find(x=>x.kid===kid);if(c)return c;
+ c={id:uid(),...k2c(r),notes:'',kid};c.ks=k2c(r);c.lh=cH(c);S.customers.push(c);await DB.put('customers',c);kLog(`Kunde „${c.name}“ aus dem Datenkern übernommen.`);return c}
+async function kPush(c){const kf=(await kRd('kunden.json'))||{app:'htt-daten',v:1,typ:'kunden',eintraege:[]};let r=c.kid&&kf.eintraege.find(x=>x.id===c.kid);
+ if(!r){r={id:kNextK(kf.eintraege),land:'IT'};kf.eintraege.push(r);c.kid=r.id}
+ c2k(c,r);r.geloescht=false;r.geaendert=kNowI();r.von='dico-manager';kf.geaendert=kNowI();await kWr('kunden.json',kf);
+ c.ks=k2c(r);c.lh=cH(c);c.kPend=false;c.kBoth=false;c.kidGone=false;await DB.put('customers',c);kLog(`Kunde „${c.name}“ in den Datenkern geschrieben.`)}
+function kBanner(c){if(!kernOn())return '';
+ if(!c.kid)return `<div class="row hint" style="margin:-4px 0 8px">Nicht mit dem Datenkern verknüpft. <button class="btn sm" data-act="kCustPush" data-id="${c.id}">🔗 In Datenkern eintragen</button></div>`;
+ if(c.kidGone)return `<div class="lock">🔗 ${esc(c.kid)} wurde im Datenkern gelöscht – der Kunde bleibt in DiCo. <button class="btn sm" data-act="kCustPush" data-id="${c.id}">wieder eintragen</button></div>`;
+ if(c.kPend)return `<div class="lock" style="background:var(--warnb);border-color:#f0c36d">✏️ Kundendaten geändert – auch im Datenkern ändern?${c.kBoth?' <b>Achtung:</b> auch im Datenkern wurde inzwischen etwas geändert.':''}
+  <div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="kCustPush" data-id="${c.id}">Ja, im Datenkern ändern</button><button class="btn sm" data-act="kCustKeep" data-id="${c.id}">Nein, nur in DiCo</button>${c.kBoth?`<button class="btn sm" data-act="kCustPull" data-id="${c.id}">Stand aus Datenkern übernehmen</button>`:''}</div></div>`;
+ return `<div class="hint" style="margin:-4px 0 8px">🔗 verknüpft mit Datenkern (${esc(c.kid)})</div>`}
+async function kCustAct(name,id){const c=custById(id);if(!c)return;
+ if(name==='kCustPush'){try{await kPush(c);toast('Im Datenkern gespeichert')}catch(e){alert('Speichern im Datenkern fehlgeschlagen: '+e)}}
+ if(name==='kCustKeep'){const r=KD.alle&&KD.alle.find(x=>x.id===c.kid);c.lh=cH(c);if(r)c.ks=k2c(r);c.kPend=false;c.kBoth=false;await DB.put('customers',c);kLog(`Kunde „${c.name}“: Änderung nur in DiCo behalten.`)}
+ if(name==='kCustPull'){const r=KD.alle&&KD.alle.find(x=>x.id===c.kid);if(r){Object.assign(c,k2c(r));c.ks=k2c(r);c.lh=cH(c);c.kPend=false;c.kBoth=false;await DB.put('customers',c)}}
+ render()}
+function kAfterCustEdit(c){if(!c||!c.kid||!kernOn())return;const p=cH(c)!==c.lh;if(p!==!!c.kPend){c.kPend=p;if(!p)c.kBoth=false;saveLater('customers',c);const b=$('#kBan');if(b)b.innerHTML=kBanner(c)}}
+function kImportModal(){if(!kernOn()){toast('Datenkern ist nicht verbunden');return}const q=kNorm(S.kq||'');
+ const list=KD.kunden.filter(r=>!S.customers.some(c=>c.kid===r.id)).filter(r=>!q||kNorm([r.name,r.ort].join(' ')).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,60);
+ openModal(`<h2 style="margin-top:0">🔗 Kunde aus dem Datenkern übernehmen</h2><input id="kq" placeholder="suchen…" value="${esc(S.kq||'')}" style="width:100%">
+ <div style="max-height:50vh;overflow:auto;margin-top:8px">${list.map(r=>`<div class="list-item" data-act="kImp" data-id="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc([r.strasse,r.ort,r.piva||r.cf,r.von].filter(Boolean).join(' · '))}</small></div>`).join('')||'<div class="empty">Keine weiteren Kunden im Datenkern.</div>'}</div>
+ <div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn" data-act="closeModal">Schließen</button></div>`)}
+document.addEventListener('input',e=>{if(e.target.id==='kq'){S.kq=e.target.value;const p=e.target.selectionStart;kImportModal();const el=$('#kq');if(el){el.focus();el.setSelectionRange(p,p)}}});
+
+/* ---- Neue Erklärung aus Projekt ---- */
+function parseBaust(s){s=String(s||'').trim();const m=s.match(/^(.*?)\s+(\d+[a-zA-Z]?(?:\/\d+)?)\s*,?\s*(?:(\d{5})\s+)?(.*)$/);
+ if(m)return{street:m[1].replace(/,$/,''),nr:m[2],zip:m[3]||'',comune:m[4].replace(/^,\s*/,'')};const p=s.split(',');return{street:(p[0]||'').trim(),nr:'',zip:'',comune:(p[1]||'').replace(/\d{5}/,'').trim()}}
+function projFromModal(){if(!kernOn()){toast('Zuerst den Datenkern verbinden (Menü „Datenkern“)');go('kern');return}
+ kernSyncD(false).then(()=>{S.pq=S.pq||'';projListDraw()})}
+function projListDraw(){const q=kNorm(S.pq);const L=KD.projekte.filter(P=>P.status!=='abgelehnt').filter(P=>!q||kNorm([P.id,P.titel,P.kundeName,P.baustelle].join(' ')).includes(q)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+ openModal(`<h2 style="margin-top:0">📋 Neue Erklärung aus Projekt</h2><input id="pq" placeholder="Projekt, Kunde, Baustelle suchen…" value="${esc(S.pq)}" style="width:100%">
+ <div style="max-height:55vh;overflow:auto;margin-top:8px">${L.map(P=>{const g=projGew(P);return `<div class="list-item" data-act="pfSel" data-id="${esc(P.id)}"><b>${esc(P.id)} · ${esc(P.titel||'(ohne Titel)')}</b>
+  <small>${esc([P.kundeName,P.baustelle,P.status].filter(Boolean).join(' · '))} ${g.map(x=>`<span class="badge g">${x}) ${GEW[x].s}</span>`).join('')}${(P.dico||[]).map(x=>`<span class="badge st-${x.status}">DiCo ${esc(x.nr)}</span>`).join('')}</small></div>`}).join('')||'<div class="empty">Keine Projekte im Datenkern.</div>'}</div>
+ <div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn" data-act="closeModal">Abbrechen</button></div>`)}
+document.addEventListener('input',e=>{if(e.target.id==='pq'){S.pq=e.target.value;const p=e.target.selectionStart;projListDraw();const el=$('#pq');if(el){el.focus();el.setSelectionRange(p,p)}}});
+function cntRef(P,refs){return (P.positionen||[]).filter(p=>refs.includes(p.ref)).reduce((s,p)=>s+(+p.menge||0),0)}
+function schemaVorschlag(P){const st=cntRef(P,['PE01']),li=cntRef(P,['PE02']),zu=cntRef(P,['PE05']),cee=cntRef(P,['PE08']),hal=cntRef(P,['PE07']),wb=cntRef(P,['PP04']),wr=cntRef(P,['PP02']);
+ const C=[],ci=(name,o)=>C.push(Object.assign({id:uid(),name,dev:'LS',ch:'C',In:'16',poles:'1',idn:'30',rtype:'A',cable:'FG17 3G2,5',len:''},o));
+ for(let i=1;i<=Math.ceil(st/8);i++)ci('Steckdosen '+i,{});
+ for(let i=1;i<=Math.ceil(li/10);i++)ci('Licht '+i,{In:'10',cable:'FG17 3G1,5'});
+ for(let i=1;i<=Math.ceil(hal/10);i++)ci('Hallenbeleuchtung '+i,{In:'10',cable:'FG16OR16 3G1,5'});
+ for(let i=1;i<=zu;i++)ci('Stromkreis '+i,{});
+ for(let i=1;i<=cee;i++)ci('Maschine CEE '+i,{poles:'4',cable:'FG16OR16 5G2,5'});
+ const groups=[];for(let i=0;i<C.length;i+=6)groups.push({rcd:true,rcbo:false,head:'rcd',ch:'C',label:'FI '+(groups.length+1),In:'40',idn:'30',type:'A',poles:cee?'4':'2',circuits:C.slice(i,i+6)});
+ const extra=[];for(let i=1;i<=wb;i++)extra.push({id:uid(),name:'Wallbox '+i,dev:'RCBO',ch:'C',In:'32',poles:'2',idn:'30',rtype:'B',cable:'FG16OR16 3G6',len:''});
+ if(extra.length)groups.push({rcd:false,rcbo:true,head:'rcd',ch:'C',label:'',In:'40',idn:'30',type:'A',poles:'2',circuits:extra});
+ if(wr)groups.push({rcd:false,rcbo:false,head:'rcd',ch:'C',label:'',In:'40',idn:'30',type:'A',poles:'2',circuits:[{id:uid(),name:'PV-Wechselrichter',dev:'LS',ch:'C',In:'25',poles:'2',idn:'30',rtype:'A',cable:'FG16OR16 3G4',len:''}]});
+ if(!groups.length)return null;const n=groups.reduce((s,g)=>s+g.circuits.length,0);
+ return{board:{id:uid(),name:cntRef(P,['PE04'])?'Unterverteiler':'Hauptverteiler',net:cee?'TT 400 V 3~':'TT 230 V 1~',kw:cee?'10':'3',feed:cee?'FG16OR16 5G10':'FG16OR16 3G6',main:cee?'Lasttrennschalter 4P 63 A':'Lasttrennschalter 2P 40 A',spd:false,groups},
+  text:`1 Verteiler, ${groups.length} Gruppe(n), ${n} Stromkreise: `+groups.flatMap(g=>g.circuits.map(c=>c.name)).join(', ')}}
+let PF=null;
+function pfSel(id){const P=KD.projekte.find(x=>x.id===id);if(!P)return;const gw=projGew(P);
+ let c=S.customers.find(x=>x.kid&&x.kid===P.kunde),kr=KD.kunden.find(x=>x.id===P.kunde);
+ const kand=!c&&kr?S.customers.filter(x=>!x.kid&&((kNorm(x.tax)&&(kNorm(x.tax)===kNorm(kr.piva)||kNorm(x.tax)===kNorm(kr.cf)))||kNorm(x.name)===kNorm(kr.name))):[];
+ const b=parseBaust(P.baustelle);const sv=schemaVorschlag(P);
+ PF={P,gw,c,kr,kand,b,sv};
+ const objs=c?S.objects.filter(o=>o.customerId===c.id):[];const om=objs.find(o=>P.standort&&o.sid===P.standort)||objs.find(o=>kNorm(o.street)===kNorm(b.street)&&(!b.nr||kNorm(o.nr)===kNorm(b.nr)));const ks=!om&&P.standort&&(KD.std||[]).find(s=>s.id===P.standort);PF.ks=ks;
+ const nH=(P.positionen||[]).filter(p=>p.ref==='PH04').reduce((s,p)=>s+(+p.menge||0),0);
+ openModal(`<h2 style="margin-top:0">📋 ${esc(P.id)} · ${esc(P.titel||'')}</h2>
+ <div class="grid">
+  <label class="fld w2"><span>Auftraggeber</span>${c?`<div>✓ <b>${esc(c.name)}</b> (in DiCo vorhanden)</div>`:kr?`<select id="pfK"><option value="neu">aus dem Datenkern übernehmen: ${esc(kr.name)}</option>${kand.map(x=>`<option value="${x.id}">mit vorhandenem DiCo-Kunden verknüpfen: ${esc(x.name)}${x.city?' ('+esc(x.city)+')':''}</option>`).join('')}</select>`:`<div class="res-nok">Kunde ${esc(P.kundeName||'')} nicht im Datenkern – bitte nachher wählen</div>`}</label>
+  <label class="fld w2"><span>Anlagenstandort</span><select id="pfO">${objs.map(o=>`<option value="${o.id}" ${o===om?'selected':''}>${esc([o.label,o.street,o.nr,o.comune].filter(Boolean).join(' '))}</option>`).join('')}${ks?`<option value="sto" selected>aus dem Datenkern (${esc(ks.id)}): ${esc([ks.label,ks.street,ks.nr,ks.comune].filter(Boolean).join(' '))}</option>`:''}<option value="neu" ${om||ks?'':'selected'}>neu aus Baustelle: ${esc(P.baustelle||'–')}</option></select></label>
+  <label class="fld"><span>Art der Arbeiten</span><select id="pfA">${ART.map(a=>`<option value="${a[0]}" ${(S.company.pfDef||{}).art===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+ </div>
+ <h3>Gewerke</h3><div class="chips">${Object.keys(GEW).map(g=>`<label><input type="checkbox" class="pfG" value="${g}" ${gw.includes(g)?'checked':''}> ${g}) ${GEW[g].s}</label>`).join('')}</div>
+ <div id="pfGr" class="hint" style="margin-top:6px"></div>
+ <h3>Übernehmen</h3>
+ <label class="chk"><input type="checkbox" id="pfMat" ${(S.company.pfDef||{mat:true}).mat!==false?'checked':''}> Materialliste aus den Angebotspositionen (Bezeichnung, Menge – Hersteller/Typ ergänzt du)</label><br>
+ ${sv?`<label class="chk"><input type="checkbox" id="pfSch" ${(S.company.pfDef||{}).sch?'checked':''}> Schaltschema-Vorschlag übernehmen</label><div class="hint" style="margin:2px 0 6px 24px">${esc(sv.text)}</div>`:''}
+ <div class="hint" style="margin-top:6px">Messprotokoll-Vorlagen (nur wenn sinnvoll anhaken):</div>
+ ${sv?`<label class="chk"><input type="checkbox" id="pfMe" ${(S.company.pfDef||{}).me&&(S.company.pfDef||{}).sch?'checked':''}> Messzeilen Elektro aus dem Schaltschema</label><br>`:''}
+ <label class="chk"><input type="checkbox" id="pfMh" ${(S.company.pfDef||{}).mh?'checked':''}> Druckprobe Heizung (${Math.max(1,nH)} Heizkreis${nH>1?'e':''})</label><br>
+ <label class="chk"><input type="checkbox" id="pfMs" ${(S.company.pfDef||{}).ms?'checked':''}> Druckprobe Trinkwasserleitung</label><br>
+ <label class="chk"><input type="checkbox" id="pfMg" ${(S.company.pfDef||{}).mg?'checked':''}> Dichtheitsprüfung Gasleitung</label>
+ ${P.hydraulik?`<h3>Aus dem Hydraulikschema</h3><div class="hint">📐 ${esc(P.hydraulik.datei||'')}${P.hydraulik.rev?' · Rev. '+P.hydraulik.rev:''} · ${fmtD((P.hydraulik.datum||'').slice(0,10))}</div>
+  <label class="chk"><input type="checkbox" id="pfHs"> Hydraulikschema als Anlage „Schema/Plan“ vermerken (Heizung/Sanitär/Gas)</label><br>
+  ${P.hydraulik.gas?`<label class="chk"><input type="checkbox" id="pfGas" checked> Gasdaten übernehmen: ${esc(gasText(P.hydraulik.gas))}</label>`:''}`:''}
+ <p class="hint">Es entstehen nur <b>Entwürfe</b>. Abschließen machst du selbst. Die Häkchen von „Übernehmen“ werden für das nächste Mal gemerkt.</p>
+ <div class="row"><button class="btn" data-act="pfBack">← zurück</button><div class="spacer"></div><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="pfMake">Entwurf erstellen</button></div>`);
+ pfGroups();document.querySelectorAll('.pfG').forEach(x=>x.addEventListener('change',pfGroups));const sc=$('#pfSch');if(sc)sc.addEventListener('change',()=>{const me=$('#pfMe');if(me&&!sc.checked)me.checked=false})}
+function pfGewSel(){return [...document.querySelectorAll('.pfG:checked')].map(x=>x.value)}
+function pfGruppen(gs){const m=new Map();gs.forEach(g=>{const t=pickResp([g])||'';if(!m.has(t))m.set(t,[]);m.get(t).push(g)});return [...m.entries()]}
+function pfGroups(){const gr=pfGruppen(pfGewSel());const el=$('#pfGr');if(!el)return;
+ el.innerHTML=gr.length?`Getrennt nach Techniker → <b>${gr.length} Erklärung${gr.length>1?'en':''}</b>: `+gr.map(([t,gs],i)=>`${i+1}) ${gs.map(g=>g+') '+GEW[g].s).join(' + ')} – ${esc(t||'kein Techniker eingetragen')}`).join(' · '):'<span class="res-nok">Bitte mindestens ein Gewerk wählen</span>'}
+async function pfMake(){const {P,b,sv}=PF;const gs=pfGewSel();if(!gs.length){toast('Bitte Gewerk wählen');return}
+ const ksel=$('#pfK'),osel=$('#pfO').value,art=$('#pfA').value,mat=$('#pfMat').checked,sch=$('#pfSch')&&$('#pfSch').checked,me=$('#pfMe')&&$('#pfMe').checked,mh=$('#pfMh').checked,ms=$('#pfMs').checked,mg=$('#pfMg').checked;
+ {const o=S.company.pfDef||{};S.company.pfDef={art,mat,sch:$('#pfSch')?sch:!!o.sch,me:$('#pfMe')?me:!!o.me,mh,ms,mg};saveLater('settings',S.company,10)}
+ let c=PF.c;
+ if(!c&&PF.kr){if(ksel&&ksel.value!=='neu'){c=custById(ksel.value);c.kid=PF.kr.id;C_F.forEach(f=>{if(!c[f])c[f]=k2c(PF.kr)[f]});c.lh=cH(c);c.ks=k2c(PF.kr);c.kPend=c.lh!==ksH(c);await DB.put('customers',c);kLog(`Kunde „${c.name}“ mit Datenkern ${PF.kr.id} verknüpft.`)}else c=await kCustFrom(PF.kr.id)}
+ let o=null;if(c){if(osel==='sto'&&PF.ks){o=S.objects.find(x=>x.sid===PF.ks.id);if(!o){o={id:uid(),customerId:c.id,usage:'civ',sid:PF.ks.id};O_F.forEach(f=>o[f]=PF.ks[f]||'');S.objects.push(o);await DB.put('objects',o)}}else if(osel!=='neu')o=objById(osel);else{o={id:uid(),customerId:c.id,label:P.titel||'',comune:b.comune||c.city||'',prov:c.prov||'BZ',street:b.street||c.street||'',nr:b.nr||'',scala:'',piano:'',interno:'',owner:c.name||'',usage:'civ',kataster:''};S.objects.push(o);await DB.put('objects',o)}}
+ const arbeiten=(P.positionen||[]).filter(p=>POS_GEW(p).length).slice(0,8).map(p=>`${String(p.menge).replace('.',',')}× ${p.n}`).join(', ');
+ const made=[];
+ for(const [tech,grp] of pfGruppen(gs)){
+  const d=newDecl(grp[0]);d.gewerke=grp.slice();d.projekt=P.id;d.art=art;d.customerId=c?c.id:'';d.objectId=o?o.id:'';
+  d.desc=[P.titel,arbeiten?'Hauptarbeiten: '+arbeiten:''].filter(Boolean).join('. ').slice(0,600);
+  d.norms=[...new Set(grp)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');d.respTech=tech||pickResp(grp);d.mess.tester=d.respTech;d.alleg.schema=grp.includes('a')&&!!sch;
+  if(mat)d.materials=(P.positionen||[]).filter(p=>POS_GEW(p).some(g=>grp.includes(g))).map(p=>({name:p.n,maker:'',type:'',qty:`${String(p.menge).replace('.',',')} ${p.e||''}`.trim(),mark:''}));
+  if(sch&&sv&&grp.includes('a')){d.boards=[JSON.parse(JSON.stringify(sv.board))];ensureIds(d);d.slpVorschlag=P.id;if(me){d.mess.elec.rows=circuitsFromBoards(d);d.mess.elec.on=true}}
+  const pr=[];if(mh&&grp.includes('c')){const n=Math.max(1,(P.positionen||[]).filter(p=>p.ref==='PH04').reduce((s,p)=>s+(+p.menge||0),0));for(let i=1;i<=n;i++)pr.push({sect:'Heizkreis '+i,medium:'Wasser',ptest:'',dur:'',p0:'',p1:'',maxDrop:''})}
+  if(ms&&grp.includes('d'))pr.push({sect:'Trinkwasserleitung kalt/warm',medium:'Wasser',ptest:'',dur:'',p0:'',p1:'',maxDrop:''});
+  if(mg&&grp.includes('e'))pr.push({sect:'Gasleitung',medium:'Luft',ptest:'',dur:'',p0:'',p1:'',maxDrop:''});
+  if(pr.length){d.mess.press.rows=pr;d.mess.press.on=true}
+  const H=P.hydraulik;if(H&&$('#pfHs')&&$('#pfHs').checked&&grp.some(g=>['c','d','e'].includes(g))){d.alleg.schema=true;d.allegRef=d.allegRef||{};d.allegRef.schema=`Hydraulikschema ${H.datei||''}${H.rev?' Rev. '+H.rev:''} (Projekt ${P.id})`.trim()}
+  if(H&&H.gas&&grp.includes('e')&&$('#pfGas')&&$('#pfGas').checked){d.gasType=gasTypOf(H.gas);d.desc=[d.desc,gasText(H.gas)].filter(Boolean).join('. ').slice(0,900);if(H.gas.kw>35&&!/11528/.test(d.norms))d.norms=[d.norms,'UNI 11528'].filter(Boolean).join('; ')}
+  S.decls.push(d);await DB.put('decls',d);made.push(d)}
+ kLog(`Aus Projekt ${P.id}: ${made.map(d=>d.nr).join(', ')} erstellt.`);saveLater('settings',S.company,10);closeModal();
+ try{await kDicoProjekte()}catch(e){}
+ toast(made.length>1?`${made.length} Entwürfe erstellt: ${made.map(d=>d.nr).join(', ')}`:`Entwurf ${made[0].nr} erstellt`);go('editor',{curId:made[0].id,tab:'allg'})}
+
+/* ---- PDF direkt auf Desktop (+ Projektordner) ---- */
+async function pdfSave(d){const W=window.__TAURI__;if(!W||!W.core){doPrint(d);return}
+ await flush();const pr=$('#print');pr.innerHTML=await buildPrint(d);await Promise.all($$('img',pr).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+ const c=custById(d.customerId);const name=`DiCo_${d.nr.replace(/\//g,'-')}${c?'_'+c.name.replace(/[^\wäöüÄÖÜß -]/g,''):''}.pdf`;
+ try{const p=kPj(await W.path.desktopDir(),name);await W.core.invoke('save_pdf',{path:p});let extra='';
+  if(d.projekt&&kernOn()){try{const dir=kPj(KC().pfad,'Projekte',d.projekt);if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().copyFile(p,kPj(dir,name));extra=' + Projektordner '+d.projekt}catch(e){}}
+  toast('PDF gespeichert: Desktop'+extra)}
+ catch(e){if(confirm('PDF konnte nicht direkt gespeichert werden:\n'+e+'\n\nStattdessen den Druckdialog öffnen?'))doPrint(d)}}
+function kStart(){(async()=>{try{const W=window.__TAURI__;if(W&&W.path)KVOR=kPj(await W.path.documentDir(),'HTT-Daten')}catch(e){}
+ const zp=await HTT.kernPfad();S.kernZ=zp||'';if(zp&&(!KC().an||KC().pfad!==zp)){setTimeout(async()=>{toast('Datenkern-Ordner aus der App-Zentrale – bitte Vorschau prüfen');await go('kern');const i=$('#kPfad');if(i)i.value=zp;kConnect()},1200);return}
+ if(kernOn())await kernSyncD(false);setInterval(()=>kernSyncD(false),300000);setInterval(dicoAuftrag,4000);setTimeout(dicoAuftrag,2500)})()}
+
+/* ================= Start ================= */
+/* HTT Büro: Einstellungen/Zwischenstände dieser Einzel-App im Datenkern ablegen (HTT-Daten\_uebergabe), damit HTT Büro sie übernehmen kann.
+   Und warnen, wenn dieselbe App gerade in HTT Büro offen ist. */
+async function httUebergabe(app,extra){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='htt-ueb-hash')ls[k]=localStorage.getItem(k)}if(extra)Object.assign(ls,await extra());
+ const t=JSON.stringify(ls);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;h=String(h)+':'+t.length;if(localStorage.getItem('htt-ueb-hash')===h)return;
+ const d=HTT.j(pf,'_uebergabe');await HTT.fs.mkdir(d);await HTT.fs.write(HTT.j(d,app+'.json'),JSON.stringify({app,stand:Date.now(),ls}));try{localStorage.setItem('htt-ueb-hash',h)}catch(e){}}catch(e){}}
+async function httBueroPruefen(app,name,melde){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'_status',app+'.json');if(!(await HTT.fs.exists(f)))return;const s=JSON.parse(await HTT.fs.read(f));
+ if(s&&s.buero&&Date.now()-s.buero<75000)(melde||alert)(name+' ist gerade in HTT Büro geöffnet.\n\nBitte dort weiterarbeiten und diese Einzel-App schließen – sonst überschreiben sich die beiden gegenseitig die Daten.')}catch(e){}}
+
+async function loadAll(){
+  S.company=Object.assign(defaultCompany(),await DB.get('settings','company')||{});
+  S.company.norms=Object.assign({...NORM_DEF},S.company.norms||{});
+  S.customers=await DB.all('customers');S.objects=await DB.all('objects');S.decls=await DB.all('decls');
+}
+(async()=>{
+  try{await dsStartD();await DB.open();await loadAll();if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}
+  catch(e){document.getElementById('main').innerHTML='<div class="card">Fehler beim Öffnen der Datenbank: '+esc(e.message)+'</div>';return}
+  render();kStart();
+  if(TAURI){setTimeout(()=>{httBueroPruefen('dico-manager','DiCo');httUebergabe('dico-manager',async()=>({'dico-ueb-company':JSON.stringify(S.company)}))},3000);setInterval(()=>httUebergabe('dico-manager',async()=>({'dico-ueb-company':JSON.stringify(S.company)})),300000)}
+  if(TAURI&&TAURI.app){try{S.version=await TAURI.app.getVersion();$('#appVer').textContent='Version '+S.version}catch(_){}}
+  setTimeout(()=>checkUpdate(false),3000);
+  setTimeout(()=>checkNorms(false),5000);
+})();
+</script>
+</body>
+</html>
