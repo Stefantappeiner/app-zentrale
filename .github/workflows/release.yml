@@ -38,7 +38,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: 'App-Zentrale v__VERSION__'
+          releaseName: 'HTT Büro v__VERSION__'
           releaseBody: 'Neue Version – wird beim nächsten Start automatisch angeboten.'
           releaseDraft: false
           prerelease: false

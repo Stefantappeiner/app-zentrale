@@ -2298,7 +2298,7 @@ function confirmBox(title, text, ok) {
     $('#dlg2O').onclick = () => done(true); $('#dlg2C').onclick = () => done(false); });
 }
 
-/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus der App-Zentrale, Sperre, Status, Sicherung ===== */
+/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
  heute:()=>new Date().toISOString().slice(0,10),
@@ -2335,7 +2335,7 @@ async function hkStatus(an) {
     await HTT.sicherung(hk.pfad, 'hydraulikschema', JSON.stringify({app:'hydraulikschema', gesichert:new Date().toISOString(), localStorage:L})); hk.sichTag = HTT.heute(); hkSave(); } catch (e) {} }
   await HTT.status(hk.pfad, {app:'hydraulikschema', name:'Hydraulikschema', version:v, an, fehler:''});
 }
-// Artikelstamm aus dem Datenkern (gepflegt in der App-Zentrale): Auswahl bei „Hersteller / Typ“, Art.-Nr. in eckigen Klammern
+// Artikelstamm aus dem Datenkern (gepflegt in HTT Büro): Auswahl bei „Hersteller / Typ“, Art.-Nr. in eckigen Klammern
 let hkArt = (() => { try { return JSON.parse(localStorage.getItem('hs-kart')) || []; } catch (e) { return []; } })();
 async function hkArtLaden() {
   if (!hkOn()) return false;
@@ -2347,7 +2347,7 @@ function artInfo(id) { let a = hkArt.find(x => x.id === id), g = 0; while (a && 
 const artTxt = a => [a.hersteller, a.typ].filter(Boolean).join(' ') || a.n.de || '';
 function artTyp(s) { const id = artIdOf(s); if (!id || !hkOn()) return s || ''; const a = artInfo(id); return a ? `${artTxt(a)} [${a.id}]` : (s || ''); }
 const artDatalist = () => `<datalist id="dlArt">${hkArt.filter(a => !a.geloescht).map(a => `<option value="${esc(artTxt(a) + ' [' + a.id + ']')}">${esc(a.n.de)}</option>`).join('')}</datalist>`;
-/* Aufträge aus dem Angebots-Assistenten / der App-Zentrale abholen (Projekt öffnen) + Lebenszeichen */
+/* Aufträge aus dem Angebots-Assistenten / HTT Büro abholen (Projekt öffnen) + Lebenszeichen */
 let hsAuf = localStorage.getItem('hs-auftrag') || '', hsLebt = 0;
 async function hsAuftrag() {
   if (!hkOn()) return;
@@ -2368,7 +2368,7 @@ async function hkFirmaLaden() {   // liefert true, wenn sich etwas geändert hat
   try { const f = await hkRead('firma.json'); const d = (f && f.daten) || null; if (JSON.stringify(d) === JSON.stringify(hkFirma)) return false;
     hkFirma = d; try { localStorage.setItem('hs-kfirma', JSON.stringify(d)); } catch (e) {} if (d && d.logo && !popt.logo) { popt.logo = true; savePopt(); } return true; } catch (e) { return false; }
 }
-async function hkAuto() {   // Ordner aus der App-Zentrale, sonst vorhandenen „Dokumente\HTT-Daten“ verwenden
+async function hkAuto() {   // Ordner aus HTT Büro, sonst vorhandenen „Dokumente\HTT-Daten“ verwenden
   if (!hkFs()) return;
   const zp = await HTT.kernPfad(); if (zp && (hk.pfad !== zp || !hk.an) && await hkEx(hkJ(zp, 'projekte.json'))) { hk = {...hk, pfad:zp, an:true, zentrale:true}; hkSave(); hkStatus(true); return; }
   if (hk.pfad) return;
@@ -2384,7 +2384,7 @@ const hkEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&
 /* Einstellungen */
 function hkSettings() {
   const m = hkModal(`<h3>🔗 Datenkern „HTT-Daten“</h3><p>Gleicher Ordner wie im Angebots-Assistenten. Das Hydraulikschema liest dort die Projekte und meldet Schema und Materialliste beim Projekt zurück – Kunden und Firmendaten werden nicht verändert.</p>
-     ${hk.zentrale ? '<p style="margin:0 0 6px"><b>Ordner eingestellt in der App-Zentrale.</b></p>' : ''}<label class="fld" style="margin-bottom:10px"><span>Ordner</span><input id="hkP" ${hk.zentrale ? 'readonly' : ''} value="${hkEsc(hk.pfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"></label>
+     ${hk.zentrale ? '<p style="margin:0 0 6px"><b>Ordner eingestellt in HTT Büro.</b></p>' : ''}<label class="fld" style="margin-bottom:10px"><span>Ordner</span><input id="hkP" ${hk.zentrale ? 'readonly' : ''} value="${hkEsc(hk.pfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"></label>
     <div class="acts" style="justify-content:space-between"><button class="btn" id="hkPick" type="button">Ordner wählen …</button>
     <span style="display:flex;gap:8px">${hk.an ? '<button class="btn" id="hkOff" type="button">Trennen</button>' : ''}<button class="btn" id="hkX" type="button">Abbrechen</button><button class="btn pri" id="hkOk" type="button">Verbinden</button></span></div>
     ${hkFs() ? '' : '<p style="margin:10px 0 0">ℹ️ Nur in der installierten Windows-App.</p>'}`);
@@ -2509,7 +2509,7 @@ try { const o = JSON.parse(localStorage.getItem('hs-print') || '{}'); popt = {..
   if (!o.v2) { popt.s.items.size = 'auto'; popt.v2 = true; } } catch (e) {}
 const savePopt = () => { try { localStorage.setItem('hs-print', JSON.stringify(popt)); } catch (e) {} };
 let pvPage = 0, pvPages = [];
-const kFirma = () => (hkOn() && hkFirma) || null;   // Firmendaten aus dem Datenkern (gepflegt in der App-Zentrale)
+const kFirma = () => (hkOn() && hkFirma) || null;   // Firmendaten aus dem Datenkern (gepflegt in HTT Büro)
 const getLogo = () => { const f = kFirma(); if (f) return f.logo || ''; try { return localStorage.getItem('hs-logo') || ''; } catch (e) { return ''; } };
 const firmaZeile = () => { const f = kFirma(); if (!f) return ''; return [f.marke || f.firma, [f.strasse, [f.plz, f.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '), f.tel && 'Tel. ' + f.tel].filter(Boolean).join(' · '); };
 const dimsOf = (paper, o) => { const [W, H] = PAPER[paper] || PAPER.A4; return o === 'h' ? [H, W] : [W, H]; };
@@ -2645,7 +2645,7 @@ function openPreview0() {
     <label class="fld">Farbe<select data-po="bw">${opt([['', 'farbig'], ['1', 'schwarz-weiß (Linienarten)']], popt.bw ? '1' : '')}</select></label>
     ${ck('sf', 'Schriftfeld')}${ck('leg', 'Legende der Leitungsarten')}
     <label class="chk"><input type="checkbox" data-po="logo"${popt.logo ? ' checked' : ''}${getLogo() ? '' : ' disabled'}>Firmenlogo im Schriftfeld</label>
-    ${kFirma() ? '<p class="note" style="margin:0">🔗 Logo und Firmenzeile kommen aus der App-Zentrale (Stammdaten → Firma).</p>' : `<div class="grp"><button class="btn" id="pvLogo" type="button">${getLogo() ? 'Logo ändern' : 'Logo wählen …'}</button>${getLogo() ? '<button class="btn danger" id="pvLogoDel" type="button">Logo entfernen</button>' : ''}</div>`}
+    ${kFirma() ? '<p class="note" style="margin:0">🔗 Logo und Firmenzeile kommen aus HTT Büro (Stammdaten → Firma).</p>' : `<div class="grp"><button class="btn" id="pvLogo" type="button">${getLogo() ? 'Logo ändern' : 'Logo wählen …'}</button>${getLogo() ? '<button class="btn danger" id="pvLogoDel" type="button">Logo entfernen</button>' : ''}</div>`}
     <p class="note" style="margin:0">Unterschiedliche Formate in einem Druckvorgang kann nicht jeder Drucker – dann die Blätter einzeln drucken (Häkchen). Als PDF klappt es immer.</p>`;
   $('#pvSide').querySelectorAll('[data-po]').forEach(f => f.addEventListener('change', () => {
     const k = f.dataset.po; popt[k] = f.type === 'checkbox' ? f.checked : k === 'bw' ? !!f.value : f.value; savePopt(); openPreview(); }));
@@ -2833,7 +2833,7 @@ setTimeout(async () => { await hkAuto(); if (hkOn()) { hkStatus(true); hkFirmaLa
 // Auto-Update (wie DiCo Manager und Jahresbilanz)
 if (T && T.updater) { (async () => { try {
   const up = await T.updater.check(); if (!up) return;
-  if (await HTT.zentrale()) { $('#updT').textContent = `Neue Version ${up.version} verfügbar – bitte über die App-Zentrale aktualisieren.`; $('#updB').style.display = 'none'; $('#upd').style.display = 'flex'; $('#updL').onclick = () => $('#upd').style.display = 'none'; return; }
+  if (await HTT.zentrale()) { $('#updT').textContent = `Neue Version ${up.version} verfügbar – bitte über HTT Büro aktualisieren.`; $('#updB').style.display = 'none'; $('#upd').style.display = 'flex'; $('#updL').onclick = () => $('#upd').style.display = 'none'; return; }
   $('#updT').textContent = `Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`; $('#upd').style.display = 'flex';
   $('#updL').onclick = () => $('#upd').style.display = 'none';
   $('#updB').onclick = async () => {

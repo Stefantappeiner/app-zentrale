@@ -474,7 +474,7 @@ function defaultState(){
     gruppen:[g],
     kreise:[newKreis('licht',g.id,1,'de'),newKreis('steck',g.id,2,'de')]};
 }
-// Firmendaten aus dem Datenkern (gepflegt in der App-Zentrale); zwischengespeichert für den Start
+// Firmendaten aus dem Datenkern (gepflegt in HTT Büro); zwischengespeichert für den Start
 let KF=(()=>{try{return (typeof EMBED!=='undefined'&&EMBED)?null:JSON.parse(localStorage.getItem('slp-kfirma'))||null}catch(e){return null}})();
 const kfName=()=>KF?(KF.marke||KF.firma||''):'';
 const kfZeile=()=>KF?[KF.marke||KF.firma,KF.strasse,[KF.plz,KF.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
@@ -1644,7 +1644,7 @@ function settingsDlg(){
       <label class="f"><span>Standard: FI/LS im Assistenten</span><select data-set="fils">${opt([['nein','Nein, nur LS'],['gemischt','Ja, wo sinnvoll'],['alle','Ja, alle Stromkreise']],settings.fils)}</select></label>
     </div>
     <h3 style="font-size:14px;margin:16px 0 6px">Firma (für das Schriftfeld neuer Projekte)</h3>
-    <div class="grid g2"><label class="f"><span>Firma${KF?' <small style="font-weight:400">(aus der App-Zentrale)</small>':''}</span><input data-sets="firma" value="${esc(kfName()||settings.firma||'')}" ${KF?'readonly title="Wird in der App-Zentrale gepflegt (Stammdaten → Firma)"':''}></label><label class="f"><span>Erstellt von</span><input data-sets="ersteller" value="${esc(settings.ersteller||'')}"></label></div>
+    <div class="grid g2"><label class="f"><span>Firma${KF?' <small style="font-weight:400">(aus HTT Büro)</small>':''}</span><input data-sets="firma" value="${esc(kfName()||settings.firma||'')}" ${KF?'readonly title="Wird in HTT Büro gepflegt (Stammdaten → Firma)"':''}></label><label class="f"><span>Erstellt von</span><input data-sets="ersteller" value="${esc(settings.ersteller||'')}"></label></div>
     <p class="sub" style="margin:8px 0 0">Kundenliste: ${(settings.localKunden||[]).length} Kunden aus gespeicherten Projekten ${(settings.localKunden||[]).length?'<button type="button" data-w="kclear">Liste leeren</button>':''}</p>
     <h3 style="font-size:14px;margin:16px 0 6px">Aderfarben</h3>
     <div class="toolbar" style="margin:0 0 8px"><select id="colPreset" style="width:auto"><option value="">Vorlage wählen …</option>${opt(Object.entries(FARB_VORL).map(([k,v])=>[k,v.n]),'')}</select></div>
@@ -1794,7 +1794,7 @@ if(EMBED){
   });
 }
 
-/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus der App-Zentrale, Sperre, Status, Sicherung ===== */
+/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
  heute:()=>new Date().toISOString().slice(0,10),
@@ -1814,7 +1814,7 @@ const HTT={fs:null,
   try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
   await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
 
-// Datenkern: Ordner aus der App-Zentrale, tägliche Sicherung der gespeicherten Pläne und Status melden
+// Datenkern: Ordner aus HTT Büro, tägliche Sicherung der gespeicherten Pläne und Status melden
 if(TAU&&TAU.fs&&!EMBED){ const F=TAU.fs; HTT.fs={exists:p=>F.exists(p),read:p=>F.readTextFile(p),write:(p,d)=>F.writeTextFile(p,d),mkdir:p=>F.mkdir(p,{recursive:true}).catch(()=>{}),list:async d=>(await F.readDir(d)).map(e=>e.name),remove:p=>F.remove(p),home:()=>TAU.path.homeDir()};
   setTimeout(async()=>{ try{ const pf=await HTT.kernPfad(); if(!pf||!(await HTT.fs.exists(pf))) { if(KF){ KF=null; localStorage.removeItem('slp-kfirma'); typeof refresh==="function"&&refresh(); } return; }
     try{ const fp=HTT.j(pf,'firma.json'); const d=(await HTT.fs.exists(fp))?(JSON.parse(await HTT.fs.read(fp)).daten||null):null; if(JSON.stringify(d)!==JSON.stringify(KF)){ KF=d; if(d) localStorage.setItem('slp-kfirma',JSON.stringify(d)); else localStorage.removeItem('slp-kfirma'); typeof refresh==="function"&&refresh(); } }catch(e){}
@@ -2034,7 +2034,7 @@ function msRender(){const v=$('#msView');if(!v)return;const M=msM(),R=msPlan(M),
   <label class="chk" style="display:block;margin:4px 0"><input type="checkbox" data-ms="lampen" ${M.lampen?'checked':''}> Meldeleuchten Betrieb / Störung</label>
   <label class="chk" style="display:block;margin:4px 0"><input type="checkbox" data-ms="freigabe" ${M.freigabe?'checked':''}> externer Freigabekontakt (-X1:21/22)</label>
   ${f('format','Blattformat',`<select data-ms="format" style="width:100%"><option ${M.format==='A4'?'selected':''}>A4</option><option ${M.format==='A3'?'selected':''}>A3</option></select>`)}
-  <h4 style="margin:14px 0 6px">Stückliste → Artikelstamm</h4>${MS_ART.length?'':'<p style="font-size:12px;color:#777">Kein Artikelstamm gefunden (Datenkern in der App-Zentrale einstellen).</p>'}
+  <h4 style="margin:14px 0 6px">Stückliste → Artikelstamm</h4>${MS_ART.length?'':'<p style="font-size:12px;color:#777">Kein Artikelstamm gefunden (Datenkern in HTT Büro einstellen).</p>'}
   ${MS_ART.length?Lst.map(r=>{const vs=msVorschlag(r.kat),cur=(M.art||{})[r.b];const opts=[...vs,...MS_ART.filter(a=>!vs.includes(a))];return `<label style="display:block;margin:0 0 6px;font-size:12px"><b>-${esc(r.b)}</b> ${esc(r.n)}<select data-msart="${esc(r.b)}" style="width:100%"><option value="">–</option>${opts.slice(0,200).map(a=>`<option value="${esc(a.id)}" ${cur===a.id?'selected':''}>${vs.includes(a)?'★ ':''}${esc(a.id)} · ${esc([a.hersteller,a.typ].filter(Boolean).join(' ')||a.n)}</option>`).join('')}</select></label>`}).join(''):''}
   <p style="font-size:11.5px;color:#777;margin-top:12px">Prototyp: Bemessung nach Nennstrom (Schütz AC-3, Motorschutz-Einstellbereich, Leitung nach Strom) – vor dem Einsatz fachlich prüfen. Gespeichert wird mit dem Projekt.</p></div>
   <div style="overflow:auto;padding:14px" id="msPv">${S[M.sheet||0].svg}</div>`;
@@ -2047,7 +2047,7 @@ function msPrint(){const M=msM(),S=msSheets(M);$('#print').innerHTML=S.map((s,i)
  setTimeout(()=>{window.print();setTimeout(()=>{st.remove()},500)},50)}
 
 $('#btnMotor').onclick=()=>msOpen();
-// Aufträge aus dem Angebots-Assistenten / der App-Zentrale abholen (neuer Plan für das Projekt) + Lebenszeichen
+// Aufträge aus dem Angebots-Assistenten / HTT Büro abholen (neuer Plan für das Projekt) + Lebenszeichen
 let SLPAUF=localStorage.getItem('slp-auftrag')||'',SLPLEBT=0;
 async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return;
   if(Date.now()-SLPLEBT>25000){ SLPLEBT=Date.now(); try{ await HTT.status(pf,{app:'stromlaufplan',lebt:SLPLEBT}); }catch(e){} }
@@ -2067,7 +2067,7 @@ if(!EMBED&&TAU){ setTimeout(slpAuftrag,2500); setInterval(slpAuftrag,4000); }
 if(TAU&&TAU.app) TAU.app.getVersion().then(v=>{ $('#appVer').textContent='v'+v; }).catch(()=>{});
 if(TAU&&TAU.updater&&!EMBED){ (async()=>{ try{
   const up=await TAU.updater.check(); if(!up) return;
-  if(await HTT.zentrale()){ $('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über die App-Zentrale aktualisieren.`; $('#updB').style.display='none'; $('#upd').style.display='flex'; $('#updL').onclick=()=>{ $('#upd').style.display='none'; }; return; }
+  if(await HTT.zentrale()){ $('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über HTT Büro aktualisieren.`; $('#updB').style.display='none'; $('#upd').style.display='flex'; $('#updL').onclick=()=>{ $('#upd').style.display='none'; }; return; }
   $('#updT').textContent=`Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`; $('#upd').style.display='flex';
   $('#updL').onclick=()=>{ $('#upd').style.display='none'; };
   $('#updB').onclick=async()=>{ $('#updB').disabled=true; $('#updL').style.display='none'; let got=0,len=0;

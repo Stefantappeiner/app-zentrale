@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>App-Zentrale</title>
+<title>HTT Büro</title>
 <style>
 :root{
   --bg:#f3f5f8;--panel:#fff;--panel2:#f8fafc;--line:#e2e7ee;--text:#16202c;--muted:#64748b;
@@ -153,7 +153,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
 <div id="zentrale">
 <header>
   <div class="logo"><i></i><i></i><i></i><i></i></div>
-  <h1 id="kopfTitel">App-Zentrale</h1>
+  <h1 id="kopfTitel">HTT Büro</h1>
   <div class="search"><span>⌕</span><input id="q" placeholder="Suchen …" autocomplete="off"></div>
   <div class="sp"></div>
   <span id="lastChk" class="muted" style="font-size:12px;white-space:nowrap"></span>
@@ -173,6 +173,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
   <section id="tab-heute" class="hidden"></section>
   <section id="tab-stamm" class="hidden"></section>
   <section id="tab-settings" class="hidden"></section>
+  <section id="tab-jahr" class="hidden"></section>
 </main>
 </div>
 <div id="module" class="hidden"></div>
@@ -366,11 +367,11 @@ function render() {
   if (ups) $('#nApps').textContent = cfg.apps.length + ' · ' + ups + '↑';
   $('#nProgs').textContent = installed.length;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['apps', 'progs', 'heute', 'stamm', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  ['apps', 'progs', 'heute', 'stamm', 'settings', 'jahr'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
   $('#q').parentElement.style.visibility = tab === 'settings' || tab === 'heute' || (tab === 'stamm' && stTab === 'firma') ? 'hidden' : '';
-  if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else renderSettings();
-  const kt = {heute: 'Heute', stamm: 'Stammdaten'}[tab] || 'Apps & Updates'; $('#kopfTitel').textContent = kt;
-  $('nav').style.display = tab === 'heute' || tab === 'stamm' ? 'none' : '';
+  if (tab === 'apps') renderApps(); else if (tab === 'progs') renderProgs(); else if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else if (tab === 'jahr') renderJahr(); else renderSettings();
+  const kt = {heute: 'Heute', stamm: 'Stammdaten', jahr: 'Jahresabschluss'}[tab] || 'Apps & Updates'; $('#kopfTitel').textContent = kt;
+  $('nav').style.display = tab === 'heute' || tab === 'stamm' || tab === 'jahr' ? 'none' : '';
   seiteRender();
 }
 
@@ -450,6 +451,7 @@ function renderApps() {
   cats.forEach(c => h += chip(c, esc(c)));
   if (ups > 1 || (ups === 1 && updAllBusy)) h += `<span style="flex:1"></span><button class="ok" data-all="1" ${updAllBusy ? 'disabled' : ''}>${updAllBusy ? 'Wird aktualisiert …' : `⬆ Alle aktualisieren (${ups})`}</button>`;
   h += '</div>';
+  h += einzelBanner();
   h += kernPanel();
   const list = filteredApps();
   if (!list.length) h += `<div class="empty"><b>Nichts gefunden</b>Keine App passt zu Suche oder Filter.</div>`;
@@ -505,14 +507,14 @@ async function renderSettings() {
       <label class="check"><input type="checkbox" id="sCheck" ${cfg.settings.checkOnStart ? 'checked' : ''}> Beim Start automatisch nach Updates suchen</label>
       <div class="hint">Prüft für alle GitHub-Apps, ob eine neuere Version veröffentlicht wurde.</div></div>
     <div class="box"><h3>🔗 Datenkern „HTT-Daten“</h3>
-      <p class="muted" style="margin:0 0 10px">Hier stellst du den Ordner <b>für alle Apps</b> ein – Angebots-Assistent, DiCo, Hydraulikschema, Stromlaufplan und Jahresbilanz übernehmen ihn beim nächsten Start. Dort liegen auch die täglichen Sicherungen aller Apps. Updates aller Apps laufen nur noch über die App-Zentrale.</p>
+      <p class="muted" style="margin:0 0 10px">Hier stellst du den Ordner <b>für alle Apps</b> ein – Angebots-Assistent, DiCo, Hydraulikschema, Stromlaufplan und Jahresbilanz übernehmen ihn beim nächsten Start. Dort liegen auch die täglichen Sicherungen aller Apps. Updates aller Apps laufen nur noch über HTT Büro.</p>
       <div style="display:flex;gap:8px"><input id="sKern" style="flex:1" value="${esc(cfg.settings.kernPfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"><button id="sKernPick">Ordner wählen …</button></div></div>
     <div class="box"><h3>App-Liste sichern</h3>
       <p class="muted" style="margin:0 0 10px">Speichert alle Einträge (Namen, Links, Kategorien, Notizen) in eine Datei – z. B. für einen zweiten PC.</p>
       <button id="sExport">Exportieren …</button> <button id="sImport">Importieren …</button></div>
-    <div class="box"><h3>Über die App-Zentrale</h3>
+    <div class="box"><h3>Über HTT Büro</h3>
       <p style="margin:0 0 10px">Version <b>${esc(ver)}</b> · Stefan Tappeiner</p>
-      <button id="sSelf">Nach neuer Version der App-Zentrale suchen</button></div>
+      <button id="sSelf">Nach neuer Version HTT Büro suchen</button></div>
   </div>`;
   $('#sCheck').onchange = e => { cfg.settings.checkOnStart = e.target.checked; save(); };
   $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); };
@@ -659,7 +661,7 @@ function htmlKunden() {
   ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
    <td class="a"><button data-kedit="${k.id}">Bearbeiten</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">Keine Kunden gefunden.</div>'}`;
 }
-const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'App-Zentrale', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan'})[id] || id;
+const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan'})[id] || id;
 
 function feldForm(felder, o, attr) { return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">${felder.map(([k, l]) => `<div><label>${esc(l)}</label><input ${attr}="${k}" value="${esc(o[k] || '')}"></div>`).join('')}</div>`; }
 function formDialog(titel, inhalt, ok = 'Speichern') {
@@ -940,6 +942,133 @@ async function artikelLoeschen(id) {
 
 // ------------------------------------------------------------------ Heute: wichtige Punkte aus allen Apps
 let heute = {loaded: false, punkte: [], lebt: {}};
+
+
+/* ================= Jahresabschluss-Assistent ================= */
+// Ab 15. Dezember (und im Januar für das Vorjahr) unter „Heute“; Fortschritt in HTT-Daten\_jahresabschluss\<Jahr>.json
+function jaJahr(d = new Date()) { const m = d.getMonth() + 1; if (m === 12 && d.getDate() >= 15) return d.getFullYear(); if (m === 1) return d.getFullYear() - 1; return null; }
+let ja = {jahr: null, stand: {}, info: {}, geladen: false, laedt: false};
+const JA_SCHRITTE = [
+  {id: 're', t: 'Offene Rechnungen und Mahnungen prüfen', d: 'Was ist noch offen, was überfällig? Zahlungen erfassen oder mahnen.', b: [['Offene Posten', 'angebote', {ziel: 'liste', filter: 'OP'}]]},
+  {id: 'ls', t: 'Lieferscheine und Lieferantenrechnungen abgleichen', d: 'Eigene Lieferscheine ohne Rechnung verrechnen; Lieferanten-Lieferscheine ohne Rechnung klären.', b: [['Lieferscheine', 'angebote', {ziel: 'liste', filter: 'LS'}], ['Lager-Bewegungen', 'angebote', {ziel: 'lager', ort: 'bew'}]]},
+  {id: 'bau', t: 'Baustellen-Material prüfen', d: 'Was liegt noch auf welcher Baustelle? Zurückbuchen oder ausbuchen.', b: [['Lager → Baustellen', 'angebote', {ziel: 'lager', ort: 'b'}]]},
+  {id: 'inv', t: 'Inventur zum 31.12. (Magazin und Fahrzeug)', d: 'Bestand zählen und als Inventur zum Stichtag buchen.', b: [['Inventur', 'angebote', {ziel: 'inventur'}]]},
+  {id: 'pr', t: 'Fertige Projekte abschließen, offene DiCo-Erklärungen', d: 'Projekte mit Schlussrechnung abschließen; Entwürfe in DiCo prüfen und abschließen.', b: [['Projekte', 'angebote', {ziel: 'liste', filter: 'PR'}], ['DiCo', 'dico-manager', null]]},
+  {id: 'jb', t: 'Jahresbilanz: Kontoauszug einlesen, MwSt prüfen', d: 'Letzten Kontoauszug des Jahres einlesen, Zuordnungen und MwSt-Abschluss kontrollieren.', b: [['Jahresbilanz', 'jahresbilanz', null]]},
+  {id: 'sich', t: 'Jahres-Sicherung aller Daten', d: 'Kopie des ganzen Datenkerns in einen eigenen Ordner „Abschluss <Jahr>“.', b: [['Sicherung erstellen', '@sich', null]]},
+  {id: 'nr', t: 'Neues Jahr: Nummernkreise', d: 'Rechnungen (RE-<Jahr+1>-001) und DiCo-Nummern beginnen im neuen Jahr automatisch neu – kurz prüfen.', b: [['Angebote → Einstellungen', 'angebote', {ziel: 'einstellungen'}], ['DiCo', 'dico-manager', null]]}
+];
+async function jaLaden(jahr) {
+  const pf = cfg.settings.kernPfad; if (!pf || ja.laedt) return; ja.laedt = true;
+  try {
+    ja.jahr = jahr; ja.stand = (await readJ(kj(pf, '_jahresabschluss', jahr + '.json')).catch(() => null)) || {};
+    const I = {}, J = String(jahr);
+    try { const f = await readJ(kj(pf, 'finanzen.json')); const re = (f && f.offeneRechnungen) || [], lr = (f && f.lieferantenRechnungen) || [];
+      const sum = re.reduce((a, x) => a + (+x.offen || 0), 0); I.re = re.length ? `${re.length} offen · ${sum.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'})}` : '✓ keine offenen Rechnungen';
+      const lo = lr.filter(x => (+x.offen || 0) > 0.005); I.ls2 = lo.length ? `${lo.length} Lieferantenrechnung${lo.length > 1 ? 'en' : ''} offen` : ''; } catch {}
+    try { const h = await readJ(kj(pf, '_heute', 'angebote.json')); const p = ((h && h.punkte) || []).find(x => /Lieferschein.*nicht verrechnet/.test(x.text)); I.ls = [p ? p.text : '✓ keine alten Lieferscheine ohne Rechnung', I.ls2].filter(Boolean).join(' · '); } catch {}
+    try { const pr = ((await readJ(kj(pf, 'projekte.json'))) || {}).eintraege || []; const aktiv = pr.filter(p => !p.geloescht);
+      const bau = aktiv.filter(p => (p.artikelBaustelle || []).some(a => (+a.menge || +a.q || 0) > 0)); I.bau = bau.length ? `Material auf ${bau.length} Baustelle${bau.length > 1 ? 'n' : ''}: ${bau.slice(0, 4).map(p => p.id).join(', ')}${bau.length > 4 ? ' …' : ''}` : '✓ keine Baustelle mit Material';
+      const offen = aktiv.filter(p => !p.abgeschlossen && p.status === 'abgerechnet'), dic = aktiv.filter(p => (p.dico || []).some(d => d.status !== 'abgeschlossen'));
+      I.pr = [offen.length ? `${offen.length} abgerechnet, aber nicht abgeschlossen` : '✓ alle abgerechneten Projekte abgeschlossen', dic.length ? `${dic.length} DiCo-Entw${dic.length > 1 ? 'ürfe' : 'urf'} offen` : ''].filter(Boolean).join(' · '); } catch {}
+    try { const a = await readJ(kj(pf, 'angebote', 'daten.json')); const inv = ((a && a.inventuren) || []).find(i => i.d === J + '-12-31'); I.inv = inv ? '✓ Inventur zum 31.12.' + J + ' gebucht' : 'noch keine Inventur zum 31.12.' + J; } catch {}
+    try { const b = await readJ(kj(pf, 'jahresbilanz', 'daten.json')); const e = ((b && b.entries) || []).filter(x => String(x.d || '').startsWith(J)).map(x => x.d).sort(); I.jb = e.length ? `${e.length} Buchungen ${J} · letzte am ${new Date(e.at(-1)).toLocaleDateString('de-DE')}` : 'noch keine Buchungen für ' + J; } catch {}
+    if (ja.stand.sich) I.sich = '✓ ' + ja.stand.sich;
+    ja.info = I; ja.geladen = true;
+  } finally { ja.laedt = false; }
+}
+async function jaSpeichern() { const pf = cfg.settings.kernPfad; if (!pf) return; try { await call('write_json_file', {path: kj(pf, '_jahresabschluss', ja.jahr + '.json'), data: JSON.stringify(ja.stand, null, 1)}); } catch (e) { toast('Nicht gespeichert: ' + e, 'err'); } }
+function jaKarte() {
+  const j = jaJahr(); if (!j || !cfg.settings.kernPfad) return '';
+  if (!ja.geladen || ja.jahr !== j) { jaLaden(j).then(() => { if (tab === 'heute' && !aktivModul) renderHeute(); }); return ''; }
+  const n = JA_SCHRITTE.filter(x => ja.stand[x.id]).length; if (n === JA_SCHRITTE.length && ja.stand.fertigGesehen) return '';
+  return `<div class="box" style="display:flex;gap:14px;align-items:center;max-width:900px;border-left:5px solid #2563eb"><div style="font-size:26px">📅</div><div style="flex:1"><b>Jahresabschluss ${j}</b><div class="hint">${n === JA_SCHRITTE.length ? 'Alles erledigt ✓' : `${n} von ${JA_SCHRITTE.length} Schritten erledigt`}</div>
+    <div style="height:6px;background:var(--panel2);border-radius:3px;margin-top:6px"><div style="height:6px;width:${Math.round(n / JA_SCHRITTE.length * 100)}%;background:#2563eb;border-radius:3px"></div></div></div><button class="primary" data-ja="auf">${n ? 'Weiter' : 'Starten'}</button></div>`;
+}
+async function renderJahr() {
+  const el = $('#tab-jahr'); const j = ja.jahr || jaJahr() || new Date().getFullYear();
+  if (!ja.geladen || ja.jahr !== j) { el.innerHTML = '<div class="empty">Wird gelesen …</div>'; await jaLaden(j); if (tab !== 'jahr') return; }
+  const n = JA_SCHRITTE.filter(x => ja.stand[x.id]).length;
+  el.innerHTML = `<div class="toolbar"><button data-ja="zu">← Heute</button><h2 style="margin:0 0 0 8px;font-size:20px">Jahresabschluss ${j}</h2><span style="flex:1"></span><span class="muted">${n} von ${JA_SCHRITTE.length} erledigt</span><button data-ja="neu" title="Angaben neu lesen">↻</button></div>
+  <div class="heute">${JA_SCHRITTE.map((x, i) => { const ok = !!ja.stand[x.id]; return `<div class="hp" style="cursor:default;border-left-color:${ok ? '#16a34a' : '#94a3b8'};align-items:flex-start">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:2px"><input type="checkbox" data-jak="${x.id}" ${ok ? 'checked' : ''} style="width:18px;height:18px"></label>
+    <div style="flex:1"><b>${i + 1}. ${esc(x.t)}</b><div class="hint">${esc(x.d.replace('<Jahr>', j).replace('<Jahr+1>', j + 1))}</div>${ja.info[x.id] ? `<div style="font-size:13px;margin-top:4px">${esc(ja.info[x.id])}</div>` : ''}${ok && typeof ja.stand[x.id] === 'string' ? `<div class="hint">erledigt am ${esc(ja.stand[x.id])}</div>` : ''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${x.b.map((b, k) => `<button data-jab="${i}:${k}">${esc(b[0])}</button>`).join('')}</div></div>`; }).join('')}</div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px">Haken setzt du selbst, wenn ein Schritt erledigt ist. Der Stand wird im Datenkern gespeichert – du kannst jederzeit aufhören und später weitermachen.</p>`;
+}
+async function jaSicherung() {
+  const pf = cfg.settings.kernPfad, ziel = kj(pf, 'Abschluss ' + ja.jahr);
+  if (await call('path_exists', {path: ziel}) && !(await confirmBox('Sicherung vorhanden', `Den Ordner „Abschluss ${ja.jahr}“ gibt es schon. Neu erstellen (Inhalt wird überschrieben)?`, 'Neu erstellen'))) return;
+  toast('Jahres-Sicherung wird erstellt …');
+  try { const n = await call('copy_dir', {from: pf, to: ziel, ohne: ['_lock', '_status', '_auftrag', '_heute', 'sicherung'].concat([...Array(30)].map((_, i) => 'Abschluss ' + (ja.jahr - 15 + i)))});
+    ja.stand.sich = `${new Date().toLocaleDateString('de-DE')} · ${n} Dateien in „Abschluss ${ja.jahr}“`; ja.stand.sich_ok = true; await jaSpeichern(); ja.info.sich = '✓ ' + ja.stand.sich; toast(`Jahres-Sicherung erstellt: ${n} Dateien`, 'ok'); renderJahr();
+  } catch (e) { toast('Sicherung fehlgeschlagen: ' + e, 'err'); }
+}
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-ja]'); if (a) { const v = a.dataset.ja;
+    if (v === 'auf') { seiteWahl = 'heute'; tab = 'jahr'; render(); } else if (v === 'zu') { tab = 'heute'; render(); } else if (v === 'neu') { ja.geladen = false; renderJahr(); } return; }
+  const b = e.target.closest('[data-jab]'); if (b) { const [i, k] = b.dataset.jab.split(':').map(Number); const [, app, auftrag] = JA_SCHRITTE[i].b[k];
+    if (app === '@sich') return jaSicherung();
+    const se = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = se ? se[0] : null; return modulZeigen(app, auftrag || undefined); }
+});
+document.addEventListener('change', async e => {
+  const c = e.target.closest('[data-jak]'); if (!c) return; const id = c.dataset.jak;
+  if (c.checked) ja.stand[id] = new Date().toLocaleDateString('de-DE'); else delete ja.stand[id];
+  if (JA_SCHRITTE.every(x => ja.stand[x.id])) { ja.stand.fertigGesehen = true; toast(`Jahresabschluss ${ja.jahr} erledigt ✓`, 'ok'); }
+  await jaSpeichern(); renderJahr();
+});
+
+/* ================= HTT Büro: Umstellung (Phase D) ================= */
+const EINZEL = ['angebote', 'dico-manager', 'hydraulikschema', 'stromlaufplan', 'jahresbilanz'];
+const EINZEL_REG = {'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo Manager', 'hydraulikschema': 'Hydraulikschema', 'stromlaufplan': 'Stromlaufplan', 'jahresbilanz': 'Jahresbilanz'};
+function einzelApp(id) { return cfg.apps.find(a => a.repo === 'Stefantappeiner/' + id) || {type: 'github', name: EINZEL_REG[id], regName: EINZEL_REG[id], repo: 'Stefantappeiner/' + id}; }
+function einzelInstalliert() { return EINZEL.filter(id => findInstalled(einzelApp(id))); }
+function einzelBanner() {
+  const n = DEMO ? 0 : einzelInstalliert().length; if (!n) return '';
+  return `<div class="box" style="display:flex;gap:12px;align-items:center"><div style="flex:1"><b>Alle eigenen Apps laufen jetzt in HTT Büro.</b><div class="hint">${n} Einzel-App${n > 1 ? 's sind' : ' ist'} noch zusätzlich installiert. Wenn du soweit bist, kannst du sie entfernen – die Daten bleiben.</div></div><button class="primary" data-einzel="1">Einzel-Apps entfernen …</button></div>`;
+}
+async function einzelEntfernen() {
+  await refreshInstalled();
+  const pf = cfg.settings.kernPfad, R = [];
+  for (const id of EINZEL) {
+    const app = einzelApp(id), p = findInstalled(app), offen = !!localStorage.getItem('buero-offen-' + id);
+    let laeuft = false; try { const s = pf && await readJ(kj(pf, '_status', id + '.json')); laeuft = !!(s && s.lebt && Date.now() - s.lebt < 75000 && !(s.buero && Date.now() - s.buero < 75000)); } catch {}
+    R.push({id, app, p, offen, laeuft});
+  }
+  const zeile = r => `<tr><td><b>${esc(EINZEL_REG[r.id])}</b></td><td>${r.p ? 'installiert' + (r.p.version ? ' (v' + esc(r.p.version) + ')' : '') : '<span class="muted">nicht installiert</span>'}</td>
+    <td>${r.offen ? '✓ in HTT Büro geöffnet' : '<span style="color:#b45309">⚠ noch nie in HTT Büro geöffnet</span>'}${r.laeuft ? '<div style="color:#b42318">läuft gerade – bitte zuerst schließen</div>' : ''}</td>
+    <td style="text-align:center"><input type="checkbox" data-ez="${r.id}" ${r.p ? '' : 'disabled'} ${r.p && r.offen && !r.laeuft ? 'checked' : ''}></td></tr>`;
+  const bg = modal(`<div class="hd">Einzel-Apps entfernen</div><div class="bd">
+    <p>Die Apps werden von diesem PC deinstalliert. <b>Alle Daten bleiben</b> im Datenkern (HTT-Daten) und in HTT Büro.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr><th style="text-align:left">App</th><th style="text-align:left">Stand</th><th style="text-align:left">HTT Büro</th><th>entfernen</th></tr>${R.map(zeile).join('')}</table>
+    ${R.some(r => r.p && !r.offen) ? '<p class="hint">Tipp: Öffne Apps mit ⚠ vorher einmal in HTT Büro (Seitenleiste). Dabei werden ihre Einstellungen übernommen.</p>' : ''}</div>
+    <div class="ft"><button data-r="0">Abbrechen</button><button class="danger solid" data-r="1">Ausgewählte entfernen</button></div>`);
+  const wahl = await new Promise(res => bg.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const ids = [...bg.querySelectorAll('[data-ez]:checked')].map(x => x.dataset.ez); bg.remove(); res(b.dataset.r === '1' ? ids : null); }));
+  if (!wahl || !wahl.length) return;
+  let okN = 0; const fail = [];
+  for (const id of wahl) {
+    const r = R.find(x => x.id === id); if (!r || !r.p) continue;
+    toast(EINZEL_REG[id] + ' wird entfernt …');
+    try { await call('uninstall_program', {uninstallString: r.p.uninstallString, quietUninstallString: r.p.quietUninstallString || '', quiet: true}); okN++;
+      cfg.apps = cfg.apps.filter(a => a.repo !== 'Stefantappeiner/' + id); } catch (e) { fail.push(EINZEL_REG[id]); }
+  }
+  save(); await refreshInstalled(); render();
+  toast(fail.length ? `${okN} entfernt, nicht geklappt: ${fail.join(', ')}` : `${okN} Einzel-App${okN === 1 ? '' : 's'} entfernt – alles läuft jetzt in HTT Büro`, fail.length ? 'err' : 'ok');
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-einzel]')) einzelEntfernen(); });
+// Nach der Umbenennung: Desktop-Verknüpfung anlegen und die alte „App-Zentrale“ (anderer Ordner) entfernen
+async function umstellungPruefen() {
+  if (DEMO) return;
+  let exe = ''; try { exe = (await call('self_exe')) || ''; } catch {}
+  if (!/htt-buero\.exe$/i.test(exe)) return;
+  if (!cfg.settings.lnkOk) { try { await call('desktop_verknuepfung', {name: 'HTT Büro'}); cfg.settings.lnkOk = true; save(); } catch {} }
+  const alt = installed.find(p => norm(p.name) === 'appzentrale' && exeFromEntry(p).toLowerCase() !== exe.toLowerCase());
+  if (!alt || cfg.settings.altNein) return;
+  if (await confirmBox('Alte App-Zentrale entfernen?', 'HTT Büro ist jetzt unter eigenem Namen installiert. Die alte „App-Zentrale“ ist noch zusätzlich vorhanden (alte Verknüpfung).<br><br>Soll sie entfernt werden? Einstellungen, App-Liste und alle Daten bleiben erhalten.', 'Entfernen')) {
+    try { await call('uninstall_program', {uninstallString: alt.uninstallString, quietUninstallString: alt.quietUninstallString || '', quiet: true}); await refreshInstalled(); render(); toast('Alte App-Zentrale entfernt', 'ok'); } catch (e) { toast('Entfernen nicht geklappt: ' + e, 'err'); }
+  } else { cfg.settings.altNein = true; save(); }
+}
+
 /* ================= HTT Büro: Seitenleiste und eingebaute Module ================= */
 const MODULE = {
   'angebote': {name: 'Angebots-Assistent', poll: 'auftragPruefen', direkt: 'auftragAusfuehren'},
@@ -965,7 +1094,7 @@ const IFR = {}; let seiteWahl = null, aktivModul = null;
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
 function seiteRender() {
   const el = $('#seite'); if (!el) return;
-  const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab));
+  const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
   const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
   const html = `<div class="marke"><div class="logo"><i></i><i></i><i></i><i></i></div>HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
     `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[3].modul && IFR[e[3].modul] && e[3].auftrag == null ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`).join('');
@@ -1006,7 +1135,7 @@ async function modulZeigen(app, auftrag) {
     const f = document.createElement('iframe'); f.dataset.app = app; f.src = 'module/' + app + '/index.html';
     $('#module').appendChild(f); IFR[app] = f;
     zeigeModulRahmen(app);
-    await new Promise(r => { f.onload = r; setTimeout(r, 8000); }); await schlafe(1200);
+    await new Promise(r => { f.onload = r; setTimeout(r, 8000); }); await schlafe(1200); try { localStorage.setItem('buero-offen-' + app, String(Date.now())); } catch {}
     buLebt();
   } else zeigeModulRahmen(app);
   if (auftrag) await modulAuftrag(app, auftrag);
@@ -1065,7 +1194,7 @@ async function loadHeute() {
   }
   try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
   try { if (!stamm.loaded) await loadStamm(); const n = impOffen().length; if (n) P.push({farbe: 'gelb', text: `${n} Anlagenstandort${n > 1 ? 'e' : ''} aus DiCo noch nicht im Datenkern`, ziel: {app: 'zentrale', tab: 'standorte'}, quelle: 'Stammdaten'}); } catch {}
-  const up = cfg.apps.filter(a => appState(a).update); if (up.length) P.push({farbe: 'info', text: `${up.length} Update${up.length > 1 ? 's' : ''} bereit: ${up.map(a => a.name).join(', ')}`, ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'App-Zentrale'});
+  const up = cfg.apps.filter(a => appState(a).update); if (up.length) P.push({farbe: 'info', text: `${up.length} Update${up.length > 1 ? 's' : ''} bereit: ${up.map(a => a.name).join(', ')}`, ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'HTT Büro'});
   const sOld = KERN_APPS.filter(([id]) => { const s = h.lebt[id]; return s && s.sicherung && (Date.now() - new Date(s.sicherung + 'T12:00')) / 864e5 > 3; }).map(x => x[1]);
   if (sOld.length) P.push({farbe: 'gelb', text: 'Sicherung älter als 3 Tage: ' + sOld.join(', '), ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'Datenkern'});
   P.sort((a, b) => (H_ORD[a.farbe] ?? 9) - (H_ORD[b.farbe] ?? 9));
@@ -1080,6 +1209,7 @@ async function renderHeute() {
   const d = new Date(), tag = d.toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
   const lauf = KERN_APPS.filter(([id]) => (heute.lebt[id] || {}).lebt && Date.now() - heute.lebt[id].lebt < 75000).map(x => x[1]);
   el.innerHTML = `<div class="toolbar"><h2 style="margin:0;font-size:20px">Heute · ${esc(tag)}</h2><span style="flex:1"></span><button data-he="reload">↻ Neu lesen</button></div>
+  ${jaKarte()}
   ${heute.punkte.length ? `<div class="heute">${heute.punkte.map((p, i) => `<button class="hp hp-${esc(p.farbe || 'info')}" data-hp="${i}"><span class="hic">${H_IC[p.farbe] || '•'}</span><span class="ht">${esc(p.text)}</span>${p.knopf ? `<span class="hk">${esc(p.knopf)}</span>` : `<span class="hq">${esc(p.quelle || '')} →</span>`}</button>`).join('')}</div>` : '<div class="empty"><b>Alles erledigt ✓</b>Keine offenen Punkte aus den Apps.</div>'}
   <p class="muted" style="font-size:12.5px;margin-top:14px">${lauf.length ? 'Läuft gerade: ' + esc(lauf.join(', ')) + '. ' : ''}Die Apps melden ihre Punkte bei jedem Abgleich (Angebots-Assistent ab 1.6.0). Ein Klick öffnet die App an der richtigen Stelle.</p>`;
 }
@@ -1175,7 +1305,7 @@ async function pickExe() {
 
 async function exportList() {
   if (DEMO) return toast('Nur in der Windows-App verfügbar');
-  const path = await T.dialog.save({title: 'App-Liste exportieren', defaultPath: await desk('App-Zentrale Liste.json'), filters: [{name: 'JSON', extensions: ['json']}]});
+  const path = await T.dialog.save({title: 'App-Liste exportieren', defaultPath: await desk('HTT Büro App-Liste.json'), filters: [{name: 'JSON', extensions: ['json']}]});
   if (!path) return;
   try { await call('write_json_file', {path, data: JSON.stringify(cfg, null, 2)}); toast('Exportiert', 'ok'); } catch (e) { toast(String(e), 'err'); }
 }
@@ -1230,7 +1360,7 @@ function showMenu(app, anchor) {
     else if (k === 'edit') openEditor(app);
     else if (k === 'fav') { app.favorite = !app.favorite; save(); render(); }
     else if (k === 'uninstall') uninstallEntry(st.inst, app.id);
-    else if (k === 'remove') { if (await confirmBox('Aus der Liste entfernen', `„${esc(app.name)}“ aus der App-Zentrale entfernen?<div class="hint">Das Programm selbst bleibt auf dem PC installiert.</div>`, 'Entfernen', true)) { cfg.apps = cfg.apps.filter(a => a !== app); save(); render(); } }
+    else if (k === 'remove') { if (await confirmBox('Aus der Liste entfernen', `„${esc(app.name)}“ aus HTT Büro entfernen?<div class="hint">Das Programm selbst bleibt auf dem PC installiert.</div>`, 'Entfernen', true)) { cfg.apps = cfg.apps.filter(a => a !== app); save(); render(); } }
   };
 }
 function closeMenu() { $('#popmenu')?.remove(); }
@@ -1374,13 +1504,13 @@ document.addEventListener('keydown', e => {
 });
 listen('az-progress', p => { if (prog[p.id]) { prog[p.id] = p; if (tab === 'apps') renderApps(); } });
 
-// ------------------------------------------------------------------ Selbst-Update der App-Zentrale
+// ------------------------------------------------------------------ Selbst-Update HTT Büro
 async function selfUpdate(manual) {
   if (DEMO || !T.updater) { if (manual) toast('Nur in der Windows-App verfügbar'); return; }
   try {
     const up = await T.updater.check();
-    if (!up) { if (manual) toast('Die App-Zentrale ist aktuell.', 'ok'); return; }
-    $('#selfUpdT').textContent = `Neue Version der App-Zentrale: ${up.version} (installiert: ${up.currentVersion})`;
+    if (!up) { if (manual) toast('HTT Büro ist aktuell.', 'ok'); return; }
+    $('#selfUpdT').textContent = `Neue Version HTT Büro: ${up.version} (installiert: ${up.currentVersion})`;
     $('#selfUpd').classList.remove('hidden');
     $('#selfUpdLater').onclick = () => $('#selfUpd').classList.add('hidden');
     $('#selfUpdGo').onclick = async () => {
@@ -1413,6 +1543,7 @@ async function selfUpdate(manual) {
   tab = cfg.settings.lastTab || 'apps';
   render();
   await refreshInstalled(); lastInst = Date.now(); render();
+  umstellungPruefen().catch(() => {});
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
   if (cfg.settings.kernPfad) { htCfgSchreiben(); if (tab === 'apps') { tab = 'heute'; render(); } }
   loadKern(false);

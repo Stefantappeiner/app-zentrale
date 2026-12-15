@@ -260,3 +260,65 @@ pub async fn save_pdf_html(app: tauri::AppHandle, html: String, path: String) ->
     let _ = w.destroy();
     r
 }
+
+/// Verknüpfung „HTT Büro“ auf dem Desktop anlegen (falls noch keine da ist). Rückgabe: "neu" oder "da".
+#[tauri::command]
+pub fn desktop_verknuepfung(name: String) -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        use base64::Engine;
+        use std::os::windows::process::CommandExt;
+        let exe = std::env::current_exe().map_err(err("Programmpfad"))?;
+        let dir = exe.parent().map(|d| d.to_string_lossy().to_string()).unwrap_or_default();
+        let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
+        let ps = format!(
+            "$d=[Environment]::GetFolderPath('Desktop');$l=Join-Path $d ({n}+'.lnk');if(Test-Path $l){{'da'}}else{{$s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);$s.TargetPath={t};$s.WorkingDirectory={w};$s.IconLocation={t}+',0';$s.Save();'neu'}}",
+            n = q(&name), t = q(&exe.to_string_lossy()), w = q(&dir)
+        );
+        let utf16: Vec<u8> = ps.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+        let enc = base64::engine::general_purpose::STANDARD.encode(utf16);
+        let out = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &enc])
+            .creation_flags(0x0800_0000)
+            .output()
+            .map_err(err("Verknüpfung"))?;
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = name;
+        Err("Nur unter Windows".into())
+    }
+}
+
+/// Ordner rekursiv kopieren (für die Jahres-Sicherung). `ohne`: Namen von Unterordnern der obersten Ebene, die übersprungen werden.
+#[tauri::command]
+pub fn copy_dir(from: String, to: String, ohne: Vec<String>) -> Result<u32, String> {
+    fn kopiere(a: &Path, b: &Path, n: &mut u32) -> Result<(), String> {
+        std::fs::create_dir_all(b).map_err(err("Ordner konnte nicht angelegt werden"))?;
+        for e in std::fs::read_dir(a).map_err(err("Ordner nicht lesbar"))? {
+            let e = e.map_err(err("Ordner nicht lesbar"))?;
+            let p = e.path();
+            let z = b.join(e.file_name());
+            if p.is_dir() {
+                kopiere(&p, &z, n)?;
+            } else {
+                std::fs::copy(&p, &z).map_err(err("Kopieren fehlgeschlagen"))?;
+                *n += 1;
+            }
+        }
+        Ok(())
+    }
+    let a = PathBuf::from(&from);
+    let b = PathBuf::from(&to);
+    std::fs::create_dir_all(&b).map_err(err("Ordner konnte nicht angelegt werden"))?;
+    let mut n = 0u32;
+    for e in std::fs::read_dir(&a).map_err(err("Ordner nicht lesbar"))? {
+        let e = e.map_err(err("Ordner nicht lesbar"))?;
+        let name = e.file_name().to_string_lossy().to_string();
+        if ohne.iter().any(|x| x.eq_ignore_ascii_case(&name)) { continue; }
+        let p = e.path();
+        if p.is_dir() { kopiere(&p, &b.join(&name), &mut n)?; } else { std::fs::copy(&p, b.join(&name)).map_err(err("Kopieren fehlgeschlagen"))?; n += 1; }
+    }
+    Ok(n)
+}

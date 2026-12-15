@@ -310,7 +310,7 @@ const FDB={an:false,ohne:false,dir:'',pfad:'',d:{settings:{},customers:{},object
   async lesen(){const o=JSON.parse(await this.F().readTextFile(this.pfad));this.d=Object.assign({settings:{},customers:{},objects:{},decls:{}},o.stores||{});this.fn=o.files||{};this.cache={}}
 };
 let DB=IDB;
-// Start: Datenkern aus App-Zentrale (oder in DiCo verbunden) -> Datei-Speicher; erster Start beginnt leer, Einstellungen bleiben
+// Start: Datenkern aus HTT Büro (oder in DiCo verbunden) -> Datei-Speicher; erster Start beginnt leer, Einstellungen bleiben
 async function dsStartD(){await IDB.open();if(!TAURI||!window.__TAURI__.fs)return;
   let kp='';try{kp=await HTT.kernPfad()}catch(e){}
   let comp=null;try{comp=await IDB.get('settings','company')}catch(e){}
@@ -547,7 +547,7 @@ async function act(name,ds,ev,el){
   case 'objKern':{const o=objById(ds.id);if(o)await objInKern(o);break}
    case 'objNew':{const c=custById(ds.id);const o={id:uid(),customerId:ds.id,label:'',comune:c.city||'',prov:c.prov||'BZ',street:c.street||'',nr:'',scala:'',piano:'',interno:'',owner:c.name||'',usage:'civ',kataster:''};S.objects.push(o);await DB.put('objects',o);render();kAutoBald();break}
   case 'objDel':{const used=S.decls.filter(x=>x.objectId===ds.id).length;if(used){alert(`Objekt wird in ${used} Erklärung(en) verwendet.`);return}
-    if(!confirm('Objekt löschen?'+(objById(ds.id)&&objById(ds.id).sid?'\nIm Datenkern bleibt der Standort erhalten (löschen dort in der App-Zentrale).':'')))return;{const o=objById(ds.id);if(o&&o.sid){const k=KC();k.stoIgn=[...new Set([...(k.stoIgn||[]),o.sid])];saveLater('settings',S.company,10)}}S.objects=S.objects.filter(o=>o.id!==ds.id);await DB.del('objects',ds.id);render();break}
+    if(!confirm('Objekt löschen?'+(objById(ds.id)&&objById(ds.id).sid?'\nIm Datenkern bleibt der Standort erhalten (löschen dort in HTT Büro).':'')))return;{const o=objById(ds.id);if(o&&o.sid){const k=KC();k.stoIgn=[...new Set([...(k.stoIgn||[]),o.sid])];saveLater('settings',S.company,10)}}S.objects=S.objects.filter(o=>o.id!==ds.id);await DB.del('objects',ds.id);render();break}
   /* Firma */
   case 'imgDel':S.company[ds.k]='';saveLater('settings',S.company);render();break;
   /* Backup */
@@ -594,7 +594,7 @@ function vList(){
   const rows=S.decls.filter(declMatches).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.seq-a.seq);
   const noFirm=!S.company.name;
   return `<div class="edhead"><h1>Konformitätserklärungen</h1><div class="spacer"></div>${kernOn()?'<button class="btn" data-act="projFrom">📋 Aus Projekt…</button>':''}<button class="btn pri" data-act="newDecl">+ Neue Erklärung</button></div>
-  ${TAURI&&FDB.ohne?`<div class="card" style="border-color:#f0c36d;background:#fffaf0">⚠️ <b>Kein Datenkern eingestellt</b> – die Daten liegen nur im internen Programmspeicher. Bitte in der App-Zentrale den Datenkern-Ordner einstellen.</div>`:''}
+  ${TAURI&&FDB.ohne?`<div class="card" style="border-color:#f0c36d;background:#fffaf0">⚠️ <b>Kein Datenkern eingestellt</b> – die Daten liegen nur im internen Programmspeicher. Bitte in HTT Büro den Datenkern-Ordner einstellen.</div>`:''}
   ${noFirm?`<div class="card" style="border-color:#f0c36d;background:#fffaf0">Bitte zuerst die <a href="#" data-nav="company">Firmendaten</a> ausfüllen (Name, Handelskammer-Nr., Logo, Unterschrift).</div>`:''}
   <div class="stats">
     <div class="stat"><b>${S.decls.length}</b><span>Erklärungen gesamt</span></div>
@@ -1204,7 +1204,7 @@ function custDetail(c){
 }
 
 /* ================= Ansicht: Firma ================= */
-function imgField(k,label){const v=S.company[k];if(k==='logo'&&firmaZD())return `<div class="fld"><span>${label}</span><div class="row" style="align-items:center">${v?`<img src="${v}" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">kein Logo</span>'}<span class="hint">wird in der App-Zentrale gepflegt</span></div></div>`;return `<div class="fld"><span>${label}</span><div class="row" style="align-items:center">${v?`<img src="${v}" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">kein Bild</span>'}
+function imgField(k,label){const v=S.company[k];if(k==='logo'&&firmaZD())return `<div class="fld"><span>${label}</span><div class="row" style="align-items:center">${v?`<img src="${v}" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">kein Logo</span>'}<span class="hint">wird in HTT Büro gepflegt</span></div></div>`;return `<div class="fld"><span>${label}</span><div class="row" style="align-items:center">${v?`<img src="${v}" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">kein Bild</span>'}
   <label class="btn sm">Bild wählen…<input type="file" accept="image/*" data-img="${k}" style="display:none"></label>${v?`<button class="btn sm del" data-act="imgDel" data-k="${k}">entfernen</button>`:''}</div></div>`}
 async function imgUpload(el){const f=el.files[0];if(!f)return;let url=await fileToDataURL(f);url=await shrinkImg(url,900);S.company[el.dataset.img]=url;saveLater('settings',S.company,10);render()}
 function shrinkImg(url,max){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));if(k===1)return r(url);const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r(url);i.src=url})}
@@ -1212,7 +1212,7 @@ function vCompany(){
   const c=S.company;
   return `<h1>Firmendaten</h1><div data-scope="company">
   <div class="card"><h3 style="margin-top:0">Unternehmen</h3><div class="grid">
-   ${firmaZD()?`<div class="hint full" style="margin-bottom:4px">🔗 Name, Adresse, Kontakt, MwSt-Nr. und Logo gelten für alle Apps und werden in der <b>App-Zentrale</b> (Stammdaten → Firma) gepflegt. Inhaber, Verantwortliche, Eintragungen, Stempel und Unterschriften bleiben hier in DiCo.</div>`:''}
+   ${firmaZD()?`<div class="hint full" style="margin-bottom:4px">🔗 Name, Adresse, Kontakt, MwSt-Nr. und Logo gelten für alle Apps und werden in <b>HTT Büro</b> (Stammdaten → Firma) gepflegt. Inhaber, Verantwortliche, Eintragungen, Stempel und Unterschriften bleiben hier in DiCo.</div>`:''}
    ${inp('name','Firmenname',c,{cls:'w2',ro:firmaZD()})}${inp('owner','Inhaber / gesetzl. Vertreter (Erklärender)',c)}${inp('resp','Technischer Verantwortlicher (1)',c)}
    ${inp('street','Straße, Nr.',c,{cls:'w2',ro:firmaZD()})}${inp('zip','PLZ',c,{ro:firmaZD()})}${inp('city','Ort',c,{ro:firmaZD()})}${inp('prov','Prov.',c,{ro:firmaZD()})}
    ${inp('phone','Telefon',c,{ro:firmaZD()})}${inp('email','E-Mail',c,{ro:firmaZD()})}${inp('pec','PEC',c,{ro:firmaZD()})}${inp('vat','MwSt.-Nr. / P.IVA',c,{ro:firmaZD()})}</div></div>
@@ -1331,7 +1331,7 @@ async function checkUpdate(manual){
     if(manual)toast('Suche nach Updates…');
     const u=await TAURI.updater.check();
     if(!u){if(manual)toast('Du hast die neueste Version.');return}
-    if(await HTT.zentrale()){const bar=$('#updBar');bar.innerHTML=`<b>Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">– bitte über die App-Zentrale aktualisieren</span><div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`;bar.classList.remove('hidden');document.body.classList.add('upd');return}
+    if(await HTT.zentrale()){const bar=$('#updBar');bar.innerHTML=`<b>Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">– bitte über HTT Büro aktualisieren</span><div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`;bar.classList.remove('hidden');document.body.classList.add('upd');return}
     S.update=u;
     const bar=$('#updBar');
     bar.innerHTML=`<b>Neue Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">(installiert: ${esc(u.currentVersion)})</span><div class="spacer"></div><button class="btn sm pri" data-act="updInstall">Jetzt aktualisieren</button><button class="btn sm" data-act="updLater">Später</button>`;
@@ -1353,7 +1353,7 @@ async function installUpdate(){
   }catch(e){bar.innerHTML=`<b>Update fehlgeschlagen:</b> ${esc(e.message||e)}<div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`}
 }
 
-/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus der App-Zentrale, Sperre, Status, Sicherung ===== */
+/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
  heute:()=>new Date().toISOString().slice(0,10),
@@ -1415,11 +1415,11 @@ async function kernSyncDInner(manuell){
   const pf=(await kRd('projekte.json'))||{app:'htt-daten',v:1,typ:'projekte',eintraege:[]};
   const ff=await kRd('firma.json');
   KD={kunden:(kf.eintraege||[]).filter(r=>!r.geloescht),projekte:(pf.eintraege||[]).filter(r=>!r.geloescht),firma:ff&&ff.daten,alle:kf.eintraege||[]};
-  // Firma: gepflegt in der App-Zentrale – hier nur übernehmen; fehlende Felder im Kern werden einmalig ergänzt
+  // Firma: gepflegt in HTT Büro – hier nur übernehmen; fehlende Felder im Kern werden einmalig ergänzt
   const fo=fFromCo(),hl=fH(fo);
   if(!ff||!ff.daten){if(S.company.name){await kWr('firma.json',{app:'htt-daten',v:1,typ:'firma',daten:fo,geaendert:kNowI(),von:'dico-manager'});k.hf=hl}k.firmaKern=false}
   else{const kd={},fehlt={};F_MAP.forEach(([,b])=>{if(b in ff.daten)kd[b]=ff.daten[b]??'';else if(fo[b])fehlt[b]=fo[b]});
-   if(Object.keys(kd).some(b=>String(kd[b])!==String(fo[b]??''))){fToCo(kd);upd++;kLog('Firmendaten aus '+(ff.von==='app-zentrale'?'der App-Zentrale':ff.von||'dem Datenkern')+' übernommen.')}
+   if(Object.keys(kd).some(b=>String(kd[b])!==String(fo[b]??''))){fToCo(kd);upd++;kLog('Firmendaten aus '+(ff.von==='app-zentrale'?'HTT Büro':ff.von||'dem Datenkern')+' übernommen.')}
    if(Object.keys(fehlt).length){Object.assign(ff.daten,fehlt);await kWr('firma.json',ff)}
    k.hf=fH(fFromCo());k.firmaKern=true}
   // verknüpfte Kunden
@@ -1429,7 +1429,7 @@ async function kernSyncDInner(manuell){
     if(ex){for(const d of S.decls)if(d.customerId===c.id){d.customerId=ex.id;await DB.put('decls',d)}
      for(const o of S.objects.filter(o=>o.customerId===c.id)){const dup=o.sid&&S.objects.find(x=>x!==o&&x.customerId===ex.id&&x.sid===o.sid);if(dup){for(const d of S.decls)if(d.objectId===o.id){d.objectId=dup.id;await DB.put('decls',d)}S.objects=S.objects.filter(x=>x!==o);await DB.del('objects',o.id)}else{o.customerId=ex.id;await DB.put('objects',o)}}
      S.customers=S.customers.filter(x=>x!==c);await DB.del('customers',c.id);if(S.custSel===c.id)S.custSel=ex.id;kLog(`Kunde „${c.name}“ wurde mit „${zr.name}“ zusammengeführt – Erklärungen und Objekte umgehängt.`);upd++;continue}
-    if(zr){kLog(`Kunde „${c.name}“ wurde in der App-Zentrale mit „${zr.name}“ zusammengeführt – Verknüpfung umgestellt.`);c.kid=zr.id;Object.assign(c,k2c(zr));c.ks=k2c(zr);c.lh=cH(c);c.kPend=false;c.kBoth=false;c.kidGone=false;upd++;await DB.put('customers',c);continue}}
+    if(zr){kLog(`Kunde „${c.name}“ wurde in HTT Büro mit „${zr.name}“ zusammengeführt – Verknüpfung umgestellt.`);c.kid=zr.id;Object.assign(c,k2c(zr));c.ks=k2c(zr);c.lh=cH(c);c.kPend=false;c.kBoth=false;c.kidGone=false;upd++;await DB.put('customers',c);continue}}
    if(!r||r.geloescht){if(!c.kidGone){c.kidGone=true;kLog(`Kunde „${c.name}“ wurde im Datenkern gelöscht – bleibt in DiCo erhalten.`);await DB.put('customers',c)}continue}
    if(c.kidGone){c.kidGone=false}
    const nk=k2c(r),hk=cH(nk),hc=cH(c);
@@ -1454,14 +1454,14 @@ async function kernSyncDInner(manuell){
   if(S.view!=='editor')render();return true}
  catch(e){k.fehler=String(e&&e.message||e);saveLater('settings',S.company,10);if(manuell)alert('Datenkern-Abgleich fehlgeschlagen:\n'+k.fehler);return false}
  finally{KBUSY=false}}
-/* Aufträge aus dem Angebots-Assistenten / der App-Zentrale abholen (Projekt öffnen) + Lebenszeichen */
+/* Aufträge aus dem Angebots-Assistenten / HTT Büro abholen (Projekt öffnen) + Lebenszeichen */
 let DAUF=localStorage.getItem('dico-auftrag')||'',DLEBT=0;
 async function dicoAuftrag(){if(!kernOn())return;const pf=KC().pfad;if(Date.now()-DLEBT>25000){DLEBT=Date.now();try{await HTT.status(pf,{app:'dico-manager',lebt:DLEBT})}catch(e){}}
  try{const a=await kRd(kPj('_auftrag','dico-manager.json'));if(!a||!a.id||a.id===DAUF||Date.now()-(a.zeit||0)>600000)return;DAUF=a.id;localStorage.setItem('dico-auftrag',a.id);
   if(a.ziel==='projekt'&&a.projekt){closeModal();const d=S.decls.filter(x=>x.projekt===a.projekt).sort((x,y)=>String(y.updated||'').localeCompare(String(x.updated||'')))[0];
    if(d){go('editor',{curId:d.id});toast('Projekt '+a.projekt+': Erklärung geöffnet')}else{await projFromModal();setTimeout(()=>{try{pfSel(a.projekt)}catch(e){}},400)}}}catch(e){}}
 
-/* Materialliste aus dem Projekt füllen (Artikelstamm aus der App-Zentrale) */
+/* Materialliste aus dem Projekt füllen (Artikelstamm aus HTT Büro) */
 let MATP=null;
 const ART_GEW={elektro:['a','b'],pv:['a'],industrie:['a','b'],heizung:['c','e'],sanitaer:['d']};
 const mQty=v=>String(Math.round((+v||0)*100)/100).replace('.',',');
@@ -1480,7 +1480,7 @@ async function matAusProjekt(){const d=cur();if(!d||!d.projekt||!kernOn())return
  if(!rows.length){toast('Im Projekt ist noch kein Material erfasst');return}
  MATP=rows;
  openModal(`<h2 style="margin-top:0">📋 Materialliste aus Projekt ${esc(P.id)}</h2>
-  <p class="hint">Quelle: ${bau?'<b>auf die Baustelle gebuchtes Material</b> (Lager)':'<b>Positionen aus dem Angebot</b> (noch nichts auf die Baustelle gebucht)'}${rows.some(r=>r.hs)?' + Materialliste aus dem Hydraulikschema':''}. Hersteller, Typ und Norm kommen aus dem Artikelstamm (App-Zentrale). Angehakte Zeilen werden angehängt, bestehende bleiben.</p>
+  <p class="hint">Quelle: ${bau?'<b>auf die Baustelle gebuchtes Material</b> (Lager)':'<b>Positionen aus dem Angebot</b> (noch nichts auf die Baustelle gebucht)'}${rows.some(r=>r.hs)?' + Materialliste aus dem Hydraulikschema':''}. Hersteller, Typ und Norm kommen aus dem Artikelstamm (HTT Büro). Angehakte Zeilen werden angehängt, bestehende bleiben.</p>
   <table class="t"><thead><tr><th></th><th>Material</th><th>Hersteller</th><th>Typ</th><th>Menge</th><th>Kennzeichnung / Norm</th><th></th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td><input type="checkbox" class="mpChk" data-i="${i}" ${r.on?'checked':''}></td><td>${esc(r.name)}</td><td>${esc(r.maker)}</td><td>${esc(r.type)}</td><td>${esc(r.qty)}</td><td>${esc(r.mark)}</td><td class="hint">${esc(r.hint||'')}</td></tr>`).join('')}</tbody></table>
   <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn" onclick="closeModal()">Abbrechen</button><button class="btn pri" data-act="matProjOk">Übernehmen</button></div>`)}
@@ -1521,13 +1521,13 @@ async function kStoSync(){const k=KC();k.stoIgn=k.stoIgn||[];let upd=0;const sto
   const m=S.objects.find(o=>!o.sid&&o.customerId===c.id&&stoN(o.street)&&stoKeyD(o)===stoKeyD(s));
   if(m){m.sid=s.id;O_F.forEach(f=>m[f]=s[f]??'');await DB.put('objects',m);kLog(`Objekt „${m.label||m.street}“ mit Standort ${s.id} verknüpft.`);continue}
   const o={id:uid(),customerId:c.id,usage:'civ',sid:s.id};O_F.forEach(f=>o[f]=s[f]||'');S.objects.push(o);await DB.put('objects',o);upd++;kLog(`Standort „${s.label||s.street}“ (${s.id}) aus dem Datenkern übernommen.`)}
- // Vorschlagsliste für die App-Zentrale: Objekte von Kern-Kunden, die noch keinen Standort im Datenkern haben
+ // Vorschlagsliste für HTT Büro: Objekte von Kern-Kunden, die noch keinen Standort im Datenkern haben
  const imp=S.objects.filter(o=>!o.sid).map(o=>{const c=custById(o.customerId);if(!c||!c.kid)return null;const r={dicoId:o.id,kunde:c.kid,kundeName:c.name};O_F.forEach(f=>r[f]=o[f]||'');return r}).filter(Boolean);
  const ip=kPj(k.pfad,'_import'),ipf=kPj(ip,'dico-standorte.json'),h=JSON.stringify(imp);
  if(h!==k.impH){try{if(imp.length||await kEx(ipf)){if(!(await kEx(ip)))await KF().mkdir(ip,{recursive:true});await KF().writeTextFile(ipf,JSON.stringify({app:'dico-manager',erstellt:kNowI(),eintraege:imp},null,1))}k.impH=h}catch(e){}}
  return upd}
 async function objInKern(o){const c=custById(o.customerId);if(!kernOn()||!c||!c.kid)return;
- if(!confirm(`Standort „${o.label||[o.street,o.nr].join(' ')}“ in den Datenkern übernehmen?\nEr steht dann auch im Angebots-Assistenten und in der App-Zentrale zur Verfügung.`))return;
+ if(!confirm(`Standort „${o.label||[o.street,o.nr].join(' ')}“ in den Datenkern übernehmen?\nEr steht dann auch im Angebots-Assistenten und in HTT Büro zur Verfügung.`))return;
  try{await HTT.sperre(KC().pfad,async()=>{const f=(await kRd('standorte.json'))||{app:'htt-daten',v:1,typ:'standorte',eintraege:[]};f.eintraege=f.eintraege||[];
   let s=f.eintraege.find(s=>!s.geloescht&&s.kunde===c.kid&&stoN(s.street)&&stoKeyD(s)===stoKeyD(o));
   if(!s){let mx=0;f.eintraege.forEach(x=>{const m=String(x.id||'').match(/^S-(\d+)$/);if(m)mx=Math.max(mx,+m[1])});s={id:'S-'+String(mx+1).padStart(4,'0'),kunde:c.kid};O_F.forEach(x=>s[x]=o[x]||'');f.eintraege.push(s)}
@@ -1555,7 +1555,7 @@ function vKern(){const k=KC(),t=!!KF();
  <div class="card"><div class="row"><h3 style="margin:0">Verbindung</h3><div class="spacer"></div>${k.an?`<span class="badge ${k.fehler?'st-storniert':'st-abgeschlossen'}">${k.fehler?'⚠ nicht erreichbar':'● verbunden'}</span>`:'<span class="badge">nicht verbunden</span>'}</div>
  <p class="hint">Gleicher Ordner wie im Angebots-Assistenten. Firmendaten (Name, Adresse, MwSt-Nr., Logo) werden abgeglichen; Stempel und Unterschriften bleiben nur in DiCo.
  Kunden aus dem Datenkern kommen <b>nur dann</b> in DiCo, wenn du sie in einer Erklärung auswählst oder ausdrücklich übernimmst.</p>
- ${S.kernZ?'<div class="hint" style="margin-bottom:4px">Ordner eingestellt in der App-Zentrale.</div>':''}<div class="row"><input id="kPfad" style="flex:1" value="${esc(S.kernZ||(k.an?k.pfad:(k.pfad||KVOR)))}" ${k.an||S.kernZ?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten">
+ ${S.kernZ?'<div class="hint" style="margin-bottom:4px">Ordner eingestellt in HTT Büro.</div>':''}<div class="row"><input id="kPfad" style="flex:1" value="${esc(S.kernZ||(k.an?k.pfad:(k.pfad||KVOR)))}" ${k.an||S.kernZ?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten">
  ${k.an&&(!S.kernZ||S.kernZ===k.pfad)?'':`${S.kernZ?'':'<button class="btn" data-act="kPick">Ordner wählen…</button>'}<button class="btn pri" data-act="kConnect">Vorschau &amp; verbinden</button>`}</div>
  ${k.an?`<div class="row" style="margin-top:10px"><button class="btn" data-act="kSync">🔄 Jetzt abgleichen</button><button class="btn" data-act="kProt">📋 Protokoll (${(k.prot||[]).length})</button><button class="btn del" data-act="kOff">Trennen</button>
   <span class="hint">${k.fehler?`<span class="res-nok">${esc(k.fehler)}</span>`:k.last?'Zuletzt abgeglichen: '+new Date(k.last).toLocaleString('de-DE'):''}</span></div>
@@ -1722,7 +1722,7 @@ async function pdfSave(d){const W=window.__TAURI__;if(!W||!W.core){doPrint(d);re
   toast('PDF gespeichert: Desktop'+extra)}
  catch(e){if(confirm('PDF konnte nicht direkt gespeichert werden:\n'+e+'\n\nStattdessen den Druckdialog öffnen?'))doPrint(d)}}
 function kStart(){(async()=>{try{const W=window.__TAURI__;if(W&&W.path)KVOR=kPj(await W.path.documentDir(),'HTT-Daten')}catch(e){}
- const zp=await HTT.kernPfad();S.kernZ=zp||'';if(zp&&(!KC().an||KC().pfad!==zp)){setTimeout(async()=>{toast('Datenkern-Ordner aus der App-Zentrale – bitte Vorschau prüfen');await go('kern');const i=$('#kPfad');if(i)i.value=zp;kConnect()},1200);return}
+ const zp=await HTT.kernPfad();S.kernZ=zp||'';if(zp&&(!KC().an||KC().pfad!==zp)){setTimeout(async()=>{toast('Datenkern-Ordner aus HTT Büro – bitte Vorschau prüfen');await go('kern');const i=$('#kPfad');if(i)i.value=zp;kConnect()},1200);return}
  if(kernOn())await kernSyncD(false);setInterval(()=>kernSyncD(false),300000);setInterval(dicoAuftrag,4000);setTimeout(dicoAuftrag,2500);setInterval(dicoEntwuerfe,15000);setTimeout(dicoEntwuerfe,3500)})()}
 
 /* ================= Start ================= */

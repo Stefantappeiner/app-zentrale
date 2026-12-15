@@ -774,7 +774,7 @@ $('#bDemo').addEventListener('click',e=>{e.preventDefault();const y=S.year;const
 
 // ---- Auto-Update (Desktop-App)
 if(T&&T.updater){(async()=>{try{const up=await T.updater.check();if(!up)return;
- if(await HTT.zentrale()){$('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über die App-Zentrale aktualisieren.`;$('#updB').style.display='none';$('#upd').style.display='flex';$('#updL').onclick=()=>$('#upd').style.display='none';return}
+ if(await HTT.zentrale()){$('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über HTT Büro aktualisieren.`;$('#updB').style.display='none';$('#upd').style.display='flex';$('#updL').onclick=()=>$('#upd').style.display='none';return}
  $('#updT').textContent=`Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`;$('#upd').style.display='flex';
  $('#updL').onclick=()=>$('#upd').style.display='none';
  $('#updB').onclick=async()=>{$('#updB').disabled=true;$('#updL').style.display='none';let got=0,len=0;
@@ -791,7 +791,7 @@ if(T&&T.window){const w=T.window.getCurrentWindow();
 else addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 if(T&&T.app)T.app.getVersion().then(v=>$('#ver').textContent='Version '+v).catch(()=>{});
 
-/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus der App-Zentrale, Sperre, Status, Sicherung ===== */
+/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
  heute:()=>new Date().toISOString().slice(0,10),
@@ -851,7 +851,7 @@ function kApplyJ(){const sel=new Set($$('#kT [data-kk]').filter(c=>c.checked).ma
  years();render();markDirty();$('#kOv').remove();KN=0;kBadge();toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
 function kCardJ(){const K=KS();return `<div class="card" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
  <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Assistenten. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
- ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in der App-Zentrale.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>
+ ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in HTT Büro.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>
  <div><label class="f" for="kAb">Wareneingänge automatisch als Ausgaben ab Steuerjahr</label><input id="kAb" type="number" min="2020" max="2100" value="${esc(K.ausgAb||2027)}" style="width:120px"></div>
  <div class="row"><button type="button" id="kCon" class="pri">${K.an?'Speichern':'Verbinden'}</button>${K.an?'<button type="button" id="kOff">Trennen</button>':''}<span class="small mut">${K.an?'● verbunden':'nicht verbunden'}${T&&T.fs?'':' · nur in der Windows-App'}</span></div></div>`}
 function kBindJ(){const c=$('#kCard');if(!c)return;
@@ -862,13 +862,13 @@ function kBindJ(){const c=$('#kCard');if(!c)return;
  const off=$('#kOff');if(off)off.onclick=async()=>{await kStatusJ(false);KS().an=false;markDirty();c.outerHTML=kCardJ();kBindJ();KN=0;kBadge()}}
 async function kAutoJ(){if(!(T&&T.fs))return;const K=KS();const zp=await HTT.kernPfad();K.zentrale=zp||'';if(zp&&(K.pfad!==zp||!K.an)&&await kExJ(KJ(zp,'projekte.json'))){K.pfad=zp;K.an=true;K.ausgAb=K.ausgAb||2027;markDirty()}if(!K.pfad){try{const d=KJ(await T.path.documentDir(),'HTT-Daten');if(await kExJ(KJ(d,'projekte.json'))){K.pfad=d;K.an=true;K.ausgAb=K.ausgAb||2027;markDirty()}}catch(e){}}
  const c=$('#kCard');if(c){c.outerHTML=kCardJ();kBindJ()}if(kOnJ()){kCheckJ();kFirmaJ()}else coRO()}
-// Firmendaten aus dem Datenkern (gepflegt in der App-Zentrale) – hier nur anzeigen
+// Firmendaten aus dem Datenkern (gepflegt in HTT Büro) – hier nur anzeigen
 const CO_MAP=[['firm','firma'],['street','strasse'],['zip','plz'],['city','ort'],['prov','prov'],['vat','piva'],['tax','cf'],['phone','tel'],['mail','email'],['pec','pec'],['sdi','sdiEigen'],['iban','iban'],['regime','regime']];
 async function kFirmaJ(){if(!kOnJ())return;try{const p=KJ(KS().pfad,'firma.json');if(!(await kExJ(p)))return;const d=(JSON.parse(await T.fs.readTextFile(p))||{}).daten;if(!d)return;
  let ch=false;CO_MAP.forEach(([a,b])=>{if(!(b in d))return;const v=String(d[b]??'');const cur=a==='firm'?S.firm:((S.co||{})[a]||'');if(v!==cur){ch=true;if(a==='firm')S.firm=v;else S.co={...(S.co||{}),[a]:v}}});
  KS().firmaKern=true;if(ch)markDirty();applyS();coRO();$('#brandN').textContent=S.firm||'Meine Firma'}catch(e){}}
 function coRO(){const on=kOnJ()&&!!KS().firmaKern;const keys=new Set(CO_MAP.map(x=>x[0]));for(const i of $$('[data-co]')){const r=on&&keys.has(i.dataset.co);i.readOnly=r;i.classList.toggle('ro',r)}
- const h=$('#coHint');if(on&&!h)$('#coGrid').insertAdjacentHTML('beforebegin','<p id="coHint" class="small mut" style="margin:0 0 12px">🔗 Firmenname, Adresse, Steuer-, Kontakt- und Bankdaten gelten für alle Apps und werden in der App-Zentrale (Stammdaten → Firma) gepflegt. Inhaber, REA-Nr. und Steuerberater bleiben hier.</p>');else if(!on&&h)h.remove()}
+ const h=$('#coHint');if(on&&!h)$('#coGrid').insertAdjacentHTML('beforebegin','<p id="coHint" class="small mut" style="margin:0 0 12px">🔗 Firmenname, Adresse, Steuer-, Kontakt- und Bankdaten gelten für alle Apps und werden in HTT Büro (Stammdaten → Firma) gepflegt. Inhaber, REA-Nr. und Steuerberater bleiben hier.</p>');else if(!on&&h)h.remove()}
 
 // ---- Start
 (async()=>{
