@@ -1727,13 +1727,6 @@ function kStart(){(async()=>{try{const W=window.__TAURI__;if(W&&W.path)KVOR=kPj(
  if(kernOn())await kernSyncD(false);setInterval(()=>kernSyncD(false),300000);setInterval(dicoAuftrag,4000);setTimeout(dicoAuftrag,2500);setInterval(dicoEntwuerfe,15000);setTimeout(dicoEntwuerfe,3500)})()}
 
 /* ================= Start ================= */
-/* HTT Büro: Einstellungen/Zwischenstände dieser Einzel-App im Datenkern ablegen (HTT-Daten\_uebergabe), damit HTT Büro sie übernehmen kann.
-   Und warnen, wenn dieselbe App gerade in HTT Büro offen ist. */
-async function httUebergabe(app,extra){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='htt-ueb-hash')ls[k]=localStorage.getItem(k)}if(extra)Object.assign(ls,await extra());
- const t=JSON.stringify(ls);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;h=String(h)+':'+t.length;if(localStorage.getItem('htt-ueb-hash')===h)return;
- const d=HTT.j(pf,'_uebergabe');await HTT.fs.mkdir(d);await HTT.fs.write(HTT.j(d,app+'.json'),JSON.stringify({app,stand:Date.now(),ls}));try{localStorage.setItem('htt-ueb-hash',h)}catch(e){}}catch(e){}}
-async function httBueroPruefen(app,name,melde){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'_status',app+'.json');if(!(await HTT.fs.exists(f)))return;const s=JSON.parse(await HTT.fs.read(f));
- if(s&&s.buero&&Date.now()-s.buero<75000)(melde||alert)(name+' ist gerade in HTT Büro geöffnet.\n\nBitte dort weiterarbeiten und diese Einzel-App schließen – sonst überschreiben sich die beiden gegenseitig die Daten.')}catch(e){}}
 
 async function loadAll(){
   S.company=Object.assign(defaultCompany(),await DB.get('settings','company')||{});
@@ -1744,9 +1737,7 @@ async function loadAll(){
   try{await dsStartD();await DB.open();await loadAll();if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}
   catch(e){document.getElementById('main').innerHTML='<div class="card">Fehler beim Öffnen der Datenbank: '+esc(e.message)+'</div>';return}
   render();kStart();
-  if(TAURI){setTimeout(()=>{httBueroPruefen('dico-manager','DiCo');httUebergabe('dico-manager',async()=>({'dico-ueb-company':JSON.stringify(S.company)}))},3000);setInterval(()=>httUebergabe('dico-manager',async()=>({'dico-ueb-company':JSON.stringify(S.company)})),300000)}
   if(TAURI&&TAURI.app){try{S.version=await TAURI.app.getVersion();$('#appVer').textContent='Version '+S.version}catch(_){}}
-  setTimeout(()=>checkUpdate(false),3000);
   setTimeout(()=>checkNorms(false),5000);
 })();
 </script>

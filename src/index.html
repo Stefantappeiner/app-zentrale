@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTT Büro</title>
+<link rel="icon" href="logo-htt.png">
 <style>
 :root{
   --bg:#f3f5f8;--panel:#fff;--panel2:#f8fafc;--line:#e2e7ee;--text:#16202c;--muted:#64748b;
@@ -63,6 +64,8 @@ label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
 .hidden{display:none!important}
 
 header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo-htt{height:26px;width:auto;display:block}
+#seite .marke .logo-htt{height:30px}
 .logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:28px;height:28px;padding:4px;background:#1e3a5f;border-radius:7px}
 .logo i{border-radius:2px}
 .logo i:nth-child(1){background:#38bdf8}.logo i:nth-child(2){background:#34d399}.logo i:nth-child(3){background:#fbbf24}.logo i:nth-child(4){background:#f87171}
@@ -165,7 +168,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
 <div id="selfUpd" class="banner hidden"><span id="selfUpdT"></span><span class="sp"></span><button id="selfUpdLater" class="ghost">Später</button><button id="selfUpdGo" class="primary">Jetzt aktualisieren</button></div>
 <div id="zentrale">
 <header>
-  <div class="logo"><i></i><i></i><i></i><i></i></div>
+  <img class="logo-htt" src="logo-htt.png" alt="">
   <h1 id="kopfTitel">HTT Büro</h1>
   <div class="search"><span>⌕</span><input id="q" placeholder="Suchen …" autocomplete="off"></div>
   <div class="sp"></div>
@@ -449,7 +452,7 @@ function categories() {
 function renderApps() {
   const el = $('#tab-apps');
   if (!cfg.apps.length) {
-    el.innerHTML = `<div class="empty"><b>Noch keine Apps</b>Füge deine eigenen GitHub-Apps, Web-Apps oder installierte Programme hinzu.<br><br><button class="primary" onclick="openEditor()">+ App hinzufügen</button></div>`;
+    el.innerHTML = einzelBanner() + kernPanel() + `<div class="empty"><b>Noch keine Apps</b>Füge deine eigenen GitHub-Apps, Web-Apps oder installierte Programme hinzu.<br><br><button class="primary" onclick="openEditor()">+ App hinzufügen</button></div>`;
     return;
   }
   const cats = categories();
@@ -1229,7 +1232,7 @@ function seiteRender() {
   const el = $('#seite'); if (!el) return;
   const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
   const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
-  const html = `<div class="marke"><div class="logo"><i></i><i></i><i></i><i></i></div>HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
+  const html = `<div class="marke"><img class="logo-htt" src="logo-htt.png" alt="">HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
     `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].auftrag == null ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>${e[3].modul && !e[3].auftrag && aktivModul === e[3].modul && MENU[e[3].modul] ? `<div class="unter">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an && wahl === e[0] ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>` : ''}`).join('');
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
 }
@@ -1240,37 +1243,13 @@ async function seiteKlick(id) {
   if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
   seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
 }
-// Läuft das Modul noch als eigene App? (Lebenszeichen der Einzel-App, nicht von HTT Büro)
-async function modulDarf(app) {
-  const pf = cfg.settings.kernPfad; if (!pf) return true;
-  try {
-    const s = await readJ(kj(pf, '_status', app + '.json')); const jetzt = Date.now();
-    if (s && s.lebt && jetzt - s.lebt < 75000 && !(s.buero && jetzt - s.buero < 75000)) {
-      return await confirmBox(MODULE[app].name + ' ist noch offen', `${esc(MODULE[app].name)} läuft noch als eigene App. Bitte dort schließen, damit sich die beiden nicht gegenseitig die Daten überschreiben.<br><br><span class="muted">Falls du sie gerade erst geschlossen hast: „Trotzdem öffnen“ ist dann in Ordnung.</span>`, 'Trotzdem öffnen');
-    }
-  } catch {}
-  return true;
-}
-// Einmalig die Einstellungen/Zwischenstände der Einzel-App übernehmen (HTT-Daten\_uebergabe\<app>.json)
-async function uebergabeHolen(app) {
-  const pf = cfg.settings.kernPfad; if (!pf) return;
-  let d = null; try { d = await readJ(kj(pf, '_uebergabe', app + '.json')); } catch {}
-  if (!d || !d.ls || !d.stand) return;
-  const key = 'buero-ueb-' + app, last = +localStorage.getItem(key) || 0; if (d.stand <= last) return;
-  if (last && !(await confirmBox('Neuere Daten aus der Einzel-App', `${esc(MODULE[app].name)} wurde zwischendurch als eigene App benutzt (Stand ${esc(new Date(d.stand).toLocaleString('de-DE'))}).<br>Diesen Stand in HTT Büro übernehmen?`, 'Übernehmen'))) { localStorage.setItem(key, String(d.stand)); return; }
-  let n = 0; for (const [k, v] of Object.entries(d.ls)) { if (/^(buero-|az-)/.test(k) || typeof v !== 'string') continue; try { localStorage.setItem(k, v); n++; } catch {} }
-  localStorage.setItem(key, String(d.stand)); if (n) toast(MODULE[app].name + ': Einstellungen aus der Einzel-App übernommen', 'ok');
-}
 async function modulZeigen(app, auftrag) {
   if (!MODULE[app]) return;
   if (!IFR[app]) {
-    if (!(await modulDarf(app))) { seiteWahl = null; seiteRender(); return; }
-    await uebergabeHolen(app);
     const f = document.createElement('iframe'); f.dataset.app = app; f.src = 'module/' + app + '/index.html';
     $('#module').appendChild(f); IFR[app] = f;
     zeigeModulRahmen(app);
     await new Promise(r => { f.onload = r; setTimeout(r, 8000); }); await schlafe(1200); try { localStorage.setItem('buero-offen-' + app, String(Date.now())); } catch {} seiteRender();
-    buLebt();
   } else zeigeModulRahmen(app);
   if (auftrag) await modulAuftrag(app, auftrag);
 }
@@ -1287,15 +1266,6 @@ async function modulAuftrag(app, a) {
   try { await call('write_json_file', {path: kj(pf, '_auftrag', app + '.json'), data: JSON.stringify({id: uid(), ...a, zeit: Date.now(), von: 'htt-buero'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
   try { if (w && typeof w[m.poll] === 'function') w[m.poll](); } catch {}
 }
-// Lebenszeichen „läuft in HTT Büro“ für geöffnete Module (damit die Einzel-Apps warnen)
-async function buLebt() {
-  const pf = cfg.settings.kernPfad; if (!pf) return;
-  for (const app of Object.keys(IFR)) {
-    try { const f = kj(pf, '_status', app + '.json'); let s = {}; try { s = (await readJ(f)) || {}; } catch {}
-      s.app = s.app || app; s.buero = Date.now(); await call('write_json_file', {path: f, data: JSON.stringify(s, null, 1)}); } catch {}
-  }
-}
-setInterval(buLebt, 25000);
 // Gemeinsame Daten geändert → die anderen geöffneten Module gleich abgleichen lassen (statt alle 5 Minuten)
 const SYNC_FN = {'angebote': 'kernSync', 'dico-manager': 'kernSyncD'};
 const syncT = {}, syncLetzt = {};
@@ -1667,16 +1637,17 @@ async function selfUpdate(manual) {
     const raw = await call('load_config');
     if (raw) {
       const c = JSON.parse(raw); cfg = {...cfg, ...c, settings: {...cfg.settings, ...(c.settings || {})}};
-      const seededBefore = JSON.stringify(cfg.seeded || null), added = addNewDefaults();
       save();
 
     }
-    else { cfg.apps = DEFAULT_APPS; cfg.seeded = DEFAULT_APPS.map(a => a.repo); save(); }
+    else { cfg.apps = DEMO ? DEFAULT_APPS : []; cfg.seeded = DEFAULT_APPS.map(a => a.repo); save(); }   // eigene Apps sind Module von HTT Büro
   } catch (e) { toast('App-Liste konnte nicht geladen werden: ' + e, 'err'); }
   tab = cfg.settings.lastTab || 'apps';
   render();
   await refreshInstalled(); lastInst = Date.now(); render();
   umstellungPruefen().catch(() => {});
+  // eigene Apps, die nicht mehr als Einzel-App installiert sind, aus „Meine Apps“ nehmen (sie sind Module in HTT Büro)
+  if (!DEMO) { const vor = cfg.apps.length; cfg.apps = cfg.apps.filter(a => !(EINZEL.some(id => a.repo === 'Stefantappeiner/' + id) && !findInstalled(a))); if (cfg.apps.length !== vor) { save(); render(); } }
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
   if (cfg.settings.kernPfad) { htCfgSchreiben(); if (tab === 'apps') { tab = 'heute'; render(); } }
   loadKern(false);

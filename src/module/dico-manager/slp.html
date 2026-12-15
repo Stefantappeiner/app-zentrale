@@ -2080,14 +2080,6 @@ renderEditor();
 if(EMBED){ state=defaultState(); state.kreise=[]; window.parent.postMessage({type:'slp-ready'},'*'); }
 else { syncProj(state); if(firstRun) setTimeout(()=>newProjectDlg(true),300); else loadKunden(); }
 
-/* HTT Büro: Einstellungen/Zwischenstände dieser Einzel-App im Datenkern ablegen (HTT-Daten\_uebergabe), damit HTT Büro sie übernehmen kann.
-   Und warnen, wenn dieselbe App gerade in HTT Büro offen ist. */
-async function httUebergabe(app,extra){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='htt-ueb-hash')ls[k]=localStorage.getItem(k)}if(extra)Object.assign(ls,await extra());
- const t=JSON.stringify(ls);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;h=String(h)+':'+t.length;if(localStorage.getItem('htt-ueb-hash')===h)return;
- const d=HTT.j(pf,'_uebergabe');await HTT.fs.mkdir(d);await HTT.fs.write(HTT.j(d,app+'.json'),JSON.stringify({app,stand:Date.now(),ls}));try{localStorage.setItem('htt-ueb-hash',h)}catch(e){}}catch(e){}}
-async function httBueroPruefen(app,name,melde){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'_status',app+'.json');if(!(await HTT.fs.exists(f)))return;const s=JSON.parse(await HTT.fs.read(f));
- if(s&&s.buero&&Date.now()-s.buero<75000)(melde||alert)(name+' ist gerade in HTT Büro geöffnet.\n\nBitte dort weiterarbeiten und diese Einzel-App schließen – sonst überschreiben sich die beiden gegenseitig die Daten.')}catch(e){}}
-if(window.__TAURI__&&!window.HTT_BUERO&&!EMBED){setTimeout(()=>{httBueroPruefen('stromlaufplan','Der Stromlaufplan');httUebergabe('stromlaufplan')},3000);setInterval(()=>httUebergabe('stromlaufplan'),300000)}
 </script>
 </body>
 </html>

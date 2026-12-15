@@ -2301,15 +2301,8 @@ function anfBuchen(){const E=Object.entries(ANF.m).flatMap(([id,m])=>[['mag',pn(
  uiConfirm(`${E.length} Bestände zum ${fdate(ANF.d)} buchen? (zählt nicht als Ausgabe)`,()=>{E.forEach(x=>{const it=itemById(x.id);bewAdd({d:ANF.d,ort:x.o,item:x.id,menge:x.q,ek:it?it.ek:0,art:'anf',text:'Anfangsbestand'})});ANF=null;save();closeModal();toast(`${E.length} Anfangsbestände gebucht`);LTAB='mag';go('lager')})}
 
 /* ===================== Start ===================== */
-/* HTT Büro: Einstellungen/Zwischenstände dieser Einzel-App im Datenkern ablegen (HTT-Daten\_uebergabe), damit HTT Büro sie übernehmen kann.
-   Und warnen, wenn dieselbe App gerade in HTT Büro offen ist. */
-async function httUebergabe(app,extra){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='htt-ueb-hash')ls[k]=localStorage.getItem(k)}if(extra)Object.assign(ls,await extra());
- const t=JSON.stringify(ls);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;h=String(h)+':'+t.length;if(localStorage.getItem('htt-ueb-hash')===h)return;
- const d=HTT.j(pf,'_uebergabe');await HTT.fs.mkdir(d);await HTT.fs.write(HTT.j(d,app+'.json'),JSON.stringify({app,stand:Date.now(),ls}));try{localStorage.setItem('htt-ueb-hash',h)}catch(e){}}catch(e){}}
-async function httBueroPruefen(app,name,melde){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'_status',app+'.json');if(!(await HTT.fs.exists(f)))return;const s=JSON.parse(await HTT.fs.read(f));
- if(s&&s.buero&&Date.now()-s.buero<75000)(melde||alert)(name+' ist gerade in HTT Büro geöffnet.\n\nBitte dort weiterarbeiten und diese Einzel-App schließen – sonst überschreiben sich die beiden gegenseitig die Daten.')}catch(e){}}
 
-(async()=>{load();if(location.hash==='#handy'||location.hash.startsWith('#h=')){handyStart();return}if(window.__TAURI__){try{await dsStart()}catch(e){}}render();setTimeout(()=>startHints(false),400);if(window.__TAURI__)setInterval(auftragPruefen,4000);if(window.__TAURI__){setTimeout(()=>handyAuto(false),1500);setInterval(()=>handyAuto(false),600000);setTimeout(kernStart,800);setTimeout(updateCheck,4000);setTimeout(()=>{httBueroPruefen('angebote','Der Angebots-Assistent',uiAlert);httUebergabe('angebote')},3000);setInterval(()=>httUebergabe('angebote'),300000)}})();
+(async()=>{load();if(location.hash==='#handy'||location.hash.startsWith('#h=')){handyStart();return}if(window.__TAURI__){try{await dsStart()}catch(e){}}render();setTimeout(()=>startHints(false),400);if(window.__TAURI__)setInterval(auftragPruefen,4000);if(window.__TAURI__){setTimeout(()=>handyAuto(false),1500);setInterval(()=>handyAuto(false),600000);setTimeout(kernStart,800)}})();
 window.addEventListener('hashchange',()=>{if(location.hash==='#handy'&&!document.body.classList.contains('hmode'))handyStart()});
 </script>
 </body>
