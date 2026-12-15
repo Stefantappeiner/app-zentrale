@@ -579,7 +579,7 @@ async function kernSperre(fn) {
   try { return await fn(); } finally { try { await call('remove_lock', {path: lk}); } catch {} }
 }
 const kRd = async (n, typ) => (await readJ(kj(cfg.settings.kernPfad, n))) || (typ ? leer(typ) : null);
-const kWr = (n, o) => call('write_json_file', {path: kj(cfg.settings.kernPfad, n), data: JSON.stringify(o, null, 1)});
+const kWr = async (n, o) => { const r = await call('write_json_file', {path: kj(cfg.settings.kernPfad, n), data: JSON.stringify(o, null, 1)}); try { if (typeof kernMelden === 'function') kernMelden('zentrale'); } catch {} return r; };
 // Vor jeder Änderung: Sicherung der betroffenen Datei (einmal pro Tag) in HTT-Daten\sicherung\app-zentrale
 async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + new Date().toISOString().slice(0, 10) + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
 async function loadStamm() {
@@ -1033,9 +1033,23 @@ async function buLebt() {
   }
 }
 setInterval(buLebt, 25000);
+// Gemeinsame Daten geändert → die anderen geöffneten Module gleich abgleichen lassen (statt alle 5 Minuten)
+const SYNC_FN = {'angebote': 'kernSync', 'dico-manager': 'kernSyncD'};
+const syncT = {}, syncLetzt = {};
+function kernMelden(von) {
+  for (const [app, fn] of Object.entries(SYNC_FN)) {
+    if (app === von || !IFR[app]) continue;
+    clearTimeout(syncT[app]);
+    const warte = Math.max(700, 2500 - (Date.now() - (syncLetzt[app] || 0)));
+    syncT[app] = setTimeout(() => { syncLetzt[app] = Date.now(); try { const w = IFR[app].contentWindow; if (typeof w[fn] === 'function') w[fn](false); } catch {} }, warte);
+  }
+  if (von !== 'zentrale') { stamm.loaded = false; if (tab === 'stamm' && !aktivModul) setTimeout(() => render(), 900); }
+}
 // Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Assistenten)
 window.HTT_BUERO = {
   zeige: async (app) => { const e = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = e ? e[0] : null; await modulZeigen(app); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
+  kernGeaendert: (von, pfad) => kernMelden(von),
+  rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   name: 'HTT Büro'
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });

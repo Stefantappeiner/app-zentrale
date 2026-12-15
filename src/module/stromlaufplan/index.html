@@ -2088,7 +2088,7 @@ async function httUebergabe(app,extra){try{if(window.HTT_BUERO||!HTT.fs)return;c
  const d=HTT.j(pf,'_uebergabe');await HTT.fs.mkdir(d);await HTT.fs.write(HTT.j(d,app+'.json'),JSON.stringify({app,stand:Date.now(),ls}));try{localStorage.setItem('htt-ueb-hash',h)}catch(e){}}catch(e){}}
 async function httBueroPruefen(app,name,melde){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'_status',app+'.json');if(!(await HTT.fs.exists(f)))return;const s=JSON.parse(await HTT.fs.read(f));
  if(s&&s.buero&&Date.now()-s.buero<75000)(melde||alert)(name+' ist gerade in HTT Büro geöffnet.\n\nBitte dort weiterarbeiten und diese Einzel-App schließen – sonst überschreiben sich die beiden gegenseitig die Daten.')}catch(e){}}
-if(window.__TAURI__&&!window.HTT_BUERO){setTimeout(()=>{httBueroPruefen('stromlaufplan','Der Stromlaufplan');httUebergabe('stromlaufplan')},3000);setInterval(()=>httUebergabe('stromlaufplan'),300000)}
+if(window.__TAURI__&&!window.HTT_BUERO&&!EMBED){setTimeout(()=>{httBueroPruefen('stromlaufplan','Der Stromlaufplan');httUebergabe('stromlaufplan')},3000);setInterval(()=>httUebergabe('stromlaufplan'),300000)}
 </script>
 </body>
 </html>

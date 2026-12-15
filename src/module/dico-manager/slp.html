@@ -123,6 +123,7 @@ label.opt small{display:block;color:var(--mut);font-size:12.5px}
   <button class="emb-only" id="btnAssist">Assistent</button>
   <button class="pri std-only" id="btnNew" title="Strg+N">+ Neues Projekt</button>
   <button class="std-only" id="btnOpen">Öffnen</button>
+  <button class="std-only" id="btnMotor" title="Steuerung / Motorschaltung (Prototyp)">⚙ Motorschaltung</button>
   <button id="btnSettings">Einstellungen</button>
   <button class="std-only" id="btnSave" title="Strg+S">Speichern</button>
   <button class="std-only" id="btnSaveAs">Speichern unter</button>
@@ -473,6 +474,10 @@ function defaultState(){
     gruppen:[g],
     kreise:[newKreis('licht',g.id,1,'de'),newKreis('steck',g.id,2,'de')]};
 }
+// Firmendaten aus dem Datenkern (gepflegt in der App-Zentrale); zwischengespeichert für den Start
+let KF=(()=>{try{return (typeof EMBED!=='undefined'&&EMBED)?null:JSON.parse(localStorage.getItem('slp-kfirma'))||null}catch(e){return null}})();
+const kfName=()=>KF?(KF.marke||KF.firma||''):'';
+const kfZeile=()=>KF?[KF.marke||KF.firma,KF.strasse,[KF.plz,KF.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
 let settings={maxKW:250,maxLS:6,char:'C',fils:'gemischt',colors:null,firma:'',ersteller:'',austausch:'',autoSend:true,planSeq:{},localKunden:[]};
 try{ Object.assign(settings,JSON.parse(localStorage.getItem('slp-settings')||'{}')); }catch(e){}
 if(!settings.colors) settings.colors={...DEF_COL};
@@ -786,11 +791,12 @@ function titleBlock(S,T,W,H,titel,blatt){
   for(let i=1;i<4;i++) g+=`<line x1="${bx}" y1="${by+34+i*25}" x2="${bx+bw}" y2="${by+34+i*25}" stroke-width="1"/>`;
   g+=`<line x1="${bx+bw*.62}" y1="${by+34}" x2="${bx+bw*.62}" y2="${by+bh}" stroke-width="1"/>`;
   t+=txt(bx+10,by+23,titel,'th');
+  if(KF&&KF.logo&&!(typeof EMBED!=='undefined'&&EMBED)) g+=`<image href="${KF.logo}" x="${bx+bw-150}" y="${by+4}" width="142" height="27" preserveAspectRatio="xMaxYMid meet"/>`;
   const cell=(cx,cy,l,v)=>txt(cx,cy+10,l,'tl')+txt(cx,cy+21,cut(v,cx>bx+10?26:44),'t');
   t+=cell(bx+8,by+34,T.kunde,P.kunde)+cell(bx+bw*.62+8,by+34,T.plan,P.planNr);
   t+=cell(bx+8,by+59,T.adresse,P.adresse)+cell(bx+bw*.62+8,by+59,T.datum,P.datum.split('-').reverse().join('.'));
   t+=cell(bx+8,by+84,T.anlage,P.anlage)+cell(bx+bw*.62+8,by+84,'CEI 64-8 · D.M. 37/2008',blatt);
-  t+=cell(bx+8,by+109,T.firma,[P.firma,P.ersteller].filter(Boolean).join(' – '))+cell(bx+bw*.62+8,by+109,T.ersteller,P.ersteller);
+  t+=cell(bx+8,by+109,T.firma,KF&&!(typeof EMBED!=='undefined'&&EMBED)?kfZeile():[P.firma,P.ersteller].filter(Boolean).join(' – '))+cell(bx+bw*.62+8,by+109,T.ersteller,P.ersteller);
   return {g,t};
 }
 const SVGSTYLE=`<style>.t{font-size:11px;fill:#111}.ts{font-size:10px;fill:#111}.tb{font-size:11px;font-weight:bold;fill:#111}.th{font-size:16px;font-weight:bold;fill:#0f2a4a}.tl{font-size:8.5px;fill:#666}.ti{font-size:10px;font-style:italic;fill:#0f2a4a}</style>`;
@@ -1503,7 +1509,7 @@ function npRender(){
     </div>
     <div class="grid g2" style="margin-top:10px">${ip('anlage','Anlage / Bezeichnung im Plan',n.anlage||ob.label,{ph:'z. B. Wohnung 2. OG'})}<label class="f"><span>Plan-Nr. (automatisch)</span><input data-np="planNr" value="${esc(n.planNr)}"></label></div>
     ${n.dup?`<div class="box">In deiner Kundenliste gibt es schon <b>${esc(n.dup.name)}</b>${n.dup.city?' in '+esc(n.dup.city):''}. <button data-npact="usedup">Vorhandenen verwenden</button> <button data-npact="okdup">Trotzdem neu anlegen</button></div>`:''}
-    <div class="box blue">Firma und Ersteller: <b>${esc([settings.firma,settings.ersteller].filter(Boolean).join(' – ')||'noch nicht eingetragen')}</b> (in den Einstellungen) · Datum: heute</div>`;
+    <div class="box blue">Firma und Ersteller: <b>${esc([kfName()||settings.firma,settings.ersteller].filter(Boolean).join(' – ')||'noch nicht eingetragen')}</b> (in den Einstellungen) · Datum: heute</div>`;
   }
   $('#modalRoot').innerHTML=`<div class="modal-bg"><div class="modal"><h2>Neues Projekt${n.page==='kunde'?' – Kundendaten':''}</h2>${body}
     <div class="mfoot"><button data-npact="close">Abbrechen</button><span class="sp"></span>${n.page==='kunde'?'<button data-npact="back">Zurück</button><button data-npact="skip">Überspringen</button>':''}<button class="pri" data-npact="next">${n.page==='kunde'&&n.mode!=='assist'?'Projekt anlegen':'Weiter'}</button></div></div></div>`;
@@ -1533,7 +1539,7 @@ function npProjData(skip){
   return {id:uid(),planNr:NP.planNr||nextPlanNr(false),kd,obj,anlage:(skip?'':NP.anlage||obj.label)||''};
 }
 function applyProj(S,pd){
-  const P=S.projekt; Object.assign(P,{id:pd.id,planNr:pd.planNr,datum:todayIso(),kd:pd.kd,obj:pd.obj,firma:settings.firma||P.firma||'',ersteller:settings.ersteller||P.ersteller||''});
+  const P=S.projekt; Object.assign(P,{id:pd.id,planNr:pd.planNr,datum:todayIso(),kd:pd.kd,obj:pd.obj,firma:kfName()||settings.firma||P.firma||'',ersteller:settings.ersteller||P.ersteller||''});
   if(pd.anlage) P.anlage=pd.anlage; syncProj(S);
 }
 function startFresh(){ curPath=''; savedHash=''; try{ localStorage.setItem('slp-path',''); localStorage.setItem('slp-saved',''); }catch(e){} draw.key='b1'; draw.undo={}; }
@@ -1638,7 +1644,7 @@ function settingsDlg(){
       <label class="f"><span>Standard: FI/LS im Assistenten</span><select data-set="fils">${opt([['nein','Nein, nur LS'],['gemischt','Ja, wo sinnvoll'],['alle','Ja, alle Stromkreise']],settings.fils)}</select></label>
     </div>
     <h3 style="font-size:14px;margin:16px 0 6px">Firma (für das Schriftfeld neuer Projekte)</h3>
-    <div class="grid g2"><label class="f"><span>Firma</span><input data-sets="firma" value="${esc(settings.firma||'')}"></label><label class="f"><span>Erstellt von</span><input data-sets="ersteller" value="${esc(settings.ersteller||'')}"></label></div>
+    <div class="grid g2"><label class="f"><span>Firma${KF?' <small style="font-weight:400">(aus der App-Zentrale)</small>':''}</span><input data-sets="firma" value="${esc(kfName()||settings.firma||'')}" ${KF?'readonly title="Wird in der App-Zentrale gepflegt (Stammdaten → Firma)"':''}></label><label class="f"><span>Erstellt von</span><input data-sets="ersteller" value="${esc(settings.ersteller||'')}"></label></div>
     <p class="sub" style="margin:8px 0 0">Kundenliste: ${(settings.localKunden||[]).length} Kunden aus gespeicherten Projekten ${(settings.localKunden||[]).length?'<button type="button" data-w="kclear">Liste leeren</button>':''}</p>
     <h3 style="font-size:14px;margin:16px 0 6px">Aderfarben</h3>
     <div class="toolbar" style="margin:0 0 8px"><select id="colPreset" style="width:auto"><option value="">Vorlage wählen …</option>${opt(Object.entries(FARB_VORL).map(([k,v])=>[k,v.n]),'')}</select></div>
@@ -1788,10 +1794,280 @@ if(EMBED){
   });
 }
 
+/* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus der App-Zentrale, Sperre, Status, Sicherung ===== */
+const HTT={fs:null,
+ j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
+ heute:()=>new Date().toISOString().slice(0,10),
+ async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
+ async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
+ async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
+ async zentrale(){return !!(await HTT.cfg())},
+ // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
+ async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
+  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
+  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
+  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
+ async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
+  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
+ // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
+ async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
+  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
+  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
+
+// Datenkern: Ordner aus der App-Zentrale, tägliche Sicherung der gespeicherten Pläne und Status melden
+if(TAU&&TAU.fs&&!EMBED){ const F=TAU.fs; HTT.fs={exists:p=>F.exists(p),read:p=>F.readTextFile(p),write:(p,d)=>F.writeTextFile(p,d),mkdir:p=>F.mkdir(p,{recursive:true}).catch(()=>{}),list:async d=>(await F.readDir(d)).map(e=>e.name),remove:p=>F.remove(p),home:()=>TAU.path.homeDir()};
+  setTimeout(async()=>{ try{ const pf=await HTT.kernPfad(); if(!pf||!(await HTT.fs.exists(pf))) { if(KF){ KF=null; localStorage.removeItem('slp-kfirma'); typeof refresh==="function"&&refresh(); } return; }
+    try{ const fp=HTT.j(pf,'firma.json'); const d=(await HTT.fs.exists(fp))?(JSON.parse(await HTT.fs.read(fp)).daten||null):null; if(JSON.stringify(d)!==JSON.stringify(KF)){ KF=d; if(d) localStorage.setItem('slp-kfirma',JSON.stringify(d)); else localStorage.removeItem('slp-kfirma'); typeof refresh==="function"&&refresh(); } }catch(e){}
+    let v=''; try{ v=await TAU.app.getVersion(); }catch(e){}
+    if(localStorage.getItem('slp-sichTag')!==HTT.heute()){ const L={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); L[k]=localStorage.getItem(k); }
+      await HTT.sicherung(pf,'stromlaufplan',JSON.stringify({app:'stromlaufplan',gesichert:new Date().toISOString(),localStorage:L})); localStorage.setItem('slp-sichTag',HTT.heute()); }
+    await HTT.status(pf,{app:'stromlaufplan',name:'Stromlaufplan',version:v,an:true,fehler:''}); }catch(e){} },1500); }
+/* ================= Motorschaltungen (Prototyp): Haupt- und Steuerstromkreis, Klemmenplan, Stückliste ================= */
+const MS_VORL={
+ dol:{n:'Direktanlauf',zwei:false},
+ wende:{n:'Wendeschaltung',zwei:false},
+ yd:{n:'Stern-Dreieck',zwei:false},
+ wyd:{n:'Wende-Stern-Dreieck',zwei:false},
+ dahl:{n:'Dahlander Δ/YY (langsam/schnell)',zwei:true},
+ dahly:{n:'Dahlander Y/YY (Stern langsam / Doppelstern schnell)',zwei:true},
+ wdahl:{n:'Wende-Dahlander',zwei:true},
+ getr:{n:'Getrennte Wicklungen (2 Drehzahlen)',zwei:true}};
+const MS_UST=['400 V AC','230 V AC','48 V AC','24 V AC','12 V AC','48 V DC','24 V DC','12 V DC'];
+const MS_MSS=[[0.1,0.16],[0.16,0.25],[0.25,0.4],[0.4,0.63],[0.63,1],[1,1.6],[1.6,2.5],[2.5,4],[4,6.3],[6,10],[9,14],[13,18],[17,23],[20,25],[24,32],[25,40],[37,50],[48,65],[63,80],[80,100]];
+const MS_AC3=[9,12,18,25,32,38,40,50,65,80,95,115,150];
+const MS_LS=[6,10,13,16,20,25,32,40,50,63,80,100,125];
+const MS_KAB=[[13,1.5],[18,2.5],[24,4],[31,6],[42,10],[56,16],[73,25],[89,35],[108,50],[136,70]];
+function msDefault(){return{vorlage:'dol',bez:'Motor 1',p:5.5,p2:3.7,cos:0.85,eta:0.88,in:'',in2:'',ust:'230 V AC',ustEig:'',schutz:'mss',notaus:true,lampen:true,freigabe:false,ydT:6,format:'A4',sheet:0,art:{}}}
+let MS_TMP=null;const msM=()=>state.motor||(MS_TMP=MS_TMP||msDefault());const msSet=M=>{if(!state.motor)state.motor=M};
+const msF=v=>String(Math.round(v*100)/100).replace('.',',');
+function msIn(p,M){return p*1000/(Math.sqrt(3)*400*(+M.cos||0.85)*(+M.eta||0.88))}
+const msRange=I=>MS_MSS.find(r=>I>=r[0]&&I<=r[1])||MS_MSS[MS_MSS.length-1];
+const msAC3=I=>MS_AC3.find(x=>x>=I)||MS_AC3.at(-1);
+const msLSr=I=>MS_LS.find(x=>x>=I*1.1)||MS_LS.at(-1);
+const msKab=I=>(MS_KAB.find(r=>I<=r[0])||MS_KAB.at(-1))[1];
+const msUst=M=>M.ust==='eigene'?(M.ustEig||'24 V DC'):M.ust;
+/* ---------- Aufbau je Vorlage (Gruppen mit Vorgeräten + Abgängen, Brücken, Sternbrücken, Steuerpfade) ---------- */
+function msPlan(M){
+ const v=M.vorlage,two=MS_VORL[v].zwei,I1=+String(M.in).replace(',','.')||msIn(+M.p||0,M),I2=two?(+String(M.in2).replace(',','.')||msIn(+M.p2||0,M)):0,mss=M.schutz==='mss';
+ const D={};const dev=(b,o)=>(D[b]=D[b]||{b,...o});
+ let G=[],B=[],ST=[],term=[],motorTxt='M 3~';
+ const pre=(I,qn,thIn)=>mss?[{t:'Q',b:qn,I}]:[{t:'F',b:qn.replace('Q','F'),I},...(thIn?[{t:'th',b:thIn,I}]:[])];
+ const T3=['U1','V1','W1'],T3r=['W1','V1','U1'];
+ if(v==='dol'){term=['U1','V1','W1'];G=[{pre:pre(I1,'Q1'),feeds:[{b:'K1',I:I1,ports:T3,th:mss?'':'F2',txt:'Motor'}]}]}
+ if(v==='wende'){term=['U1','V1','W1'];G=[{pre:pre(I1,'Q1','F2'),feeds:[{b:'K1',I:I1,ports:T3,txt:'Rechtslauf'},{b:'K2',I:I1,ports:T3r,txt:'Linkslauf'}]}]}
+ if(v==='yd'||v==='wyd'){term=['U1','V1','W1','U2','V2','W2'];const Ip=I1*0.58;
+  const feeds=[{b:'K1',I:Ip,ports:T3,th:mss?'':'F2',thI:Ip,txt:v==='wyd'?'Netz rechts':'Netz'}];if(v==='wyd')feeds.push({b:'K2',I:Ip,ports:T3r,th:'',txt:'Netz links'});
+  if(v==='wyd'&&!mss){feeds[0].th='';}
+  G=[{pre:mss?[{t:'Q',b:'Q1',I:I1}]:[{t:'F',b:'F1',I:I1},...(v==='wyd'?[{t:'th',b:'F2',I:Ip}]:[])],feeds}];
+  const kd=v==='wyd'?'K3':'K3',ks=v==='wyd'?'K4':'K2';B=[{b:kd,I:Ip,from:T3,to:['W2','U2','V2'],txt:'Dreieck'}];ST=[{b:ks,I:I1*0.33,on:['U2','V2','W2'],txt:'Stern'}]}
+ if(v==='dahl'||v==='dahly'){term=['U1','V1','W1','U2','V2','W2'];const lab=v==='dahly'?['Y langsam','YY schnell']:['Δ langsam','YY schnell'];
+  G=[{pre:pre(I2,'Q1'),feeds:[{b:'K1',I:I2,ports:T3,th:mss?'':'F2',txt:lab[0]}]},{pre:pre(I1,'Q2'),feeds:[{b:'K2',I:I1,ports:['U2','V2','W2'],th:mss?'':'F3',txt:lab[1]}]}];
+  ST=[{b:'K3',I:I1*0.5,on:T3,txt:'Sternbrücke'}]}
+ if(v==='wdahl'){term=['U1','V1','W1','U2','V2','W2'];
+  G=[{pre:pre(I2,'Q1','F2'),feeds:[{b:'K1',I:I2,ports:T3,txt:'langsam rechts'},{b:'K2',I:I2,ports:T3r,txt:'langsam links'}]},{pre:pre(I1,'Q2','F3'),feeds:[{b:'K3',I:I1,ports:['U2','V2','W2'],txt:'schnell rechts'},{b:'K4',I:I1,ports:['W2','V2','U2'],txt:'schnell links'}]}];
+  ST=[{b:'K5',I:I1*0.5,on:T3,txt:'Sternbrücke'}]}
+ if(v==='getr'){term=['1U','1V','1W','2U','2V','2W'];
+  G=[{pre:pre(I2,'Q1'),feeds:[{b:'K1',I:I2,ports:['1U','1V','1W'],th:mss?'':'F2',txt:'langsam'}]},{pre:pre(I1,'Q2'),feeds:[{b:'K2',I:I1,ports:['2U','2V','2W'],th:mss?'':'F3',txt:'schnell'}]}]}
+ // Thermokontakte (95-96) aller Schutzgeräte
+ const prot=[];G.forEach(g=>{g.pre.forEach(d=>{if(d.t==='Q'||d.t==='th')prot.push(d.b)});g.feeds.forEach(f=>{if(f.th)prot.push(f.th)})});
+ // Steuerpfade
+ const P=[],no=(b)=>({t:'no',b}),nc=b=>({t:'nc',b}),tno=(b,txt)=>({t:'tno',b,txt}),tnc=(b,txt)=>({t:'tnc',b,txt});
+ const path=(els,coil,opt={})=>P.push({els,coil,...opt});
+ if(v==='dol'){path([tno('S2','Ein')],{t:'coil',b:'K1',txt:'Motor'},{par:[0,0,no('K1')]})}
+ if(v==='wende'){path([tno('S2','Rechts'),tnc('S3'),nc('K2')],{t:'coil',b:'K1',txt:'Rechts'},{par:[0,0,no('K1')]});path([tno('S3','Links'),tnc('S2'),nc('K1')],{t:'coil',b:'K2',txt:'Links'},{par:[0,0,no('K2')]})}
+ if(v==='yd'){path([tno('S2','Ein')],{t:'coil',b:'K1',txt:'Netz'},{par:[0,0,no('K1')]});path([no('K1')],{t:'coilT',b:'K4T',txt:'t = '+msF(+M.ydT||6)+' s'});path([no('K1'),{t:'tnc',b:'K4T',tim:1},nc('K3')],{t:'coil',b:'K2',txt:'Stern'});path([no('K1'),{t:'tno',b:'K4T',tim:1},nc('K2')],{t:'coil',b:'K3',txt:'Dreieck'})}
+ if(v==='wyd'){path([tno('S2','Rechts'),tnc('S3'),nc('K2')],{t:'coil',b:'K1',txt:'Rechts'},{par:[0,0,no('K1')]});path([tno('S3','Links'),tnc('S2'),nc('K1')],{t:'coil',b:'K2',txt:'Links'},{par:[0,0,no('K2')]});
+  path([no('K1')],{t:'coilT',b:'K5T',txt:'t = '+msF(+M.ydT||6)+' s'},{par:[0,0,no('K2')]});path([no('K1'),{t:'tnc',b:'K5T',tim:1},nc('K3')],{t:'coil',b:'K4',txt:'Stern'},{par:[0,0,no('K2')]});path([no('K1'),{t:'tno',b:'K5T',tim:1},nc('K4')],{t:'coil',b:'K3',txt:'Dreieck'},{par:[0,0,no('K2')]})}
+ if(v==='dahl'||v==='dahly'){path([tno('S2','Langsam'),tnc('S3'),nc('K2'),nc('K3')],{t:'coil',b:'K1',txt:'Langsam'},{par:[0,0,no('K1')]});path([tno('S3','Schnell'),tnc('S2'),nc('K1')],{t:'coil',b:'K2',txt:'Schnell'},{par:[0,0,no('K2')]});path([no('K2'),nc('K1')],{t:'coil',b:'K3',txt:'Sternbrücke'})}
+ if(v==='wdahl'){const S=[['S2','Langs. re.','K1'],['S3','Langs. li.','K2'],['S4','Schn. re.','K3'],['S5','Schn. li.','K4']];
+  S.forEach(([s,t,k])=>path([tno(s,t),...S.filter(x=>x[2]!==k).map(x=>nc(x[2]))],{t:'coil',b:k,txt:t},{par:[0,0,no(k)]}));path([no('K3')],{t:'coil',b:'K5',txt:'Sternbrücke'},{par:[0,0,no('K4')]})}
+ if(v==='getr'){path([tno('S2','Langsam'),tnc('S3'),nc('K2')],{t:'coil',b:'K1',txt:'Langsam'},{par:[0,0,no('K1')]});path([tno('S3','Schnell'),tnc('S2'),nc('K1')],{t:'coil',b:'K2',txt:'Schnell'},{par:[0,0,no('K2')]})}
+ const run=G.flatMap(g=>g.feeds.map(f=>f.b));
+ if(M.lampen){run.slice(0,4).forEach((k,i)=>{const f=G.flatMap(g=>g.feeds).find(x=>x.b===k);path([no(k)],{t:'lamp',b:'H'+(i+1),txt:f.txt,farbe:'grün'})});path([],{t:'lamp',b:'H'+(Math.min(run.length,4)+1),txt:'Störung',farbe:'rot'},{rail:true,first:{t:'thno',b:prot[0]||'F2'}})}
+ const common=[...prot.map(b=>({t:'thnc',b})),...(M.freigabe?[{t:'ext',b:'-X1',txt:'Freigabe extern'}]:[]),...(M.notaus?[{t:'nh',b:'S0',txt:'Not-Halt'}]:[]),{t:'tnc',b:'S1',txt:'Aus'}];
+ return{I1,I2,G,B,ST,term,P,common,prot,two}}
+/* ---------- Zeichenhilfen ---------- */
+const mL=(x1,y1,x2,y2,w=1.3,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const mDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#111"/>`;
+const mT=(x,y,s,cls='t',anc='start')=>txt(x,y,s,cls,anc);
+function mContact(x,y,kind,lab,pins){/* senkrechter Kontakt, Höhe 40 */let s=mL(x,y,x,y+12)+mL(x,y+28,x,y+40);
+ if(kind==='nc'){s+=mL(x,y+12,x+9,y+12)+mL(x,y+28,x+10,y+9)}else s+=mL(x,y+28,x-10,y+11);
+ const L=mContact.links,xl=L?x-(L===2?36:12):x+14,an=L?'end':'start';mContact.links=0;
+ if(lab)s+=mT(xl,y+18,lab,'tb',an);if(pins)s+=mT(xl,y+30,pins,'tl',an);return s}
+function mActuator(x,y,kind){/* Betätigung links am Kontakt */const yy=y+20;let s=mL(x-26,yy,x-5,yy,1,'4 3');
+ if(kind==='taster')s+=mL(x-26,yy-6,x-26,yy+6)+mL(x-26,yy-6,x-22,yy-6)+mL(x-26,yy+6,x-22,yy+6);
+ if(kind==='nh')s+=`<path d="M ${x-26} ${yy-9} A 9 9 0 0 0 ${x-26} ${yy+9}" fill="none" stroke="#111" stroke-width="1.3"/>`;
+ if(kind==='th')s+=`<rect x="${x-34}" y="${yy-6}" width="10" height="12" fill="none" stroke="#111"/>`;
+ if(kind==='tim')s+=`<path d="M ${x-30} ${yy-7} L ${x-22} ${yy-7} M ${x-26} ${yy-7} L ${x-26} ${yy+7} M ${x-31} ${yy+7} A 5 5 0 0 1 ${x-21} ${yy+7}" fill="none" stroke="#111"/>`;return s}
+function mPole3(x,y,kind,lab,info){/* 3 Hauptkontakte nebeneinander (Abstand 30), Höhe 60 */let s='';
+ for(let i=0;i<3;i++){const xi=x+i*30;s+=mL(xi,y,xi,y+18)+mL(xi,y+42,xi,y+60);
+  if(kind==='th'){s+=`<path d="M ${xi} ${y+18} L ${xi} ${y+24} L ${xi-6} ${y+27} L ${xi+6} ${y+33} L ${xi-6} ${y+39} L ${xi} ${y+42}" fill="none" stroke="#111" stroke-width="1.3"/>`}
+  else{s+=mL(xi,y+42,xi-11,y+20);if(kind==='Q'||kind==='F')s+=`<rect x="${xi+3}" y="${y+26}" width="9" height="9" fill="none" stroke="#111" stroke-width=".9"/>`}}
+ if(kind!=='th')s+=mL(x-6,y+31,x+66,y+31,1,'4 3');else s+=`<rect x="${x-10}" y="${y+16}" width="80" height="28" fill="none" stroke="#111" stroke-width=".9" stroke-dasharray="3 2"/>`;
+ s+=mT(x+76,y+26,lab,'tb')+mT(x+76,y+39,info||'','tl');return s}
+function mCoil(x,y,lab,t,txt2){let s=`<rect x="${x-15}" y="${y}" width="30" height="34" fill="#fff" stroke="#111" stroke-width="1.4"/>`;if(t==='coilT')s+=`<rect x="${x-15}" y="${y}" width="9" height="34" fill="#111"/>`;
+ s+=mT(x-20,y+14,lab,'tb','end')+mT(x-20,y+27,txt2||'','tl','end');return s}
+function mLamp(x,y,lab,txt2,farbe){return `<circle cx="${x}" cy="${y+17}" r="13" fill="#fff" stroke="#111" stroke-width="1.4"/>`+mL(x-9,y+8,x+9,y+26)+mL(x+9,y+8,x-9,y+26)+mT(x-20,y+14,lab,'tb','end')+mT(x-20,y+27,(txt2||'')+(farbe?' ('+farbe+')':''),'tl','end')}
+function msFrame(inner,titel,blatt,M){const W=1680,H=1188,tb=titleBlock(state,LBL[state.projekt.sprache==='it'?'it':'de'],W,H,titel,blatt);
+ return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="background:#fff" font-family="Arial, Helvetica, sans-serif">${SVGSTYLE}<rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111" stroke-width="1.6"/>${inner}${tb.g}${tb.t}</svg>`}
+/* ---------- Blatt 1: Hauptstromkreis ---------- */
+function msHaupt(M,R){let g='';const yB=[70,90,110,130],X0=70,XE=1600;
+ ['L1','L2','L3','PE'].forEach((n,i)=>{g+=mL(X0,yB[i],XE,yB[i],i===3?1.8:1.6,i===3?'10 4':'')+mT(X0-8,yB[i]+4,n,'tb','end')});
+ g+=mT(X0,52,'3/PE ~ 50 Hz 400 V','t');
+ let x=140;const feedPos={};let yPre0=150;
+ R.G.forEach(gr=>{const x1=x;let y=yPre0;
+  for(let i=0;i<3;i++){g+=mDot(x1+i*30,yB[i])+mL(x1+i*30,yB[i],x1+i*30,y)}
+  gr.pre.forEach(d=>{const info=d.t==='Q'?`${msRange(d.I)[0]}–${msRange(d.I)[1]} A · Einst. ${msF(d.I)} A`:d.t==='F'?`LS 3p D${msLSr(d.I)}`:`${msRange(d.I)[0]}–${msRange(d.I)[1]} A · Einst. ${msF(d.I)} A`;g+=mPole3(x1,y,d.t,'-'+d.b,info);y+=72});
+  const yDist=[300,312,324];for(let i=0;i<3;i++)g+=mL(x1+i*30,y-12,x1+i*30,yDist[i]);
+  const xs=[];gr.feeds.forEach(f=>{xs.push(x);feedPos[f.b]=x;x+=170});
+  const xLast=xs.at(-1);for(let i=0;i<3;i++){if(xLast>x1)g+=mL(x1+i*30,yDist[i],xLast+i*30,yDist[i]);}
+  gr.feeds.forEach((f,j)=>{const xf=xs[j];let yy=340;for(let i=0;i<3;i++){g+=(xf+i*30!==x1+i*30||gr.feeds.length>1?mDot(xf+i*30,yDist[i]):'')+mL(xf+i*30,yDist[i],xf+i*30,yy)}
+   g+=mPole3(xf,yy,'K','-'+f.b,`AC-3 ${msAC3(f.I)} A`)+mT(xf+76,yy+52,f.txt,'ti');yy+=72;
+   if(f.th){g+=mPole3(xf,yy-12,'th','-'+f.th,`${msRange(f.thI||f.I)[0]}–${msRange(f.thI||f.I)[1]} A · Einst. ${msF(f.thI||f.I)} A`);yy+=60}
+   f.yEnd=yy-12});
+  x+=30});
+ // Brücken und Sternpunkte rechts daneben
+ const bx={};R.B.forEach(b=>{bx[b.b]=x;x+=170});R.ST.forEach(s=>{bx[s.b]=x;x+=170});
+ // Motorklemmen
+ const nT=R.term.length,xm0=Math.max(x+40,900),tx={};R.term.forEach((t,i)=>tx[t]=xm0+i*50);const yC=t=>500+R.term.indexOf(t)*13,yX=720,yMot=790;
+ const xMin={},xMax={};const span=(t,xx)=>{xMin[t]=Math.min(xMin[t]??1e9,xx,tx[t]);xMax[t]=Math.max(xMax[t]??-1e9,xx,tx[t])};
+ R.G.forEach(gr=>gr.feeds.forEach(f=>{const xf=feedPos[f.b];f.ports.forEach((t,i)=>{g+=mL(xf+i*30,f.yEnd,xf+i*30,yC(t))+mDot(xf+i*30,yC(t));span(t,xf+i*30)})}));
+ R.B.forEach(b=>{const xb=bx[b.b];b.from.forEach((t,i)=>{g+=mDot(xb+i*30,yC(t))+mL(xb+i*30,yC(t),xb+i*30,600);span(t,xb+i*30)});g+=mPole3(xb,600,'K','-'+b.b,`AC-3 ${msAC3(b.I)} A`)+mT(xb,592,b.txt,'ti');
+  b.to.forEach((t,i)=>{const yy=676+i*8;g+=mL(xb+i*30,660,xb+i*30,yy)+mL(xb+i*30,yy,tx[t],yy)+mDot(tx[t],yy)})});
+ R.ST.forEach(s=>{const xs=bx[s.b];s.on.forEach((t,i)=>{g+=mDot(xs+i*30,yC(t))+mL(xs+i*30,yC(t),xs+i*30,600);span(t,xs+i*30)});g+=mPole3(xs,600,'K','-'+s.b,`AC-3 ${msAC3(s.I)} A`)+mT(xs,592,s.txt,'ti')+mL(xs,660,xs+60,660,1.6)+mDot(xs+30,660)});
+ R.term.forEach(t=>{if(xMin[t]!==undefined)g+=mL(xMin[t],yC(t),xMax[t],yC(t))+mT(xMin[t]-6,yC(t)+3,t,'tl','end');g+=mL(tx[t],yC(t),tx[t],yX-6)+mDot(tx[t],yC(t))});
+ // Klemmleiste X1 + PE
+ R.term.forEach((t,i)=>{g+=`<circle cx="${tx[t]}" cy="${yX}" r="5" fill="#fff" stroke="#111"/>`+mT(tx[t],yX+20,String(i+1),'tl','middle')+mL(tx[t],yX+5,tx[t],yMot)});
+ const xpe=xm0+nT*50;g+=`<circle cx="${xpe}" cy="${yX}" r="5" fill="#fff" stroke="#111"/>`+mT(xpe,yX+20,'PE','tl','middle')+mL(xpe,yB[3],xpe,yX-5,1.4,'10 4')+mDot(xpe,yB[3])+mL(xpe,yX+5,xpe,yMot+40,1.4,'10 4');
+ g+=mT(xm0-30,yX+4,'-X1','tb','end');
+ // Motor
+ const mw=Math.max(140,nT*50+30),mx=xm0-25;g+=`<rect x="${mx}" y="${yMot}" width="${mw+30}" height="110" fill="#fff" stroke="#111" stroke-width="1.4"/><circle cx="${mx+(mw+30)/2}" cy="${yMot+62}" r="34" fill="#fff" stroke="#111" stroke-width="1.4"/>`;
+ g+=mT(mx+(mw+30)/2,yMot+58,'M','tb','middle')+mT(mx+(mw+30)/2,yMot+74,'3~','t','middle');R.term.forEach(t=>g+=mT(tx[t],yMot+16,t,'tl','middle'));
+ g+=mT(mx+mw+40,yMot+20,'-M1','tb')+mT(mx+mw+40,yMot+36,`${M.bez||''}`,'t')+mT(mx+mw+40,yMot+52,R.two?`${msF(+M.p2)} / ${msF(+M.p)} kW · ${msF(R.I2)} / ${msF(R.I1)} A`:`${msF(+M.p)} kW · In ${msF(R.I1)} A`,'t')+mT(mx+mw+40,yMot+68,`cos φ ${msF(+M.cos)} · η ${msF(+M.eta)}`,'tl');
+ g+=mT(mx+mw+40,yMot+84,`Leitung: FG16OR16 ${R.term.length===3?'4G':'7G'}${msF(msKab(R.I1))} mm²`,'tl');
+ // Steuerspannung
+ const u=msUst(M);g+=`<rect x="60" y="900" width="420" height="100" fill="none" stroke="#111" stroke-dasharray="5 3"/>`+mT(72,922,'Steuerstromversorgung','tb')+mT(72,942,'-F10 Steuersicherung LS 2p C6 (L1/N bzw. L1/L2)','t')+mT(72,960,u==='230 V AC'?'direkt L1/N, 230 V AC':u==='400 V AC'?'direkt L1/L2, 400 V AC':/DC/.test(u)?`-G1 Netzteil 230 V AC / ${u}`:`-T1 Steuertrafo 400/${u.replace(' AC','')} · ${msTrafoVA(M,R)} VA`,'t',)+mT(72,978,'→ Steuerstromkreis Blatt 2','ti');
+ return g}
+function msTrafoVA(M,R){const n=R.P.filter(p=>p.coil.t==='coil'||p.coil.t==='coilT').length,nl=R.P.filter(p=>p.coil.t==='lamp').length,va=n*12+nl*3+20;return [40,63,100,160,250,400].find(x=>x>=va)||630}
+/* ---------- Blatt 2: Steuerstromkreis ---------- */
+function msSteuer(M,R){let g='';const u=msUst(M),dc=/DC/.test(u),yTop=90,yBot=920,x0=110,nCol=R.P.length,dx=Math.max(120,Math.min(175,Math.floor(1380/Math.max(1,nCol-1))));
+ g+=mL(60,yTop,1600,yTop,1.6)+mL(60,yBot,1600,yBot,1.6)+mT(56,yTop+4,dc?'L+':'L','tb','end')+mT(56,yBot+4,dc?'M':'N','tb','end')+mT(64,yTop-12,u+' (von -F10'+(u==='230 V AC'||u==='400 V AC'?'':(dc?' / -G1':' / -T1'))+')','tl');
+ // gemeinsame Kette links
+ let y=yTop;g+=mDot(x0,yTop);const pinThNC='95-96';
+ R.common.forEach(e=>{g+=mL(x0,y,x0,y+10);y+=10;
+  if(e.t==='thnc')g+=mContact(x0,y,'nc','-'+e.b,pinThNC)+mActuator(x0,y,'th');
+  else if(e.t==='nh')g+=mContact(x0,y,'nc','-S0',e.txt+' 11-12')+mActuator(x0,y,'nh');
+  else if(e.t==='tnc')g+=mContact(x0,y,'nc','-'+e.b,e.txt+' 11-12')+mActuator(x0,y,'taster');
+  else if(e.t==='ext')g+=mContact(x0,y,'no','-X1:21/22',e.txt);
+  y+=40});
+ const yBus=y+16;g+=mL(x0,y,x0,yBus);
+ // Hilfskontakt-Nummerierung je Gerät
+ const cnt={},used={};const auxPin=(b,kind)=>{cnt[b]=(cnt[b]||0)+1;const n=cnt[b];return kind==='nc'?`${n}1-${n}2`:`${n}3-${n}4`};
+ const P=R.P.filter(p=>!p.rail),PR=R.P.filter(p=>p.rail);let col=0;const pos=[];
+ const xp=i=>x0+60+i*dx;
+ const lastX=xp(P.length-1)+(P.length&&P[P.length-1].par&&P[P.length-1].par[0]===0?46:0);g+=mL(x0,yBus,lastX,yBus)+mDot(x0,yBus);
+ P.forEach((p,i)=>{const x=xp(i);col++;pos.push(col);g+=mDot(x,yBus)+mT(x,40,String(col),'tb','middle');let yy=yBus;const tops=[];
+  p.els.forEach((e,k)=>{const gap=p.par&&k===p.par[0]&&k>0?30:14;g+=mL(x,yy,x,yy+gap);yy+=gap;tops.push(yy);let pins='';
+   if(e.tim){pins=e.t==='tno'?'15-18':'15-16';mContact.links=2;g+=mContact(x,yy,e.t==='tno'?'no':'nc','-'+e.b,pins)+mActuator(x,yy,'tim');(used[e.b]=used[e.b]||[]).push([pins,col])}
+   else if(e.t==='no'||e.t==='nc'){pins=auxPin(e.b,e.t);mContact.links=1;g+=mContact(x,yy,e.t,'-'+e.b,pins);(used[e.b]=used[e.b]||[]).push([pins,col])}
+   else if(e.t==='tno'||e.t==='tnc'){pins=e.t==='tno'?'13-14':'21-22';mContact.links=2;g+=mContact(x,yy,e.t==='tno'?'no':'nc','-'+e.b,(e.txt?e.txt+' ':'')+pins)+mActuator(x,yy,'taster')}
+   yy+=40});
+  if(p.par&&p.par[1]===p.els.length-1){g+=mL(x,yy,x,yy+18);yy+=18}
+  if(p.par){/* Selbsthaltung / Oder-Kontakt: Abzweig unter dem Bus, Kontakt rechts daneben auf gleicher Höhe, Rückführung unter dem Kontakt */
+   const [a,b,el]=p.par,xa=x+46,amBus=a===0,y1=amBus?yBus:tops[a]-14,y2=tops[b]+40+10,yc0=amBus?tops[a]:tops[a]+(tops[b]+40-tops[a]-40)/2,pins=auxPin(el.b,el.t);
+   g+=(amBus?mDot(xa,y1):mDot(x,y1)+mL(x,y1,xa,y1))+mL(xa,y1,xa,yc0)+mContact(xa,yc0,el.t,'-'+el.b,pins)+mL(xa,yc0+40,xa,y2)+mL(xa,y2,x,y2)+mDot(x,y2);(used[el.b]=used[el.b]||[]).push([pins,col])}
+  const yc=820;g+=mL(x,yy,x,yc);
+  if(p.coil.t==='lamp')g+=mLamp(x,yc,'-'+p.coil.b,p.coil.txt,p.coil.farbe);else g+=mCoil(x,yc,'-'+p.coil.b,p.coil.t,p.coil.txt);
+  g+=mL(x,yc+34,x,yBot)+mDot(x,yBot);p.col=col});
+ // Störungsleuchte direkt an L
+ PR.forEach((p,i)=>{const x=xp(P.length+i);col++;g+=mDot(x,yTop)+mT(x,40,String(col),'tb','middle')+mL(x,yTop,x,yTop+20)+mContact(x,yTop+20,'no','-'+p.first.b,'97-98')+mActuator(x,yTop+20,'th')+mL(x,yTop+60,x,820)+mLamp(x,820,'-'+p.coil.b,p.coil.txt,p.coil.farbe)+mL(x,854,x,yBot)+mDot(x,yBot);(used[p.first.b]=used[p.first.b]||[]).push(['97-98',col]);p.col=col});
+ // Kontaktspiegel unter den Spulen
+ R.P.filter(p=>p.coil.t!=='lamp').forEach(p=>{const x=xp(P.indexOf(p));const L=(used[p.coil.b]||[]);const main=R.G.some(gg=>gg.feeds.some(f=>f.b===p.coil.b))||R.B.some(b=>b.b===p.coil.b)||R.ST.some(s=>s.b===p.coil.b);
+  let s=main?['1-2 /1','3-4 /1','5-6 /1']:[];L.forEach(([pin,c])=>s.push(pin+(p.coil.t==='coilT'?' ⊃':'')+' /2.'+c));
+  s.slice(0,8).forEach((z,k)=>g+=mT(x+20,yBot+22+k*13,z,'tl'));g+=mL(x+16,yBot+10,x+16,yBot+16+Math.min(s.length,8)*13)});
+ g+=mT(1000,58,'Kontaktspiegel: Kontakt / Blatt.Strompfad · ⊃ = anzugsverzögert · alle Taster in der Schaltschranktür','tl');
+ return g}
+/* ---------- Blatt 3: Klemmenplan + Stückliste ---------- */
+function msListe(M,R){const u=msUst(M),Lst=[];const add=(b,n,d,q=1,kat='')=>Lst.push({b,n,d,q,kat});
+ R.G.forEach(gr=>{gr.pre.forEach(d=>{if(d.t==='Q')add(d.b,'Motorschutzschalter',`${msRange(d.I)[0]}–${msRange(d.I)[1]} A, Einstellung ${msF(d.I)} A`,1,'mss');else if(d.t==='F')add(d.b,'Leitungsschutzschalter 3-polig',`D ${msLSr(d.I)} A`,1,'ls');else add(d.b,'Überlastrelais',`${msRange(d.I)[0]}–${msRange(d.I)[1]} A, Einstellung ${msF(d.I)} A`,1,'th')});
+  gr.feeds.forEach(f=>{add(f.b,'Leistungsschütz '+f.txt,`AC-3 ${msAC3(f.I)} A, Spule ${u}`,1,'schuetz');if(f.th)add(f.th,'Überlastrelais',`${msRange(f.thI||f.I)[0]}–${msRange(f.thI||f.I)[1]} A, Einstellung ${msF(f.thI||f.I)} A`,1,'th')})});
+ R.B.concat(R.ST).forEach(b=>add(b.b,'Leistungsschütz '+b.txt,`AC-3 ${msAC3(b.I)} A, Spule ${u}`,1,'schuetz'));
+ R.P.forEach(p=>{if(p.coil.t==='coilT')add(p.coil.b,'Zeitrelais anzugsverzögert',`${p.coil.txt}, ${u}`,1,'zeit');if(p.coil.t==='lamp')add(p.coil.b,'Meldeleuchte '+p.coil.txt,`${p.coil.farbe}, ${u}`,1,'leuchte')});
+ const tast=new Set();R.P.forEach(p=>p.els.forEach(e=>{if(e.t==='tno'&&!tast.has(e.b)){tast.add(e.b);add(e.b,'Drucktaster '+(e.txt||''),'1 S, grün/schwarz',1,'taster')}}));
+ add('S1','Drucktaster Aus','1 Ö, rot',1,'taster');if(M.notaus)add('S0','Not-Halt-Taster','Pilzdrucktaster, 1 Ö, rastend',1,'notaus');
+ add('F10','Steuersicherung','LS 2-polig C6',1,'ls');if(!(u==='230 V AC'||u==='400 V AC'))add(/DC/.test(u)?'G1':'T1',/DC/.test(u)?'Netzteil':'Steuertrafo',/DC/.test(u)?`230 V AC / ${u}, ${msTrafoVA(M,R)} W`:`400 / ${u.replace(' AC','')}, ${msTrafoVA(M,R)} VA`,1,/DC/.test(u)?'netzteil':'trafo');
+ add('X1','Reihenklemmen',`${R.term.length+1+(M.freigabe?2:0)} Stück inkl. PE`,R.term.length+1+(M.freigabe?2:0),'klemme');add('M1','Drehstrommotor'+(M.bez?' – '+M.bez:''),R.two?`${msF(+M.p2)}/${msF(+M.p)} kW`:`${msF(+M.p)} kW, In ${msF(R.I1)} A`,1,'motor');
+ add('W1','Motorleitung',`FG16OR16 ${R.term.length===3?'4G':'7G'}${msF(msKab(R.I1))} mm²`,1,'kabel');
+ return Lst}
+function msBlatt3(M,R){let g='';const Lst=msListe(M,R),A=msArtikel();
+ g+=mT(60,60,'Klemmenplan -X1','th');const kl=[...R.term.map((t,i)=>[String(i+1),t,'-M1:'+t,'Motorleitung']),['PE','PE','-M1:PE','Motorleitung'],...(M.freigabe?[['21','Freigabe','extern','Freigabekontakt'],['22','Freigabe','extern','Freigabekontakt']]:[])];
+ const th=(x,y,a)=>a.map((s,i)=>mT(x[i],y,s,'tb')).join('');g+=th([60,140,260,400],95,['Klemme','Ziel innen','Ziel außen','Leitung'])+mL(60,102,640,102);
+ kl.forEach((r,i)=>g+=r.map((s,j)=>mT([60,140,260,400][j],122+i*20,s,'t')).join('')+mL(60,128+i*20,640,128+i*20,.5));
+ const y0=140+kl.length*20+40;g+=mT(60,y0,'Stückliste','th')+th([60,140,420,800,860],y0+35,['BMK','Bezeichnung','Daten','Menge','Artikel (Artikelstamm)'])+mL(60,y0+42,1600,y0+42);
+ Lst.forEach((r,i)=>{const a=A.find(x=>x.id===(M.art||{})[r.b]);g+=[[60,'-'+r.b],[140,r.n],[420,r.d],[800,String(r.q)],[860,a?`${a.id} · ${[a.hersteller,a.typ].filter(Boolean).join(' ')||a.n}`:'–']].map(([x,s])=>mT(x,y0+62+i*20,cut(s,x===420?56:x===140?42:70),'t')).join('')+mL(60,y0+68+i*20,1600,y0+68+i*20,.4)});
+ return g}
+/* Artikelstamm (aus dem Datenkern, zwischengespeichert) und automatische Vorschläge */
+let MS_ART=(()=>{try{return JSON.parse(localStorage.getItem('slp-kart'))||[]}catch(e){return []}})();
+const msArtikel=()=>MS_ART;
+async function msArtLaden(){try{const pf=await HTT.kernPfad();if(!pf)return;const p=HTT.j(pf,'artikel.json');if(!(await HTT.fs.exists(p)))return;const f=JSON.parse(await HTT.fs.read(p));MS_ART=(f.eintraege||[]).filter(a=>!a.geloescht).map(a=>({id:a.id,n:(a.n||{}).de||'',hersteller:a.hersteller||'',typ:a.typ||'',g:a.g}));localStorage.setItem('slp-kart',JSON.stringify(MS_ART))}catch(e){}}
+const MS_KATRE={mss:/motorschutz|salvamotore/i,ls:/\bls\b|leitungsschutz|magnetotermico/i,th:/überlast|thermo|relè termico|motorschutzrelais/i,schuetz:/schütz|contattore/i,zeit:/zeitrelais|temporizzat/i,leuchte:/meldeleuchte|spia|signalleuchte/i,taster:/drucktaster|taster|pulsante/i,notaus:/not-?halt|not-?aus|emergenza/i,klemme:/reihenklemme|klemme|morsett/i,trafo:/trafo|trasformatore/i,netzteil:/netzteil|alimentatore/i,kabel:/fg16|kabel|cavo/i,motor:/motor/i};
+function msVorschlag(kat){const re=MS_KATRE[kat];return re?MS_ART.filter(a=>re.test(a.n+' '+a.typ)):[]}
+/* ---------- Ansicht ---------- */
+function msSheets(M){const R=msPlan(M);return[{t:'Hauptstromkreis',svg:msFrame(msHaupt(M,R),'Hauptstromkreis – '+(M.bez||'')+' ('+MS_VORL[M.vorlage].n+')','Blatt 1/3',M)},{t:'Steuerstromkreis',svg:msFrame(msSteuer(M,R),'Steuerstromkreis – '+(M.bez||''),'Blatt 2/3',M)},{t:'Klemmenplan · Stückliste',svg:msFrame(msBlatt3(M,R),'Klemmenplan / Stückliste – '+(M.bez||''),'Blatt 3/3',M)}]}
+function msOpen(){if(!$('#msView')){document.body.insertAdjacentHTML('beforeend',`<div id="msView" style="position:fixed;inset:0;background:#f3f5f8;z-index:50;display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto 1fr"></div>`)}msArtLaden().then(()=>msRender());msRender()}
+function msClose(){const v=$('#msView');if(v)v.remove()}
+function msRender(){const v=$('#msView');if(!v)return;const M=msM(),R=msPlan(M),S=msSheets(M),two=MS_VORL[M.vorlage].zwei;const Lst=msListe(M,R);
+ const f=(k,l,inp)=>`<label class="f" style="display:block;margin:0 0 8px"><span style="display:block;font-size:12px;color:#555">${l}</span>${inp}</label>`;
+ const num=(k,st='0.1')=>`<input data-ms="${k}" value="${esc(String(M[k]??''))}" style="width:100%">`;
+ v.innerHTML=`<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0f2a4a;color:#fff"><b>⚙ Motorschaltung</b><span style="opacity:.7;font-size:12px">Prototyp</span><span style="flex:1"></span>
+  ${S.map((s,i)=>`<button data-msb="${i}" style="${(M.sheet||0)===i?'background:#fff;color:#0f2a4a;font-weight:600':''}">${i+1} · ${esc(s.t)}</button>`).join('')}<button id="msPrint">Drucken / PDF (${M.format})</button><button id="msX">Schließen</button></div>
+  <div style="overflow:auto;padding:12px;border-right:1px solid #dde2ea;background:#fff">
+  ${f('vorlage','Schaltung',`<select data-ms="vorlage" style="width:100%">${Object.entries(MS_VORL).map(([k,o])=>`<option value="${k}" ${M.vorlage===k?'selected':''}>${o.n}</option>`).join('')}</select>`)}
+  ${f('bez','Bezeichnung (Maschine)',num('bez'))}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">${f('p',two?'Leistung schnell (kW)':'Leistung (kW)',num('p'))}${f('in',two?'Nennstrom schnell (A, leer = berechnet)':'Nennstrom (A, leer = berechnet)',`<input data-ms="in" value="${esc(String(M.in||''))}" placeholder="${msF(R.I1)}" style="width:100%">`)}
+  ${two?f('p2','Leistung langsam (kW)',num('p2'))+f('in2','Nennstrom langsam (A)',`<input data-ms="in2" value="${esc(String(M.in2||''))}" placeholder="${msF(R.I2)}" style="width:100%">`):''}
+  ${f('cos','cos φ',num('cos'))}${f('eta','Wirkungsgrad η',num('eta'))}</div>
+  ${f('ust','Steuerspannung',`<select data-ms="ust" style="width:100%">${[...MS_UST,'eigene'].map(u=>`<option ${M.ust===u?'selected':''} value="${u}">${u==='eigene'?'eigene …':u}</option>`).join('')}</select>${M.ust==='eigene'?`<input data-ms="ustEig" value="${esc(M.ustEig||'')}" placeholder="z. B. 110 V AC" style="width:100%;margin-top:4px">`:''}`)}
+  ${f('schutz','Motorschutz',`<select data-ms="schutz" style="width:100%"><option value="mss" ${M.schutz==='mss'?'selected':''}>Motorschutzschalter (-Q)</option><option value="lsth" ${M.schutz==='lsth'?'selected':''}>LS-Schalter + Überlastrelais (-F)</option></select>`)}
+  ${/yd/.test(M.vorlage)?f('ydT','Umschaltzeit Stern → Dreieck (s)',num('ydT')):''}
+  <label class="chk" style="display:block;margin:4px 0"><input type="checkbox" data-ms="notaus" ${M.notaus?'checked':''}> Not-Halt (-S0)</label>
+  <label class="chk" style="display:block;margin:4px 0"><input type="checkbox" data-ms="lampen" ${M.lampen?'checked':''}> Meldeleuchten Betrieb / Störung</label>
+  <label class="chk" style="display:block;margin:4px 0"><input type="checkbox" data-ms="freigabe" ${M.freigabe?'checked':''}> externer Freigabekontakt (-X1:21/22)</label>
+  ${f('format','Blattformat',`<select data-ms="format" style="width:100%"><option ${M.format==='A4'?'selected':''}>A4</option><option ${M.format==='A3'?'selected':''}>A3</option></select>`)}
+  <h4 style="margin:14px 0 6px">Stückliste → Artikelstamm</h4>${MS_ART.length?'':'<p style="font-size:12px;color:#777">Kein Artikelstamm gefunden (Datenkern in der App-Zentrale einstellen).</p>'}
+  ${MS_ART.length?Lst.map(r=>{const vs=msVorschlag(r.kat),cur=(M.art||{})[r.b];const opts=[...vs,...MS_ART.filter(a=>!vs.includes(a))];return `<label style="display:block;margin:0 0 6px;font-size:12px"><b>-${esc(r.b)}</b> ${esc(r.n)}<select data-msart="${esc(r.b)}" style="width:100%"><option value="">–</option>${opts.slice(0,200).map(a=>`<option value="${esc(a.id)}" ${cur===a.id?'selected':''}>${vs.includes(a)?'★ ':''}${esc(a.id)} · ${esc([a.hersteller,a.typ].filter(Boolean).join(' ')||a.n)}</option>`).join('')}</select></label>`}).join(''):''}
+  <p style="font-size:11.5px;color:#777;margin-top:12px">Prototyp: Bemessung nach Nennstrom (Schütz AC-3, Motorschutz-Einstellbereich, Leitung nach Strom) – vor dem Einsatz fachlich prüfen. Gespeichert wird mit dem Projekt.</p></div>
+  <div style="overflow:auto;padding:14px" id="msPv">${S[M.sheet||0].svg}</div>`;
+ v.querySelectorAll('[data-ms]').forEach(i=>i.onchange=()=>{const k=i.dataset.ms;M[k]=i.type==='checkbox'?i.checked:i.value;msSet(M);msRender();try{updTitle&&updTitle()}catch(e){}});
+ v.querySelectorAll('[data-msart]').forEach(i=>i.onchange=()=>{M.art=M.art||{};M.art[i.dataset.msart]=i.value;msSet(M);msRender()});
+ v.querySelectorAll('[data-msb]').forEach(b=>b.onclick=()=>{M.sheet=+b.dataset.msb;msRender()});
+ $('#msX').onclick=msClose;$('#msPrint').onclick=msPrint}
+function msPrint(){const M=msM(),S=msSheets(M);$('#print').innerHTML=S.map((s,i)=>(i?'<div class="pbreak">':'<div>')+s.svg+'</div>').join('');
+ const st=document.createElement('style');st.id='msPage';st.textContent=`@media print{@page{size:${M.format} landscape;margin:8mm}#print svg{max-height:${M.format==='A4'?'190mm':'275mm'}}}`;document.head.appendChild(st);
+ setTimeout(()=>{window.print();setTimeout(()=>{st.remove()},500)},50)}
+
+$('#btnMotor').onclick=()=>msOpen();
+// Aufträge aus dem Angebots-Assistenten / der App-Zentrale abholen (neuer Plan für das Projekt) + Lebenszeichen
+let SLPAUF=localStorage.getItem('slp-auftrag')||'',SLPLEBT=0;
+async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return;
+  if(Date.now()-SLPLEBT>25000){ SLPLEBT=Date.now(); try{ await HTT.status(pf,{app:'stromlaufplan',lebt:SLPLEBT}); }catch(e){} }
+  const p=HTT.j(pf,'_auftrag','stromlaufplan.json'); if(!(await HTT.fs.exists(p))) return; const a=JSON.parse(await HTT.fs.read(p));
+  if(!a||!a.id||a.id===SLPAUF||Date.now()-(a.zeit||0)>600000) return; SLPAUF=a.id; localStorage.setItem('slp-auftrag',a.id);
+  if(a.ziel!=='projekt'||!a.projekt) return;
+  const rd=async n=>{ const f=HTT.j(pf,n); return (await HTT.fs.exists(f))?JSON.parse(await HTT.fs.read(f)):null; };
+  const P=((await rd('projekte.json'))||{eintraege:[]}).eintraege.find(x=>x.id===a.projekt); if(!P){ toast('Projekt '+a.projekt+' nicht gefunden'); return; }
+  const K=((await rd('kunden.json'))||{eintraege:[]}).eintraege.find(x=>x.id===P.kunde)||{name:P.kundeName||''};
+  await newProjectDlg(false); if(typeof NP==='undefined'||!NP.page) return;
+  NP.kd={...emptyKd(),name:K.name||'',street:K.strasse||'',zip:K.plz||'',city:K.ort||'',prov:K.prov||'BZ',tax:K.piva||K.cf||'',phone:K.tel||'',email:K.email||''};
+  const m=String(P.baustelle||'').match(/^([^,\d]+?)\s+(\d+\w*)\s*(?:,\s*(?:\d{5}\s+)?(.+))?$/); NP.obj={...emptyObj(),label:'',street:m?m[1].trim():(P.baustelle||''),nr:m?m[2]:'',comune:m&&m[3]?m[3].trim():(K.ort||''),prov:K.prov||'BZ'};
+  NP.anlage=P.titel||''; NP.pnr=P.id; npRender(); toast('Projekt '+P.id+' – Kunde und Baustelle übernommen');
+ }catch(e){} }
+if(!EMBED&&TAU){ setTimeout(slpAuftrag,2500); setInterval(slpAuftrag,4000); }
 // Version und Auto-Update (wie Hydraulikschema, DiCo Manager und Jahresbilanz)
 if(TAU&&TAU.app) TAU.app.getVersion().then(v=>{ $('#appVer').textContent='v'+v; }).catch(()=>{});
 if(TAU&&TAU.updater&&!EMBED){ (async()=>{ try{
   const up=await TAU.updater.check(); if(!up) return;
+  if(await HTT.zentrale()){ $('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über die App-Zentrale aktualisieren.`; $('#updB').style.display='none'; $('#upd').style.display='flex'; $('#updL').onclick=()=>{ $('#upd').style.display='none'; }; return; }
   $('#updT').textContent=`Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`; $('#upd').style.display='flex';
   $('#updL').onclick=()=>{ $('#upd').style.display='none'; };
   $('#updB').onclick=async()=>{ $('#updB').disabled=true; $('#updL').style.display='none'; let got=0,len=0;
@@ -1803,6 +2079,15 @@ if(TAU&&TAU.updater&&!EMBED){ (async()=>{ try{
 renderEditor();
 if(EMBED){ state=defaultState(); state.kreise=[]; window.parent.postMessage({type:'slp-ready'},'*'); }
 else { syncProj(state); if(firstRun) setTimeout(()=>newProjectDlg(true),300); else loadKunden(); }
+
+/* HTT Büro: Einstellungen/Zwischenstände dieser Einzel-App im Datenkern ablegen (HTT-Daten\_uebergabe), damit HTT Büro sie übernehmen kann.
+   Und warnen, wenn dieselbe App gerade in HTT Büro offen ist. */
+async function httUebergabe(app,extra){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='htt-ueb-hash')ls[k]=localStorage.getItem(k)}if(extra)Object.assign(ls,await extra());
+ const t=JSON.stringify(ls);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;h=String(h)+':'+t.length;if(localStorage.getItem('htt-ueb-hash')===h)return;
+ const d=HTT.j(pf,'_uebergabe');await HTT.fs.mkdir(d);await HTT.fs.write(HTT.j(d,app+'.json'),JSON.stringify({app,stand:Date.now(),ls}));try{localStorage.setItem('htt-ueb-hash',h)}catch(e){}}catch(e){}}
+async function httBueroPruefen(app,name,melde){try{if(window.HTT_BUERO||!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'_status',app+'.json');if(!(await HTT.fs.exists(f)))return;const s=JSON.parse(await HTT.fs.read(f));
+ if(s&&s.buero&&Date.now()-s.buero<75000)(melde||alert)(name+' ist gerade in HTT Büro geöffnet.\n\nBitte dort weiterarbeiten und diese Einzel-App schließen – sonst überschreiben sich die beiden gegenseitig die Daten.')}catch(e){}}
+if(window.__TAURI__&&!window.HTT_BUERO&&!EMBED){setTimeout(()=>{httBueroPruefen('stromlaufplan','Der Stromlaufplan');httUebergabe('stromlaufplan')},3000);setInterval(()=>httUebergabe('stromlaufplan'),300000)}
 </script>
 </body>
 </html>

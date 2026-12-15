@@ -12,4 +12,6 @@ for app, q in QUELLEN.items():
     f = os.path.join(dst, 'index.html'); s = open(f, encoding='utf-8').read()
     s = re.sub(r'<head([^>]*)>', r'<head\1>\n<script src="../_shim.js"></script>', s, count=1)
     open(f, 'w', encoding='utf-8').write(s)
+    if app == 'dico-manager':  # DiCo zeichnet mit dem aktuellen Stromlaufplan
+        shutil.copyfile(os.path.join(BASIS, 'stromlaufplan/src/index.html'), os.path.join(dst, 'slp.html'))
     print(app, 'ok')
