@@ -190,7 +190,7 @@ const GW_NAME={elektro:'Elektro',heizung:'Heizung',sanitaer:'Sanitär',pv:'Photo
 let D=null;            // pos.json
 let K={pfad:'',firma:null,kunden:[],standorte:[],projekte:[],personen:[]};   // Datenkern (nur lesen)
 let V='liste', P=null, ST=1;   // Ansicht, offener POS, Schritt
-const leer=()=>({app:'pos',v:1,seq:{},firma:{vertreter:'',taetigkeit:'',arbeitgeber:'',rspp:'',rls:'',ersteHilfe:'',brandschutz:'',leiter:'',arzt:'',email:'',projPdf:null},pers:{},eigenePersonen:[],kat:{risiko:{},geraet:{},stoff:{},phase:{}},liste:[]});
+const leer=()=>({app:'pos',v:1,seq:{},firma:{vertreter:'',taetigkeit:'',arbeitgeber:'',rspp:'',rls:'',ersteHilfe:'',brandschutz:'',leiter:'',arzt:'',email:'',projPdf:null},pers:{},eigenePersonen:[],sdb:{},kat:{risiko:{},geraet:{},stoff:{},phase:{}},liste:[]});
 const kat=()=>({risiko:{...RISIKO,...(D.kat.risiko||{})},geraet:{...GERAET,...(D.kat.geraet||{})},stoff:{...STOFF,...(D.kat.stoff||{})},phase:{...PHASE,...(D.kat.phase||{})}});
 async function kernPfad(){
  try{if(window.parent!==window&&window.parent.cfg&&window.parent.cfg.settings)return window.parent.cfg.settings.kernPfad||''}catch(e){}
@@ -207,7 +207,7 @@ async function laden(){
  let d=null;
  if(K.pfad&&TAU)d=await lies(J(K.pfad,'pos','pos.json'));
  if(!d){try{d=JSON.parse(localStorage.getItem('pos-daten')||'null')}catch(e){}}
- D=Object.assign(leer(),d||{});D.firma=Object.assign(leer().firma,D.firma||{});D.kat=Object.assign(leer().kat,D.kat||{});
+ D=Object.assign(leer(),d||{});D.sdb=D.sdb||{};D.firma=Object.assign(leer().firma,D.firma||{});D.kat=Object.assign(leer().kat,D.kat||{});
  if(K.firma){const F=D.firma;if(!F.arbeitgeber&&K.firma.inhaber)F.arbeitgeber=K.firma.inhaber}
 }
 async function speichern(){
@@ -310,7 +310,7 @@ function pruefen(p){
  Object.entries(p.risiken).forEach(([r,R])=>{const n=riskName(r)[0];if(!R.ph.length)add('A',`Risiko „${n}“ ist keinem Abschnitt zugeordnet`,5);if(!R.m.length&&!R.eigen)add('i',`Risiko „${n}“ ohne Maßnahme`,5);if(R.b==='hoch'&&!R.p.length)add('i',`Risiko „${n}“ (hoch) ohne Schutzausrüstung`,5)});
  if(!Object.keys(p.geraete).length)add('d','Keine Geräte angegeben',6,false);
  if(!p.stoffe.length&&!p.keineStoffe)add('e','Gefahrstoffe: Stoffe eintragen oder „keine Gefahrstoffe“ bestätigen',6);
- p.stoffe.forEach(s=>{if(!s.sdb)add('e',`Sicherheitsdatenblatt fehlt: ${s.name}`,6,false)});
+ p.stoffe.forEach(s=>{if(!s.sdb&&!s.datei&&!D.sdb[sdbKey(s)])add('e',`Sicherheitsdatenblatt fehlt: ${s.name}`,6,false)});
  if(!p.laerm)add('f','Lärmbewertung: Eigenerklärung oder Messung wählen',6);
  if(p.psc&&!p.pscMassn)add('g','PSC vorhanden: ergänzende Maßnahmen bzw. „keine“ eintragen',1,false);
  return f;}
@@ -437,11 +437,12 @@ function s6(){const C=kat();const gk=Object.keys(P.geraete);const fehlt=Object.k
   <td><input type="checkbox" data-gce="${g}" ${G.ce?'checked':''}></td><td><input type="checkbox" data-gw2="${g}" ${G.w?'checked':''}></td><td><button class="btn del sm" data-gx="${g}">✕</button></td></tr>`}).join('')}</table>`}).join('')||'<p class="mut">Keine Geräte.</p>'}
  ${fehlt.length?`<div class="row" style="margin-top:8px"><select id="gNeu"><option value="">Weiteres Gerät …</option>${fehlt.map(g=>`<option value="${g}">${esc(C.geraet[g].n[0])}</option>`).join('')}</select><button class="btn sec sm" onclick="gHinzu()">+ hinzufügen</button></div>`:''}</div>
  <div class="card"><h2>Anlage C – Gefahrstoffe</h2><div class="mut">Für jeden Stoff muss das Sicherheitsdatenblatt beiliegen.</div>
- ${P.stoffe.length?`<table><tr><th>Stoff / Produkt</th><th>Sicherheitsdatenblatt liegt bei</th><th></th></tr>${P.stoffe.map(s=>`<tr><td><input style="width:100%" data-sn="${s.id}" value="${esc(s.name)}"></td><td><input type="checkbox" data-ss="${s.id}" ${s.sdb?'checked':''}></td><td><button class="btn del sm" data-sx="${s.id}">✕</button></td></tr>`).join('')}</table>`:''}
+ ${P.stoffe.length?`<table><tr><th>Stoff / Produkt</th><th>Sicherheitsdatenblatt</th><th></th></tr>${P.stoffe.map(s=>{const f=s.datei||D.sdb[sdbKey(s)];return `<tr><td><input style="width:100%" data-sn="${s.id}" value="${esc(s.name)}"></td><td>${f?`<span class="chip g" title="${esc(f)}">📎 ${esc(dateiName(f).slice(0,30))}</span><button class="btn sec sm" onclick="stoffDatei('${s.id}')">ändern</button>`:`<button class="btn sec sm" onclick="stoffDatei('${s.id}')">📎 SDB anhängen</button> <label class="chk" style="display:inline-flex"><input type="checkbox" data-ss="${s.id}" ${s.sdb?'checked':''}> liegt auf Papier bei</label>`}</td><td><button class="btn del sm" data-sx="${s.id}">✕</button></td></tr>`}).join('')}</table>`:''}
  <div class="row" style="margin-top:8px"><select id="sNeu"><option value="">Stoff aus Katalog …</option>${Object.entries(C.stoff).filter(([k])=>!P.stoffe.some(s=>s.kat===k)).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')}</select><button class="btn sec sm" onclick="sHinzu()">+ hinzufügen</button><input id="sEigen" placeholder="oder eigenes Produkt" style="flex:1"><button class="btn sec sm" onclick="sEigen()">+</button></div>
  ${!P.stoffe.length?`<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="keineStoffe" data-rr="1" ${P.keineStoffe?'checked':''}> Es werden keine Gefahrstoffe verwendet</label>${vorS.length&&P.keineStoffe?`<div class="note">Achtung: Die gewählten Arbeiten verwenden normalerweise ${vorS.map(s=>esc((C.stoff[s]||[s])[0])).join(', ')}.</div>`:''}`:''}</div>
  <div class="card"><h2>Lärmbewertung</h2><div class="row"><label class="chk"><input type="radio" name="lae" data-f="laerm" data-rr="1" value="eigen" ${P.laerm==='eigen'?'checked':''}> Eigenerklärung (Tagesexposition unter 80 dB(A))</label><label class="chk"><input type="radio" name="lae" data-f="laerm" data-rr="1" value="messung" ${P.laerm==='messung'?'checked':''}> Lärmmessung liegt vor</label></div>
- ${P.laerm?fld('Bemerkung (z. B. Datum der Messung, Wert)','laermTxt',{w:1}):''}</div>`}
+ ${P.laerm?fld('Bemerkung (z. B. Datum der Messung, Wert)','laermTxt',{w:1}):''}
+ ${P.laerm?`<div class="row" style="margin-top:8px">${P.laermDatei?`<span class="chip g">📎 ${esc(dateiName(P.laermDatei))}</span><button class="btn sec sm" onclick="P.laermDatei='';render()">✕</button>`:`<button class="btn sec sm" onclick="laermDatei()">📎 ${P.laerm==='eigen'?'Eigenerklärung':'Messbericht'} anhängen</button>`}</div>`:''}</div>`}
 function gHinzu(){const g=$('#gNeu').value;if(!g)return;P.geraete[g]={t:'eigentum',ce:true,w:true,manuell:true};abgleich(P);render()}
 function sHinzu(){const k=$('#sNeu').value;if(!k)return;P.stoffe.push({id:uid(),kat:k,name:kat().stoff[k][0],sdb:false});P.stoffeAus=(P.stoffeAus||[]).filter(x=>x!==k);P.keineStoffe=false;render()}
 function sEigen(){const n=$('#sEigen').value.trim();if(!n)return;P.stoffe.push({id:uid(),kat:'',name:n,sdb:false});P.keineStoffe=false;render()}
@@ -453,9 +454,9 @@ document.addEventListener('change',e=>{if(V!=='pos'||!P)return;const t=e.target;
  if(t.dataset.sn){const s=P.stoffe.find(x=>x.id===t.dataset.sn);if(s)s.name=t.value}if(t.dataset.ss){const s=P.stoffe.find(x=>x.id===t.dataset.ss);if(s)s.sdb=t.checked}});
 
 function beilagen(p){const L=[['Anlagen A, B und C (in diesem Dokument)',true]];
- p.personen.forEach(id=>{const x=pById(id);if(x)L.push([`Kursnachweise ${x.name}: ${x.kurse.map(k=>(KURS[k.art]||KURS.sonst)[0]).join(', ')||'–'}`,x.kurse.length>0])});
- p.stoffe.forEach(s=>L.push([`Sicherheitsdatenblatt: ${s.name}`,s.sdb]));
- if(p.laerm)L.push([p.laerm==='eigen'?'Eigenerklärung Lärm':'Lärmmessung (erste Seite und Zusammenfassung)',true]);
+ p.personen.forEach(id=>{const x=pById(id);if(x)x.kurse.length?x.kurse.forEach(k=>L.push([`Kursnachweis ${x.name}: ${(KURS[k.art]||KURS.sonst)[0]}${k.datei?' – wird angehängt':''}`,!!k.datei])):L.push([`Kursnachweise ${x.name}: –`,false])});
+ p.stoffe.forEach(s=>{const f=s.datei||D.sdb[sdbKey(s)];L.push([`Sicherheitsdatenblatt: ${s.name}${f?' – wird angehängt':''}`,!!f||s.sdb])});
+ if(p.laerm)L.push([(p.laerm==='eigen'?'Eigenerklärung Lärm':'Lärmmessung (erste Seite und Zusammenfassung)')+(p.laermDatei?' – wird angehängt':''),p.laerm==='eigen'||!!p.laermDatei]);
  if(Object.keys(p.geraete).length)L.push(['CE-Konformitätserklärungen und Gebrauchsanweisungen der Geräte (auf der Baustelle)',true]);
  L.push(['Unterschrift Arbeitgeber und Sicherheitssprecher',false]);
  if(p.psc)L.push(['Kenntnisnahme des PSC',true]);
@@ -465,6 +466,7 @@ function s7(){const f=pruefen(P);const hart=f.filter(x=>x.hart);
   <tr><td>Anlage A: jedes Risiko einem Abschnitt zugeordnet</td><td>${f.some(x=>x.punkt==='A')?'<span class="chip r">offen</span>':'<span class="chip g">✓</span>'}</td></tr></table>
   ${f.length?`<h3>Noch zu erledigen</h3>${f.map(x=>`<div class="row" style="padding:3px 0"><span class="chip ${x.hart?'r':'o'}">${x.hart?'fehlt':'Hinweis'}</span><span style="flex:1">${esc(x.txt)}</span><button class="btn sec sm" data-st="${x.schritt}">→ Schritt ${x.schritt}</button></div>`).join('')}`:'<div class="note" style="background:#eefaf2;border-color:#b6e2c5;color:#166534">Alle Pflichtangaben sind ausgefüllt.</div>'}</div>
  <div class="card"><h2>Beilagen</h2>${beilagen(P).map(([t,ok])=>`<div class="chk">${ok?'✅':'⬜'} ${esc(t)}</div>`).join('')}
+  ${beilageDateien(P).length?`<label class="chk" style="margin-top:6px"><input type="checkbox" data-f="beilagenAnh" ${P.beilagenAnh!==false?'checked':''}> ${beilageDateien(P).length} hinterlegte Nachweise hinten an das PDF anhängen</label>`:'<div class="mut" style="margin-top:6px">Tipp: Kursnachweise (Mitarbeiter & Kurse) und Sicherheitsdatenblätter (Schritt 6) einmal als PDF hinterlegen – dann hängt die App sie automatisch an.</div>'}
   <div class="row" style="margin-top:14px"><button class="btn" onclick="pdfMachen()">📄 PDF erstellen (DE/IT)</button>${P.status!=='fertig'?`<button class="btn sec" onclick="fertig()" ${hart.length?'disabled title="Erst alle Pflichtangaben ausfüllen"':''}>✓ Als fertig markieren</button>`:`<button class="btn sec" onclick="P.status='entwurf';speichern();render()">wieder bearbeiten</button>`}<button class="btn sec" onclick="mailKoord()">✉ An Koordinator</button></div>
   ${hart.length?`<div class="mut" style="margin-top:6px">Das PDF kann schon erstellt werden; offene Pflichtangaben erscheinen darin leer.</div>`:''}</div></div>`}
 async function fertig(){if(pruefen(P).some(x=>x.hart))return;P.status='fertig';await posSichern();render();toast('POS ist fertig')}
@@ -473,6 +475,33 @@ async function mailKoord(){await posSichern(true);const to=P.koord.email||'';con
  const url=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
  try{if(TAU)await inv('open_url',{url});else location.href=url}catch(e){toast('E-Mail-Programm konnte nicht geöffnet werden')}
  toast('PDF bitte im Mail-Programm anhängen (liegt auf dem Desktop)')}
+
+/* ---------------- Beilagen (Kursnachweise, Sicherheitsdatenblätter, Lärm) ---------------- */
+const dateiName=p=>String(p||'').split(/[\\/]/).pop();
+const sdbKey=s=>s.kat||String(s.name||'').trim().toLowerCase();
+async function beilageWaehlen(praefix){
+ if(!TAU||!TAU.dialog){toast('Dateien anhängen geht nur in der Windows-App');return null}
+ let von=null;try{von=await TAU.dialog.open({multiple:false,title:'Nachweis wählen (PDF oder Bild)',filters:[{name:'PDF oder Bild',extensions:['pdf','jpg','jpeg','png']}],defaultPath:await TAU.path.desktopDir()})}catch(e){}
+ if(!von)return null;if(Array.isArray(von))von=von[0];
+ if(!K.pfad)return von;
+ const ziel=J(K.pfad,'pos','beilagen',(praefix+'_'+dateiName(von)).replace(/[^\wäöüÄÖÜß .()-]/g,'_'));
+ try{await inv('copy_file',{from:von,to:ziel});return ziel}catch(e){toast('Datei konnte nicht kopiert werden: '+e);return null}}
+async function kursDatei(id,i){const x=kursL(id)[i];const f=await beilageWaehlen('Kurs_'+((pById(id)||{}).name||id)+'_'+((KURS[x.art]||KURS.sonst)[0].split(' ')[0]));if(!f)return;x.datei=f;await speichern();render();toast('Nachweis hinterlegt')}
+async function stoffDatei(sid){const st=P.stoffe.find(x=>x.id===sid);if(!st)return;const f=await beilageWaehlen('SDB_'+st.name);if(!f)return;st.datei=f;st.sdb=true;D.sdb[sdbKey(st)]=f;await speichern();render();toast('Sicherheitsdatenblatt hinterlegt – gilt auch für künftige POS')}
+async function laermDatei(){const f=await beilageWaehlen('Laerm');if(!f)return;P.laermDatei=f;render()}
+// alle Dateien, die an das POS-PDF angehängt werden
+function beilageDateien(p){const L=[];p.personen.forEach(id=>{const x=pById(id);if(x)x.kurse.forEach(k=>{if(k.datei)L.push([`Kursnachweis ${x.name}: ${(KURS[k.art]||KURS.sonst)[0]}`,k.datei])})});
+ p.stoffe.forEach(s=>{const f=s.datei||D.sdb[sdbKey(s)];if(f)L.push(['Sicherheitsdatenblatt '+s.name,f])});if(p.laermDatei)L.push(['Lärm',p.laermDatei]);return L}
+function pdflib(){return window.PDFLib?Promise.resolve(window.PDFLib):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/pdf-lib.min.js';sc.onload=()=>res(window.PDFLib);sc.onerror=()=>rej('pdf-lib fehlt');document.head.appendChild(sc)})}
+const b64zuU8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+function u8zuB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+// hängt die Beilagen hinten an das PDF an; gibt die Namen zurück, die nicht gelesen werden konnten
+async function beilagenAnhaengen(pfad,L){const PL=await pdflib();const doc=await PL.PDFDocument.load(b64zuU8(await inv('read_b64',{path:pfad})));const fehl=[];
+ for(const [n,f] of L){try{const u=b64zuU8(await inv('read_b64',{path:f}));const ext=f.split('.').pop().toLowerCase();
+  if(ext==='pdf'){const q=await PL.PDFDocument.load(u,{ignoreEncryption:true});(await doc.copyPages(q,q.getPageIndices())).forEach(pg=>doc.addPage(pg))}
+  else{const img=ext==='png'?await doc.embedPng(u):await doc.embedJpg(u);const W=595.28,H=841.89,m=28;const sc=Math.min((W-2*m)/img.width,(H-2*m-18)/img.height,1);const pg=doc.addPage([W,H]);pg.drawText(n,{x:m,y:H-m-10,size:9});pg.drawImage(img,{x:(W-img.width*sc)/2,y:H-m-18-img.height*sc,width:img.width*sc,height:img.height*sc})}}
+  catch(e){fehl.push(n)}}
+ await inv('write_b64',{path:pfad,data:u8zuB64(await doc.save())});return fehl}
 
 /* ---------------- PDF ---------------- */
 const dz=(de,it)=>`${esc(de)}${it?` / <span class="it">${esc(it)}</span>`:''}`;
@@ -515,7 +544,7 @@ function druckHtml(p){const C=kat(),F=D.firma,fi=K.firma||{};const adr=o=>[o.str
  <div class="klein">${dz('Konformitätserklärungen und Gebrauchsanweisungen liegen auf der Baustelle vor.','Dichiarazioni di conformità e manuali sono disponibili in cantiere.')}</div>
  ${ab('7. C','Anlage C – Gefahrstoffe','Allegato C – sostanze pericolose')}
  <table><tr><th>${dz('Stoff / Produkt','Sostanza / prodotto')}</th><th>${dz('Sicherheitsdatenblatt','Scheda di sicurezza')}</th></tr>
- ${p.stoffe.map(s=>{const c=s.kat&&C.stoff[s.kat];return `<tr><td>${c&&c[0]===s.name?dz(c[0],c[1]):esc(s.name)}</td><td>${s.sdb?'beigelegt / allegata':'fehlt / mancante'}</td></tr>`}).join('')||`<tr><td colspan="2">${dz('Es werden keine Gefahrstoffe verwendet','Non vengono utilizzate sostanze pericolose')}</td></tr>`}</table>
+ ${p.stoffe.map(s=>{const c=s.kat&&C.stoff[s.kat];return `<tr><td>${c&&c[0]===s.name?dz(c[0],c[1]):esc(s.name)}</td><td>${s.sdb||s.datei||D.sdb[sdbKey(s)]?'beigelegt / allegata':'fehlt / mancante'}</td></tr>`}).join('')||`<tr><td colspan="2">${dz('Es werden keine Gefahrstoffe verwendet','Non vengono utilizzate sostanze pericolose')}</td></tr>`}</table>
  ${ab('','Lärmbewertung','Valutazione del rumore')}
  <table>${zeile('Bewertung','Valutazione',p.laerm==='eigen'?'Eigenerklärung: Tagesexposition unter 80 dB(A) / Autocertificazione: esposizione giornaliera inferiore a 80 dB(A)':p.laerm==='messung'?'Lärmmessung liegt bei / Rilievo fonometrico allegato':'')}${p.laermTxt?zeile('Bemerkung','Note',p.laermTxt):''}</table>
  ${ab('','Beilagen','Allegati')}
@@ -528,9 +557,10 @@ async function pdfMachen(){
  const name=('POS_'+[P.nr,P.projekt,P.baustelle.name].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
  if(!TAU){window.print();return}
  try{const pfad=await desk(name);await inv('save_pdf',{path:pfad});let extra='';
+  const BL=P.beilagenAnh===false?[]:beilageDateien(P);if(BL.length){try{const fehl=await beilagenAnhaengen(pfad,BL);extra+=` mit ${BL.length-fehl.length} Beilage${BL.length-fehl.length===1?'':'n'}`;if(fehl.length)setTimeout(()=>toast('Nicht lesbar: '+fehl.join(', ')),2800)}catch(e){setTimeout(()=>toast('Beilagen konnten nicht angehängt werden: '+e),2800)}}
   if(P.projekt&&K.pfad){let ok=D.firma.projPdf;if(ok==null){ok=await frage('Projektordner',`Der POS gehört zu Projekt ${P.projekt}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer','Nein');D.firma.projPdf=ok;await speichern()}
-   if(ok){try{await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra=' + Projektordner '+P.projekt}catch(e){}}}
-  toast('PDF gespeichert: Desktop'+extra)}catch(e){toast('PDF nicht gespeichert: '+e)}}
+   if(ok){try{await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra+=' + Kopie im Projektordner '+P.projekt}catch(e){}}}
+  toast('PDF auf dem Desktop gespeichert'+extra)}catch(e){toast('PDF nicht gespeichert: '+e)}}
 
 /* ---------------- Mitarbeiter & Kurse ---------------- */
 function vPersonen(){const L=personen();
@@ -538,9 +568,9 @@ function vPersonen(){const L=personen();
  ${L.map(x=>`<div class="card"><div class="row"><h2 style="margin:0">${esc(x.name)}</h2>${x.kern?'':'<span class="chip">nur im POS</span>'}<span class="sp"></span>
   <label class="chk"><input type="radio" name="rg${x.id}" data-preg="${x.id}:1" ${x.regel?'checked':''}> regelmäßig</label><label class="chk"><input type="radio" name="rg${x.id}" data-preg="${x.id}:0" ${!x.regel?'checked':''}> gelegentlich</label>${x.kern?'':`<button class="btn del sm" data-pdel="${x.id}">✕</button>`}</div>
   <div class="grid" style="margin-top:6px"><div class="field"><label>Name im POS</label><input data-pname="${x.id}" value="${esc(x.name)}"></div><div class="field"><label>Aufgabe / Qualifikation</label><input data-pa="${x.id}" value="${esc(x.aufgabe)}" placeholder="z. B. Arbeitgeber, Elektriker (PES)"></div></div>
-  <table style="margin-top:8px"><tr><th>Kurs</th><th>Besucht am</th><th>Gültig bis</th><th>Stand</th><th></th></tr>
+  <table style="margin-top:8px"><tr><th>Kurs</th><th>Besucht am</th><th>Gültig bis</th><th>Stand</th><th>Nachweis</th><th></th></tr>
   ${x.kurse.map((k,i)=>`<tr><td><select data-ka="${x.id}:${i}">${Object.entries(KURS).map(([kk,v])=>`<option value="${kk}" ${k.art===kk?'selected':''}>${esc(v[0])}</option>`).join('')}</select>${k.art==='sonst'?`<input data-kt="${x.id}:${i}" value="${esc(k.text||'')}" placeholder="Bezeichnung" style="margin-left:6px">`:''}</td>
-   <td><input type="date" data-kd="${x.id}:${i}" value="${esc(k.datum||'')}"></td><td><input type="date" data-kb="${x.id}:${i}" value="${esc(k.bis||'')}"></td><td><span class="chip ${kursStand(k).c}">${esc(kursStand(k).t)}</span></td><td><button class="btn del sm" data-kx="${x.id}:${i}">✕</button></td></tr>`).join('')}</table>
+   <td><input type="date" data-kd="${x.id}:${i}" value="${esc(k.datum||'')}"></td><td><input type="date" data-kb="${x.id}:${i}" value="${esc(k.bis||'')}"></td><td><span class="chip ${kursStand(k).c}">${esc(kursStand(k).t)}</span></td><td>${k.datei?`<span class="chip g" title="${esc(k.datei)}">📎 ${esc(dateiName(k.datei).slice(0,28))}</span><button class="btn sec sm" data-kdx="${x.id}:${i}" title="Nachweis entfernen">✕</button>`:`<button class="btn sec sm" onclick="kursDatei('${x.id}',${i})">📎 anhängen</button>`}</td><td><button class="btn del sm" data-kx="${x.id}:${i}">✕</button></td></tr>`).join('')}</table>
   <button class="btn sec sm" style="margin-top:6px" data-kneu="${x.id}">+ Kurs</button></div>`).join('')}
  <div class="card"><h2>Person hinzufügen</h2><div class="row"><input id="pNeu" placeholder="Vor- und Nachname"><button class="btn sec sm" onclick="persNeu()">+ hinzufügen</button><span class="mut">Für Personen, die nicht im Angebots-Assistenten stehen.</span></div></div>
  <div class="mut" style="margin-top:8px">„Gültig bis“ wird beim Eintragen des Datums mit der üblichen Auffrischung vorgeschlagen – bitte mit dem Kursnachweis vergleichen.</div>`}
@@ -548,6 +578,7 @@ function persNeu(){const n=$('#pNeu').value.trim();if(!n)return;D.eigenePersonen
 const kursL=id=>{const x=D.pers[id]=D.pers[id]||{};x.kurse=x.kurse||[];return x.kurse};
 document.addEventListener('click',e=>{if(V!=='personen')return;const t=e.target;
  const kn=t.closest('[data-kneu]');if(kn){kursL(kn.dataset.kneu).push({art:'grund',datum:'',bis:''});speichern();render();return}
+ const kdx=t.closest('[data-kdx]');if(kdx){const [id,i]=kdx.dataset.kdx.split(':');delete kursL(id)[+i].datei;speichern();render();return}
  const kx=t.closest('[data-kx]');if(kx){const [id,i]=kx.dataset.kx.split(':');kursL(id).splice(+i,1);speichern();render();return}
  const pd=t.closest('[data-pdel]');if(pd){D.eigenePersonen=D.eigenePersonen.filter(x=>x.id!==pd.dataset.pdel);delete D.pers[pd.dataset.pdel];speichern();render()}});
 document.addEventListener('change',e=>{if(V!=='personen')return;const t=e.target;let a;
