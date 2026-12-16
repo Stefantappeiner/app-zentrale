@@ -652,7 +652,7 @@ async function renderStamm() {
   if (!stamm.loaded) { el.innerHTML = '<div class="empty">Stammdaten werden gelesen …</div>'; await loadStamm(); if (tab !== 'stamm') return; }
   if (stamm.err) { el.innerHTML = `<div class="empty"><b>Datenkern nicht erreichbar</b>${esc(stamm.err)}<br><br><button data-st="reload">Erneut versuchen</button></div>`; return; }
   const nImp = impOffen().length;
-  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:560px">${[['firma', '🏢 Firma'], ['kunden', '👤 Kunden (' + kAktiv().length + ')'], ['standorte', '📍 Standorte (' + sAktiv().length + ')'], ['artikel', '📦 Artikel (' + aAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
+  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:560px">${[['firma', '🏢 Firma'], ['kunden', '🔀 Doppelte Kunden' + (Object.keys(doppelKunden()).length ? ' (' + Object.keys(doppelKunden()).length + ')' : '')], ['standorte', '📍 Standorte (' + sAktiv().length + ')'], ['artikel', '📦 Artikel (' + aAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
   const ban = nImp ? `<div class="kern" style="border-color:var(--warn)">📥 <b>${nImp} Anlagenstandort${nImp > 1 ? 'e' : ''} aus DiCo</b> noch nicht im Datenkern. <button class="link" data-st="imp">Vorschau &amp; übernehmen …</button></div>` : '';
   el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : stTab === 'artikel' ? htmlArtikel() : htmlStandorte());
   if (stTab === 'firma') bindFirma();
@@ -683,14 +683,13 @@ async function firmaSpeichern() {
 function htmlKunden() {
   const dop = doppelKunden(), q = nrm(query);
   let L = kAktiv().filter(k => !q || nrm([k.name, k.ort, k.strasse, k.piva, k.cf, k.id].join(' ')).includes(q));
-  if (stNurDoppelt) L = L.filter(k => dop[k.id]);
+  L = L.filter(k => dop[k.id]); // nur noch Doppelte – Kunden selbst bearbeitest du unter „Kunden“
   L.sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
   const nD = Object.keys(dop).length;
   const sto = {}, prj = {}; sAktiv().forEach(s => sto[s.kunde] = (sto[s.kunde] || 0) + 1); stamm.projekte.forEach(p => prj[p.kunde] = (prj[p.kunde] || 0) + 1);
-  return `<div class="hint" style="margin:-4px 0 10px">Neue Kunden legst du wie bisher im Angebots-Assistenten oder in DiCo an. Hier bearbeitest du sie für alle Apps und führst doppelte zusammen.</div>
-  <div class="toolbar"><label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label></div>
+  return `<div class="hint" style="margin:-4px 0 10px">Kunden siehst und bearbeitest du unter <button class="link" data-st="zuKunden">👥 Kunden</button>. Hier führst du Kunden zusammen, die doppelt angelegt sind – in allen Apps auf einmal.</div>
   ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
-   <td class="a"><button data-kedit="${k.id}">Bearbeiten</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">Keine Kunden gefunden.</div>'}`;
+   <td class="a"><button data-kseite="${k.id}">Kundenseite</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">✓ Keine doppelten Kunden gefunden.</div>'}`;
 }
 const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan'})[id] || id;
 
@@ -816,12 +815,14 @@ async function impDialog() {
 
 document.addEventListener('click', async e => {
   if (tab !== 'stamm') return; const t = e.target;
+  const ks = t.closest('[data-kseite]'); if (ks && ks.closest('#tab-stamm')) { HTT_BUERO.zeige('angebote', {ziel: 'kunde', kid: ks.dataset.kseite}); return; }
   const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel],[data-anew],[data-aedit],[data-amerge],[data-adel]'); if (!b || !b.closest('#tab-stamm')) return;
   if (b.dataset.stt) { stTab = b.dataset.stt; stNurDoppelt = false; return render(); }
   const a = b.dataset.st;
   if (a === 'reload') { stamm.loaded = false; return render(); }
   if (a === 'set') { tab = 'settings'; return render(); }
   if (a === 'nurD') { stNurDoppelt = b.checked; return render(); }
+  if (a === 'zuKunden') { seiteKlick('kunden'); return; }
   if (a === 'nurV') { artNurVorgabe = b.checked; return render(); }
   if (a === 'artGr') return;
   if (b.dataset.anew) return artikelBearbeiten(null);
