@@ -1469,7 +1469,7 @@ const NP={page:'start',mode:'assist',kd:emptyKd(),obj:emptyObj(),anlage:'',selC:
 async function newProjectDlg(force){
   if(!force&&!(await guardDirty())) return;
   await loadKunden();
-  Object.assign(NP,{page:'start',mode:'assist',kd:emptyKd(),obj:emptyObj(),anlage:'',selC:'',selO:'new',dup:null,dupOk:false,pending:null,planNr:nextPlanNr(false)});
+  Object.assign(NP,{page:'start',mode:'assist',kd:emptyKd(),obj:emptyObj(),anlage:'',selC:'',selO:'new',dup:null,dupOk:false,pending:null,pnr:'',planNr:nextPlanNr(false)});
   npRender();
 }
 function npFill(){ const K=allKunden(), c=K.customers.find(x=>x.id===NP.selC);
@@ -1536,11 +1536,11 @@ function npProjData(skip){
   const kd=skip?emptyKd():{...NP.kd}, obj=skip?emptyObj():{...NP.obj};
   if(!skip&&kd.name){ if(!kd.id) kd.id=NP.selC||uid(); if(obj.label||obj.street){ if(!obj.id||NP.selO==='new') obj.id=NP.selO!=='new'&&NP.selO?NP.selO:uid(); obj.customerId=kd.id; } }
   nextPlanNr(true);
-  return {id:uid(),planNr:NP.planNr||nextPlanNr(false),kd,obj,anlage:(skip?'':NP.anlage||obj.label)||''};
+  return {id:uid(),planNr:NP.planNr||nextPlanNr(false),kd,obj,anlage:(skip?'':NP.anlage||obj.label)||'',pnr:skip?'':NP.pnr||''};
 }
 function applyProj(S,pd){
   const P=S.projekt; Object.assign(P,{id:pd.id,planNr:pd.planNr,datum:todayIso(),kd:pd.kd,obj:pd.obj,firma:kfName()||settings.firma||P.firma||'',ersteller:settings.ersteller||P.ersteller||''});
-  if(pd.anlage) P.anlage=pd.anlage; syncProj(S);
+  if(pd.anlage) P.anlage=pd.anlage; P.pnr=pd.pnr||''; syncProj(S);
 }
 function startFresh(){ curPath=''; savedHash=''; try{ localStorage.setItem('slp-path',''); localStorage.setItem('slp-saved',''); }catch(e){} draw.key='b1'; draw.undo={}; }
 function finishNP(skip){
@@ -1557,11 +1557,16 @@ function finishNP(skip){
 async function saveProject(as=false){
   syncProj(state); const txt=JSON.stringify(state,null,1);
   if(TAU&&TAU.dialog&&TAU.fs){ try{ let p=curPath; if(as||!p){ p=await TAU.dialog.save({defaultPath:await desk(fname('.slp')),filters:[FILT['.slp']]}); if(!p) return false; if(!/\.slp$/i.test(p)) p+='.slp'; }
-      await TAU.fs.writeTextFile(p,txt); curPath=p; markSaved(); toast('Gespeichert: '+p.split(/[\\/]/).pop()); }catch(e){ toast('Speichern fehlgeschlagen: '+e,'err'); return false; } }
+      await TAU.fs.writeTextFile(p,txt); curPath=p; markSaved(); toast('Gespeichert: '+p.split(/[\\/]/).pop()); slpMelden(p); }catch(e){ toast('Speichern fehlgeschlagen: '+e,'err'); return false; } }
   else { if(!(await saveFile(fname('.slp'),txt,'application/json'))) return false; markSaved(); }
   rememberKunde();
   return true;
 }
+/* Gespeicherte Pläne im Datenkern melden (für die Suche in HTT Büro): HTT-Daten\stromlaufplan\plaene.json */
+async function slpMelden(pfad){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return; const d=HTT.j(pf,'stromlaufplan'),f=HTT.j(d,'plaene.json'); await HTT.fs.mkdir(d);
+  let o={app:'stromlaufplan',eintraege:[]}; try{ if(await HTT.fs.exists(f)) o=JSON.parse(await HTT.fs.read(f)); }catch(e){}
+  const P=state.projekt,e={pfad,kunde:(P.kd&&P.kd.name)||P.kunde||'',anlage:P.anlage||'',planNr:P.planNr||'',pnr:P.pnr||'',datum:new Date().toISOString().slice(0,10)};
+  o.eintraege=(o.eintraege||[]).filter(x=>x.pfad!==pfad);o.eintraege.unshift(e);o.eintraege=o.eintraege.slice(0,500);o.geaendert=new Date().toISOString(); await HTT.fs.write(f,JSON.stringify(o,null,1)); }catch(e){} }
 function loadProject(t,path){ try{ const s=JSON.parse(t); if(!s.kreise||!s.netz) throw 0; state=s; syncProj(state); startFresh(); curPath=path||''; markSaved(); step='projekt'; renderEditor(); toast('Projekt geöffnet'); }catch(err){ toast('Datei konnte nicht gelesen werden.','err'); } }
 async function openProject(){
   if(!(await guardDirty())) return;
@@ -1578,8 +1583,18 @@ function doPrint(){
   const SL=sheetList(S,R); $('#print').innerHTML=SL[0].svg+SL.slice(1).map(x=>`<div class="pbreak">${x.svg}</div>`).join('')+`<div class="pbreak"><h2>${S.projekt.sprache==='it'?'Relazione di calcolo':'Berechnungsprotokoll'} – ${esc(S.projekt.kunde)} ${esc(S.projekt.anlage)}</h2>
   <p style="font-size:11px">${T.zul} ${esc(S.zuleitung.bez)}: ${KABEL[S.zuleitung.kabel].name} ${formation(S.zuleitung.kabel,+S.netz.phasen,R.zul.S,R.zul.np)} mm², ${fmt(S.zuleitung.laenge,0)} m, Ib ${fmt(R.zul.Ib)} A, In ${R.zul.In} A, Iz ${fmt(R.zul.Iz)} A, ΔU ${fmt(R.zul.du,2)} % · Ik Verteiler ≈ ${fmt(R.zul.ikV,2)} kA · ${T.norm}</p>
   <table class="t"><tr><th>${T.bez}</th><th>${T.kreis}</th><th>P kW</th><th>Ib A</th><th>${T.schutz}</th><th>${T.icn}</th><th>${T.fi}</th><th>${T.kabel}</th><th>${T.posa}</th><th>m</th><th>Iz A</th><th>${T.du}</th><th>Ik min A</th><th>${T.status}</th></tr>${rows}</table></div>`;
-  window.print();
+  slpDruck();
 }
+
+/* In HTT Büro: PDF direkt auf den Desktop; gehört der Plan zu einem Projekt, nach einmaliger Frage auch in den Projektordner */
+function askJN(t,txt,ja){ return new Promise(res=>{ const r=$('#askRoot'); r.innerHTML=`<div class="modal-bg"><div class="modal" style="width:min(460px,94vw)"><h2>${esc(t)}</h2><p class="sub" style="margin:6px 0 0">${esc(txt)}</p><div class="mfoot"><button data-ask="0">Nein</button><span class="sp"></span><button class="pri" data-ask="1">${esc(ja||'Ja')}</button></div></div></div>`; r.onclick=e=>{ const a=e.target.dataset.ask; if(a==null) return; r.innerHTML=''; r.onclick=null; res(a==='1'); }; }); }
+async function slpDruck(){ const W=window.__TAURI__; if(!W||!W.core){ window.print(); return; }
+  const P=state.projekt, name=('Stromlaufplan_'+[(P.kd&&P.kd.name)||P.kunde,P.anlage,P.planNr].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').trim()+'.pdf';
+  try{ const p=await desk(name); await W.core.invoke('save_pdf',{path:p}); let extra='';
+    if(P.pnr){ const pf=await HTT.kernPfad(); if(pf){ let ok=settings.projPdf; if(ok===undefined){ ok=await askJN('Projektordner',`Der Plan gehört zu Projekt ${P.pnr}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer'); settings.projPdf=ok; saveSettings(); }
+      if(ok){ try{ await W.core.invoke('copy_file',{from:p,to:HTT.j(pf,'Projekte',P.pnr,name)}); extra=' + Projektordner '+P.pnr; }catch(e){} } } }
+    toast('PDF gespeichert: Desktop'+extra); }
+  catch(e){ toast('PDF nicht direkt gespeichert – Druckdialog','err'); window.print(); } }
 
 /* ================= Assistent ================= */
 const AS={step:0,a:{objekt:'Wohnung',flaeche:80,phasen:1,kw:3,zul:10,sprache:'de',verl:'up',lLicht:15,lSteck:18,lGer:12,haeuf:2,maxLS:6,fils:'gemischt',spd:'T2',spd3:false,branche:'schlosserei',m:null,mFor:'',
@@ -1667,7 +1682,7 @@ $('#modalRoot').addEventListener('change',e=>{ const k=e.target.dataset.a; if((A
 $('#modalRoot').addEventListener('click',e=>{ const w=e.target.dataset.w; if(!w) return;
   if(w==='close') $('#modalRoot').innerHTML='';
   if(w==='kclear'){ settings.localKunden=[]; saveSettings(); e.target.replaceWith(document.createTextNode('– geleert')); }
-  if(w==='pickx'){ (async()=>{ try{ const d=await TAU.dialog.open({directory:true,defaultPath:settings.austausch||await TAU.path.documentDir()}); if(d) $('#xPath').value=d; }catch(err){} })(); }
+  if(w==='pickx'){ (async()=>{ try{ const d=await TAU.dialog.open({directory:true,defaultPath:settings.austausch||await desk()}); if(d) $('#xPath').value=d; }catch(err){} })(); }
   if(w==='kwset'){ AS.a.kw=+e.target.dataset.kw; const ms=$('#mSum'); if(ms) ms.innerHTML=mSum(AS.a); }
   if(w==='sset'){ const kw=+document.querySelector('[data-set=maxKW]').value, ls=+document.querySelector('[data-set=maxLS]').value;
     if(!(kw>=3&&kw<=2000)||!(ls>=0&&ls<=50)){ let er=document.querySelector('#setErr'); if(!er){ er=document.createElement('p'); er.id='setErr'; er.style.cssText='color:var(--err);margin:8px 0 0;font-size:13px'; document.querySelector('.modal .mfoot').before(er); } er.textContent='Bitte prüfen: max. Leistung 3–2000 kW, max. LS pro FI 0–50.'; return; } }
@@ -2053,6 +2068,7 @@ async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.ker
   if(Date.now()-SLPLEBT>25000){ SLPLEBT=Date.now(); try{ await HTT.status(pf,{app:'stromlaufplan',lebt:SLPLEBT}); }catch(e){} }
   const p=HTT.j(pf,'_auftrag','stromlaufplan.json'); if(!(await HTT.fs.exists(p))) return; const a=JSON.parse(await HTT.fs.read(p));
   if(!a||!a.id||a.id===SLPAUF||Date.now()-(a.zeit||0)>600000) return; SLPAUF=a.id; localStorage.setItem('slp-auftrag',a.id);
+  if(a.ziel==='datei'&&a.pfad){ if(!(await guardDirty())) return; try{ loadProject(await TAU.fs.readTextFile(a.pfad),a.pfad); }catch(e){ toast('Plan nicht gefunden: '+a.pfad,'err'); } return; }
   if(a.ziel!=='projekt'||!a.projekt) return;
   const rd=async n=>{ const f=HTT.j(pf,n); return (await HTT.fs.exists(f))?JSON.parse(await HTT.fs.read(f)):null; };
   const P=((await rd('projekte.json'))||{eintraege:[]}).eintraege.find(x=>x.id===a.projekt); if(!P){ toast('Projekt '+a.projekt+' nicht gefunden'); return; }

@@ -1720,7 +1720,8 @@ async function pdfSave(d){const W=window.__TAURI__;if(!W||!W.core){doPrint(d);re
  await flush();const pr=$('#print');pr.innerHTML=await buildPrint(d);await Promise.all($$('img',pr).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
  const c=custById(d.customerId);const name=`DiCo_${d.nr.replace(/\//g,'-')}${c?'_'+c.name.replace(/[^\wäöüÄÖÜß -]/g,''):''}.pdf`;
  try{const p=kPj(await W.path.desktopDir(),name);await W.core.invoke('save_pdf',{path:p});let extra='';
-  if(d.projekt&&kernOn()){try{const dir=kPj(KC().pfad,'Projekte',d.projekt);if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().copyFile(p,kPj(dir,name));extra=' + Projektordner '+d.projekt}catch(e){}}
+  if(d.projekt&&kernOn()){if(KC().projPdf===undefined){KC().projPdf=confirm(`Die Erklärung gehört zu Projekt ${d.projekt}.\n\nSoll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`);await DB.put('settings',S.company)}
+   if(KC().projPdf){try{const dir=kPj(KC().pfad,'Projekte',d.projekt);if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().copyFile(p,kPj(dir,name));extra=' + Projektordner '+d.projekt}catch(e){}}}
   toast('PDF gespeichert: Desktop'+extra)}
  catch(e){if(confirm('PDF konnte nicht direkt gespeichert werden:\n'+e+'\n\nStattdessen den Druckdialog öffnen?'))doPrint(d)}}
 function kStart(){(async()=>{try{const W=window.__TAURI__;if(W&&W.path)KVOR=kPj(await W.path.documentDir(),'HTT-Daten')}catch(e){}
