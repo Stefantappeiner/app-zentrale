@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="../_shim.js"></script>
+<meta charset="utf-8">
+<title>POS – Sicherheitsplan</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--line:#e3e7ee;--ink:#1d2433;--mut:#667085;--acc:#2563eb;--acc2:#e8effd;--ok:#166534;--okb:#dcf3e6;--wa:#92400e;--wab:#fdecc8;--er:#991b1b;--erb:#fde2e2}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;min-height:100vh}
+#nav{width:200px;background:#fff;border-right:1px solid var(--line);padding:14px 8px;flex:none}
+#nav b{display:block;padding:4px 10px 12px;font-size:16px}
+#nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
+#nav button.on{background:var(--acc2);font-weight:700}
+.in-buero #nav{display:none}
+#main{flex:1;min-width:0;padding:20px 24px 60px;max-width:1300px}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px}
+.mut{color:var(--mut);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:3px}.field label{font-size:12px;color:var(--mut)}
+.field.w{grid-column:1/-1}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cfd5df;border-radius:7px;background:#fff;color:inherit;min-width:0}
+textarea{min-height:60px;resize:vertical}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:7px 13px;font-weight:600}
+.btn.sec{background:#fff;color:var(--ink);border-color:#cfd5df;font-weight:500}
+.btn.sm{padding:4px 9px;font-size:12.5px}.btn.del{background:#fff;color:var(--er);border-color:#f1c4c4}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid #eef1f5;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
+tr.klick{cursor:pointer}tr.klick:hover td{background:#f8fafc}
+.chip{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11.5px;background:#eef2f7;margin:2px 3px 2px 0;white-space:nowrap}
+.chip.g{background:var(--okb);color:var(--ok)}.chip.o{background:var(--wab);color:var(--wa)}.chip.r{background:var(--erb);color:var(--er)}.chip.b{background:var(--acc2);color:#1e40af}
+button.chip{border:1px solid transparent;cursor:pointer}button.chip.an{background:var(--acc);color:#fff}
+.steps{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.steps button{border:0;padding:5px 11px;border-radius:20px;background:#e8ecf2;font-size:12.5px;color:#4b5563}
+.steps button.ok{background:var(--okb);color:var(--ok)}.steps button.on{background:var(--acc);color:#fff;font-weight:600}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}.chk input{margin-top:3px}
+.note{background:#fff8e6;border:1px solid #f3d98b;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#7a5b00;margin-top:10px}
+.err{background:var(--erb);border:1px solid #f1c4c4;border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--er);margin-top:10px}
+.phase{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:#fbfcfe}
+.risk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.risk h4{margin:0;font-size:14px}
+.psa{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.psa label{display:flex;gap:5px;align-items:center;font-size:13px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;display:none;z-index:50}
+#modal{position:fixed;inset:0;background:rgba(15,20,30,.35);display:none;align-items:center;justify-content:center;z-index:40}
+#modal .box{background:#fff;border-radius:12px;padding:16px 18px;width:min(520px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#druck{display:none}
+@media print{
+ @page{size:A4;margin:14mm 12mm}
+ #app,#toast,#modal{display:none!important}
+ #druck{display:block!important}
+ body{background:#fff;font-size:10.5pt}
+}
+/* Druck-Layout */
+#druck{color:#111;font-family:Arial,Helvetica,sans-serif}
+#druck .kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1d2433;padding-bottom:6px;margin-bottom:10px}
+#druck .kopf .t{font-size:15pt;font-weight:700}#druck .kopf .t i{font-weight:400}
+#druck .ab{border:1px solid #9aa5b5;background:#eef2f7;padding:4px 8px;margin:12px 0 4px;font-weight:700;font-size:10.5pt;break-after:avoid}
+#druck .ab i{font-weight:400}
+#druck table{font-size:9pt;border-collapse:collapse;width:100%;margin-bottom:4px}
+#druck td,#druck th{border:1px solid #c8cfda;padding:3px 5px;vertical-align:top}
+#druck th{background:#f4f6f9;color:#222;font-size:8.5pt}
+#druck td.l{width:34%;color:#333;background:#fafbfc}
+#druck .it{font-style:italic;color:#444}
+#druck .neu{break-before:page}
+#druck .unt{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px;font-size:9pt}
+#druck .unt div{border-top:1px solid #333;padding-top:3px}
+#druck .klein{font-size:8pt;color:#555}
+#druck tr{break-inside:avoid}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="nav"><b>🦺 POS</b>
+  <button data-v="liste">Übersicht</button>
+  <button data-v="neu">Neuer POS</button>
+  <button data-v="personen">Mitarbeiter & Kurse</button>
+  <button data-v="firma">Firma & Rollen</button>
+  <button data-v="katalog">Katalog</button>
+ </div>
+ <div id="main"></div>
+</div>
+<div id="druck"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =====================================================================
+   POS – Einheitlicher Sicherheitsplan (ESP) / Piano Operativo di Sicurezza
+   Aufbau nach dem LVH-Formular (Punkte 1–7, Anlagen A/B/C), Inhalte nach D.Lgs. 81/2008 Anh. XV Pkt. 3.2.1
+   Daten: HTT-Daten\pos\pos.json (ohne Datenkern: localStorage)
+   ===================================================================== */
+const TAU=window.__TAURI__||null;
+const inv=(c,a)=>TAU.core.invoke(c,a);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J=(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\');
+const heute=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const datDE=d=>{if(!d)return '';const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}.${m[2]}.${m[1]}`:d};
+const tageBis=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(heute()+'T00:00:00'))/864e5):null;
+const plusJahre=(d,j)=>{if(!d||!j)return '';const [y,m,t]=d.split('-').map(Number);return new Date(Date.UTC(y+j,m-1,t)).toISOString().slice(0,10)};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').style.display='flex'}
+function modalZu(){$('#modal').style.display='none'}
+function frage(titel,text,ja='Ja',nein='Nein'){return new Promise(res=>{modal(`<h2>${esc(titel)}</h2><p style="margin:6px 0 14px">${esc(text)}</p><div class="row"><span class="sp"></span><button class="btn sec" data-fr="0">${esc(nein)}</button><button class="btn" data-fr="1">${esc(ja)}</button></div>`);$('#mbox').onclick=e=>{const b=e.target.closest('[data-fr]');if(!b)return;modalZu();$('#mbox').onclick=null;res(b.dataset.fr==='1')}})}
+
+/* ---------------- Katalog (DE/IT) ---------------- */
+const PSA={schuhe:['Sicherheitsschuhe S3','Calzature di sicurezza S3'],handschuhe:['Schutzhandschuhe','Guanti di protezione'],isohand:['Isolierende Handschuhe','Guanti isolanti'],isowerkzeug:['Isoliertes Werkzeug (VDE)','Utensili isolati'],brille:['Schutzbrille','Occhiali di protezione'],visier:['Gesichtsschutz / Visier','Visiera di protezione'],gehoer:['Gehörschutz','Otoprotettori'],ffp2:['Atemschutz FFP2','Facciale filtrante FFP2'],helm:['Schutzhelm','Elmetto di protezione'],gurt:['Auffanggurt mit Verbindungsmittel','Imbracatura anticaduta'],kleidung:['Arbeitskleidung','Indumenti di lavoro'],warnweste:['Warnweste','Gilet ad alta visibilità']};
+const MASSN={
+ ordnung:['Arbeitsbereich aufgeräumt halten, Wege freihalten','Area di lavoro ordinata, passaggi liberi'],
+ abstand:['Abstand zu beweglichen Maschinen und Fahrzeugen halten','Mantenere la distanza da macchine e mezzi in movimento'],
+ unterw:['Unterweisung der Mitarbeiter','Informazione e formazione dei lavoratori'],
+ kanten:['Scharfe Kanten entgraten, geeignetes Werkzeug verwenden','Sbavare spigoli taglienti, usare utensili idonei'],
+ laermgeraet:['Lärmarme Geräte verwenden, Einwirkzeit begrenzen','Usare attrezzature a bassa rumorosità, limitare l’esposizione'],
+ absaug:['Absaugung bzw. Befeuchten beim Bohren, Schlitzen und Schleifen','Aspirazione o bagnatura durante foratura, tracce e taglio'],
+ zuzweit:['Lasten über 25 kg zu zweit oder mit Hilfsmitteln (Sackkarre) bewegen','Carichi oltre 25 kg in due o con ausili (carrello)'],
+ leiter:['Leitern standsicher aufstellen, nur für kurze Arbeiten','Scale stabili, solo per lavori di breve durata'],
+ seitenschutz:['Gerüst bzw. Rollgerüst mit Seitenschutz oder Hebebühne verwenden','Usare ponteggio o trabattello con parapetti oppure PLE'],
+ anschlag:['Anschlagpunkte festlegen, Rettung planen','Definire i punti di ancoraggio e il recupero'],
+ regeln5:['Freischalten nach den 5 Sicherheitsregeln (freischalten, gegen Wiedereinschalten sichern, Spannungsfreiheit prüfen, erden und kurzschließen, benachbarte Teile abdecken)','Lavori fuori tensione secondo le 5 regole (sezionare, bloccare contro la richiusura, verificare l’assenza di tensione, mettere a terra e in cortocircuito, proteggere le parti vicine)'],
+ pes:['Elektroarbeiten nur durch PES/PAV-Personal nach CEI 11-27','Lavori elettrici solo da personale PES/PAV secondo CEI 11-27'],
+ kennz:['Arbeitsbereich absperren und kennzeichnen','Delimitare e segnalare l’area di lavoro'],
+ schutzhaube:['Schutzhaube am Gerät, passende Scheibe bzw. Werkzeug','Carter di protezione, disco o utensile idoneo'],
+ brennbar:['Brennbare Stoffe entfernen oder abdecken','Rimuovere o coprire i materiali infiammabili'],
+ loescher:['Feuerlöscher griffbereit','Estintore a portata di mano'],
+ brandwache:['Arbeitsstelle nach den Heißarbeiten kontrollieren','Controllare l’area al termine dei lavori a caldo'],
+ abkuehlen:['Anlage abkühlen lassen und drucklos machen','Lasciare raffreddare l’impianto e scaricare la pressione'],
+ vibgeraet:['Vibrationsarme Geräte, regelmäßige Pausen','Attrezzature a basse vibrazioni, pause regolari'],
+ sdb:['Sicherheitsdatenblätter beachten, Räume lüften','Rispettare le schede di sicurezza, aerare i locali'],
+ druckprobe:['Prüfdruck schrittweise aufbringen, Manometer kontrollieren','Applicare la pressione di prova gradualmente, controllare il manometro'],
+ anleitung:['Gebrauchsanweisung des Herstellers, CE-Kennzeichnung, regelmäßige Wartung','Istruzioni del costruttore, marcatura CE, manutenzione periodica'],
+ licht:['Ausreichende Beleuchtung','Illuminazione adeguata']};
+const RISIKO={
+ quetsch:{n:['Quetsch- und Anfahrgefahr','Schiacciamento e investimento'],b:'mittel',m:['abstand','ordnung'],p:['schuhe','handschuhe']},
+ schnitt:{n:['Schnittverletzungen und Abschürfungen','Tagli e abrasioni'],b:'mittel',m:['kanten','unterw'],p:['handschuhe','kleidung']},
+ laerm:{n:['Lärm','Rumore'],b:'mittel',m:['laermgeraet'],p:['gehoer']},
+ staub:{n:['Staub','Polveri'],b:'mittel',m:['absaug'],p:['ffp2','brille']},
+ heben:{n:['Heben und Tragen von Lasten','Movimentazione manuale dei carichi'],b:'mittel',m:['zuzweit','unterw'],p:['handschuhe','schuhe']},
+ sturz:{n:['Stolpern und Ausrutschen','Inciampo e scivolamento'],b:'niedrig',m:['ordnung','licht'],p:['schuhe']},
+ leiter:{n:['Sturz von der Leiter','Caduta dalla scala'],b:'mittel',m:['leiter'],p:['schuhe']},
+ absturz:{n:['Absturz aus der Höhe (über 2 m)','Caduta dall’alto (oltre 2 m)'],b:'hoch',m:['seitenschutz','anschlag'],p:['gurt','helm']},
+ strom:{n:['Stromschlag','Elettrocuzione'],b:'hoch',m:['regeln5','pes','kennz'],p:['isohand','isowerkzeug','visier']},
+ augen:{n:['Splitter und Funken','Proiezione di schegge e scintille'],b:'mittel',m:['schutzhaube'],p:['brille']},
+ brand:{n:['Brand bei Heißarbeiten','Incendio durante lavori a caldo'],b:'mittel',m:['brennbar','loescher','brandwache'],p:['handschuhe']},
+ verbrennung:{n:['Verbrennung und Verbrühung','Ustioni'],b:'mittel',m:['abkuehlen'],p:['handschuhe','brille']},
+ vibration:{n:['Vibrationen','Vibrazioni'],b:'niedrig',m:['vibgeraet'],p:['handschuhe']},
+ chemie:{n:['Gefahrstoffe','Agenti chimici'],b:'niedrig',m:['sdb'],p:['handschuhe','brille']},
+ druck:{n:['Druck bei der Druckprobe','Pressione durante la prova'],b:'niedrig',m:['druckprobe'],p:['brille']},
+ maschinen:{n:['Verwendung von Arbeitsmaschinen und Geräten','Uso di macchine e attrezzature'],b:'mittel',m:['anleitung','unterw'],p:[]}};
+const GER_K={m:['Maschinen und Fahrzeuge','Mezzi d’opera'],h:['Hilfsmittel (Leitern, Gerüste)','Opere provvisionali'],g:['Geräte','Attrezzature']};
+const GERAET={lkw:{n:['Kastenwagen / LKW','Furgone / autocarro'],k:'m'},ple:{n:['Hebebühne (PLE)','Piattaforma elevabile (PLE)'],k:'m'},
+ leiter:{n:['Anlegeleiter','Scala a pioli'],k:'h'},stehleiter:{n:['Stehleiter','Scala doppia'],k:'h'},rollgeruest:{n:['Rollgerüst','Trabattello'],k:'h'},
+ bohr:{n:['Bohrmaschine','Trapano'],k:'g'},bohrhammer:{n:['Bohrhammer / Stemmgerät','Martello perforatore / demolitore'],k:'g'},flex:{n:['Winkelschleifer','Smerigliatrice angolare'],k:'g'},
+ schrauber:{n:['Akkuschrauber','Avvitatore a batteria'],k:'g'},bandsaege:{n:['Bandsäge','Segatrice a nastro'],k:'g'},gewinde:{n:['Gewindeschneidmaschine','Filettatrice'],k:'g'},
+ presse:{n:['Pressmaschine','Pressatrice'],k:'g'},kernbohr:{n:['Kernbohrgerät','Carotatrice'],k:'g'},nutfraese:{n:['Mauernutfräse','Scanalatrice'],k:'g'},
+ loet:{n:['Lötgerät mit Propan','Saldatore a gas propano'],k:'g'},mess:{n:['Installationstester','Strumento di misura per verifiche'],k:'g'},
+ klein:{n:['Isoliertes Kleinwerkzeug','Utensili manuali isolati'],k:'g'},sauger:{n:['Industriesauger','Aspiratore industriale'],k:'g'},rohrschneider:{n:['Rohrschneider','Tagliatubi'],k:'g'}};
+const STOFF={schneidoel:['Schneidöl (Gewindeschneiden)','Olio da taglio (filettatura)'],flussmittel:['Lötpaste / Flussmittel','Pasta salda / flussante'],propan:['Propangas','Gas propano'],
+ glykol:['Frostschutzmittel (Glykol)','Antigelo (glicole)'],puschaum:['PU-Montageschaum','Schiuma poliuretanica'],silikon:['Silikon','Silicone'],pvckleber:['PVC-Kleber','Colla per PVC'],brandschutz:['Brandschutzmasse','Sigillante antifuoco']};
+const PHASE={
+ demontage:{n:['Demontage der alten Anlage','Smontaggio del vecchio impianto'],g:['klein','schrauber','leiter','lkw'],r:['quetsch','schnitt','heben','strom','staub'],s:[],gw:['elektro','heizung','sanitaer']},
+ kabelwege:{n:['Montage Kabelwannen und Rohre','Montaggio canaline e tubazioni'],g:['bohr','bohrhammer','flex','bandsaege','leiter'],r:['schnitt','laerm','staub','augen','leiter'],s:[],gw:['elektro','pv']},
+ leitungen:{n:['Verlegen von Leitungen und Kabeln','Posa di cavi e conduttori'],g:['klein','leiter'],r:['schnitt','sturz','leiter','heben'],s:[],gw:['elektro','pv']},
+ verteiler:{n:['Anschluss am Verteiler und Inbetriebnahme','Collegamento al quadro e messa in servizio'],g:['klein','mess','schrauber'],r:['strom'],s:[],gw:['elektro','pv']},
+ messen:{n:['Messungen und Prüfungen nach CEI 64-8','Misure e verifiche secondo CEI 64-8'],g:['mess'],r:['strom'],s:[],gw:['elektro']},
+ schlitze:{n:['Kernbohrungen und Mauerschlitze','Carotature e tracce'],g:['kernbohr','nutfraese','bohrhammer','sauger'],r:['laerm','staub','vibration','augen','schnitt'],s:[],gw:[]},
+ heizmontage:{n:['Montage Wärmeerzeuger, Speicher und Leitungen','Montaggio generatore, accumuli e tubazioni'],g:['presse','gewinde','bohr','rohrschneider','leiter','lkw'],r:['heben','quetsch','schnitt','laerm'],s:['schneidoel'],gw:['heizung']},
+ heiss:{n:['Löten und Heißarbeiten','Brasatura e lavori a caldo'],g:['loet'],r:['brand','verbrennung','chemie'],s:['propan','flussmittel'],gw:['heizung']},
+ sanmontage:{n:['Montage Sanitärleitungen und -objekte','Montaggio tubazioni e apparecchi sanitari'],g:['presse','rohrschneider','bohr','schrauber'],r:['schnitt','heben','staub'],s:['silikon','pvckleber'],gw:['sanitaer']},
+ fuellen:{n:['Befüllen, Druckprobe und Inbetriebnahme','Riempimento, prova di pressione e messa in servizio'],g:[],r:['druck','verbrennung','chemie'],s:['glykol'],gw:['heizung','sanitaer']},
+ dach:{n:['Arbeiten auf dem Dach','Lavori in copertura'],g:['ple','rollgeruest','leiter'],r:['absturz','heben','sturz'],s:[],gw:['pv']},
+ pvmontage:{n:['Montage Unterkonstruktion und PV-Module','Montaggio struttura e moduli FV'],g:['schrauber','bohr','flex'],r:['absturz','schnitt','heben','strom'],s:[],gw:['pv']}};
+// übliche Auffrischung in Jahren – Vorschlag, gilt das Datum auf dem Kursnachweis
+const KURS={grund:['Grundausbildung Arbeitssicherheit (allgemein + spezifisch)','Formazione generale e specifica dei lavoratori',5],rspp:['Arbeitgeber als RSPP','Datore di lavoro RSPP',5],
+ ersthilfe:['Erste Hilfe','Primo soccorso',3],brand:['Brandschutz','Antincendio',5],pes:['PES/PAV – Elektroarbeiten (CEI 11-27)','PES/PAV – lavori elettrici (CEI 11-27)',5],
+ hoehe:['Arbeiten in der Höhe / PSA 3. Kategorie','Lavori in quota / DPI III categoria',5],ple:['Hebebühnen (PLE)','Piattaforme elevabili (PLE)',5],preposto:['Vorarbeiter (Preposto)','Preposto',2],
+ rls:['Sicherheitssprecher (RLS)','Rappresentante dei lavoratori (RLS)',1],sonst:['Sonstiger Kurs','Altro corso',0]};
+const BEW={niedrig:['niedrig','basso','g'],mittel:['mittel','medio','o'],hoch:['hoch','alto','r']};
+const EH={bauherr:['Bauherr / Koordinator','Committente / coordinatore'],haupt:['Hauptunternehmen','Impresa principale'],eigen:['eigenes Unternehmen','Impresa propria']};
+const DAUER_E={tage:['Arbeitstage','giorni lavorativi'],wochen:['Wochen','settimane'],monate:['Monate','mesi']};
+const GW_NAME={elektro:'Elektro',heizung:'Heizung',sanitaer:'Sanitär',pv:'Photovoltaik'};
+
+/* ---------------- Daten ---------------- */
+let D=null;            // pos.json
+let K={pfad:'',firma:null,kunden:[],standorte:[],projekte:[],personen:[]};   // Datenkern (nur lesen)
+let V='liste', P=null, ST=1;   // Ansicht, offener POS, Schritt
+const leer=()=>({app:'pos',v:1,seq:{},firma:{vertreter:'',taetigkeit:'',arbeitgeber:'',rspp:'',rls:'',ersteHilfe:'',brandschutz:'',leiter:'',arzt:'',email:'',projPdf:null},pers:{},eigenePersonen:[],kat:{risiko:{},geraet:{},stoff:{},phase:{}},liste:[]});
+const kat=()=>({risiko:{...RISIKO,...(D.kat.risiko||{})},geraet:{...GERAET,...(D.kat.geraet||{})},stoff:{...STOFF,...(D.kat.stoff||{})},phase:{...PHASE,...(D.kat.phase||{})}});
+async function kernPfad(){
+ try{if(window.parent!==window&&window.parent.cfg&&window.parent.cfg.settings)return window.parent.cfg.settings.kernPfad||''}catch(e){}
+ if(!TAU)return '';
+ try{const h=await TAU.path.homeDir();const c=JSON.parse(await inv('read_text',{path:J(h,'.htt','einstellungen.json')}));return c.kernPfad||''}catch(e){return ''}}
+async function lies(p){try{return JSON.parse(await inv('read_text',{path:p}))}catch(e){return null}}
+async function kernLaden(){
+ K.pfad=await kernPfad(); if(!K.pfad||!TAU)return;
+ const [f,ku,so,pr,pe]=await Promise.all(['firma.json','kunden.json','standorte.json','projekte.json','personen.json'].map(n=>lies(J(K.pfad,n))));
+ K.firma=(f&&f.daten)||null;const E=x=>((x&&x.eintraege)||[]).filter(e=>!e.geloescht);
+ K.kunden=E(ku);K.standorte=E(so);K.projekte=E(pr);K.personen=E(pe).filter(p=>p.aktiv!==false);}
+async function laden(){
+ await kernLaden();
+ let d=null;
+ if(K.pfad&&TAU)d=await lies(J(K.pfad,'pos','pos.json'));
+ if(!d){try{d=JSON.parse(localStorage.getItem('pos-daten')||'null')}catch(e){}}
+ D=Object.assign(leer(),d||{});D.firma=Object.assign(leer().firma,D.firma||{});D.kat=Object.assign(leer().kat,D.kat||{});
+ if(K.firma){const F=D.firma;if(!F.arbeitgeber&&K.firma.inhaber)F.arbeitgeber=K.firma.inhaber}
+}
+async function speichern(){
+ const s=JSON.stringify(D,null,1);
+ try{localStorage.setItem('pos-daten',s)}catch(e){}
+ if(K.pfad&&TAU){try{await inv('write_text',{path:J(K.pfad,'pos','pos.json'),data:s})}catch(e){toast('Speichern im Datenordner fehlgeschlagen: '+e)}}
+ heuteMelden();
+}
+/* ---------------- Personen ---------------- */
+function personen(){
+ const L=K.personen.map(p=>({id:p.id,name:p.name,kern:true}));
+ (D.eigenePersonen||[]).forEach(p=>L.push({id:p.id,name:p.name,kern:false}));
+ return L.map(p=>{const x=D.pers[p.id]||{};return {...p,name:x.name||p.name||'?',aufgabe:x.aufgabe||'',regel:x.regel!==false,kurse:x.kurse||[]}});}
+const pById=id=>personen().find(p=>p.id===id);
+function persSet(id,o){D.pers[id]=Object.assign(D.pers[id]||{},o)}
+function kursStand(k){const t=tageBis(k.bis);if(!k.bis)return {c:'',t:'ohne Ablauf'};if(t<0)return {c:'r',t:'abgelaufen '+datDE(k.bis)};if(t<=60)return {c:'o',t:'bis '+datDE(k.bis)};return {c:'g',t:'bis '+datDE(k.bis)}}
+function persKursProbleme(p){return (p.kurse||[]).filter(k=>k.bis&&tageBis(k.bis)<=60)}
+
+/* ---------------- Heute (HTT Büro) ---------------- */
+async function heuteMelden(){
+ if(!K.pfad||!TAU)return; const pk=[];
+ personen().forEach(p=>(p.kurse||[]).forEach(k=>{if(!k.bis)return;const t=tageBis(k.bis);const n=(KURS[k.art]||KURS.sonst)[0]+(k.art==='sonst'&&k.text?' ('+k.text+')':'');
+  if(t<0)pk.push({farbe:'rot',text:`Kurs abgelaufen: ${n} – ${p.name}`,ziel:{app:'pos',ziel:'personen'},knopf:'Kurse'});
+  else if(t<=60)pk.push({farbe:'orange',text:`Kurs läuft in ${t} Tagen ab: ${n} – ${p.name}`,ziel:{app:'pos',ziel:'personen'},knopf:'Kurse'})}));
+ D.liste.filter(x=>x.status!=='fertig').forEach(x=>pk.push({farbe:'gelb',text:`POS ${x.nr} noch nicht fertig – ${x.baustelle.name||x.projekt||''}`,ziel:{app:'pos',ziel:'pos',id:x.id},knopf:'Öffnen'}));
+ try{await inv('write_text',{path:J(K.pfad,'_heute','pos.json'),data:JSON.stringify({app:'pos',punkte:pk,geaendert:new Date().toISOString()})})}catch(e){}
+ try{await inv('write_text',{path:J(K.pfad,'_status','pos.json'),data:JSON.stringify({app:'pos',name:'POS',an:true,last:new Date().toISOString()})})}catch(e){}
+}
+
+/* ---------------- Navigation ---------------- */
+function zeige(v,o){V=v;if(v==='neu'){P=neuPOS(o&&o.projekt);ST=1;V='pos'}else if(v==='pos'&&o&&o.id){P=D.liste.find(x=>x.id===o.id)||null;ST=o.schritt||1;if(!P)V='liste'}render();window.scrollTo(0,0)}
+window.posAuftrag=async a=>{await STARTP;a=a||{};
+ if(a.ziel==='projekt'&&a.projekt){const x=D.liste.filter(y=>y.projekt===a.projekt).sort((p,q)=>String(q.datum).localeCompare(p.datum))[0];if(x)zeige('pos',{id:x.id});else zeige('neu',{projekt:a.projekt})}else if(a.ziel==='neu')zeige('neu',{projekt:a.projekt});else if(a.ziel==='pos')zeige('pos',{id:a.id});else if(['personen','firma','katalog','liste'].includes(a.ziel))zeige(a.ziel);else zeige('liste')};
+window.seiteJetzt=()=>V;
+document.addEventListener('click',e=>{const b=e.target.closest('#nav [data-v]');if(b){if(b.dataset.v==='neu')zeige('neu');else zeige(b.dataset.v)}});
+function render(){
+ document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='pos'&&b.dataset.v==='liste'&&P&&D.liste.includes(P))||(V==='pos'&&b.dataset.v==='neu'&&P&&!D.liste.includes(P))));
+ const m=$('#main');
+ if(V==='liste')m.innerHTML=vListe();else if(V==='pos'&&P)m.innerHTML=vPOS();else if(V==='personen')m.innerHTML=vPersonen();else if(V==='firma')m.innerHTML=vFirma();else if(V==='katalog')m.innerHTML=vKatalog();else m.innerHTML=vListe();
+}
+
+/* ---------------- Neuer POS ---------------- */
+function naechsteNr(){const j=new Date().getFullYear();D.seq[j]=(D.seq[j]||0)+1;return `POS-${j}-${String(D.seq[j]).padStart(3,'0')}`}
+function neuPOS(pnr){
+ const p={id:uid(),nr:'',datum:heute(),status:'entwurf',projekt:'',gewerke:[],
+  baustelle:{name:'',strasse:'',plz:'',ort:'',gemeinde:'',tel:''},bauherr:{name:'',strasse:'',plz:'',ort:'',tel:''},
+  auftrag:'bauherr',haupt:{name:'',vertreter:'',strasse:'',plz:'',ort:'',tel:'',taetigkeit:''},koord:{name:'',email:''},psc:false,pscMassn:'',cig:'',
+  kurz:'',beginn:'',dauer:'',dauerE:'tage',zeit:'8',zeitTxt:'',schicht:false,subArt:'',subFirma:'',erstehilfe:'',
+  personen:[],phasen:[],risiken:{},geraete:{},stoffe:[],keineStoffe:false,laerm:'',laermTxt:'',anhaenge:[]};
+ const L=personen();const ich=L.find(x=>x.regel)||L[0];if(ich)p.personen=[ich.id];
+ if(pnr)projektUebernehmen(p,pnr);
+ return p;
+}
+function projektUebernehmen(p,pnr){
+ const pr=K.projekte.find(x=>x.id===pnr);p.projekt=pnr;if(!pr)return;
+ const ku=K.kunden.find(x=>x.id===pr.kunde)||{};const so=K.standorte.find(x=>x.id===pr.standort);
+ p.bauherr={name:ku.name||pr.kundeName||'',strasse:ku.strasse||'',plz:ku.plz||'',ort:ku.ort||'',tel:ku.tel||''};
+ if(so)p.baustelle={name:so.label||pr.titel||'',strasse:[so.street,so.nr].filter(Boolean).join(' '),plz:so.cap||so.plz||'',ort:so.comune||'',gemeinde:so.comune||'',tel:''};
+ else p.baustelle={name:pr.titel||'',strasse:pr.baustelle||'',plz:'',ort:'',gemeinde:'',tel:''};
+ p.kurz=p.kurz||pr.titel||'';p.gewerke=pr.gewerke||[];
+ if(!p.phasen.length)vorschlagPhasen(p);
+}
+function vorschlagPhasen(p){const C=kat().phase;Object.entries(C).filter(([id,x])=>(x.gw||[]).some(g=>(p.gewerke||[]).includes(g))).forEach(([id])=>phaseAn(p,id,true))}
+function phaseAn(p,id,an){
+ const C=kat();if(an){if(p.phasen.some(x=>x.kat===id))return;const t=C.phase[id];if(!t)return;
+  p.phasen.push({id:uid(),kat:id,name:t.n[0],nameIt:t.n[1],text:'',g:[...t.g],r:[...t.r],s:[...(t.s||[])]});}
+ else p.phasen=p.phasen.filter(x=>x.kat!==id);
+ abgleich(p);}
+// Risiken, Geräte und Stoffe aus den Arbeitsabschnitten ableiten (eigene Änderungen bleiben)
+function abgleich(p){
+ const C=kat();const rs=new Set(),gs=new Set(),ss=new Set();
+ p.phasen.forEach(ph=>{ph.r.forEach(x=>rs.add(x));ph.g.forEach(x=>gs.add(x));(ph.s||[]).forEach(x=>ss.add(x))});
+ if(gs.size)rs.add('maschinen');
+ rs.forEach(r=>{if(!p.risiken[r]&&C.risiko[r]){const c=C.risiko[r];p.risiken[r]={b:c.b,m:[...c.m],p:[...c.p],eigen:'',ph:[]}}});
+ Object.keys(p.risiken).forEach(r=>{const R=p.risiken[r];if(R.manuell)return;if(!rs.has(r))delete p.risiken[r]});
+ Object.entries(p.risiken).forEach(([r,R])=>{R.ph=r==='maschinen'?p.phasen.filter(ph=>ph.g.length).map(ph=>ph.id):p.phasen.filter(ph=>ph.r.includes(r)).map(ph=>ph.id).concat((R.phX||[]).filter(id=>p.phasen.some(ph=>ph.id===id)))});
+ gs.forEach(g=>{if(!p.geraete[g])p.geraete[g]={t:'eigentum',ce:true,w:true}});
+ Object.keys(p.geraete).forEach(g=>{if(!gs.has(g)&&!p.geraete[g].manuell)delete p.geraete[g]});
+ ss.forEach(s=>{if(!p.stoffe.some(x=>x.kat===s)&&!(p.stoffeAus||[]).includes(s))p.stoffe.push({id:uid(),kat:s,name:(C.stoff[s]||[s])[0],sdb:false})});
+}
+
+/* ---------------- Prüfung (Anh. XV 3.2.1) ---------------- */
+function pruefen(p){
+ const F=D.firma,f=[],add=(punkt,txt,schritt,hart=true)=>f.push({punkt,txt,schritt,hart});
+ if(!p.baustelle.name||!p.baustelle.ort)add('1','Baustelle: Bezeichnung und Ort fehlen',1);
+ if(!p.bauherr.name)add('1','Bauherr fehlt',1);
+ if(p.auftrag==='haupt'&&!p.haupt.name)add('1','Hauptunternehmen fehlt',1);
+ [['arbeitgeber','Arbeitgeber'],['rspp','RSPP'],['rls','Sicherheitssprecher (RLS/RLST)'],['ersteHilfe','Erste-Hilfe-Beauftragte'],['brandschutz','Brandschutz-Beauftragte'],['leiter','Technischer Leiter / Baustellenleiter'],['arzt','Arbeitsmediziner']].forEach(([k,n])=>{if(!String(F[k]||'').trim())add('a',`Firma & Rollen: ${n} fehlt`,2)});
+ if(!p.personen.length)add('a','Keine Person auf der Baustelle ausgewählt',3);
+ p.personen.forEach(id=>{const x=pById(id);if(!x)return;if(!x.aufgabe)add('b',`${x.name}: Aufgabe / Qualifikation fehlt`,3);
+  if(!x.kurse.length)add('l',`${x.name}: keine Kurse eingetragen`,3);
+  x.kurse.forEach(k=>{if(k.bis&&tageBis(k.bis)<0)add('l',`${x.name}: Kurs abgelaufen – ${(KURS[k.art]||KURS.sonst)[0]}`,3)})});
+ if(!p.kurz)add('c','Kurzbeschreibung der Arbeiten fehlt',4);
+ if(!p.beginn)add('c','Beginn der Arbeiten fehlt',4);
+ if(!(+p.dauer>0))add('c','Voraussichtliche Dauer fehlt',4);
+ if(!(+p.zeit>0))add('c','Arbeitszeit fehlt',4);
+ if(!p.erstehilfe)add('c','Unterkünfte / Erste Hilfe: nicht angegeben, wer sie organisiert',4);
+ if(!p.phasen.length)add('c','Keine Arbeitsabschnitte',4);
+ p.phasen.forEach(ph=>{if(!Object.values(p.risiken).some(R=>R.ph.includes(ph.id)))add('A',`Abschnitt „${ph.name}“ hat keine Risiken`,5)});
+ Object.entries(p.risiken).forEach(([r,R])=>{const n=riskName(r)[0];if(!R.ph.length)add('A',`Risiko „${n}“ ist keinem Abschnitt zugeordnet`,5);if(!R.m.length&&!R.eigen)add('i',`Risiko „${n}“ ohne Maßnahme`,5);if(R.b==='hoch'&&!R.p.length)add('i',`Risiko „${n}“ (hoch) ohne Schutzausrüstung`,5)});
+ if(!Object.keys(p.geraete).length)add('d','Keine Geräte angegeben',6,false);
+ if(!p.stoffe.length&&!p.keineStoffe)add('e','Gefahrstoffe: Stoffe eintragen oder „keine Gefahrstoffe“ bestätigen',6);
+ p.stoffe.forEach(s=>{if(!s.sdb)add('e',`Sicherheitsdatenblatt fehlt: ${s.name}`,6,false)});
+ if(!p.laerm)add('f','Lärmbewertung: Eigenerklärung oder Messung wählen',6);
+ if(p.psc&&!p.pscMassn)add('g','PSC vorhanden: ergänzende Maßnahmen bzw. „keine“ eintragen',1,false);
+ return f;}
+const PUNKTE=[['a','Firmendaten und Rollen','Dati dell’impresa e ruoli'],['b','Sicherheitsaufgaben auf der Baustelle','Mansioni inerenti la sicurezza'],['c','Tätigkeiten, Organisation, Arbeitszeiten','Attività, organizzazione, turni'],['d','Gerüste, Leitern, Maschinen, Geräte','Opere provvisionali, macchine, attrezzature'],['e','Gefahrstoffe mit Sicherheitsdatenblättern','Sostanze pericolose con schede di sicurezza'],['f','Lärmbewertung','Valutazione del rumore'],['g','Ergänzende Maßnahmen zum PSC','Misure integrative rispetto al PSC'],['i','Schutzausrüstung (PSA)','DPI'],['l','Schulung und Unterweisung','Formazione e informazione']];
+function riskName(r){const C=kat();const x=C.risiko[r]||(P&&P.risiken[r]&&P.risiken[r].n?{n:P.risiken[r].n}:null);return x?x.n:[r,r]}
+
+/* ---------------- Ansichten ---------------- */
+function vListe(){
+ const L=[...D.liste].sort((a,b)=>String(b.datum).localeCompare(a.datum));
+ const pk=[];personen().forEach(p=>persKursProbleme(p).forEach(k=>pk.push([p,k])));
+ return `<div class="row"><h1>POS – Sicherheitspläne</h1><span class="sp"></span><button class="btn" onclick="zeige('neu')">+ Neuer POS</button></div>
+ <div class="mut">Einheitlicher Sicherheitsplan (ESP) nach dem LVH-Aufbau · deutsch/italienisch</div>
+ ${pk.length?`<div class="note"><b>Kurse:</b> ${pk.map(([p,k])=>`${esc(p.name)} – ${esc((KURS[k.art]||KURS.sonst)[0])} <span class="chip ${kursStand(k).c}">${esc(kursStand(k).t)}</span>`).join(' · ')} <button class="btn sec sm" onclick="zeige('personen')">Kurse ansehen</button></div>`:''}
+ <div class="card">${L.length?`<table><tr><th>Nummer</th><th>Projekt</th><th>Baustelle</th><th>Datum</th><th>Stand</th><th></th></tr>
+ ${L.map(x=>{const f=pruefen(x).filter(y=>y.hart).length;return `<tr class="klick" data-pos="${x.id}"><td><b>${esc(x.nr)}</b></td><td>${esc(x.projekt||'–')}</td><td>${esc([x.baustelle.name,x.baustelle.ort].filter(Boolean).join(', '))}</td><td>${datDE(x.datum)}</td>
+  <td>${x.status==='fertig'?'<span class="chip g">fertig</span>':'<span class="chip o">Entwurf</span>'} ${f?`<span class="chip r">${f} offen</span>`:'<span class="chip g">vollständig</span>'}</td>
+  <td style="white-space:nowrap"><button class="btn sec sm" onclick="event.stopPropagation();posKopie('${x.id}')">Kopieren</button> <button class="btn del sm" onclick="event.stopPropagation();posLoeschen('${x.id}')">🗑</button></td></tr>`}).join('')}</table>`:'<p class="mut">Noch kein POS. Lege den ersten mit „+ Neuer POS“ an – am einfachsten aus einem Projekt heraus.</p>'}</div>`}
+document.addEventListener('click',e=>{const r=e.target.closest('tr[data-pos]');if(r&&!e.target.closest('button'))zeige('pos',{id:r.dataset.pos})});
+async function posLoeschen(id){const x=D.liste.find(y=>y.id===id);if(!x)return;if(!(await frage('POS löschen',`${x.nr} wirklich löschen? Das kann nicht rückgängig gemacht werden.`,'Löschen','Abbrechen')))return;D.liste=D.liste.filter(y=>y.id!==id);await speichern();render();toast('Gelöscht')}
+async function posKopie(id){const x=D.liste.find(y=>y.id===id);if(!x)return;const n=clone(x);n.id=uid();n.nr=naechsteNr();n.datum=heute();n.status='entwurf';n.beginn='';n.anhaenge=[];D.liste.push(n);await speichern();zeige('pos',{id:n.id});toast('Kopie angelegt – Baustelle und Mitarbeiter prüfen')}
+
+const SCHRITTE=['Baustelle','Firma & Rollen','Mitarbeiter','Arbeiten & Abschnitte','Risiken & Maßnahmen','Geräte & Stoffe','Prüfen & PDF'];
+function vPOS(){
+ const f=pruefen(P),neu=!D.liste.includes(P);
+ return `<div class="row"><h1>${neu?'Neuer POS':esc(P.nr)}${P.projekt?' · '+esc(P.projekt):''}${P.baustelle.name?' · '+esc(P.baustelle.name):''}</h1><span class="sp"></span><span class="chip b">DE + IT</span>${P.status==='fertig'?'<span class="chip g">fertig</span>':''}</div>
+ <div class="steps">${SCHRITTE.map((s,i)=>{const n=i+1,offen=f.some(x=>x.schritt===n&&x.hart);return `<button data-st="${n}" class="${n===ST?'on':(!offen&&n<ST?'ok':'')}">${!offen&&n!==ST&&n<ST?'✓ ':''}${n} ${s}</button>`}).join('')}</div>
+ <div id="schritt">${[s1,s2,s3,s4,s5,s6,s7][ST-1]()}</div>
+ <div class="row" style="margin-top:14px">${ST>1?'<button class="btn sec" data-go="-1">← Zurück</button>':''}<span class="sp"></span><button class="btn sec" data-save="1">Speichern</button>${ST<7?`<button class="btn" data-go="1">Weiter: ${SCHRITTE[ST]} →</button>`:''}</div>`}
+document.addEventListener('click',async e=>{
+ const s=e.target.closest('[data-st]');if(s&&V==='pos'){await posSichern(true);ST=+s.dataset.st;render();window.scrollTo(0,0);return}
+ const g=e.target.closest('[data-go]');if(g&&V==='pos'){await posSichern(true);ST=Math.min(7,Math.max(1,ST+ +g.dataset.go));render();window.scrollTo(0,0);return}
+ const sv=e.target.closest('[data-save]');if(sv&&V==='pos'){await posSichern();toast('Gespeichert');render()}});
+async function posSichern(still){if(!P)return;if(!D.liste.includes(P)){P.nr=naechsteNr();D.liste.push(P)}await speichern()}
+// Eingaben: data-f="pfad.zum.feld" schreibt in P (oder D.firma bei data-ff)
+function setPfad(o,pfad,v){const k=pfad.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&P){setPfad(P,t.dataset.f,t.type==='checkbox'?t.checked:t.value)}else if(t.dataset.ff){D.firma[t.dataset.ff]=t.value}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.f&&P){setPfad(P,t.dataset.f,t.type==='checkbox'?t.checked:t.value);if(t.dataset.rr)render()}else if(t.dataset.ff){D.firma[t.dataset.ff]=t.value;speichern()}});
+const fld=(lab,pfad,o={})=>`<div class="field${o.w?' w':''}"><label>${esc(lab)}</label>${o.ta?`<textarea data-f="${pfad}" placeholder="${esc(o.ph||'')}">${esc(getP(pfad))}</textarea>`:`<input data-f="${pfad}" ${o.type?`type="${o.type}"`:''} value="${esc(getP(pfad))}" placeholder="${esc(o.ph||'')}">`}</div>`;
+function getP(pfad){return pfad.split('.').reduce((x,k)=>x==null?'':x[k],P)??''}
+
+function s1(){
+ const pr=[...K.projekte].sort((a,b)=>String(b.id).localeCompare(a.id));
+ return `<div class="card"><h2>Projekt</h2><div class="row"><select id="prWahl" style="min-width:320px"><option value="">– ohne Projekt –</option>${pr.map(x=>`<option value="${esc(x.id)}" ${P.projekt===x.id?'selected':''}>${esc(x.id)} · ${esc(x.kundeName||'')} – ${esc(x.titel||'')}${x.abgeschlossen?' (abgeschlossen)':''}</option>`).join('')}</select>
+  <button class="btn sec sm" onclick="prUebernehmen()">Daten übernehmen</button><span class="mut">Kunde, Baustelle, Kurzbeschreibung und Gewerke werden aus dem Projekt übernommen.</span></div></div>
+ <div class="g2"><div class="card"><h2>1.1 Baustelle</h2><div class="grid">${fld('Bezeichnung','baustelle.name',{w:1,ph:'z. B. Sportplatz Passermündung'})}${fld('Straße','baustelle.strasse')}${fld('PLZ','baustelle.plz')}${fld('Ort','baustelle.ort')}${fld('Gemeinde','baustelle.gemeinde')}${fld('Telefon (falls vorhanden)','baustelle.tel')}</div></div>
+ <div class="card"><h2>1.2 Bauherr</h2><div class="grid">${fld('Name','bauherr.name',{w:1})}${fld('Straße','bauherr.strasse')}${fld('PLZ','bauherr.plz')}${fld('Ort','bauherr.ort')}${fld('Telefon','bauherr.tel')}</div></div></div>
+ <div class="card"><h2>1.4 Auftrag erhalten von</h2>
+  <div class="row"><label class="chk"><input type="radio" name="auf" data-f="auftrag" data-rr="1" value="bauherr" ${P.auftrag!=='haupt'?'checked':''}> direkt vom Bauherrn</label><label class="chk"><input type="radio" name="auf" data-f="auftrag" data-rr="1" value="haupt" ${P.auftrag==='haupt'?'checked':''}> Hauptunternehmen (impresa affidataria)</label></div>
+  ${P.auftrag==='haupt'?`<div class="grid" style="margin-top:6px">${fld('Hauptunternehmen','haupt.name')}${fld('Gesetzl. Vertreter','haupt.vertreter')}${fld('Straße','haupt.strasse')}${fld('PLZ','haupt.plz')}${fld('Ort','haupt.ort')}${fld('Telefon','haupt.tel')}${fld('Tätigkeit','haupt.taetigkeit')}</div>`:''}</div>
+ <div class="card"><h2>Sicherheitskoordinator und PSC</h2><div class="grid">${fld('Sicherheitskoordinator (CSE)','koord.name',{ph:'z. B. Dr. Ing. …'})}${fld('E-Mail Koordinator','koord.email')}${fld('CIG / CUP (öffentliche Aufträge)','cig')}</div>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" data-f="psc" data-rr="1" ${P.psc?'checked':''}> Es gibt einen Sicherheits- und Koordinierungsplan (PSC)</label>
+  ${P.psc?`<div class="field" style="margin-top:6px"><label>Ergänzende Maßnahmen und Verfahren zum PSC (Punkte g/h) – oder „keine“</label><textarea data-f="pscMassn">${esc(P.pscMassn)}</textarea></div>`:''}</div>`}
+function prUebernehmen(){const v=$('#prWahl').value;if(!v){P.projekt='';return render()}projektUebernehmen(P,v);render();toast('Projektdaten übernommen')}
+
+function s2(){const F=D.firma,f=(lab,k,ph='')=>`<div class="field"><label>${esc(lab)}</label><input data-ff="${k}" value="${esc(F[k]||'')}" placeholder="${esc(ph)}"></div>`;
+ const fi=K.firma||{};
+ return `<div class="card"><h2>1.3 Ausführendes Unternehmen</h2><div class="mut">Aus den Firmendaten (Stammdaten): <b>${esc(fi.firma||'– noch keine Firmendaten –')}</b>${fi.strasse?' · '+esc(fi.strasse):''}${fi.ort?' · '+esc([fi.plz,fi.ort].filter(Boolean).join(' ')):''}${fi.tel?' · '+esc(fi.tel):''}</div>
+ <div class="grid" style="margin-top:8px">${f('Gesetzlicher Vertreter','vertreter','Vor- und Nachname')}${f('Tätigkeit der Firma','taetigkeit','z. B. Elektroinstallationen, Heizung, Sanitär, PV')}</div></div>
+ <div class="card"><h2>2. Betriebsorganisation</h2><div class="mut">Gilt für alle POS – einmal eintragen. In kleinen Betrieben übernimmt der Arbeitgeber oft selbst die Aufgaben von RSPP, Erste Hilfe und Brandschutz; der Sicherheitssprecher kann ein territorialer RLS (RLST) sein.</div>
+ <div class="grid" style="margin-top:8px">${f('2.1 Arbeitgeber','arbeitgeber')}${f('2.2 RSPP','rspp')}${f('2.3 Sicherheitssprecher (RLS / RLST)','rls')}${f('2.4 Erste-Hilfe-Beauftragte','ersteHilfe')}${f('2.5 Brandschutz-Beauftragte','brandschutz')}${f('2.6 Technischer Leiter / Baustellenleiter','leiter')}${f('2.7 Arbeitsmediziner','arzt','Name oder „nicht erforderlich (keine Angestellten)“')}${f('E-Mail für Koordinatoren','email')}</div></div>`}
+
+function s3(){const L=personen();
+ return `<div class="card"><h2>3. Wer arbeitet auf dieser Baustelle?</h2>${L.length?`<table><tr><th></th><th>Name</th><th>Aufgabe / Qualifikation</th><th>Kurse</th></tr>
+ ${L.map(x=>`<tr><td><input type="checkbox" data-pw="${x.id}" ${P.personen.includes(x.id)?'checked':''}></td><td><b>${esc(x.name)}</b><div class="mut">${x.regel?'regelmäßig':'gelegentlich'}</div></td>
+  <td><input style="width:100%" data-pa="${x.id}" value="${esc(x.aufgabe)}" placeholder="z. B. Arbeitgeber, Elektriker, PES"></td>
+  <td>${x.kurse.length?x.kurse.map(k=>`<span class="chip ${kursStand(k).c}" title="${esc(kursStand(k).t)}">${esc((KURS[k.art]||KURS.sonst)[0].split(' (')[0].split(' –')[0])}</span>`).join(''):'<span class="chip r">keine</span>'}</td></tr>`).join('')}</table>`:'<p class="mut">Noch keine Mitarbeiter.</p>'}
+ <div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="zeige('personen')">Mitarbeiter & Kurse bearbeiten</button><span class="mut">Kursnachweise kommen als Beilage zum POS.</span></div></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.pw&&P){const id=t.dataset.pw;P.personen=t.checked?[...new Set([...P.personen,id])]:P.personen.filter(x=>x!==id)}
+ if(t.dataset.pa){persSet(t.dataset.pa,{aufgabe:t.value});speichern()}});
+
+function s4(){const C=kat().phase;const gwL=Object.keys(GW_NAME);
+ return `<div class="card"><h2>4. Informationen zu den Arbeiten</h2><div class="grid">
+  ${fld('Kurzbeschreibung der Arbeiten','kurz',{w:1,ta:1,ph:'z. B. Sanierung der Heizzentrale und Anschluss an das Fernheiznetz'})}
+  ${fld('Beginn der Arbeiten','beginn',{type:'date'})}
+  <div class="field"><label>Voraussichtliche Dauer</label><div class="row"><input data-f="dauer" style="width:80px" value="${esc(P.dauer)}"><select data-f="dauerE">${Object.entries(DAUER_E).map(([k,v])=>`<option value="${k}" ${P.dauerE===k?'selected':''}>${v[0]}</option>`).join('')}</select></div></div>
+  <div class="field"><label>Arbeitszeit (Stunden pro Tag)</label><div class="row"><input data-f="zeit" style="width:70px" value="${esc(P.zeit)}"><input data-f="zeitTxt" style="flex:1" value="${esc(P.zeitTxt)}" placeholder="z. B. 7:30–12:00, 13:00–16:30"></div></div>
+  <label class="chk"><input type="checkbox" data-f="schicht" ${P.schicht?'checked':''}> Schichtarbeit</label>
+  ${fld('Weitervergabe: Art der Arbeiten','subArt',{ph:'leer = keine'})}${fld('Subunternehmen','subFirma')}
+  <div class="field w"><label>Unterkünfte und Erste Hilfe organisiert mit</label><div class="row">${Object.entries(EH).map(([k,v])=>`<label class="chk"><input type="radio" name="eh" data-f="erstehilfe" value="${k}" ${P.erstehilfe===k?'checked':''}> ${v[0]}</label>`).join('')}</div></div></div></div>
+ <div class="card"><h2>5. Arbeitsabschnitte</h2><div class="mut">In der Reihenfolge der Ausführung. Vorschläge nach Gewerk – Geräte, Risiken und Stoffe kommen automatisch mit.</div>
+  <div class="row" style="margin:8px 0">Gewerke: ${gwL.map(g=>`<button class="chip ${P.gewerke.includes(g)?'an':''}" data-gw="${g}">${GW_NAME[g]}</button>`).join('')}</div>
+  <div>${Object.entries(C).map(([id,x])=>{const an=P.phasen.some(y=>y.kat===id),vor=(x.gw||[]).some(g=>P.gewerke.includes(g));return `<label class="chk" style="display:inline-flex;width:48%;${vor||an?'':'opacity:.65'}"><input type="checkbox" data-ph="${id}" ${an?'checked':''}> ${esc(x.n[0])}</label>`}).join('')}</div>
+  ${P.phasen.map((ph,i)=>`<div class="phase"><div class="row"><b>${i+1}.</b><input style="flex:1" data-phn="${ph.id}" value="${esc(ph.name)}"><button class="btn sec sm" data-phm="${ph.id}:-1" ${i?'':'disabled'}>↑</button><button class="btn sec sm" data-phm="${ph.id}:1" ${i<P.phasen.length-1?'':'disabled'}>↓</button><button class="btn del sm" data-phx="${ph.id}">✕</button></div>
+   <textarea style="width:100%;margin-top:6px;min-height:40px" data-pht="${ph.id}" placeholder="Beschreibung (optional), z. B. was genau, wo">${esc(ph.text)}</textarea>
+   <div class="mut">Geräte: ${ph.g.map(g=>esc((kat().geraet[g]||{n:[g]}).n[0])).join(', ')||'–'} · Risiken: ${ph.r.map(r=>esc(riskName(r)[0])).join(', ')||'–'}</div></div>`).join('')}
+  <div class="row" style="margin-top:8px"><input id="phNeu" placeholder="Eigener Arbeitsabschnitt" style="flex:1"><button class="btn sec sm" onclick="phEigen()">+ hinzufügen</button></div></div>`}
+function phEigen(){const n=$('#phNeu').value.trim();if(!n)return;P.phasen.push({id:uid(),kat:'',name:n,nameIt:'',text:'',g:[],r:[],s:[]});abgleich(P);render()}
+document.addEventListener('click',e=>{if(V!=='pos'||!P)return;const t=e.target;
+ const gw=t.closest('[data-gw]');if(gw){const g=gw.dataset.gw;P.gewerke=P.gewerke.includes(g)?P.gewerke.filter(x=>x!==g):[...P.gewerke,g];render();return}
+ const pm=t.closest('[data-phm]');if(pm){const [id,d]=pm.dataset.phm.split(':');const i=P.phasen.findIndex(x=>x.id===id),j=i+ +d;if(j<0||j>=P.phasen.length)return;[P.phasen[i],P.phasen[j]]=[P.phasen[j],P.phasen[i]];render();return}
+ const px=t.closest('[data-phx]');if(px){P.phasen=P.phasen.filter(x=>x.id!==px.dataset.phx);abgleich(P);render();return}});
+document.addEventListener('change',e=>{if(V!=='pos'||!P)return;const t=e.target;
+ if(t.dataset.ph){phaseAn(P,t.dataset.ph,t.checked);render();return}
+ if(t.dataset.phn){const x=P.phasen.find(y=>y.id===t.dataset.phn);if(x){x.name=t.value;if(x.kat){const c=kat().phase[x.kat];x.nameIt=c&&c.n[0]===t.value?c.n[1]:''}}return}
+ if(t.dataset.pht){const x=P.phasen.find(y=>y.id===t.dataset.pht);if(x)x.text=t.value}});
+
+function s5(){const C=kat();
+ const fehlt=Object.keys(C.risiko).filter(r=>!P.risiken[r]);
+ return `<div class="card"><h2>Anlage A – Risiken, Maßnahmen und Schutzausrüstung</h2><div class="mut">Aus den Arbeitsabschnitten abgeleitet. Ordne zu, bewerte und hake Maßnahmen und PSA an.</div>
+ ${Object.entries(P.risiken).map(([r,R])=>{const c=C.risiko[r]||{m:[],p:[]};const mAll=[...new Set([...(c.m||[]),...R.m])];return `<div class="risk"><div class="row"><h4>${esc(riskName(r)[0])} <span class="mut">/ ${esc(riskName(r)[1])}</span></h4><span class="sp"></span>
+  <select data-rb="${r}">${Object.entries(BEW).map(([k,v])=>`<option value="${k}" ${R.b===k?'selected':''}>${v[0]}</option>`).join('')}</select><span class="chip ${BEW[R.b][2]}">${BEW[R.b][0]}</span>
+  ${R.manuell?`<button class="btn del sm" data-rx="${r}">✕</button>`:''}</div>
+  <div class="mut" style="margin-top:4px">Arbeitsabschnitte: ${P.phasen.map((ph,i)=>`<button class="chip ${R.ph.includes(ph.id)?'an':''}" data-rph="${r}:${ph.id}">${i+1}. ${esc(ph.name)}</button>`).join('')||'–'}</div>
+  <div style="margin-top:6px">${mAll.map(m=>`<label class="chk"><input type="checkbox" data-rm="${r}:${m}" ${R.m.includes(m)?'checked':''}> ${esc((MASSN[m]||[m])[0])}</label>`).join('')}
+   <input style="width:100%" data-re="${r}" value="${esc(R.eigen||'')}" placeholder="Eigene Maßnahme (optional)"></div>
+  <div class="psa"><span class="mut">PSA:</span>${Object.entries(PSA).map(([k,v])=>`<label><input type="checkbox" data-rp="${r}:${k}" ${R.p.includes(k)?'checked':''}> ${esc(v[0])}</label>`).join('')}</div></div>`}).join('')||'<p class="mut">Noch keine Risiken – zuerst Arbeitsabschnitte wählen.</p>'}
+ ${fehlt.length?`<div class="row" style="margin-top:10px"><select id="rNeu"><option value="">Weiteres Risiko …</option>${fehlt.map(r=>`<option value="${r}">${esc(C.risiko[r].n[0])}</option>`).join('')}</select><button class="btn sec sm" onclick="rHinzu()">+ hinzufügen</button></div>`:''}</div>`}
+function rHinzu(){const r=$('#rNeu').value;if(!r)return;const c=kat().risiko[r];P.risiken[r]={b:c.b,m:[...c.m],p:[...c.p],eigen:'',ph:[],phX:[],manuell:true};render()}
+document.addEventListener('click',e=>{if(V!=='pos'||!P||ST!==5)return;const t=e.target;
+ const rp=t.closest('[data-rph]');if(rp){const [r,id]=rp.dataset.rph.split(':');const R=P.risiken[r];if(!R)return;R.phX=R.phX||[];
+  if(R.ph.includes(id)){R.ph=R.ph.filter(x=>x!==id);R.phX=R.phX.filter(x=>x!==id);const ph=P.phasen.find(x=>x.id===id);if(ph)ph.r=ph.r.filter(x=>x!==r)}else{R.ph.push(id);R.phX.push(id);const ph=P.phasen.find(x=>x.id===id);if(ph&&r!=='maschinen'&&!ph.r.includes(r))ph.r.push(r)}render();return}
+ const rx=t.closest('[data-rx]');if(rx){delete P.risiken[rx.dataset.rx];render()}});
+document.addEventListener('change',e=>{if(V!=='pos'||!P)return;const t=e.target;
+ if(t.dataset.rb){P.risiken[t.dataset.rb].b=t.value;render();return}
+ if(t.dataset.rm){const [r,m]=t.dataset.rm.split(':');const R=P.risiken[r];R.m=t.checked?[...new Set([...R.m,m])]:R.m.filter(x=>x!==m);return}
+ if(t.dataset.rp){const [r,k]=t.dataset.rp.split(':');const R=P.risiken[r];R.p=t.checked?[...new Set([...R.p,k])]:R.p.filter(x=>x!==k);return}
+ if(t.dataset.re){P.risiken[t.dataset.re].eigen=t.value}});
+
+function s6(){const C=kat();const gk=Object.keys(P.geraete);const fehlt=Object.keys(C.geraet).filter(g=>!P.geraete[g]);
+ const vorS=[...new Set(P.phasen.flatMap(ph=>ph.s||[]))];
+ return `<div class="card"><h2>Anlage B – Geräte, Maschinen und Hilfsmittel</h2><div class="mut">Konformitätserklärung (CE) und Gebrauchsanweisung müssen auf der Baustelle verfügbar sein.</div>
+ ${['m','h','g'].map(k=>{const L=gk.filter(g=>(C.geraet[g]||{}).k===k);if(!L.length)return '';return `<h3>${GER_K[k][0]} <span class="mut">/ ${GER_K[k][1]}</span></h3><table><tr><th>Gerät</th><th>Rechtsnatur</th><th>CE</th><th>Wartung</th><th></th></tr>
+  ${L.map(g=>{const G=P.geraete[g];return `<tr><td>${esc(C.geraet[g].n[0])}</td><td><select data-gt="${g}">${[['eigentum','Eigentum'],['miete','Miete'],['warmmiete','Miete mit Bediener']].map(([v,n])=>`<option value="${v}" ${G.t===v?'selected':''}>${n}</option>`).join('')}</select></td>
+  <td><input type="checkbox" data-gce="${g}" ${G.ce?'checked':''}></td><td><input type="checkbox" data-gw2="${g}" ${G.w?'checked':''}></td><td><button class="btn del sm" data-gx="${g}">✕</button></td></tr>`}).join('')}</table>`}).join('')||'<p class="mut">Keine Geräte.</p>'}
+ ${fehlt.length?`<div class="row" style="margin-top:8px"><select id="gNeu"><option value="">Weiteres Gerät …</option>${fehlt.map(g=>`<option value="${g}">${esc(C.geraet[g].n[0])}</option>`).join('')}</select><button class="btn sec sm" onclick="gHinzu()">+ hinzufügen</button></div>`:''}</div>
+ <div class="card"><h2>Anlage C – Gefahrstoffe</h2><div class="mut">Für jeden Stoff muss das Sicherheitsdatenblatt beiliegen.</div>
+ ${P.stoffe.length?`<table><tr><th>Stoff / Produkt</th><th>Sicherheitsdatenblatt liegt bei</th><th></th></tr>${P.stoffe.map(s=>`<tr><td><input style="width:100%" data-sn="${s.id}" value="${esc(s.name)}"></td><td><input type="checkbox" data-ss="${s.id}" ${s.sdb?'checked':''}></td><td><button class="btn del sm" data-sx="${s.id}">✕</button></td></tr>`).join('')}</table>`:''}
+ <div class="row" style="margin-top:8px"><select id="sNeu"><option value="">Stoff aus Katalog …</option>${Object.entries(C.stoff).filter(([k])=>!P.stoffe.some(s=>s.kat===k)).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')}</select><button class="btn sec sm" onclick="sHinzu()">+ hinzufügen</button><input id="sEigen" placeholder="oder eigenes Produkt" style="flex:1"><button class="btn sec sm" onclick="sEigen()">+</button></div>
+ ${!P.stoffe.length?`<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="keineStoffe" data-rr="1" ${P.keineStoffe?'checked':''}> Es werden keine Gefahrstoffe verwendet</label>${vorS.length&&P.keineStoffe?`<div class="note">Achtung: Die gewählten Arbeiten verwenden normalerweise ${vorS.map(s=>esc((C.stoff[s]||[s])[0])).join(', ')}.</div>`:''}`:''}</div>
+ <div class="card"><h2>Lärmbewertung</h2><div class="row"><label class="chk"><input type="radio" name="lae" data-f="laerm" data-rr="1" value="eigen" ${P.laerm==='eigen'?'checked':''}> Eigenerklärung (Tagesexposition unter 80 dB(A))</label><label class="chk"><input type="radio" name="lae" data-f="laerm" data-rr="1" value="messung" ${P.laerm==='messung'?'checked':''}> Lärmmessung liegt vor</label></div>
+ ${P.laerm?fld('Bemerkung (z. B. Datum der Messung, Wert)','laermTxt',{w:1}):''}</div>`}
+function gHinzu(){const g=$('#gNeu').value;if(!g)return;P.geraete[g]={t:'eigentum',ce:true,w:true,manuell:true};abgleich(P);render()}
+function sHinzu(){const k=$('#sNeu').value;if(!k)return;P.stoffe.push({id:uid(),kat:k,name:kat().stoff[k][0],sdb:false});P.stoffeAus=(P.stoffeAus||[]).filter(x=>x!==k);P.keineStoffe=false;render()}
+function sEigen(){const n=$('#sEigen').value.trim();if(!n)return;P.stoffe.push({id:uid(),kat:'',name:n,sdb:false});P.keineStoffe=false;render()}
+document.addEventListener('click',e=>{if(V!=='pos'||!P||ST!==6)return;const t=e.target;
+ const gx=t.closest('[data-gx]');if(gx){const g=gx.dataset.gx;delete P.geraete[g];P.phasen.forEach(ph=>ph.g=ph.g.filter(x=>x!==g));abgleich(P);render();return}
+ const sx=t.closest('[data-sx]');if(sx){const s=P.stoffe.find(x=>x.id===sx.dataset.sx);if(s&&s.kat)P.stoffeAus=[...(P.stoffeAus||[]),s.kat];P.stoffe=P.stoffe.filter(x=>x.id!==sx.dataset.sx);render()}});
+document.addEventListener('change',e=>{if(V!=='pos'||!P)return;const t=e.target;
+ if(t.dataset.gt)P.geraete[t.dataset.gt].t=t.value;if(t.dataset.gce)P.geraete[t.dataset.gce].ce=t.checked;if(t.dataset.gw2)P.geraete[t.dataset.gw2].w=t.checked;
+ if(t.dataset.sn){const s=P.stoffe.find(x=>x.id===t.dataset.sn);if(s)s.name=t.value}if(t.dataset.ss){const s=P.stoffe.find(x=>x.id===t.dataset.ss);if(s)s.sdb=t.checked}});
+
+function beilagen(p){const L=[['Anlagen A, B und C (in diesem Dokument)',true]];
+ p.personen.forEach(id=>{const x=pById(id);if(x)L.push([`Kursnachweise ${x.name}: ${x.kurse.map(k=>(KURS[k.art]||KURS.sonst)[0]).join(', ')||'–'}`,x.kurse.length>0])});
+ p.stoffe.forEach(s=>L.push([`Sicherheitsdatenblatt: ${s.name}`,s.sdb]));
+ if(p.laerm)L.push([p.laerm==='eigen'?'Eigenerklärung Lärm':'Lärmmessung (erste Seite und Zusammenfassung)',true]);
+ if(Object.keys(p.geraete).length)L.push(['CE-Konformitätserklärungen und Gebrauchsanweisungen der Geräte (auf der Baustelle)',true]);
+ L.push(['Unterschrift Arbeitgeber und Sicherheitssprecher',false]);
+ if(p.psc)L.push(['Kenntnisnahme des PSC',true]);
+ return L}
+function s7(){const f=pruefen(P);const hart=f.filter(x=>x.hart);
+ return `<div class="g2"><div class="card"><h2>Inhalt nach Anhang XV, Punkt 3.2.1</h2><table>${PUNKTE.map(([k,de])=>{const o=f.filter(x=>x.punkt===k);return `<tr><td>${k}) ${esc(de)}</td><td>${o.length?`<span class="chip ${o.some(x=>x.hart)?'r':'o'}">${o.length} offen</span>`:'<span class="chip g">✓</span>'}</td></tr>`}).join('')}
+  <tr><td>Anlage A: jedes Risiko einem Abschnitt zugeordnet</td><td>${f.some(x=>x.punkt==='A')?'<span class="chip r">offen</span>':'<span class="chip g">✓</span>'}</td></tr></table>
+  ${f.length?`<h3>Noch zu erledigen</h3>${f.map(x=>`<div class="row" style="padding:3px 0"><span class="chip ${x.hart?'r':'o'}">${x.hart?'fehlt':'Hinweis'}</span><span style="flex:1">${esc(x.txt)}</span><button class="btn sec sm" data-st="${x.schritt}">→ Schritt ${x.schritt}</button></div>`).join('')}`:'<div class="note" style="background:#eefaf2;border-color:#b6e2c5;color:#166534">Alle Pflichtangaben sind ausgefüllt.</div>'}</div>
+ <div class="card"><h2>Beilagen</h2>${beilagen(P).map(([t,ok])=>`<div class="chk">${ok?'✅':'⬜'} ${esc(t)}</div>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="pdfMachen()">📄 PDF erstellen (DE/IT)</button>${P.status!=='fertig'?`<button class="btn sec" onclick="fertig()" ${hart.length?'disabled title="Erst alle Pflichtangaben ausfüllen"':''}>✓ Als fertig markieren</button>`:`<button class="btn sec" onclick="P.status='entwurf';speichern();render()">wieder bearbeiten</button>`}<button class="btn sec" onclick="mailKoord()">✉ An Koordinator</button></div>
+  ${hart.length?`<div class="mut" style="margin-top:6px">Das PDF kann schon erstellt werden; offene Pflichtangaben erscheinen darin leer.</div>`:''}</div></div>`}
+async function fertig(){if(pruefen(P).some(x=>x.hart))return;P.status='fertig';await posSichern();render();toast('POS ist fertig')}
+async function mailKoord(){await posSichern(true);const to=P.koord.email||'';const sub=`POS ${P.nr} – ${D.firma.vertreter?'':''}${(K.firma&&K.firma.firma)||''} – ${P.baustelle.name}`;
+ const body=`Sehr geehrte Damen und Herren,\n\nim Anhang erhalten Sie unseren Sicherheitsplan (POS) ${P.nr} für die Baustelle ${P.baustelle.name}${P.baustelle.ort?', '+P.baustelle.ort:''}.\n\nMit freundlichen Grüßen\n${D.firma.vertreter||''}\n${(K.firma&&K.firma.firma)||''}`;
+ const url=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+ try{if(TAU)await inv('open_url',{url});else location.href=url}catch(e){toast('E-Mail-Programm konnte nicht geöffnet werden')}
+ toast('PDF bitte im Mail-Programm anhängen (liegt auf dem Desktop)')}
+
+/* ---------------- PDF ---------------- */
+const dz=(de,it)=>`${esc(de)}${it?` / <span class="it">${esc(it)}</span>`:''}`;
+const zeile=(de,it,v)=>`<tr><td class="l">${dz(de,it)}</td><td>${esc(v||'')}</td></tr>`;
+const ab=(n,de,it)=>`<div class="ab">${n?n+' ':''}${esc(de)} / <i>${esc(it)}</i></div>`;
+function druckHtml(p){const C=kat(),F=D.firma,fi=K.firma||{};const adr=o=>[o.strasse,[o.plz,o.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+ const phNr=id=>p.phasen.findIndex(x=>x.id===id)+1;
+ const pers=p.personen.map(pById).filter(Boolean);
+ return `<div class="kopf"><div class="t">Einheitlicher Sicherheitsplan (ESP)<br><i>Piano Operativo di Sicurezza (POS)</i></div><div style="text-align:right;font-size:9pt">${esc(p.nr)}<br>${esc(datDE(p.datum))}${p.projekt?'<br>Projekt '+esc(p.projekt):''}</div></div>
+ <table>${zeile('Ausführendes Unternehmen','Impresa esecutrice',fi.firma)}${zeile('Bauherr','Committente',p.bauherr.name)}${zeile('Baustelle','Cantiere',[p.baustelle.name,adr(p.baustelle)].filter(Boolean).join(' – '))}${p.cig?zeile('CIG / CUP','CIG / CUP',p.cig):''}</table>
+ ${ab('1.','Allgemeine Daten der Baustelle','Dati generali del cantiere')}
+ <table><tr><th colspan="2">1.1 ${dz('Baustelle bzw. Ort der Arbeiten','Cantiere o luogo dei lavori')}</th></tr>${zeile('Bezeichnung','Denominazione',p.baustelle.name)}${zeile('Straße','Via',p.baustelle.strasse)}${zeile('PLZ und Ort','CAP e località',[p.baustelle.plz,p.baustelle.ort].filter(Boolean).join(' '))}${zeile('Gemeinde','Comune',p.baustelle.gemeinde)}${p.baustelle.tel?zeile('Telefon','Telefono',p.baustelle.tel):''}
+  <tr><th colspan="2">1.2 ${dz('Bauherr','Committente')}</th></tr>${zeile('Benennung','Denominazione',p.bauherr.name)}${zeile('Adresse','Indirizzo',adr(p.bauherr))}${p.bauherr.tel?zeile('Telefon','Telefono',p.bauherr.tel):''}
+  <tr><th colspan="2">1.3 ${dz('Ausführendes Unternehmen','Impresa esecutrice')}</th></tr>${zeile('Benennung','Denominazione',fi.firma)}${zeile('Gesetzlicher Vertreter','Rappresentante legale',F.vertreter)}${zeile('Adresse','Indirizzo',adr(fi))}${zeile('Telefon / E-Mail','Telefono / e-mail',[fi.tel,F.email||fi.email].filter(Boolean).join(' · '))}${zeile('MwSt.-Nr.','Partita IVA',fi.piva)}${zeile('Tätigkeit','Attività',F.taetigkeit)}
+  <tr><th colspan="2">1.4 ${dz('Auftrag erhalten von','Incarico ricevuto da')}</th></tr>${p.auftrag==='haupt'?zeile('Hauptunternehmen','Impresa affidataria',p.haupt.name)+zeile('Gesetzlicher Vertreter','Rappresentante legale',p.haupt.vertreter)+zeile('Adresse','Indirizzo',adr(p.haupt))+zeile('Telefon','Telefono',p.haupt.tel)+zeile('Tätigkeit','Attività',p.haupt.taetigkeit):zeile('Auftraggeber','Committente','Bauherr direkt / direttamente dal committente')}
+  ${p.koord.name?zeile('Sicherheitskoordinator','Coordinatore per la sicurezza',p.koord.name):''}</table>
+ ${ab('2.','Betriebsorganisation des ausführenden Unternehmens','Organizzazione dell’impresa esecutrice')}
+ <table>${zeile('2.1 Arbeitgeber','Datore di lavoro',F.arbeitgeber)}${zeile('2.2 Leiter der Dienststelle für Arbeitsschutz','RSPP',F.rspp)}${zeile('2.3 Sicherheitssprecher','Rappresentante dei lavoratori per la sicurezza',F.rls)}${zeile('2.4 Erste-Hilfe-Beauftragte','Addetti al primo soccorso',F.ersteHilfe)}${zeile('2.5 Brandschutz-Beauftragte','Addetti antincendio',F.brandschutz)}${zeile('2.6 Technischer Leiter / Baustellenleiter','Direttore tecnico / capocantiere',F.leiter)}${zeile('2.7 Arbeitsmediziner','Medico competente',F.arzt)}</table>
+ ${ab('3.','Liste der auf der Baustelle Beschäftigten und jeweilige Ausbildung','Elenco dei lavoratori in cantiere e relativa formazione')}
+ <table><tr><th>${dz('Name','Nominativo')}</th><th>${dz('Aufgabe / Qualifikation','Mansione / qualifica')}</th><th>${dz('Ausbildung','Formazione')}</th></tr>${pers.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.aufgabe)}</td><td>${x.kurse.map(k=>`${dz((KURS[k.art]||KURS.sonst)[0]+(k.art==='sonst'&&k.text?' ('+k.text+')':''),(KURS[k.art]||KURS.sonst)[1])}${k.datum?' – '+esc(datDE(k.datum)):''}${k.bis?' (gültig bis '+esc(datDE(k.bis))+')':''}`).join('<br>')||'–'}</td></tr>`).join('')||'<tr><td colspan="3">–</td></tr>'}</table>
+ ${ab('4.','Informationen zu den auszuführenden Arbeiten','Informazioni sui lavori da svolgere')}
+ <table>${zeile('Beginn der Arbeiten','Inizio lavori',datDE(p.beginn))}${zeile('Voraussichtliche Dauer','Durata presunta',p.dauer?`${p.dauer} ${DAUER_E[p.dauerE][0]} / ${DAUER_E[p.dauerE][1]}`:'')}${zeile('Arbeitszeit','Orario di lavoro',p.zeit?`${p.zeit} Std./Tag – ore/giorno${p.zeitTxt?' ('+p.zeitTxt+')':''}`:'')}${zeile('Schichtarbeit','Turni di lavoro',p.schicht?'Ja / Sì':'Nein / No')}
+  ${zeile('Weitervergabe','Subappalto',p.subArt?`${p.subArt}${p.subFirma?' – '+p.subFirma:''}`:'keine / nessuno')}${zeile('Unterkünfte und Erste Hilfe organisiert mit','Servizi igienico-assistenziali e presidi organizzati con',p.erstehilfe?EH[p.erstehilfe].join(' / '):'')}</table>
+ ${ab('5.','Art der Arbeiten','Tipo dei lavori')}
+ <table>${zeile('Kurzbeschreibung','Sintesi',p.kurz)}</table>
+ <table><tr><th style="width:5%">Nr.</th><th>${dz('Arbeitsabschnitt','Fase di lavoro')}</th><th style="width:30%">${dz('Geräte','Attrezzature')}</th><th style="width:30%">${dz('Risiken','Rischi')}</th></tr>
+ ${p.phasen.map((ph,i)=>`<tr><td>${i+1}</td><td><b>${dz(ph.name,ph.nameIt)}</b>${ph.text?'<br>'+esc(ph.text):''}</td><td>${ph.g.map(g=>esc((C.geraet[g]||{n:[g]}).n[0])).join(', ')}</td><td>${Object.entries(p.risiken).filter(([r,R])=>R.ph.includes(ph.id)).map(([r])=>esc(riskName(r)[0])).join(', ')}</td></tr>`).join('')}</table>
+ ${ab('6.','Koordinierung des ESP mit dem Sicherheits- und Koordinierungsplan','Coordinamento del POS con il PSC')}
+ <table>${zeile('PSC vorhanden','PSC presente',p.psc?'Ja / Sì':'Nein / No')}${p.psc?zeile('Ergänzende Maßnahmen und Verfahren','Misure e procedure integrative',p.pscMassn):''}${zeile('Sicherheitskoordinator','Coordinatore per la sicurezza',p.koord.name)}${zeile('Ort und Datum','Luogo e data',[(K.firma||{}).ort,datDE(p.datum)].filter(Boolean).join(', '))}</table>
+ <div class="unt"><div>${dz('Unterschrift des Arbeitgebers','Firma del datore di lavoro')}</div><div>${dz('Unterschrift des Sicherheitssprechers','Firma del RLS')}</div></div>
+ <div class="ab" style="margin-top:18px">${dz('Übergabebestätigung','Conferma di consegna')}</div>
+ <table>${zeile('Übergeben am','Consegnato il','')}${zeile('Bemerkungen des Sicherheitskoordinators','Annotazioni del coordinatore','')}</table>
+ <div class="unt"><div>${dz('Unterschrift des Sicherheitskoordinators','Firma del coordinatore per la sicurezza')}</div><div></div></div>
+ <div class="neu"></div>${ab('7. A','Anlage A – Risiken, Schutzmaßnahmen und PSA','Allegato A – rischi, misure di prevenzione e DPI')}
+ <table><tr><th style="width:20%">${dz('Risiko','Rischio')}</th><th style="width:9%">${dz('Bewertung','Valutazione')}</th><th style="width:11%">${dz('Abschnitte','Fasi')}</th><th>${dz('Schutzmaßnahmen','Misure di prevenzione')}</th><th style="width:20%">PSA / DPI</th></tr>
+ ${Object.entries(p.risiken).map(([r,R])=>`<tr><td><b>${dz(...riskName(r))}</b></td><td>${dz(BEW[R.b][0],BEW[R.b][1])}</td><td>${R.ph.map(phNr).filter(n=>n>0).sort((a,b)=>a-b).join(', ')}</td><td>${R.m.map(m=>'• '+dz(...(MASSN[m]||[m,'']))).join('<br>')}${R.eigen?'<br>• '+esc(R.eigen):''}</td><td>${R.p.map(k=>dz(...PSA[k])).join('<br>')||(r==='maschinen'?dz('Gemäß Gebrauchsanweisung','Secondo le indicazioni del costruttore'):'–')}</td></tr>`).join('')}</table>
+ ${ab('7. B','Anlage B – Verwendete Geräte, Maschinen und Hilfsmittel','Allegato B – attrezzature, macchine e opere provvisionali')}
+ <table><tr><th>${dz('Art','Tipo')}</th><th>${dz('Gruppe','Gruppo')}</th><th>${dz('Rechtsnatur','Titolo di utilizzo')}</th><th>${dz('CE-konform','Conformità CE')}</th><th>${dz('Wartung','Verifica')}</th></tr>
+ ${Object.entries(p.geraete).map(([g,G])=>{const c=C.geraet[g]||{n:[g,''],k:'g'};const T={eigentum:['Eigentum','Proprietà'],miete:['Miete','Nolo'],warmmiete:['Miete mit Bediener','Nolo a caldo']}[G.t];return `<tr><td>${dz(...c.n)}</td><td>${dz(...GER_K[c.k])}</td><td>${dz(...T)}</td><td>${G.ce?'ja / sì':'nein / no'}</td><td>${G.w?'ja / sì':'nein / no'}</td></tr>`}).join('')||'<tr><td colspan="5">–</td></tr>'}</table>
+ <div class="klein">${dz('Konformitätserklärungen und Gebrauchsanweisungen liegen auf der Baustelle vor.','Dichiarazioni di conformità e manuali sono disponibili in cantiere.')}</div>
+ ${ab('7. C','Anlage C – Gefahrstoffe','Allegato C – sostanze pericolose')}
+ <table><tr><th>${dz('Stoff / Produkt','Sostanza / prodotto')}</th><th>${dz('Sicherheitsdatenblatt','Scheda di sicurezza')}</th></tr>
+ ${p.stoffe.map(s=>{const c=s.kat&&C.stoff[s.kat];return `<tr><td>${c&&c[0]===s.name?dz(c[0],c[1]):esc(s.name)}</td><td>${s.sdb?'beigelegt / allegata':'fehlt / mancante'}</td></tr>`}).join('')||`<tr><td colspan="2">${dz('Es werden keine Gefahrstoffe verwendet','Non vengono utilizzate sostanze pericolose')}</td></tr>`}</table>
+ ${ab('','Lärmbewertung','Valutazione del rumore')}
+ <table>${zeile('Bewertung','Valutazione',p.laerm==='eigen'?'Eigenerklärung: Tagesexposition unter 80 dB(A) / Autocertificazione: esposizione giornaliera inferiore a 80 dB(A)':p.laerm==='messung'?'Lärmmessung liegt bei / Rilievo fonometrico allegato':'')}${p.laermTxt?zeile('Bemerkung','Note',p.laermTxt):''}</table>
+ ${ab('','Beilagen','Allegati')}
+ <table>${beilagen(p).map(([t])=>`<tr><td>☐ ${esc(t)}</td></tr>`).join('')}</table>
+ <div class="klein" style="margin-top:8px">${esc(fi.firma||'')} · ${esc(p.nr)} · ${dz('erstellt mit HTT Büro','redatto con HTT Büro')}</div>`}
+async function desk(name){try{const d=await TAU.path.desktopDir();return await TAU.path.join(d,name)}catch(e){return name}}
+async function pdfMachen(){
+ await posSichern(true);
+ $('#druck').innerHTML=druckHtml(P);
+ const name=('POS_'+[P.nr,P.projekt,P.baustelle.name].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+ if(!TAU){window.print();return}
+ try{const pfad=await desk(name);await inv('save_pdf',{path:pfad});let extra='';
+  if(P.projekt&&K.pfad){let ok=D.firma.projPdf;if(ok==null){ok=await frage('Projektordner',`Der POS gehört zu Projekt ${P.projekt}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer','Nein');D.firma.projPdf=ok;await speichern()}
+   if(ok){try{await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra=' + Projektordner '+P.projekt}catch(e){}}}
+  toast('PDF gespeichert: Desktop'+extra)}catch(e){toast('PDF nicht gespeichert: '+e)}}
+
+/* ---------------- Mitarbeiter & Kurse ---------------- */
+function vPersonen(){const L=personen();
+ return `<div class="row"><h1>Mitarbeiter & Kurse</h1><span class="sp"></span></div><div class="mut">Mitarbeiter kommen aus dem Datenkern (Angebots-Assistent → Stunden). Hier legst du Aufgabe, Einsatz und Kurse fest. „Heute“ meldet Kurse, die in 60 Tagen ablaufen.</div>
+ ${L.map(x=>`<div class="card"><div class="row"><h2 style="margin:0">${esc(x.name)}</h2>${x.kern?'':'<span class="chip">nur im POS</span>'}<span class="sp"></span>
+  <label class="chk"><input type="radio" name="rg${x.id}" data-preg="${x.id}:1" ${x.regel?'checked':''}> regelmäßig</label><label class="chk"><input type="radio" name="rg${x.id}" data-preg="${x.id}:0" ${!x.regel?'checked':''}> gelegentlich</label>${x.kern?'':`<button class="btn del sm" data-pdel="${x.id}">✕</button>`}</div>
+  <div class="grid" style="margin-top:6px"><div class="field"><label>Name im POS</label><input data-pname="${x.id}" value="${esc(x.name)}"></div><div class="field"><label>Aufgabe / Qualifikation</label><input data-pa="${x.id}" value="${esc(x.aufgabe)}" placeholder="z. B. Arbeitgeber, Elektriker (PES)"></div></div>
+  <table style="margin-top:8px"><tr><th>Kurs</th><th>Besucht am</th><th>Gültig bis</th><th>Stand</th><th></th></tr>
+  ${x.kurse.map((k,i)=>`<tr><td><select data-ka="${x.id}:${i}">${Object.entries(KURS).map(([kk,v])=>`<option value="${kk}" ${k.art===kk?'selected':''}>${esc(v[0])}</option>`).join('')}</select>${k.art==='sonst'?`<input data-kt="${x.id}:${i}" value="${esc(k.text||'')}" placeholder="Bezeichnung" style="margin-left:6px">`:''}</td>
+   <td><input type="date" data-kd="${x.id}:${i}" value="${esc(k.datum||'')}"></td><td><input type="date" data-kb="${x.id}:${i}" value="${esc(k.bis||'')}"></td><td><span class="chip ${kursStand(k).c}">${esc(kursStand(k).t)}</span></td><td><button class="btn del sm" data-kx="${x.id}:${i}">✕</button></td></tr>`).join('')}</table>
+  <button class="btn sec sm" style="margin-top:6px" data-kneu="${x.id}">+ Kurs</button></div>`).join('')}
+ <div class="card"><h2>Person hinzufügen</h2><div class="row"><input id="pNeu" placeholder="Vor- und Nachname"><button class="btn sec sm" onclick="persNeu()">+ hinzufügen</button><span class="mut">Für Personen, die nicht im Angebots-Assistenten stehen.</span></div></div>
+ <div class="mut" style="margin-top:8px">„Gültig bis“ wird beim Eintragen des Datums mit der üblichen Auffrischung vorgeschlagen – bitte mit dem Kursnachweis vergleichen.</div>`}
+function persNeu(){const n=$('#pNeu').value.trim();if(!n)return;D.eigenePersonen.push({id:'pos-'+uid(),name:n});speichern();render()}
+const kursL=id=>{const x=D.pers[id]=D.pers[id]||{};x.kurse=x.kurse||[];return x.kurse};
+document.addEventListener('click',e=>{if(V!=='personen')return;const t=e.target;
+ const kn=t.closest('[data-kneu]');if(kn){kursL(kn.dataset.kneu).push({art:'grund',datum:'',bis:''});speichern();render();return}
+ const kx=t.closest('[data-kx]');if(kx){const [id,i]=kx.dataset.kx.split(':');kursL(id).splice(+i,1);speichern();render();return}
+ const pd=t.closest('[data-pdel]');if(pd){D.eigenePersonen=D.eigenePersonen.filter(x=>x.id!==pd.dataset.pdel);delete D.pers[pd.dataset.pdel];speichern();render()}});
+document.addEventListener('change',e=>{if(V!=='personen')return;const t=e.target;let a;
+ if(a=t.dataset.preg){const [id,v]=a.split(':');persSet(id,{regel:v==='1'})}
+ else if(a=t.dataset.pname){persSet(a,{name:t.value})}
+ else if(a=t.dataset.ka){const [id,i]=a.split(':');const k=kursL(id)[+i];k.art=t.value;if(k.datum&&!k.bisManuell)k.bis=plusJahre(k.datum,KURS[k.art][2])}
+ else if(a=t.dataset.kt){const [id,i]=a.split(':');kursL(id)[+i].text=t.value}
+ else if(a=t.dataset.kd){const [id,i]=a.split(':');const k=kursL(id)[+i];k.datum=t.value;if(!k.bisManuell)k.bis=plusJahre(k.datum,(KURS[k.art]||KURS.sonst)[2])}
+ else if(a=t.dataset.kb){const [id,i]=a.split(':');const k=kursL(id)[+i];k.bis=t.value;k.bisManuell=!!t.value}
+ else return;
+ speichern();render()});
+
+/* ---------------- Firma & Rollen ---------------- */
+function vFirma(){const h=s2();return `<h1>Firma & Rollen</h1><div class="mut">Diese Angaben stehen in jedem POS unter Punkt 1.3 und 2.</div>${h}`}
+
+/* ---------------- Katalog ---------------- */
+function vKatalog(){const C=kat();
+ return `<h1>Katalog</h1><div class="mut">Grundlage für die Vorschläge im Assistenten. Eigene Einträge kommen dazu; die mitgelieferten bleiben.</div>
+ <div class="g2"><div class="card"><h2>Arbeitsabschnitte</h2><table>${Object.entries(C.phase).map(([id,x])=>`<tr><td><b>${esc(x.n[0])}</b><div class="mut">${esc(x.n[1]||'')}</div></td><td class="mut">${(x.gw||[]).map(g=>GW_NAME[g]).join(', ')}</td><td>${D.kat.phase[id]?`<button class="btn del sm" data-kdel="phase:${id}">✕</button>`:''}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:8px"><input id="kPh" placeholder="Neuer Abschnitt (deutsch)" style="flex:1"><input id="kPhIt" placeholder="italienisch" style="flex:1"><button class="btn sec sm" onclick="katNeu('phase')">+</button></div></div>
+ <div class="card"><h2>Risiken</h2><table>${Object.entries(C.risiko).map(([id,x])=>`<tr><td><b>${esc(x.n[0])}</b><div class="mut">${esc(x.n[1])}</div></td><td><span class="chip ${BEW[x.b][2]}">${BEW[x.b][0]}</span></td><td class="mut">${(x.m||[]).length} Maßnahmen</td><td>${D.kat.risiko[id]?`<button class="btn del sm" data-kdel="risiko:${id}">✕</button>`:''}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:8px"><input id="kRi" placeholder="Neues Risiko (deutsch)" style="flex:1"><input id="kRiIt" placeholder="italienisch" style="flex:1"><button class="btn sec sm" onclick="katNeu('risiko')">+</button></div></div>
+ <div class="card"><h2>Geräte</h2><table>${Object.entries(C.geraet).map(([id,x])=>`<tr><td>${esc(x.n[0])}</td><td class="mut">${esc(GER_K[x.k][0])}</td><td>${D.kat.geraet[id]?`<button class="btn del sm" data-kdel="geraet:${id}">✕</button>`:''}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:8px"><input id="kGe" placeholder="Neues Gerät (deutsch)" style="flex:1"><input id="kGeIt" placeholder="italienisch" style="flex:1"><select id="kGeK">${Object.entries(GER_K).map(([k,v])=>`<option value="${k}" ${k==='g'?'selected':''}>${v[0]}</option>`).join('')}</select><button class="btn sec sm" onclick="katNeu('geraet')">+</button></div></div>
+ <div class="card"><h2>Gefahrstoffe</h2><table>${Object.entries(C.stoff).map(([id,x])=>`<tr><td>${esc(x[0])}</td><td class="mut">${esc(x[1])}</td><td>${D.kat.stoff[id]?`<button class="btn del sm" data-kdel="stoff:${id}">✕</button>`:''}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:8px"><input id="kSt" placeholder="Neuer Stoff (deutsch)" style="flex:1"><input id="kStIt" placeholder="italienisch" style="flex:1"><button class="btn sec sm" onclick="katNeu('stoff')">+</button></div></div></div>`}
+function katNeu(art){const m={phase:['kPh','kPhIt'],risiko:['kRi','kRiIt'],geraet:['kGe','kGeIt'],stoff:['kSt','kStIt']}[art];const de=$('#'+m[0]).value.trim(),it=$('#'+m[1]).value.trim();if(!de)return;const id='e'+uid();
+ if(art==='phase')D.kat.phase[id]={n:[de,it],g:[],r:[],s:[],gw:[]};else if(art==='risiko')D.kat.risiko[id]={n:[de,it],b:'mittel',m:['unterw'],p:[]};else if(art==='geraet')D.kat.geraet[id]={n:[de,it],k:$('#kGeK').value};else D.kat.stoff[id]=[de,it];
+ speichern();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kdel]');if(!b||V!=='katalog')return;const [a,id]=b.dataset.kdel.split(':');delete D.kat[a][id];speichern();render()});
+
+/* ---------------- Start ---------------- */
+async function start(){await laden();render();heuteMelden()}
+const STARTP=start();
+</script>
+</body>
+</html>

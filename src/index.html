@@ -579,7 +579,7 @@ async function renderSettings() {
 }
 
 // ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
-const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz']];   // Statusdateien in HTT-Daten\_status
+const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS']];   // Statusdateien in HTT-Daten\_status
 let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
@@ -1008,7 +1008,7 @@ async function sucheIndex() {
   if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
   const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
   const rd = async n => { try { return await readJ(kj(pf, ...n.split('/'))); } catch { return null; } };
-  const [ku, pr, so, dc, li, ar, sl] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json')]);
+  const [ku, pr, so, dc, li, ar, sl, po] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json')]);
   const eur = v => (+v || 0).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const kn = {}; ((ku && ku.eintraege) || []).filter(k => !k.geloescht).forEach(k => { kn[k.id] = k.name;
     I.push({ic: '👥', t: k.name, d: [k.strasse, [k.plz, k.ort].filter(Boolean).join(' '), k.piva || k.cf].filter(Boolean).join(' · '), art: 'Kunde', such: [k.name, k.ort, k.piva, k.cf, k.id, k.tel, k.email].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: k.id}}); });
@@ -1023,6 +1023,7 @@ async function sucheIndex() {
   ((li && li.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '🚚', t: x.name, d: [x.ort, x.tel, x.kdnr ? 'Kd.-Nr. ' + x.kdnr : ''].filter(Boolean).join(' · '), art: 'Lieferant', such: [x.name, x.ort, x.piva, x.kdnr, x.email].join(' '), app: 'angebote', z: {ziel: 'lieferanten'}}));
   ((ar && ar.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '📦', t: (x.n && (x.n.de || x.n.it)) || x.name || x.id, d: [x.id, x.hersteller, x.typ, x.e].filter(Boolean).join(' · '), art: 'Artikel', such: [x.id, x.n && x.n.de, x.n && x.n.it, x.name, x.hersteller, x.typ].join(' '), app: 'angebote', z: {ziel: 'katalog'}}));
   ((sl && sl.eintraege) || []).forEach(x => I.push({ic: '⚡', t: 'Stromlaufplan ' + ([x.anlage, x.planNr].filter(Boolean).join(' · ') || String(x.pfad).split(/[\\/]/).pop()), d: [x.pnr, x.kunde, x.datum ? new Date(x.datum).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: 'Stromlaufplan', such: ['stromlaufplan', x.kunde, x.anlage, x.planNr, x.pnr, x.pfad].join(' '), app: 'stromlaufplan', z: {ziel: 'datei', pfad: x.pfad}}));
+  ((po && po.liste) || []).forEach(x => I.push({ic: '🦺', t: 'POS ' + x.nr, d: [x.projekt, x.baustelle && x.baustelle.name, x.status === 'fertig' ? 'fertig' : 'Entwurf'].filter(Boolean).join(' · '), art: 'Sicherheitsplan', such: ['pos sicherheitsplan', x.nr, x.projekt, x.baustelle && x.baustelle.name, x.bauherr && x.bauherr.name].join(' '), app: 'pos', z: {ziel: 'pos', id: x.id}}));
   SUCHE.zeit = Date.now(); return (SUCHE.idx = I);
 }
 function sucheTreffer(q) {
@@ -1271,7 +1272,8 @@ const MODULE = {
   'dico-manager': {name: 'DiCo Manager', poll: 'dicoAuftrag'},
   'hydraulikschema': {name: 'Hydraulikschema', poll: 'hsAuftrag'},
   'stromlaufplan': {name: 'Stromlaufplan', poll: 'slpAuftrag'},
-  'jahresbilanz': {name: 'Jahresbilanz'}
+  'jahresbilanz': {name: 'Jahresbilanz'},
+  'pos': {name: 'POS', direkt: 'posAuftrag'}
 };
 const SEITE = [
   ['suche', '🔍', 'Suchen …', {suche: true}],
@@ -1284,10 +1286,11 @@ const SEITE = [
   'p:📐:Pläne',
   ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema', haupt: true, kind: true}],
   ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan', haupt: true, kind: true}],
+  ['pos', '🦺', 'POS', {modul: 'pos', haupt: true}],
   ['lager', '🏬', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
   'g:Büro',
   ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz', haupt: true}],
-  ['katalog', '📦', 'Katalog & Vorlagen', {modul: 'angebote', auftrag: {ziel: 'katalog'}, unter: [['katalog', 'Katalog & Pauschalen'], ['vorlagen', 'Vorlagen & Texte']]}],
+  ['katalog', '📦', 'Katalog & Vorlagen', {modul: 'angebote', auftrag: {ziel: 'katalog'}, unter: [['katalog', 'Katalog & Pauschalen'], ['vorlagen', 'Vorlagen & Texte'], ['vassist', 'Vorlagen-Assistent']]}],
   ['stamm', '🗂', 'Stammdaten', {tab: 'stamm'}],
   ['apps', '⚙', 'Einstellungen', {tab: 'apps'}]
 ];
@@ -1295,7 +1298,7 @@ const SEITE = [
 const istEintrag = x => Array.isArray(x);
 const IFR = {}; let seiteWahl = null, aktivModul = null;
 // Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
-const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'lager', wartungen: 'kunden', lager: 'lager', inventur: 'lager', katalog: 'katalog', vorlagen: 'katalog'};
+const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'lager', wartungen: 'kunden', lager: 'lager', inventur: 'lager', katalog: 'katalog', vorlagen: 'katalog', vassist: 'katalog'};
 let modSeite = null; // Seite, die das Angebots-Modul zuletzt gemeldet hat
 // Auf-/Zuklappen in der Seitenleiste: zweiter Klick auf den gewählten Eintrag klappt seine Unterpunkte zu; „Pläne“ klappt die Pläne zu
 let unterZu = null, UNTER_DA = new Set(); let plaeneZu = false, schmal = false; try { schmal = localStorage.getItem('buero-schmal') === '1'; } catch {} try { plaeneZu = localStorage.getItem('buero-plaene-zu') === '1'; } catch {}
@@ -1305,9 +1308,10 @@ function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
 // Menüs der Module (ihre eigene Leiste ist in HTT Büro ausgeblendet) – als Unterpunkte in der einen Seitenleiste
 const MENU = {
-  'angebote': {sel: '#nav [data-v]:not([data-v=kunden]):not([data-v=lager]):not([data-v=katalog]):not([data-v=vorlagen])', an: el => el.classList.contains('on')},
+  'angebote': {sel: '#nav [data-v]:not([data-v=kunden]):not([data-v=lager]):not([data-v=katalog]):not([data-v=vorlagen]):not([data-v=vassist])', an: el => el.classList.contains('on')},
   'dico-manager': {sel: '#side nav [data-nav]:not(.nur-einzel)', an: el => el.classList.contains('on')},
-  'jahresbilanz': {sel: '.app>.nav [data-v]', an: el => el.getAttribute('aria-current') === 'page'}
+  'jahresbilanz': {sel: '.app>.nav [data-v]', an: el => el.getAttribute('aria-current') === 'page'},
+  'pos': {sel: '#nav [data-v]', an: el => el.classList.contains('on')}
 };
 const MENU_OBS = {};
 function menuPunkte(app) {
