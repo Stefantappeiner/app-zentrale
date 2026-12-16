@@ -269,11 +269,24 @@ pub fn desktop_verknuepfung(name: String, auffrischen: Option<bool>) -> Result<S
         use base64::Engine;
         use std::os::windows::process::CommandExt;
         let exe = std::env::current_exe().map_err(err("Programmpfad"))?;
-        let dir = exe.parent().map(|d| d.to_string_lossy().to_string()).unwrap_or_default();
+        let dir = exe.parent().map(|d| d.to_path_buf()).unwrap_or_default();
+        let f = auffrischen.unwrap_or(false);
+        // Logo als eigene Datei mit Versionsnummer im Namen: Windows kennt den Pfad noch nicht und zeigt sicher das neue Symbol
+        let mut ico = exe.to_string_lossy().to_string() + ",0";
+        if f {
+            let neu = dir.join(format!("logo-{}.ico", env!("CARGO_PKG_VERSION")));
+            if let Ok(rd) = std::fs::read_dir(&dir) {
+                for e in rd.flatten() {
+                    let n = e.file_name().to_string_lossy().to_string();
+                    if n.starts_with("logo-") && n.ends_with(".ico") && e.path() != neu { let _ = std::fs::remove_file(e.path()); }
+                }
+            }
+            if std::fs::write(&neu, include_bytes!("../icons/icon.ico")).is_ok() { ico = neu.to_string_lossy().to_string() + ",0"; }
+        }
         let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
         let ps = format!(
-            "$d=[Environment]::GetFolderPath('Desktop');$l=Join-Path $d ({n}+'.lnk');$f={f};if((Test-Path $l) -and -not $f){{'da'}}else{{if(Test-Path $l){{Remove-Item $l -Force}};$s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);$s.TargetPath={t};$s.WorkingDirectory={w};$s.IconLocation={t}+',0';$s.Save();if($f){{try{{Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\\ie4uinit.exe') -ArgumentList '-show' -WindowStyle Hidden -Wait}}catch{{}}}};'neu'}}",
-            n = q(&name), t = q(&exe.to_string_lossy()), w = q(&dir), f = if auffrischen.unwrap_or(false) { "$true" } else { "$false" }
+            "$d=[Environment]::GetFolderPath('Desktop');$l=Join-Path $d ({n}+'.lnk');$f={f};$sh=New-Object -ComObject WScript.Shell;if((Test-Path $l) -and -not $f){{'da'}}else{{if(Test-Path $l){{Remove-Item $l -Force}};$s=$sh.CreateShortcut($l);$s.TargetPath={t};$s.WorkingDirectory={w};$s.IconLocation={i};$s.Save();if($f){{try{{Get-ChildItem -Path ([Environment]::GetFolderPath('Programs')) -Recurse -Filter ({n}+'.lnk') -ErrorAction SilentlyContinue|ForEach-Object{{$x=$sh.CreateShortcut($_.FullName);$x.IconLocation={i};$x.Save()}}}}catch{{}};try{{Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\\ie4uinit.exe') -ArgumentList '-show' -WindowStyle Hidden -Wait}}catch{{}}}};'neu'}}",
+            n = q(&name), t = q(&exe.to_string_lossy()), w = q(&dir.to_string_lossy()), i = q(&ico), f = if f { "$true" } else { "$false" }
         );
         let utf16: Vec<u8> = ps.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
         let enc = base64::engine::general_purpose::STANDARD.encode(utf16);

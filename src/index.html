@@ -1207,7 +1207,8 @@ async function umstellungPruefen() {
   if (!/htt-buero\.exe$/i.test(exe)) return;
   if (!cfg.settings.lnkOk) { try { await call('desktop_verknuepfung', {name: 'HTT Büro'}); cfg.settings.lnkOk = true; save(); } catch {} }
   // neues Programm-Symbol (2.5): Verknüpfung einmal neu anlegen + Windows-Symbolspeicher auffrischen
-  if (cfg.settings.lnkOk && cfg.settings.symbolV !== 2) { try { await call('desktop_verknuepfung', {name: 'HTT Büro', auffrischen: true}); cfg.settings.symbolV = 2; save(); } catch {} }
+  // nach jedem Update: Logo als neue Datei an die Verknüpfungen hängen (Windows-Symbolspeicher hält sonst das alte Bild)
+  try { const v = await T.app.getVersion(); if (cfg.settings.lnkOk && cfg.settings.symbolV !== v) { await call('desktop_verknuepfung', {name: 'HTT Büro', auffrischen: true}); cfg.settings.symbolV = v; save(); } } catch {}
   const altSuch = () => installed.find(p => norm(p.name) === 'appzentrale' && exeFromEntry(p).toLowerCase() !== exe.toLowerCase());
   const alt = altSuch(); if (!alt || cfg.settings.altNein) return;
   const ban = $('#altZ'), txt = $('#altZT'), go = $('#altZGo'), nein = $('#altZNein');
