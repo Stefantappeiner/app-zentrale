@@ -263,7 +263,7 @@ pub async fn save_pdf_html(app: tauri::AppHandle, html: String, path: String) ->
 
 /// Verknüpfung „HTT Büro“ auf dem Desktop anlegen (falls noch keine da ist). Rückgabe: "neu" oder "da".
 #[tauri::command]
-pub fn desktop_verknuepfung(name: String) -> Result<String, String> {
+pub fn desktop_verknuepfung(name: String, auffrischen: Option<bool>) -> Result<String, String> {
     #[cfg(windows)]
     {
         use base64::Engine;
@@ -272,8 +272,8 @@ pub fn desktop_verknuepfung(name: String) -> Result<String, String> {
         let dir = exe.parent().map(|d| d.to_string_lossy().to_string()).unwrap_or_default();
         let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
         let ps = format!(
-            "$d=[Environment]::GetFolderPath('Desktop');$l=Join-Path $d ({n}+'.lnk');if(Test-Path $l){{'da'}}else{{$s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);$s.TargetPath={t};$s.WorkingDirectory={w};$s.IconLocation={t}+',0';$s.Save();'neu'}}",
-            n = q(&name), t = q(&exe.to_string_lossy()), w = q(&dir)
+            "$d=[Environment]::GetFolderPath('Desktop');$l=Join-Path $d ({n}+'.lnk');$f={f};if((Test-Path $l) -and -not $f){{'da'}}else{{if(Test-Path $l){{Remove-Item $l -Force}};$s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);$s.TargetPath={t};$s.WorkingDirectory={w};$s.IconLocation={t}+',0';$s.Save();if($f){{try{{Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\\ie4uinit.exe') -ArgumentList '-show' -WindowStyle Hidden -Wait}}catch{{}}}};'neu'}}",
+            n = q(&name), t = q(&exe.to_string_lossy()), w = q(&dir), f = if auffrischen.unwrap_or(false) { "$true" } else { "$false" }
         );
         let utf16: Vec<u8> = ps.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
         let enc = base64::engine::general_purpose::STANDARD.encode(utf16);
@@ -286,7 +286,7 @@ pub fn desktop_verknuepfung(name: String) -> Result<String, String> {
     }
     #[cfg(not(windows))]
     {
-        let _ = name;
+        let _ = (name, auffrischen);
         Err("Nur unter Windows".into())
     }
 }
