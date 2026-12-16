@@ -173,7 +173,7 @@ td.a button{padding:4px 9px;font-size:12.5px}
   <div class="search"><span>⌕</span><input id="q" placeholder="Suchen …" autocomplete="off"></div>
   <div class="sp"></div>
   <span id="lastChk" class="muted" style="font-size:12px;white-space:nowrap"></span>
-  <button id="btnRefresh" title="Installierte Programme und GitHub-Versionen neu prüfen">↻ Prüfen</button>
+  <button id="btnRefresh" title="Nach Updates suchen (HTT Büro und deine Apps)">↻ Updates prüfen</button>
   <button id="btnAdd" class="primary">+ App hinzufügen</button>
 </header>
 <nav>
@@ -362,6 +362,7 @@ async function refreshAll() {
   $('#btnRefresh').disabled = true;
   await refreshInstalled(); lastInst = Date.now(); render(); loadKern(false);
   await checkGithub(false);
+  await selfUpdate(true);   // auch HTT Büro selbst prüfen
   $('#btnRefresh').disabled = false;
 }
 // ohne Neustart aktuell bleiben: beim Zurückkommen installierte Versionen neu lesen, GitHub alle 30 Min. bzw. nach 10 Min. beim Zurückkommen
@@ -370,6 +371,7 @@ async function onBack() {
   if (DEMO || busyNow()) return;
   if (Date.now() - lastInst > 5000) { await refreshInstalled(); lastInst = Date.now(); lastN = updCount(); render(); }
   if (Date.now() - lastGh > 10 * 60 * 1000) checkGithub(true);
+  if (Date.now() - selfLetzt > 30 * 60 * 1000) selfUpdate(false);
 }
 addEventListener('focus', onBack);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) onBack(); });
@@ -1652,16 +1654,20 @@ document.addEventListener('keydown', e => {
 listen('az-progress', p => { if (prog[p.id]) { prog[p.id] = p; if (tab === 'apps') renderApps(); } });
 
 // ------------------------------------------------------------------ Selbst-Update HTT Büro
+let selfLetzt = 0, selfLaeuft = false;
 async function selfUpdate(manual) {
   if (DEMO || !T.updater) { if (manual) toast('Nur in der Windows-App verfügbar'); return; }
+  if (selfLaeuft) { if (manual) { $('#selfUpd').classList.remove('hidden'); } return; }
+  selfLetzt = Date.now();
   try {
+    if (manual) toast('Suche nach neuer Version von HTT Büro …');
     const up = await T.updater.check();
     if (!up) { if (manual) toast('HTT Büro ist aktuell.', 'ok'); return; }
     $('#selfUpdT').textContent = `Neue Version HTT Büro: ${up.version} (installiert: ${up.currentVersion})`;
     $('#selfUpd').classList.remove('hidden');
     $('#selfUpdLater').onclick = () => $('#selfUpd').classList.add('hidden');
     $('#selfUpdGo').onclick = async () => {
-      $('#selfUpdGo').disabled = true; $('#selfUpdLater').classList.add('hidden');
+      selfLaeuft = true; $('#selfUpdGo').disabled = true; $('#selfUpdLater').classList.add('hidden');
       let got = 0, len = 0;
       try {
         await up.downloadAndInstall(ev => {
@@ -1670,7 +1676,7 @@ async function selfUpdate(manual) {
           else if (ev.event === 'Finished') $('#selfUpdT').textContent = 'Installiere Update …';
         });
         await T.process.relaunch();
-      } catch (e) { $('#selfUpdT').textContent = 'Update fehlgeschlagen: ' + e; $('#selfUpdGo').disabled = false; }
+      } catch (e) { selfLaeuft = false; $('#selfUpdT').textContent = 'Update fehlgeschlagen: ' + e; $('#selfUpdGo').disabled = false; $('#selfUpdLater').classList.remove('hidden'); }
     };
   } catch (e) { if (manual) toast('Update-Prüfung fehlgeschlagen: ' + e, 'err'); }
 }
