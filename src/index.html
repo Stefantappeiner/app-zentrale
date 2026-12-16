@@ -1006,7 +1006,7 @@ async function sucheOeffnen() {
   const zu = () => { bg.remove(); };
   const zeigen = () => { SUCHE.treffer = sucheTreffer(inp.value); SUCHE.wahl = Math.min(SUCHE.wahl, Math.max(0, SUCHE.treffer.length - 1));
     sl.innerHTML = !inp.value.trim() ? '<div class="leer">Tippe einen Namen, eine Nummer (z. B. RE-2026-012, P-2026-004, 2026/015) oder einen Ort.</div>' : SUCHE.treffer.length ? SUCHE.treffer.map((x, i) => `<div class="si ${i === SUCHE.wahl ? 'on' : ''}" data-i="${i}"><span>${x.ic}</span><div class="st">${esc(x.t)}<div>${esc(x.d || '')}</div></div><span class="sa">${esc(x.art)}</span></div>`).join('') : '<div class="leer">Nichts gefunden.</div>'; };
-  const los = i => { const x = SUCHE.treffer[i]; if (!x) return; zu(); const se = SEITE.find(e => e !== '-' && e[3].modul === x.app && !e[3].auftrag); seiteWahl = se ? se[0] : null; modulZeigen(x.app, x.z); };
+  const los = i => { const x = SUCHE.treffer[i]; if (!x) return; zu(); seiteWahl = seiteFuer(x.app, x.z); modulZeigen(x.app, x.z); };
   inp.addEventListener('input', () => { SUCHE.wahl = 0; zeigen(); });
   inp.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); else if (e.key === 'ArrowDown') { SUCHE.wahl = Math.min(SUCHE.wahl + 1, SUCHE.treffer.length - 1); zeigen(); e.preventDefault(); } else if (e.key === 'ArrowUp') { SUCHE.wahl = Math.max(SUCHE.wahl - 1, 0); zeigen(); e.preventDefault(); } else if (e.key === 'Enter') los(SUCHE.wahl); });
   bg.addEventListener('click', e => { if (e.target === bg) return zu(); const r = e.target.closest('[data-i]'); if (r) los(+r.dataset.i); });
@@ -1150,7 +1150,7 @@ document.addEventListener('click', async e => {
     if (v === 'auf') { seiteWahl = 'heute'; tab = 'jahr'; render(); } else if (v === 'zu') { tab = 'heute'; render(); } else if (v === 'neu') { ja.geladen = false; renderJahr(); } return; }
   const b = e.target.closest('[data-jab]'); if (b) { const [i, k] = b.dataset.jab.split(':').map(Number); const [, app, auftrag] = JA_SCHRITTE[i].b[k];
     if (app === '@sich') return jaSicherung();
-    const se = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = se ? se[0] : null; return modulZeigen(app, auftrag || undefined); }
+    seiteWahl = seiteFuer(app, auftrag); return modulZeigen(app, auftrag || undefined); }
 });
 document.addEventListener('change', async e => {
   const c = e.target.closest('[data-jak]'); if (!c) return; const id = c.dataset.jak;
@@ -1244,18 +1244,23 @@ const MODULE = {
 const SEITE = [
   ['suche', '🔍', 'Suchen …', {suche: true}],
   ['heute', '📋', 'Heute', {tab: 'heute'}],
-  ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'liste', filter: 'PR'}}],
+  ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'projekte'}}],
   ['kunden', '👥', 'Kunden', {modul: 'angebote', auftrag: {ziel: 'kunden'}}],
-  ['angebote', '📝', 'Angebote', {modul: 'angebote'}],
-  ['dico', '✅', 'DiCo', {modul: 'dico-manager'}],
+  ['angebote', '📝', 'Angebote', {modul: 'angebote', haupt: true, auftrag: {ziel: 'angebote'}}],
+  ['dico', '✅', 'DiCo', {modul: 'dico-manager', haupt: true}],
   ['stamm', '🗂', 'Stammdaten', {tab: 'stamm'}],
-  ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema'}],
-  ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan'}],
-  ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz'}],
+  ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema', haupt: true}],
+  ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan', haupt: true}],
+  ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz', haupt: true}],
   '-',
   ['apps', '⚙', 'Apps & Updates', {tab: 'apps'}]
 ];
 const IFR = {}; let seiteWahl = null, aktivModul = null;
+// Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
+const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'kunden', wartungen: 'kunden'};
+function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => x !== '-' && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
+// nach jedem Sprung fragen, wo das Modul wirklich steht, und die Leiste danach markieren
+function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w.seiteJetzt === 'function') { const s = w.seiteJetzt(); seiteWahl = ZIEL_SEITE[s] || seiteFuer(app); seiteRender(); } } catch {} }
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
 // Menüs der Module (ihre eigene Leiste ist in HTT Büro ausgeblendet) – als Unterpunkte in der einen Seitenleiste
 const MENU = {
@@ -1271,13 +1276,13 @@ function menuPunkte(app) {
     return [...d.querySelectorAll(m.sel)].map((el, i) => ({i, t: (el.textContent || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(), an: m.an(el)})).filter(x => x.t);
   } catch { return []; }
 }
-function menuKlick(app, i) { const m = MENU[app], f = IFR[app]; try { const el = f.contentDocument.querySelectorAll(m.sel)[i]; if (el) el.click(); } catch {} setTimeout(seiteRender, 60); }
+function menuKlick(app, i) { const m = MENU[app], f = IFR[app]; try { const el = f.contentDocument.querySelectorAll(m.sel)[i]; if (el) el.click(); } catch {} setTimeout(() => { seiteSync(app); seiteRender(); }, 60); }
 function seiteRender() {
   const el = $('#seite'); if (!el) return;
   const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
   const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
   const html = `<div class="marke"><img class="logo-htt" src="logo-htt.png" alt="">HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
-    `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].auftrag == null ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>${e[3].modul && !e[3].auftrag && aktivModul === e[3].modul && MENU[e[3].modul] ? `<div class="unter">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an && wahl === e[0] ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>` : ''}`).join('');
+    `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].haupt ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>${e[3].modul && e[3].haupt && aktivModul === e[3].modul && MENU[e[3].modul] ? `<div class="unter">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an && wahl === e[0] ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>` : ''}`).join('');
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
 }
 function zeigeZentrale() { aktivModul = null; $('#zentrale').classList.remove('hidden'); $('#module').classList.add('hidden'); }
@@ -1287,7 +1292,6 @@ async function seiteKlick(id) {
   if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
   seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
   // „Angebote“ nach „Kunden“/„Projekte“ (gleiches Modul): zurück zur Übersicht statt die alte Seite stehen zu lassen
-  if (!z.auftrag) HTT_BUERO.rufe(z.modul, 'bueroHaupt');
 }
 async function modulZeigen(app, auftrag) {
   if (!MODULE[app]) return;
@@ -1307,7 +1311,7 @@ function zeigeModulRahmen(app) {
 }
 async function modulAuftrag(app, a) {
   const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow;
-  try { if (m.direkt && w && typeof w[m.direkt] === 'function') { w[m.direkt](a); return; } } catch {}
+  try { if (m.direkt && w && typeof w[m.direkt] === 'function') { w[m.direkt](a); setTimeout(() => seiteSync(app), 60); return; } } catch {}
   const pf = cfg.settings.kernPfad; if (!pf || !m.poll) return;
   try { await call('write_json_file', {path: kj(pf, '_auftrag', app + '.json'), data: JSON.stringify({id: uid(), ...a, zeit: Date.now(), von: 'htt-buero'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
   try { if (w && typeof w[m.poll] === 'function') w[m.poll](); } catch {}
@@ -1326,12 +1330,12 @@ function kernMelden(von) {
 }
 // Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Assistenten)
 window.HTT_BUERO = {
-  zeige: async (app, auftrag) => { const zz = auftrag && (auftrag.ziel === 'kunde' ? 'kunden' : auftrag.ziel); const e = (zz && SEITE.find(x => x !== '-' && x[3].modul === app && x[3].auftrag && x[3].auftrag.ziel === zz)) || SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = e ? e[0] : null; await modulZeigen(app, auftrag || null); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
+  zeige: async (app, auftrag) => { seiteWahl = seiteFuer(app, auftrag); await modulZeigen(app, auftrag || null); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
   kernGeaendert: (von, pfad) => kernMelden(von),
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   name: 'HTT Büro'
 };
-document.addEventListener('click', e => { const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); const se = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = se ? se[0] : seiteWahl; menuKlick(app, +i); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
+document.addEventListener('click', e => { const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); seiteWahl = seiteFuer(app) || seiteWahl; menuKlick(app, +i); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
 
 const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
 const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);
@@ -1365,7 +1369,7 @@ async function renderHeute() {
 async function heuteOeffnen(p) {
   const z = p.ziel || {};
   if (z.app === 'zentrale') { if (['artikel', 'standorte', 'kunden', 'firma'].includes(z.tab)) { tab = 'stamm'; stTab = z.tab; if (z.tab === 'artikel') artNurVorgabe = /Norm/.test(p.text); } else tab = z.tab || 'apps'; return render(); }
-  if (MODULE[z.app]) { const {app: _a, ...rest} = z; const e = SEITE.find(x => x !== '-' && x[3].modul === z.app && !x[3].auftrag); seiteWahl = e ? e[0] : null; return modulZeigen(z.app, rest); }
+  if (MODULE[z.app]) { const {app: _a, ...rest} = z; seiteWahl = seiteFuer(z.app, rest); return modulZeigen(z.app, rest); }
   const app = appByRepo(z.app); const pf = cfg.settings.kernPfad;
   try { await call('write_json_file', {path: kj(pf, '_auftrag', z.app + '.json'), data: JSON.stringify({id: uid(), ...z, zeit: Date.now(), von: 'app-zentrale'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
   const s = heute.lebt[z.app] || {}; if (s.lebt && Date.now() - s.lebt < 75000) return toast((app ? app.name : z.app) + ' zeigt es gleich an', 'ok');

@@ -501,8 +501,15 @@ function parseCSV(txt){const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(
 function toast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=msg;d.style.cssText='position:fixed;bottom:20px;right:20px;background:#17212f;color:#fff;padding:10px 16px;border-radius:9px;z-index:99;font-size:13px';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
 /* ===================== Modal ===================== */
-function openModal(title,html,actions='',wide=false){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#mact').innerHTML=actions;$('#mbox').classList.toggle('wide',wide);$('#modal').classList.remove('hidden')}
-function closeModal(){$('#modal').classList.add('hidden')}
+let MODAL_ART=null;
+function openModal(title,html,actions='',wide=false){MODAL_ART=null;$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#mact').innerHTML=actions;$('#mbox').classList.toggle('wide',wide);$('#modal').classList.remove('hidden')}
+function closeModal(){MODAL_ART=null;$('#modal').classList.add('hidden')}
+/* Rahmen für Projekt- und Kundenseite: 'fenster' (wie bisher) oder 'seite' (ganze Seite im Hauptbereich) – Inhalt ist in beiden gleich */
+let RAHMEN='fenster',R_AKT=null;
+function rahmen(art,id,title,html,actions,wide){
+ if(RAHMEN==='seite'){R_AKT={art,id,view:VIEW};MODAL_ART=null;$('#modal').classList.add('hidden');$('#main').innerHTML=`<div class="rkopf" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0">${esc(title)}</h2><span style="flex:1"></span>${actions||''}</div><div class="rbody">${html}</div>`;return}
+ openModal(title,html,actions,wide);MODAL_ART={art,id}}
+function rahmenOffen(){return RAHMEN==='seite'?R_AKT:MODAL_ART}
 let DLG=null;
 function uiAlert(msg){DLG={};openModal('Hinweis',`<p style="white-space:pre-line;margin:0">${esc(msg)}</p>`,`<button class="btn sm" onclick="closeModal()">OK</button>`)}
 function uiConfirm(msg,yes){DLG={yes};openModal('Bitte bestätigen',`<p style="white-space:pre-line;margin:0">${esc(msg)}</p>`,`<button class="btn sec sm" onclick="closeModal()">Abbrechen</button><button class="btn sm" onclick="closeModal();DLG.yes()">Ja</button>`)}
@@ -511,10 +518,8 @@ function dlgOk(){const v=$('#dlgIn').value.trim();closeModal();if(v)DLG.ok(v)}
 
 /* ===================== Navigation ===================== */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='docs'&&DFILTER==='PR')DFILTER='';go(b.dataset.v)});
-/* HTT Büro: Klick auf „Angebote“ in der Seitenleiste – Kunden- oder Projektseite (eigene Einträge in der Leiste) verlassen */
-function bueroHaupt(){if(VIEW==='kunden'||(VIEW==='docs'&&DFILTER==='PR')){closeModal();DFILTER='';go('home')}}
-function go(v){if(v==='neu'&&VIEW!=='neu')W=null;VIEW=v;render()}
-function render(){navDot();const db=$('#demoBar');if(db)db.style.display=isDemo()?'flex':'none';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));const m=$('#main');({home:vHome,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,settings:vSettings})[VIEW](m);window.scrollTo(0,0)}
+function go(v){if(v==='neu'&&VIEW!=='neu')W=null;R_AKT=null;VIEW=v;render()}
+function render(){navDot();const db=$('#demoBar');if(db)db.style.display=isDemo()?'flex':'none';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));const m=$('#main');if(R_AKT&&(RAHMEN!=='seite'||R_AKT.view!==VIEW))R_AKT=null;if(R_AKT){const r=R_AKT;if(r.art==='projekt')return projView(r.id);if(r.art==='kunde')return kundeView(r.id)}({home:vHome,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,settings:vSettings})[VIEW](m);window.scrollTo(0,0)}
 
 /* ===================== Dokumente ===================== */
 let DFILTER='',DSEARCH='',DYEAR='';
@@ -710,9 +715,36 @@ async function appOeffnen(app,root){if(!kernAn()){uiAlert('Dafür muss der Daten
 let AUFTR_LETZT=localStorage.getItem('ang-auftrag')||'';
 let LEBT=0;async function auftragPruefen(){if(!kernAn()||isDemo())return;const pf=S.kern.pfad;if(Date.now()-LEBT>25000){LEBT=Date.now();try{await HTT.status(pf,{app:'angebote',lebt:LEBT})}catch(e){}}
  try{const p=pjoin(pf,'_auftrag','angebote.json');if(!(await inv('path_exists',{path:p})))return;const a=JSON.parse(await inv('read_text',{path:p}));if(!a||!a.id||a.id===AUFTR_LETZT||Date.now()-(a.zeit||0)>600000)return;AUFTR_LETZT=a.id;localStorage.setItem('ang-auftrag',a.id);auftragAusfuehren(a)}catch(e){}}
-function auftragAusfuehren(a){const z=a.ziel||'';closeModal();
- if(z==='projekt'){const P=projects().find(P=>pnrOf(P.root)===a.projekt);if(P){go('docs');projView(P.root)}else toast('Projekt '+a.projekt+' nicht gefunden');return}
- if(z==='liste'){DFILTER=a.filter||'';go('docs');return}if(z==='kunden'){go('kunden');return}if(z==='kunde'){const k=S.kunden.find(x=>x.kid===a.kid||x.id===a.id);if(k){go('kunden');kundeView(k.id)}else toast('Kunde nicht gefunden');return}if(z==='dok'){const d=S.docs.find(x=>x.nr===a.nr);if(d){go('docs');preview(d.id)}else toast(a.nr+' nicht gefunden');return}if(z==='inventur'){LTAB='mag';go('lager');setTimeout(()=>invModal(),150);return}if(z==='einstellungen'){go('settings');return}if(z==='mahnen'){const d=S.docs.find(x=>x.typ==='RE'&&x.nr===a.nr);if(d){DFILTER='OP';go('docs');mahnModal(d.id)}else toast('Rechnung '+a.nr+' nicht gefunden');return}if(z==='lager'){LTAB=a.ort||'mag';go('lager');return}go('start')}
+/* ===================== Seiten-Schnittstelle: EIN Einstieg für alle Sprungziele (HTT Büro, Heute, Suche, Jahresabschluss) =====================
+   zeige(seite, p) – seite: home | angebote | dokumente{filter} | projekte | projekt{nr|root} | kunden | kunde{kid|id} | lieferanten | wartungen |
+   neu | stunden | lager{ort} | inventur | katalog | vorlagen | einstellungen | dok{nr} | mahnen{nr}
+   seiteJetzt() sagt HTT Büro, welche Seite gerade offen ist (für die Markierung in der Seitenleiste). */
+const SEITE_VIEW={home:'home',neu:'neu',stunden:'stunden',katalog:'katalog',vorlagen:'vorlagen',einstellungen:'settings'};
+function zeige(seite,p){p=p||{};const s=seite||'home';
+ if(s==='angebote'){if(['projekte','kunden','lieferanten','wartungen','projekt','kunde'].includes(seiteJetzt()))return zeige('home');return}
+ closeModal();PV=null;R_AKT=null;
+ if(SEITE_VIEW[s]){if(s==='home')DFILTER='';go(SEITE_VIEW[s]);return}
+ if(s==='dokumente'){DFILTER=p.filter||'';go('docs');return}
+ if(s==='projekte'){DFILTER='PR';go('docs');return}
+ if(s==='projekt'){const P=projects().find(P=>(p.root&&P.root===p.root)||(p.nr&&pnrOf(P.root)===p.nr));DFILTER='PR';go('docs');if(P)projView(P.root);else toast('Projekt '+(p.nr||'')+' nicht gefunden');return}
+ if(s==='kunden'||s==='lieferanten'||s==='wartungen'){KUTAB={kunden:'k',lieferanten:'l',wartungen:'w'}[s];go('kunden');return}
+ if(s==='kunde'){const k=S.kunden.find(x=>(p.kid&&x.kid===p.kid)||(p.id&&x.id===p.id));KUTAB='k';go('kunden');if(k)kundeView(k.id);else toast('Kunde nicht gefunden');return}
+ if(s==='lager'){LTAB=p.ort||'mag';go('lager');return}
+ if(s==='inventur'){LTAB='mag';go('lager');setTimeout(()=>invModal(),150);return}
+ if(s==='dok'){const d=S.docs.find(x=>x.nr===p.nr);DFILTER='';go('docs');if(d)preview(d.id);else toast((p.nr||'')+' nicht gefunden');return}
+ if(s==='mahnen'){const d=S.docs.find(x=>x.typ==='RE'&&x.nr===p.nr);DFILTER='OP';go('docs');if(d)mahnModal(d.id);else toast('Rechnung '+(p.nr||'')+' nicht gefunden');return}
+ DFILTER='';go('home')}
+function seiteJetzt(){const r0=rahmenOffen();if(r0)return r0.art;
+ if(VIEW==='docs'&&DFILTER==='PR')return 'projekte';
+ if(VIEW==='kunden')return KUTAB==='l'?'lieferanten':KUTAB==='w'?'wartungen':'kunden';
+ const r=Object.entries(SEITE_VIEW).find(([k,v])=>v===VIEW);return VIEW==='docs'?'dokumente':VIEW==='lager'?'lager':r?r[0]:VIEW}
+/* Aufträge von HTT Büro (alte Namen weiter verstanden) */
+function auftragAusfuehren(a){const z=a.ziel||'';
+ if(z==='liste')return zeige(a.filter==='PR'?'projekte':'dokumente',{filter:a.filter});
+ if(z==='start')return zeige('home');
+ if(z==='projekt')return zeige('projekt',{nr:a.projekt,root:a.root});
+ return zeige(z,a)}
+function bueroHaupt(){zeige('angebote')}
 /* Punkte für die Seite „Heute“ HTT Büro */
 function heuteDaten(){const td=today(),O=[],add=(f,t,ziel,n)=>O.push({farbe:f,text:t,ziel:{app:'angebote',...ziel},n:n||1});
  const ue=S.docs.filter(d=>d.typ==='RE'&&d.sub!=='GS'&&d.nr).map(d=>({d,ps:payState(d)})).filter(x=>x.ps.open>0.005&&daysBetween(faelligOf(x.d),td)>0);
@@ -736,10 +768,10 @@ async function kHeute(){const O=heuteDaten(),h=JSON.stringify(O);if(h===S.kern.h
  await inv('write_text',{path:pjoin(pf,'_heute','angebote.json'),data:JSON.stringify({app:'angebote',stand:new Date().toISOString(),punkte:O},null,1)});S.kern.hHeute=h}
 
 let PV=null,PZEIG=false;
-function projView(root){PV=root;const P=projects().find(x=>x.root===root);if(!P){closeModal();render();return}const k=kById(P.base.kundeId),st=projStats(P),ZT=S.zeiten.filter(z=>z.root===root).sort((a,b)=>b.d.localeCompare(a.d));
+function projView(root){PV=root;const P=projects().find(x=>x.root===root);if(!P){closeModal();R_AKT=null;render();return}const k=kById(P.base.kundeId),st=projStats(P),ZT=S.zeiten.filter(z=>z.root===root).sort((a,b)=>b.d.localeCompare(a.d));
  const posL=P.base.pos.filter(inSum);const kpi=(l,v,sub)=>`<div class="card" style="margin:0;padding:10px 12px"><div class="mut">${l}</div><div style="font-size:17px;font-weight:700">${v}</div><div class="mut">${sub||''}</div></div>`;
  const byL={};ZT.forEach(z=>byL[z.l]=(byL[z.l]||0)+z.h);
- openModal((pnrOf(root)?pnrOf(root)+' · ':'')+'Projekt: '+(P.base.betreff||P.base.nr),`<div class="mut" style="margin:-4px 0 10px">${esc(k?k.name:'')}${P.base.baustelle?' · Baustelle: '+esc(P.base.baustelle):''}</div>
+ rahmen('projekt',root,(pnrOf(root)?pnrOf(root)+' · ':'')+'Projekt: '+(P.base.betreff||P.base.nr),`<div class="mut" style="margin:-4px 0 10px">${esc(k?k.name:'')}${P.base.baustelle?' · Baustelle: '+esc(P.base.baustelle):''}</div>
  ${projKachelnHTML(P)}
  <div class="grid4" style="margin-bottom:12px">${kpi('Auftragswert brutto',st.wert?money(st.wert):'–')}${kpi('verrechnet',money(st.verr),st.wert?num(st.verr/st.wert*100,'de',0)+' % des Auftrags':'')}${kpi('bezahlt',money(st.paid),st.offen>0.005?'offen '+money(st.offen):'alles bezahlt')}${kpi('Material Einkauf netto',money(st.mat),'aus Wareneingängen')}${kpi('Stunden Ist / Soll',`${num(st.ist,'de',1)} / ${num(st.soll,'de',1)} h`,st.soll?(st.ist>st.soll?'⚠ ':'')+num(st.ist/st.soll*100,'de',0)+' % verbraucht':'')}</div>
  <h3>Dokumente</h3><table><tr><th>Nummer</th><th>Art</th><th>Datum</th><th class="r">Betrag</th><th>Status</th><th></th></tr>${P.docs.map(d=>`<tr><td><b>${esc(d.nr)}</b></td><td><span class="badge b-${d.typ}">${d.sub?SUBN[d.sub]:TYPN[d.typ]}</span></td><td>${fdate(d.datum)}</td><td class="r">${d.typ==='LS'?'–':money(totals(d).brutto)}</td><td>${d.typ==='RE'?(()=>{const ps=payState(d);return `<a href="#" onclick="zahlModal('${d.id}');return false"><span class="badge" style="color:${PSC[ps.st]}">${ps.st}</span></a>`})():esc(d.status||'')}</td>
@@ -1211,7 +1243,7 @@ function kundeView(id){const k=kById(id),D=S.docs.filter(d=>d.kundeId===id),y=St
  const op=RE.filter(d=>d.sub!=='GS').map(d=>payState(d)).filter(p=>p.st!=='bezahlt');
  const kpi=(l,v,sub)=>`<div class="card" style="margin:0;padding:10px 12px"><div class="mut">${l}</div><div style="font-size:17px;font-weight:700">${v}</div><div class="mut">${sub||''}</div></div>`;
  const PS=projects().filter(P=>P.base.kundeId===id);
- openModal('Kunde: '+k.name,`<div class="mut" style="margin:-4px 0 10px">${esc([k.strasse,[k.plz,k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${k.piva?' · P.IVA '+esc(k.piva):''}${k.tel?' · '+esc(k.tel):''}${k.email?' · '+esc(k.email):''}</div>
+ rahmen('kunde',id,'Kunde: '+k.name,`<div class="mut" style="margin:-4px 0 10px">${esc([k.strasse,[k.plz,k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${k.piva?' · P.IVA '+esc(k.piva):''}${k.tel?' · '+esc(k.tel):''}${k.email?' · '+esc(k.email):''}</div>
  <div class="grid4" style="margin-bottom:12px">${kpi('Umsatz '+y+' netto',money(ums(RE.filter(d=>d.datum.startsWith(y)))),'gesamt '+money(ums(RE)))}
  ${kpi('Angebote',`${AN.length}`,ent.length?`${ang.length} von ${ent.length} entschieden angenommen (${num(ang.length/ent.length*100,'de',0)} %)`:AN.length?'noch keine Entscheidung':'–')}
  ${kpi('Zahlungsverhalten',paid.length?`Ø ${num(paid.reduce((a,x)=>a+x.dauer,0)/paid.length,'de',0)} Tage`:'–',paid.length?`${paid.filter(x=>x.pk).length} von ${paid.length} pünktlich bezahlt`:'noch keine bezahlte Rechnung')}

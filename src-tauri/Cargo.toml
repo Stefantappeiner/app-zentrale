@@ -1,6 +1,6 @@
 [package]
 name = "app-zentrale"
-version = "2.6.3"
+version = "2.7.0"
 edition = "2021"
 
 [lib]
