@@ -1284,6 +1284,8 @@ async function seiteKlick(id) {
   if (z.suche) return sucheOeffnen();
   if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
   seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
+  // „Angebote“ nach „Kunden“/„Projekte“ (gleiches Modul): zurück zur Übersicht statt die alte Seite stehen zu lassen
+  if (!z.auftrag) HTT_BUERO.rufe(z.modul, 'bueroHaupt');
 }
 async function modulZeigen(app, auftrag) {
   if (!MODULE[app]) return;

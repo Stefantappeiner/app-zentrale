@@ -510,7 +510,9 @@ function uiPrompt(msg,ok,val=''){DLG={ok};openModal(msg,`<input id="dlgIn" style
 function dlgOk(){const v=$('#dlgIn').value.trim();closeModal();if(v)DLG.ok(v)}
 
 /* ===================== Navigation ===================== */
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='docs'&&DFILTER==='PR')DFILTER='';go(b.dataset.v)});
+/* HTT Büro: Klick auf „Angebote“ in der Seitenleiste – Kunden- oder Projektseite (eigene Einträge in der Leiste) verlassen */
+function bueroHaupt(){if(VIEW==='kunden'||(VIEW==='docs'&&DFILTER==='PR')){closeModal();DFILTER='';go('home')}}
 function go(v){if(v==='neu'&&VIEW!=='neu')W=null;VIEW=v;render()}
 function render(){navDot();const db=$('#demoBar');if(db)db.style.display=isDemo()?'flex':'none';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));const m=$('#main');({home:vHome,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,settings:vSettings})[VIEW](m);window.scrollTo(0,0)}
 
