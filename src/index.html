@@ -26,6 +26,9 @@ body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var
 #seite button .sb{min-width:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
 #seite button .sp2{width:7px;height:7px;border-radius:50%;background:#16a34a}
 #seite hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+.hprj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.hprj h3{margin:0 0 6px;font-size:15px}
+.hpz{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid var(--line);cursor:pointer;flex-wrap:wrap}.hpz:first-of-type{border-top:0}.hpz:hover{background:var(--panel2)}.hpz button{padding:4px 10px;font-size:12.5px}
+.hdot{width:9px;height:9px;border-radius:50%;flex:none;background:#94a3b8}.hd-rot{background:#dc2626}.hd-orange{background:#f59e0b}.hd-gelb{background:#eab308}
 #seite .grp{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 10px 3px}
 #seite .plabel{display:flex;align-items:center;gap:9px;padding:8px 10px 3px;font-weight:500;font-size:14px;color:var(--text)}#seite .plabel .si{width:20px;text-align:center}
 #seite button.kind{padding:6px 10px 6px 26px;font-size:13.5px}
@@ -1268,7 +1271,7 @@ const SEITE = [
 const istEintrag = x => Array.isArray(x);
 const IFR = {}; let seiteWahl = null, aktivModul = null;
 // Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
-const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'kunden', wartungen: 'kunden', lager: 'lager', inventur: 'lager', katalog: 'katalog', vorlagen: 'katalog'};
+const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'lager', wartungen: 'kunden', lager: 'lager', inventur: 'lager', katalog: 'katalog', vorlagen: 'katalog'};
 let modSeite = null; // Seite, die das Angebots-Modul zuletzt gemeldet hat
 function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => istEintrag(x) && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
 // nach jedem Sprung fragen, wo das Modul wirklich steht, und die Leiste danach markieren
@@ -1292,7 +1295,7 @@ function menuKlick(app, i) { const m = MENU[app], f = IFR[app]; try { const el =
 function seiteRender() {
   const el = $('#seite'); if (!el) return;
   const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
-  const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
+  const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length + (heute.projekte || []).filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
   const knopf = e => `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}${e[3].kind ? ' kind' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].haupt ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`;
   const unter = e => {
     if (wahl !== e[0]) return '';
@@ -1363,10 +1366,10 @@ document.addEventListener('click', e => { const uz = e.target.closest('[data-sei
 const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
 const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);
 async function loadHeute() {
-  const pf = cfg.settings.kernPfad, P = []; const h = {loaded: true, punkte: P, lebt: {}};
+  const pf = cfg.settings.kernPfad, P = []; const h = {loaded: true, punkte: P, projekte: [], lebt: {}};
   if (!pf) { heute = h; return; }
   for (const [id, name] of KERN_APPS) {
-    const d = await readJ(kj(pf, '_heute', id + '.json')); if (d && Array.isArray(d.punkte)) d.punkte.forEach(p => P.push({...p, quelle: name}));
+    const d = await readJ(kj(pf, '_heute', id + '.json')); if (d && Array.isArray(d.punkte)) d.punkte.forEach(p => P.push({...p, quelle: name})); if (d && Array.isArray(d.projekte)) h.projekte.push(...d.projekte);
     const s = await readJ(kj(pf, '_status', id + '.json')); if (s) h.lebt[id] = s;
   }
   try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
@@ -1386,6 +1389,7 @@ async function renderHeute() {
   const lauf = KERN_APPS.filter(([id]) => (heute.lebt[id] || {}).lebt && Date.now() - heute.lebt[id].lebt < 75000).map(x => x[1]);
   el.innerHTML = `<div class="toolbar"><h2 style="margin:0;font-size:20px">Heute · ${esc(tag)}</h2><span style="flex:1"></span><button data-he="reload">↻ Neu lesen</button></div>
   ${jaKarte()}
+  ${(heute.projekte || []).length ? `<div class="hprj"><h3>📁 Nächste Schritte in Projekten (${heute.projekte.length})</h3>${heute.projekte.map((p, i) => `<div class="hpz" data-hpj="${i}"><span class="hdot hd-${esc(p.farbe || 'grau')}"></span><b>${esc(p.nr)}</b><span>${esc(p.titel)}${p.kunde ? ' · ' + esc(p.kunde) : ''}</span><span class="muted">– ${esc(p.grund || '')}</span><span style="flex:1"></span><button data-hpk="${i}">${esc(p.knopf)}</button>${p.mahnen ? `<button data-hpm="${i}">Mahnen</button>` : ''}</div>`).join('')}</div>` : ''}
   ${heute.punkte.length ? `<div class="heute">${heute.punkte.map((p, i) => `<button class="hp hp-${esc(p.farbe || 'info')}" data-hp="${i}"><span class="hic">${H_IC[p.farbe] || '•'}</span><span class="ht">${esc(p.text)}</span>${p.knopf ? `<span class="hk">${esc(p.knopf)}</span>` : `<span class="hq">${esc(p.quelle || '')} →</span>`}</button>`).join('')}</div>` : '<div class="empty"><b>Alles erledigt ✓</b>Keine offenen Punkte aus den Apps.</div>'}
   <p class="muted" style="font-size:12.5px;margin-top:14px">${lauf.length ? 'Läuft gerade: ' + esc(lauf.join(', ')) + '. ' : ''}Ein Klick öffnet das Modul an der richtigen Stelle.</p>`;
 }
@@ -1403,6 +1407,14 @@ document.addEventListener('click', e => {
   if (b.dataset.he === 'reload') { heute.loaded = false; return render(); }
   if (b.dataset.he === 'set') { tab = 'settings'; return render(); }
   const p = heute.punkte[+b.dataset.hp]; if (p) heuteOeffnen(p);
+});
+// Block „Nächste Schritte in Projekten“: Knopf = Schritt ausführen, Zeile = Projekt öffnen, Mahnen = Mahnung
+document.addEventListener('click', e => {
+  if (tab !== 'heute') return; const b = e.target.closest('[data-hpk],[data-hpm],[data-hpj]'); if (!b || !b.closest('#tab-heute')) return;
+  const L = heute.projekte || [];
+  if (b.dataset.hpm != null) { const p = L[+b.dataset.hpm]; if (p && p.mahnen) heuteOeffnen({ziel: p.mahnen}); return; }
+  if (b.dataset.hpk != null) { const p = L[+b.dataset.hpk]; if (p) heuteOeffnen({ziel: p.ziel}); return; }
+  const p = L[+b.dataset.hpj]; if (p) heuteOeffnen({ziel: {app: 'angebote', ziel: 'projekt', projekt: p.nr}});
 });
 
 // ------------------------------------------------------------------ Aktionen
