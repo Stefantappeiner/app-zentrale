@@ -178,6 +178,7 @@ body.upd #main{padding-top:62px}
   .doc table.dt tr{break-inside:avoid}
 }
 input.ro{background:var(--bg,#f3f5f8);color:var(--muted,#64748b);cursor:default}
+.nur-buero{display:none}
 </style>
 </head>
 <body>
@@ -186,7 +187,7 @@ input.ro{background:var(--bg,#f3f5f8);color:var(--muted,#64748b);cursor:default}
     <div class="brand">DiCo Manager<small>Konformitätserklärungen<br>D.M. 37/2008</small></div>
     <nav>
       <button data-nav="list">Erklärungen</button>
-      <button data-nav="customers">Kunden &amp; Objekte</button>
+      <button data-nav="customers" class="nur-einzel">Kunden &amp; Objekte</button>
       <button data-nav="company">Firmendaten</button>
       <button data-nav="backup" class="nur-einzel">Datensicherung</button>
       <button data-nav="kern" class="nur-einzel">🔗 Datenkern</button>
@@ -314,7 +315,6 @@ let DB=IDB;
 async function dsStartD(){await IDB.open();if(!TAURI||!window.__TAURI__.fs)return;
   let kp='';try{kp=await HTT.kernPfad()}catch(e){}
   let comp=null;try{comp=await IDB.get('settings','company')}catch(e){}
-  if(!comp&&window.HTT_BUERO){try{comp=JSON.parse(localStorage.getItem('dico-ueb-company')||'null')}catch(e){}}
   if(!kp&&comp&&comp.kern&&comp.kern.an&&comp.kern.pfad)kp=comp.kern.pfad;
   if(!kp){FDB.ohne=true;return}
   FDB.dir=HTT.j(kp,'dico');FDB.pfad=HTT.j(FDB.dir,'daten.json');
@@ -568,8 +568,9 @@ async function act(name,ds,ev,el){
   case 'kProt':openModal(`<h2 style="margin-top:0">🔗 Datenkern – Protokoll</h2><div style="max-height:60vh;overflow:auto"><table class="t"><tbody>${(KC().prot||[]).map(p=>`<tr><td class="hint" style="white-space:nowrap">${new Date(p.t).toLocaleString('de-DE')}</td><td>${esc(p.text)}</td></tr>`).join('')||'<tr><td>Noch keine Einträge.</td></tr>'}</tbody></table></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn" data-act="closeModal">Schließen</button></div>`);break;
   case 'kOff':if(!confirm('Verbindung zum Datenkern trennen?\nDie Daten bleiben in DiCo und im Ordner erhalten.'))return;KC().an=false;kLog('Verbindung getrennt');kStatusD(false);saveLater('settings',S.company,10);render();break;
   case 'kCustPush':case 'kCustKeep':case 'kCustPull':kCustAct(name,ds.id);break;
+  case 'kundenseite':try{parent.HTT_BUERO.zeige('angebote',{ziel:'kunde',kid:ds.id})}catch(e){}break;
   case 'kImport':S.kq='';kImportModal();break;
-  case 'kImp':{const c=await kCustFrom(ds.id);closeModal();if(c){S.custSel=c.id;go('customers');toast('Kunde übernommen')}break}
+  case 'kImp':{const c=await kCustFrom(ds.id);closeModal();if(c){S.custSel=c.id;if(!document.documentElement.classList.contains('in-buero'))go('customers');toast('Kunde übernommen')}break}
   case 'projFrom':projFromModal();break;
   case 'pfSel':pfSel(ds.id);break;
   case 'pfBack':projListDraw();break;
@@ -664,7 +665,7 @@ function tAllg(d){
     ${sel('customerId','Auftraggeber (Kunde)',d,[['','– bitte wählen –'],...S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.id,c.name]),...(kernOn()?KD.kunden.filter(r=>!S.customers.some(c=>c.kid===r.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>['k:'+r.id,'🔗 '+r.name+(r.ort?' ('+r.ort+')':'')+' – aus Datenkern']):[])],{rr:1,cls:'w2'})}
     ${sel('objectId','Objekt / Anlagenstandort',d,[['','– bitte wählen –'],...objs.map(o=>[o.id,[o.label,o.street,o.nr,o.comune].filter(Boolean).join(' ')])],{rr:1,cls:'w2'})}
   </div>
-  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="quickCust">+ Neuer Kunde mit Objekt</button><button class="btn sm" data-nav="customers">Kunden verwalten</button>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="quickCust">+ Neuer Kunde mit Objekt</button><button class="btn sm nur-einzel" data-nav="customers">Kunden verwalten</button>${custById(d.customerId)&&custById(d.customerId).kid?`<button class="btn sm nur-buero" data-act="kundenseite" data-id="${esc(custById(d.customerId).kid)}">Kundenseite (Standorte ändern)</button>`:''}
   ${o?`<span class="hint">Eigentümer: <b>${esc(o.owner||'–')}</b> · Nutzung: ${esc(USE.find(u=>u[0]===o.usage)?.[1]||'')}</span>`:''}</div></div>
   <div class="card"><h3 style="margin-top:0">Anlage</h3><div class="grid">
     ${txa('desc','Kurzbeschreibung der Anlage (descrizione schematica)',d,{rows:3,ph:'z. B. Elektroanlage Wohnung im 2. OG, Verteiler mit 3 FI-Gruppen, 14 Stromkreise'})}

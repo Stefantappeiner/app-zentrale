@@ -343,7 +343,10 @@ pub fn remove_sicherung_dir(path: String) -> Result<(), String> {
     let eltern = p.parent().and_then(|d| d.file_name()).map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     let datum = name.chars().rev().take(10).collect::<String>().chars().rev().collect::<String>();
     let ist_datum = datum.len() == 10 && datum.chars().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == '-' } else { c.is_ascii_digit() });
-    let ok = ist_datum && ((eltern == "taeglich" && name.len() == 10) || name.starts_with("HTT-Sicherung "));
+    let vorne: String = name.chars().take(10).collect();
+    let vor_datum = vorne.len() == 10 && vorne.chars().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == '-' } else { c.is_ascii_digit() });
+    let ok = (ist_datum && ((eltern == "taeglich" && name.len() == 10) || name.starts_with("HTT-Sicherung ")))
+        || (eltern == "vor-rueckholung" && vor_datum && name.len() == 15);
     if !ok { return Err("Nur alte Tagessicherungen dürfen gelöscht werden.".into()); }
     std::fs::remove_dir_all(&p).map_err(err("Löschen fehlgeschlagen"))
 }

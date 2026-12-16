@@ -529,7 +529,7 @@ async function renderSettings() {
       <p class="muted" style="margin:0 0 10px">HTT Büro sichert den <b>ganzen Datenkern</b> einmal am Tag nach <code>HTT-Daten\sicherung\taeglich</code> (die letzten 7 Tage). Auf Wunsch zusätzlich an einen zweiten Ort, z. B. Google Drive oder USB-Stick.</p>
       <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}</div>
       <div style="display:flex;gap:8px;align-items:center"><input id="sZweit" style="flex:1" value="${esc(cfg.settings.sichZweit || '')}" placeholder="Zweiter Ort (optional)" readonly><button id="sZweitPick">Ordner wählen …</button>${cfg.settings.sichZweit ? '<button id="sZweitWeg">entfernen</button>' : ''}</div>
-      <div style="margin-top:10px"><button id="sSichJetzt" class="primary">Jetzt sichern</button></div></div>
+      <div style="margin-top:10px;display:flex;gap:8px"><button id="sSichJetzt" class="primary">Jetzt sichern</button><button id="sSichZurueck">Sicherung zurückholen …</button></div></div>
     <div class="box"><h3>App-Liste sichern</h3>
       <p class="muted" style="margin:0 0 10px">Speichert alle Einträge (Namen, Links, Kategorien, Notizen) in eine Datei – z. B. für einen zweiten PC.</p>
       <button id="sExport">Exportieren …</button> <button id="sImport">Importieren …</button></div>
@@ -543,6 +543,7 @@ async function renderSettings() {
   $('#sZweitPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { cfg.settings.sichZweit = String(p); save(); render(); } } catch (e) { toast(String(e), 'err'); } };
   if ($('#sZweitWeg')) $('#sZweitWeg').onclick = () => { delete cfg.settings.sichZweit; save(); render(); };
   $('#sSichJetzt').onclick = () => sicherungMachen(true);
+  $('#sSichZurueck').onclick = () => sicherungZurueck();
   $('#sExport').onclick = exportList;
   $('#sImport').onclick = importList;
   $('#sSelf').onclick = () => selfUpdate(true);
@@ -1035,6 +1036,44 @@ async function sicherungMachen(manuell) {
   } catch (e) { if (manuell) toast('Datensicherung fehlgeschlagen: ' + e, 'err'); }
   finally { SICH_LAEUFT = false; }
 }
+/* Sicherung zurückholen: jetziger Stand wird vorher nach sicherung\vor-rueckholung gesichert, danach startet HTT Büro neu */
+let neuStart = () => location.reload();
+const datumDE = iso => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+async function sicherungZurueck() {
+  const pf = cfg.settings.kernPfad; if (DEMO) return toast('Nur in der Windows-App'); if (!pf) return toast('Zuerst den Datenkern-Ordner einstellen', 'err');
+  if (SICH_LAEUFT) return toast('Es läuft gerade eine Datensicherung – bitte kurz warten');
+  const L = []; const liste = async d => { try { return await call('list_subdirs', {dir: d}); } catch { return []; } };
+  for (const n of (await liste(kj(pf, 'sicherung', 'taeglich'))).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x))) L.push({t: n, l: 'Tagessicherung vom ' + datumDE(n), p: kj(pf, 'sicherung', 'taeglich', n)});
+  if (cfg.settings.sichZweit) for (const n of (await liste(cfg.settings.sichZweit)).filter(x => /^HTT-Sicherung \d{4}-\d{2}-\d{2}$/.test(x))) L.push({t: n.slice(14), l: 'Sicherung vom ' + datumDE(n.slice(14)) + ' (zweiter Ort)', p: kj(cfg.settings.sichZweit, n)});
+  for (const n of (await liste(kj(pf, 'sicherung', 'vor-rueckholung'))).filter(x => /^\d{4}-\d{2}-\d{2} \d{4}$/.test(x))) L.push({t: n, l: 'Stand vor dem Zurückholen am ' + datumDE(n) + ', ' + n.slice(11, 13) + ':' + n.slice(13) + ' Uhr', p: kj(pf, 'sicherung', 'vor-rueckholung', n)});
+  if (!L.length) return toast('Noch keine Sicherung vorhanden', 'err');
+  L.sort((a, b) => b.t.localeCompare(a.t));
+  const bg = modal(`<div class="hd">Sicherung zurückholen</div><div class="bd">
+    <p style="margin-top:0">Alle Daten (Angebote, DiCo, Kunden, Projekte, Jahresbilanz …) werden auf den Stand der gewählten Sicherung zurückgesetzt.</p>
+    <select id="zurWahl" style="width:100%;padding:7px">${L.map((x, i) => `<option value="${i}">${esc(x.l)}</option>`).join('')}</select>
+    <p class="muted" style="margin-bottom:0">Der jetzige Stand wird vorher gesichert – du kannst das Zurückholen also wieder rückgängig machen. HTT Büro startet danach neu.</p></div>
+    <div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="danger solid">Zurückholen</button></div>`);
+  const wahl = await new Promise(res => { bg.onclick = e => { if (e.target === bg) res(null); const r = e.target.dataset.r; if (r) res(r === '1' ? L[+bg.querySelector('#zurWahl').value] : null); }; });
+  bg.remove(); if (!wahl) return;
+  if (!await confirmBox('Wirklich zurückholen?', `Daten auf <b>${esc(wahl.l)}</b> zurücksetzen? Was du seither eingegeben hast, ist dann nur noch in der Sicherung „vor dem Zurückholen“.`, 'Ja, zurückholen', true)) return;
+  SICH_LAEUFT = true; toast('Sicherung wird zurückgeholt …');
+  // Module schließen, damit keines alte Daten zurückschreibt
+  Object.keys(IFR).forEach(a => { try { IFR[a].remove(); } catch {} delete IFR[a]; }); zeigeZentrale(); await schlafe(800);
+  const d = new Date(), stempel = heuteISO() + ' ' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  const vorher = kj(pf, 'sicherung', 'vor-rueckholung', stempel);
+  try {
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung'];
+    try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
+    await call('copy_dir', {from: pf, to: vorher, ohne});
+  } catch (e) { SICH_LAEUFT = false; await confirmBox('Nicht zurückgeholt', 'Der jetzige Stand konnte nicht gesichert werden – deshalb wurde nichts verändert.<br><br>' + esc(String(e)), 'OK'); return neuStart(); }
+  try {
+    await call('copy_dir', {from: wahl.p, to: pf, ohne: ['_lock']});
+    try { const V = (await call('list_subdirs', {dir: kj(pf, 'sicherung', 'vor-rueckholung')})).filter(x => /^\d{4}-\d{2}-\d{2} \d{4}$/.test(x)).sort(); for (const alt of V.slice(0, Math.max(0, V.length - 5))) await call('remove_sicherung_dir', {path: kj(pf, 'sicherung', 'vor-rueckholung', alt)}); } catch {}
+    cfg.settings.rueckInfo = wahl.l + ' am ' + new Date().toLocaleString('de-DE'); save();
+    await confirmBox('Sicherung zurückgeholt', `Die Daten sind jetzt auf dem Stand: <b>${esc(wahl.l)}</b>.<br>HTT Büro startet neu.`, 'OK');
+  } catch (e) { await confirmBox('Fehler beim Zurückholen', 'Ein Teil der Dateien konnte nicht kopiert werden: ' + esc(String(e)) + '<br><br>Der Stand von vorher liegt in <code>' + esc(vorher) + '</code> – einfach dort noch einmal „zurückholen“ wählen.', 'OK'); }
+  SICH_LAEUFT = false; neuStart();
+}
 function sicherungPruefen() { if (cfg.settings.kernPfad && cfg.settings.sichTag !== heuteISO()) sicherungMachen(false); }
 setTimeout(sicherungPruefen, 20000); setInterval(sicherungPruefen, 3 * 3600 * 1000);
 
@@ -1282,7 +1321,7 @@ function kernMelden(von) {
 }
 // Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Assistenten)
 window.HTT_BUERO = {
-  zeige: async (app) => { const e = SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = e ? e[0] : null; await modulZeigen(app); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
+  zeige: async (app, auftrag) => { const zz = auftrag && (auftrag.ziel === 'kunde' ? 'kunden' : auftrag.ziel); const e = (zz && SEITE.find(x => x !== '-' && x[3].modul === app && x[3].auftrag && x[3].auftrag.ziel === zz)) || SEITE.find(x => x !== '-' && x[3].modul === app && !x[3].auftrag); seiteWahl = e ? e[0] : null; await modulZeigen(app, auftrag || null); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
   kernGeaendert: (von, pfad) => kernMelden(von),
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   name: 'HTT Büro'
