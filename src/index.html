@@ -32,6 +32,8 @@ body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var
 #seite .grp{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 10px 3px}
 #seite .plabel{display:flex;align-items:center;gap:9px;padding:8px 10px 3px;font-weight:500;font-size:14px;color:var(--text)}#seite .plabel .si{width:20px;text-align:center}
 #seite button.kind{padding:6px 10px 6px 26px;font-size:13.5px}
+#seite .pf{font-size:10px;color:var(--muted);width:12px;text-align:center}
+#seite button.plabel{padding:8px 10px}
 #seite .unter.kind{margin-left:38px}
 #suche{position:fixed;inset:0;background:rgba(10,15,25,.35);z-index:50;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
 #suche .sbox{background:var(--panel);width:min(640px,92vw);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
@@ -1282,6 +1284,8 @@ const IFR = {}; let seiteWahl = null, aktivModul = null;
 // Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
 const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'lager', wartungen: 'kunden', lager: 'lager', inventur: 'lager', katalog: 'katalog', vorlagen: 'katalog'};
 let modSeite = null; // Seite, die das Angebots-Modul zuletzt gemeldet hat
+// Auf-/Zuklappen in der Seitenleiste: zweiter Klick auf den gewählten Eintrag klappt seine Unterpunkte zu; „Pläne“ klappt die Pläne zu
+let unterZu = null, UNTER_DA = new Set(); let plaeneZu = false; try { plaeneZu = localStorage.getItem('buero-plaene-zu') === '1'; } catch {}
 function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => istEintrag(x) && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
 // nach jedem Sprung fragen, wo das Modul wirklich steht, und die Leiste danach markieren
 function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w.seiteJetzt === 'function') { const s = w.seiteJetzt(); modSeite = s; seiteWahl = ZIEL_SEITE[s] || seiteFuer(app); seiteRender(); } } catch {} }
@@ -1305,17 +1309,23 @@ function seiteRender() {
   const el = $('#seite'); if (!el) return;
   const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
   const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length + (heute.projekte || []).filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
-  const knopf = e => `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}${e[3].kind ? ' kind' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].haupt ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`;
+  const knopf = e => `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}${e[3].kind ? ' kind' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${UNTER_DA.has(e[0]) && wahl === e[0] ? `<span class="pf">${unterZu === e[0] ? '▸' : '▾'}</span>` : ''}${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].haupt ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`;
   const unter = e => {
-    if (wahl !== e[0]) return '';
+    if (wahl !== e[0] || unterZu === e[0]) return '';
     if (e[3].unter && aktivModul === e[3].modul) return `<div class="unter">${e[3].unter.map(([z, t]) => `<button data-seitez="${e[0]}:${z}" class="${modSeite === z ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>`;
     if (e[3].modul && e[3].haupt && aktivModul === e[3].modul && MENU[e[3].modul]) return `<div class="unter${e[3].kind ? ' kind' : ''}">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>`;
     return '';
   };
+  // Sprung auf einen anderen Eintrag (auch aus „Heute“ oder einem Modul): dort wieder aufgeklappt; ein Plan klappt „Pläne“ auf
+  if (wahl !== seiteRender.letzte) { if (seiteRender.letzte !== undefined) { unterZu = null; if (SEITE.some(e => istEintrag(e) && e[3].kind && e[0] === wahl)) plaeneZu = false; } seiteRender.letzte = wahl; }
+  // vorab: welche Einträge haben gerade Unterpunkte (für Pfeil und Zuklappen)
+  UNTER_DA = new Set(); { const z = unterZu; unterZu = null; SEITE.forEach(e => { if (istEintrag(e) && unter(e)) UNTER_DA.add(e[0]); }); unterZu = z; }
+  const plaeneWahl = SEITE.some(e => istEintrag(e) && e[3].kind && e[0] === wahl);
   const html = `<div class="marke"><img class="logo-htt" src="logo-htt.png" alt="">HTT Büro</div>` + SEITE.map(e => {
     if (e === '-') return '<hr>';
     if (typeof e === 'string' && e.startsWith('g:')) return `<div class="grp">${esc(e.slice(2))}</div>`;
-    if (typeof e === 'string' && e.startsWith('p:')) { const [, ic, t] = e.split(':'); return `<div class="plabel"><span class="si">${ic}</span><span class="sl">${esc(t)}</span></div>`; }
+    if (typeof e === 'string' && e.startsWith('p:')) { const [, ic, t] = e.split(':'); return `<button class="plabel${plaeneZu && plaeneWahl ? ' on' : ''}" data-plaene="1" title="${esc(t)} auf-/zuklappen"><span class="si">${ic}</span><span class="sl">${esc(t)}</span><span class="pf">${plaeneZu ? '▸' : '▾'}</span></button>`; }
+    if (e[3].kind && plaeneZu) return '';
     return knopf(e) + unter(e);
   }).join('');
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
@@ -1324,6 +1334,9 @@ function zeigeZentrale() { aktivModul = null; $('#zentrale').classList.remove('h
 async function seiteKlick(id) {
   const e = SEITE.find(x => istEintrag(x) && x[0] === id); if (!e) return; const z = e[3];
   if (z.suche) return sucheOeffnen();
+  // zweiter Klick auf den gewählten Eintrag: Unterpunkte zu-/aufklappen, Seite bleibt
+  if (seiteWahl === id && z.modul && aktivModul === z.modul && UNTER_DA.has(id)) { unterZu = unterZu === id ? null : id; seiteRender(); return; }
+  unterZu = null;
   if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
   seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
   // „Angebote“ nach „Kunden“/„Projekte“ (gleiches Modul): zurück zur Übersicht statt die alte Seite stehen zu lassen
@@ -1370,7 +1383,7 @@ window.HTT_BUERO = {
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   name: 'HTT Büro'
 };
-document.addEventListener('click', e => { const uz = e.target.closest('[data-seitez]'); if (uz) { const [id, z] = uz.dataset.seitez.split(':'); const en = SEITE.find(x => istEintrag(x) && x[0] === id); if (en) { seiteWahl = id; modulZeigen(en[3].modul, {ziel: z}); } return; } const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); seiteWahl = seiteFuer(app) || seiteWahl; menuKlick(app, +i); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
+document.addEventListener('click', e => { const uz = e.target.closest('[data-seitez]'); if (uz) { const [id, z] = uz.dataset.seitez.split(':'); const en = SEITE.find(x => istEintrag(x) && x[0] === id); if (en) { seiteWahl = id; modulZeigen(en[3].modul, {ziel: z}); } return; } const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); seiteWahl = seiteFuer(app) || seiteWahl; menuKlick(app, +i); return; } const pl = e.target.closest('[data-plaene]'); if (pl) { plaeneZu = !plaeneZu; try { localStorage.setItem('buero-plaene-zu', plaeneZu ? '1' : '0'); } catch {} seiteRender(); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
 
 const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
 const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);
