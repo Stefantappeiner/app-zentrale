@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:row}
-#seite{width:196px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+#seite{width:226px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
 #seite .marke{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-weight:700;font-size:16px}
 #seite button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;color:var(--text);font-weight:500;font-size:14px}
 #seite button:hover{background:var(--panel2)}
@@ -26,6 +26,10 @@ body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var
 #seite button .sb{min-width:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
 #seite button .sp2{width:7px;height:7px;border-radius:50%;background:#16a34a}
 #seite hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+#seite .grp{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 10px 3px}
+#seite .plabel{display:flex;align-items:center;gap:9px;padding:8px 10px 3px;font-weight:500;font-size:14px;color:var(--text)}#seite .plabel .si{width:20px;text-align:center}
+#seite button.kind{padding:6px 10px 6px 26px;font-size:13.5px}
+#seite .unter.kind{margin-left:38px}
 #suche{position:fixed;inset:0;background:rgba(10,15,25,.35);z-index:50;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
 #suche .sbox{background:var(--panel);width:min(640px,92vw);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
 #suche input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;outline:none;background:var(--panel);color:var(--text)}
@@ -1244,27 +1248,34 @@ const MODULE = {
 const SEITE = [
   ['suche', '🔍', 'Suchen …', {suche: true}],
   ['heute', '📋', 'Heute', {tab: 'heute'}],
-  ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'projekte'}}],
+  'g:Arbeit',
   ['kunden', '👥', 'Kunden', {modul: 'angebote', auftrag: {ziel: 'kunden'}}],
-  ['angebote', '📝', 'Angebote', {modul: 'angebote', haupt: true, auftrag: {ziel: 'angebote'}}],
+  ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'projekte'}}],
+  ['angebote', '📄', 'Angebote & Rechnungen', {modul: 'angebote', haupt: true, auftrag: {ziel: 'angebote'}}],
   ['dico', '✅', 'DiCo', {modul: 'dico-manager', haupt: true}],
-  ['stamm', '🗂', 'Stammdaten', {tab: 'stamm'}],
-  ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema', haupt: true}],
-  ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan', haupt: true}],
+  'p:📐:Pläne',
+  ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema', haupt: true, kind: true}],
+  ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan', haupt: true, kind: true}],
+  ['lager', '🏬', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
+  'g:Büro',
   ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz', haupt: true}],
-  '-',
-  ['apps', '⚙', 'Apps & Updates', {tab: 'apps'}]
+  ['katalog', '📦', 'Katalog & Vorlagen', {modul: 'angebote', auftrag: {ziel: 'katalog'}, unter: [['katalog', 'Katalog & Pauschalen'], ['vorlagen', 'Vorlagen & Texte']]}],
+  ['stamm', '🗂', 'Stammdaten', {tab: 'stamm'}],
+  ['apps', '⚙', 'Einstellungen & Updates', {tab: 'apps'}]
 ];
+// Einträge ohne Gruppen-/Zwischenzeilen
+const istEintrag = x => Array.isArray(x);
 const IFR = {}; let seiteWahl = null, aktivModul = null;
 // Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
-const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'kunden', wartungen: 'kunden'};
-function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => x !== '-' && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
+const ZIEL_SEITE = {projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', lieferanten: 'kunden', wartungen: 'kunden', lager: 'lager', inventur: 'lager', katalog: 'katalog', vorlagen: 'katalog'};
+let modSeite = null; // Seite, die das Angebots-Modul zuletzt gemeldet hat
+function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => istEintrag(x) && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
 // nach jedem Sprung fragen, wo das Modul wirklich steht, und die Leiste danach markieren
-function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w.seiteJetzt === 'function') { const s = w.seiteJetzt(); seiteWahl = ZIEL_SEITE[s] || seiteFuer(app); seiteRender(); } } catch {} }
+function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w.seiteJetzt === 'function') { const s = w.seiteJetzt(); modSeite = s; seiteWahl = ZIEL_SEITE[s] || seiteFuer(app); seiteRender(); } } catch {} }
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
 // Menüs der Module (ihre eigene Leiste ist in HTT Büro ausgeblendet) – als Unterpunkte in der einen Seitenleiste
 const MENU = {
-  'angebote': {sel: '#nav [data-v]:not([data-v=kunden])', an: el => el.classList.contains('on')},
+  'angebote': {sel: '#nav [data-v]:not([data-v=kunden]):not([data-v=lager]):not([data-v=katalog]):not([data-v=vorlagen])', an: el => el.classList.contains('on')},
   'dico-manager': {sel: '#side nav [data-nav]:not(.nur-einzel)', an: el => el.classList.contains('on')},
   'jahresbilanz': {sel: '.app>.nav [data-v]', an: el => el.getAttribute('aria-current') === 'page'}
 };
@@ -1281,13 +1292,24 @@ function seiteRender() {
   const el = $('#seite'); if (!el) return;
   const wahl = seiteWahl || (aktivModul ? null : (['apps', 'progs', 'settings'].includes(tab) ? 'apps' : tab === 'jahr' ? 'heute' : tab));
   const nHeute = heute.loaded ? heute.punkte.filter(p => p.farbe === 'rot' || p.farbe === 'orange').length : 0;
-  const html = `<div class="marke"><img class="logo-htt" src="logo-htt.png" alt="">HTT Büro</div>` + SEITE.map(e => e === '-' ? '<hr>' :
-    `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].haupt ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>${e[3].modul && e[3].haupt && aktivModul === e[3].modul && MENU[e[3].modul] ? `<div class="unter">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an && wahl === e[0] ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>` : ''}`).join('');
+  const knopf = e => `<button data-seite="${e[0]}" class="${wahl === e[0] ? 'on' : ''}${e[3].kind ? ' kind' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}${e[0] === 'suche' ? '<span class="muted" style="font-size:11px">Strg+K</span>' : ''}${e[3].modul && IFR[e[3].modul] && e[3].haupt ? '<span class="sp2" title="geöffnet"></span>' : ''}</button>`;
+  const unter = e => {
+    if (wahl !== e[0]) return '';
+    if (e[3].unter && aktivModul === e[3].modul) return `<div class="unter">${e[3].unter.map(([z, t]) => `<button data-seitez="${e[0]}:${z}" class="${modSeite === z ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>`;
+    if (e[3].modul && e[3].haupt && aktivModul === e[3].modul && MENU[e[3].modul]) return `<div class="unter${e[3].kind ? ' kind' : ''}">${menuPunkte(e[3].modul).map(u => `<button data-unter="${e[3].modul}:${u.i}" class="${u.an ? 'on' : ''}">${esc(u.t)}</button>`).join('')}</div>`;
+    return '';
+  };
+  const html = `<div class="marke"><img class="logo-htt" src="logo-htt.png" alt="">HTT Büro</div>` + SEITE.map(e => {
+    if (e === '-') return '<hr>';
+    if (typeof e === 'string' && e.startsWith('g:')) return `<div class="grp">${esc(e.slice(2))}</div>`;
+    if (typeof e === 'string' && e.startsWith('p:')) { const [, ic, t] = e.split(':'); return `<div class="plabel"><span class="si">${ic}</span><span class="sl">${esc(t)}</span></div>`; }
+    return knopf(e) + unter(e);
+  }).join('');
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
 }
 function zeigeZentrale() { aktivModul = null; $('#zentrale').classList.remove('hidden'); $('#module').classList.add('hidden'); }
 async function seiteKlick(id) {
-  const e = SEITE.find(x => x !== '-' && x[0] === id); if (!e) return; const z = e[3];
+  const e = SEITE.find(x => istEintrag(x) && x[0] === id); if (!e) return; const z = e[3];
   if (z.suche) return sucheOeffnen();
   if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; cfg.settings.lastTab = tab; save(); render(); return; }
   seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
@@ -1335,7 +1357,7 @@ window.HTT_BUERO = {
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   name: 'HTT Büro'
 };
-document.addEventListener('click', e => { const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); seiteWahl = seiteFuer(app) || seiteWahl; menuKlick(app, +i); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
+document.addEventListener('click', e => { const uz = e.target.closest('[data-seitez]'); if (uz) { const [id, z] = uz.dataset.seitez.split(':'); const en = SEITE.find(x => istEintrag(x) && x[0] === id); if (en) { seiteWahl = id; modulZeigen(en[3].modul, {ziel: z}); } return; } const u = e.target.closest('[data-unter]'); if (u) { const [app, i] = u.dataset.unter.split(':'); seiteWahl = seiteFuer(app) || seiteWahl; menuKlick(app, +i); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
 
 const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
 const appByRepo = r => cfg.apps.find(a => a.repo && a.repo.split('/')[1] === r);

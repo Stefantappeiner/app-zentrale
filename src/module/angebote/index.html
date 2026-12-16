@@ -721,7 +721,7 @@ let LEBT=0;async function auftragPruefen(){if(!kernAn()||isDemo())return;const p
    seiteJetzt() sagt HTT Büro, welche Seite gerade offen ist (für die Markierung in der Seitenleiste). */
 const SEITE_VIEW={home:'home',neu:'neu',stunden:'stunden',katalog:'katalog',vorlagen:'vorlagen',einstellungen:'settings'};
 function zeige(seite,p){p=p||{};const s=seite||'home';
- if(s==='angebote'){if(['projekte','kunden','lieferanten','wartungen','projekt','kunde'].includes(seiteJetzt()))return zeige('home');return}
+ if(s==='angebote'){if(['projekte','kunden','lieferanten','wartungen','projekt','kunde','lager','katalog','vorlagen'].includes(seiteJetzt()))return zeige('home');return}
  closeModal();PV=null;R_AKT=null;
  if(SEITE_VIEW[s]){if(s==='home')DFILTER='';go(SEITE_VIEW[s]);return}
  if(s==='dokumente'){DFILTER=p.filter||'';go('docs');return}
