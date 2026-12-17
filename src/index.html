@@ -618,7 +618,7 @@ function kernPanel() {
 const FIRMA_FELDER = [['firma', 'Firmenname'], ['marke', 'Marke / Zusatz'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Provinz'], ['piva', 'MwSt.-Nr. (Partita IVA)'], ['cf', 'Steuernummer (Codice Fiscale)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdiEigen', 'Eigener SDI-Empfängerkodex'], ['iban', 'IBAN']];
 const KUNDE_FELDER = [['name', 'Name / Firma'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Prov.'], ['piva', 'MwSt.-Nr.'], ['cf', 'Steuernummer'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdi', 'SDI-Kodex']];
 const STO_FELDER = [['label', 'Bezeichnung (z. B. Wohnhaus, Halle)'], ['street', 'Straße'], ['nr', 'Nr.'], ['scala', 'Stiege'], ['piano', 'Stock'], ['interno', 'Wohnung / Top'], ['plz', 'PLZ'], ['comune', 'Gemeinde'], ['prov', 'Prov.'], ['kataster', 'Katasterdaten (Bp./Gp., Sub)'], ['owner', 'Eigentümer']];
-let stamm = {loaded: false, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false};
+let stamm = {loaded: false, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false, personen: [], sig: {}};
 let stTab = 'firma', stNurDoppelt = false;
 const nowI = () => new Date().toISOString();
 const nrm = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
@@ -639,7 +639,7 @@ const kWr = async (n, o) => { const r = await call('write_json_file', {path: kj(
 // Vor jeder Änderung: Sicherung der betroffenen Datei (einmal pro Tag) in HTT-Daten\sicherung\app-zentrale
 async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + new Date().toISOString().slice(0, 10) + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
 async function loadStamm() {
-  const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false};
+  const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false, personen: [], sig: {}};
   if (!pf) { stamm = s; return; }
   try {
     if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
@@ -650,6 +650,7 @@ async function loadStamm() {
     s.imp = await readJ(kj(pf, '_import', 'dico-standorte.json'));
     const af = await kRd('artikel.json'); s.artikelDa = !!(af && Array.isArray(af.eintraege)); s.artikel = s.artikelDa ? af.eintraege : [];
     s.lief = ((await kRd('lieferanten.json', 'lieferanten')).eintraege || []);
+    s.personen = ((await kRd('personen.json', 'personen')).eintraege || []); s.sig = ((await kRd('unterschriften.json')) || {}).eintraege || {};
   } catch (e) { s.err = String(e.message || e); }
   stamm = s;
 }
@@ -675,16 +676,16 @@ async function renderStamm() {
   if (!stamm.loaded) { el.innerHTML = '<div class="empty">Stammdaten werden gelesen …</div>'; await loadStamm(); if (tab !== 'stamm') return; }
   if (stamm.err) { el.innerHTML = `<div class="empty"><b>Datenkern nicht erreichbar</b>${esc(stamm.err)}<br><br><button data-st="reload">Erneut versuchen</button></div>`; return; }
   const nImp = impOffen().length;
-  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:560px">${[['firma', '🏢 Firma'], ['kunden', '🔀 Doppelte Kunden' + (Object.keys(doppelKunden()).length ? ' (' + Object.keys(doppelKunden()).length + ')' : '')], ['standorte', '📍 Standorte (' + sAktiv().length + ')'], ['artikel', '📦 Artikel (' + aAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
+  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:680px">${[['firma', '🏢 Firma'], ['kunden', '🔀 Doppelte Kunden' + (Object.keys(doppelKunden()).length ? ' (' + Object.keys(doppelKunden()).length + ')' : '')], ['standorte', '📍 Standorte (' + sAktiv().length + ')'], ['artikel', '📦 Artikel (' + aAktiv().length + ')'], ['personen', '👷 Mitarbeiter (' + pAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
   const ban = nImp ? `<div class="kern" style="border-color:var(--warn)">📥 <b>${nImp} Anlagenstandort${nImp > 1 ? 'e' : ''} aus DiCo</b> noch nicht im Datenkern. <button class="link" data-st="imp">Vorschau &amp; übernehmen …</button></div>` : '';
-  el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : stTab === 'artikel' ? htmlArtikel() : htmlStandorte());
+  el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : stTab === 'artikel' ? htmlArtikel() : stTab === 'personen' ? htmlPersonen() : htmlStandorte());
   if (stTab === 'firma') bindFirma();
 }
 
 function htmlFirma() {
   const f = stamm.firma || {};
   return `<div class="settings" style="max-width:760px"><div class="box"><h3>Firmendaten – gelten für alle Apps</h3>
-    <div class="hint" style="margin-bottom:6px">Briefkopf im Angebots-Assistenten, Ausdrucke in DiCo, Schriftfelder in Hydraulikschema und Stromlaufplan, Jahresbilanz. Stempel, Unterschriften, Techniker und Messgeräte bleiben in DiCo.${stamm.firma ? '' : '<br><b style="color:var(--warn)">Im Datenkern sind noch keine Firmendaten.</b> Hier eintragen – oder den Angebots-Assistenten einmal abgleichen lassen.'}</div>
+    <div class="hint" style="margin-bottom:6px">Briefkopf im Angebots-Assistenten, Ausdrucke in DiCo, Schriftfelder in Hydraulikschema und Stromlaufplan, Jahresbilanz. Stempel und Messgeräte bleiben in DiCo; Techniker und ihre Unterschriften unter „👷 Mitarbeiter“.${stamm.firma ? '' : '<br><b style="color:var(--warn)">Im Datenkern sind noch keine Firmendaten.</b> Hier eintragen – oder den Angebots-Assistenten einmal abgleichen lassen.'}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 12px">${FIRMA_FELDER.map(([k, l]) => `<div><label>${esc(l)}</label><input data-ff="${k}" value="${esc(f[k] || '')}"></div>`).join('')}
     <div><label>Steuerregime (SDI)</label><select data-ff="regime">${[['RF01', 'RF01 – Ordinario'], ['RF19', 'RF19 – Forfettario']].map(([v, l]) => `<option value="${v}" ${(f.regime || 'RF01') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
     <label>Logo</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="ffLogo" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;min-width:160px;min-height:56px;display:grid;place-items:center">${f.logo ? `<img src="${esc(f.logo)}" style="max-height:56px;max-width:240px">` : '<span class="muted">kein Logo</span>'}</div>
@@ -702,6 +703,45 @@ async function firmaSpeichern() {
     toast('Firmendaten gespeichert – die Apps übernehmen sie beim nächsten Abgleich', 'ok'); render();
   } catch (e) { toast('Speichern fehlgeschlagen: ' + e, 'err'); }
 }
+
+// ---- Mitarbeiter & technische Verantwortliche (personen.json; Unterschriften in unterschriften.json)
+const BUCHST = [['a', 'Elektro'], ['b', 'Elektronik/TV'], ['c', 'Heizung/Klima'], ['d', 'Sanitär'], ['e', 'Gas'], ['f', 'Aufzüge'], ['g', 'Brandschutz']];
+const pAktiv = () => stamm.personen.filter(x => !x.geloescht);
+const heuteI = () => new Date().toISOString().slice(0, 10);
+function htmlPersonen() {
+  const L = pAktiv().slice().sort((x, y) => (!!y.tv - !!x.tv) || String(x.name).localeCompare(String(y.name), 'de'));
+  return `<div class="hint" style="margin:-4px 0 10px">Alle Mitarbeiter – gilt für Stunden (Angebots-Assistent), POS und DiCo. Wer im Handelskammerauszug als <b>technischer Verantwortlicher</b> eingetragen ist, bekommt hier seine Buchstaben nach D.M. 37/08 und seine Unterschrift. DiCo und das Projekt ordnen die Techniker danach automatisch zu.</div>
+  <div class="toolbar"><span style="flex:1"></span><button data-pnew="1" class="primary">+ Mitarbeiter</button></div>
+  ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Techn. Verantwortlicher</th><th>Befähigt für</th><th>gültig bis</th><th>Unterschrift</th><th></th></tr>${L.map(x => { const ab = x.tv && x.bis && x.bis < heuteI();
+    return `<tr><td class="v">${esc(x.id)}</td><td><b>${esc(x.name)}</b>${x.aktiv === false ? ' <span class="muted">(inaktiv)</span>' : ''}</td><td>${x.tv ? '✓ ja' : '<span class="muted">–</span>'}</td><td>${x.tv ? (x.abil || []).map(g => `<span class="badge" title="${esc((BUCHST.find(b => b[0] === g) || [, ''])[1])}">${g})</span>`).join(' ') || '<span style="color:var(--warn)">⚠ keine</span>' : ''}</td><td>${x.tv && x.bis ? `<span ${ab ? 'style="color:var(--err)"' : ''}>${x.bis.split('-').reverse().join('.')}${ab ? ' ⚠ abgelaufen' : ''}</span>` : ''}</td><td>${x.tv ? (stamm.sig[x.id] ? `<img src="${esc(stamm.sig[x.id])}" style="max-height:26px;max-width:110px;background:#fff">` : '<span style="color:var(--warn)">fehlt</span>') : ''}</td>
+     <td class="a"><button data-pedit="${esc(x.id)}">Bearbeiten</button></td></tr>`; }).join('')}</table>` : '<div class="empty">Noch keine Mitarbeiter im Datenkern.</div>'}`;
+}
+let pSig = null;
+async function personBearbeiten(id) {
+  const neu = !id; const x = neu ? {aktiv: true, lohn: 'L2'} : stamm.personen.find(y => y.id === id); if (!x) return;
+  pSig = neu ? '' : (stamm.sig[id] || '');
+  const inhalt = `<div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Name</label><input data-f="name" value="${esc(x.name || '')}"></div><div><label>&nbsp;</label><label class="check"><input type="checkbox" data-f="aktiv" ${x.aktiv !== false ? 'checked' : ''}> aktiv</label></div></div>
+   <label class="check" style="margin-top:10px"><input type="checkbox" data-f="tv" ${x.tv ? 'checked' : ''} onchange="document.getElementById('pTv').style.display=this.checked?'':'none'"> <b>technischer Verantwortlicher</b> (Handelskammerauszug)</label>
+   <div id="pTv" style="${x.tv ? '' : 'display:none'};margin-top:8px"><label>Befähigt für (D.M. 37/08, Art. 1)</label><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px">${BUCHST.map(([g, l]) => `<label class="check" style="margin:0"><input type="checkbox" data-chk="${g}" ${(x.abil || []).includes(g) ? 'checked' : ''}> ${g}) ${l}</label>`).join('')}</div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Befähigung gültig bis (optional)</label><input type="date" data-f="bis" value="${esc(x.bis || '')}"></div>
+   <div><label>Unterschrift (Bild)</label><div style="display:flex;gap:8px;align-items:center"><span id="pSigV">${pSig ? `<img src="${esc(pSig)}" style="max-height:34px;max-width:140px;background:#fff;border:1px solid var(--line)">` : '<span class="muted">keine</span>'}</span><button type="button" onclick="document.getElementById('pSigF').click()">Bild wählen …</button><button type="button" class="danger" onclick="pSig='';document.getElementById('pSigV').innerHTML='<span class=muted>keine</span>'">✕</button><input type="file" id="pSigF" accept="image/*" class="hidden" onchange="pSigLaden(this)"></div></div></div></div>
+   <div class="hint" style="margin-top:10px">Stundensatz und Lohngruppe stellst du im Angebots-Assistenten (Stundenübersicht → Mitarbeiter) ein.</div>`;
+  const v = await formDialog(neu ? 'Neuer Mitarbeiter' : `${x.name} bearbeiten`, inhalt); if (!v) return;
+  if (!v.name) return toast('Name fehlt', 'err');
+  const abil = (v._chk || []).slice().sort();
+  if (v.tv && !abil.length) return toast('Bitte mindestens einen Buchstaben ankreuzen', 'err');
+  try {
+    await kernSperre(async () => { await kSich('personen.json'); const f = await kRd('personen.json', 'personen'); let r;
+      if (neu) { r = {id: nextId('M', f.eintraege), lohn: 'L2'}; f.eintraege.push(r); } else { r = f.eintraege.find(y => y.id === id); if (!r) throw new Error('Mitarbeiter nicht mehr vorhanden'); }
+      r.name = v.name; r.aktiv = !!v.aktiv; if (v.tv) { r.tv = true; r.abil = abil; r.bis = v.bis || ''; } else { delete r.tv; delete r.abil; delete r.bis; }
+      r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('personen.json', f);
+      const sf = (await kRd('unterschriften.json')) || {app: 'htt-daten', v: 1, typ: 'unterschriften', eintraege: {}}; sf.eintraege = sf.eintraege || {};
+      const alt = sf.eintraege[r.id] || ''; const neuS = v.tv ? (pSig || '') : alt;
+      if (neuS !== alt) { await kSich('unterschriften.json'); if (neuS) sf.eintraege[r.id] = neuS; else delete sf.eintraege[r.id]; sf.geaendert = nowI(); await kWr('unterschriften.json', sf); } });
+    stamm.loaded = false; toast('Gespeichert – DiCo und Angebots-Assistent übernehmen es beim nächsten Abgleich', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+window.pSigLaden = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 600 / im.width, 200 / im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); pSig = c.toDataURL('image/png'); document.getElementById('pSigV').innerHTML = `<img src="${pSig}" style="max-height:34px;max-width:140px;background:#fff;border:1px solid var(--line)">`; }; im.src = r.result; }; r.readAsDataURL(f); };
 
 function htmlKunden() {
   const dop = doppelKunden(), q = nrm(query);
@@ -839,7 +879,9 @@ async function impDialog() {
 document.addEventListener('click', async e => {
   if (tab !== 'stamm') return; const t = e.target;
   const ks = t.closest('[data-kseite]'); if (ks && ks.closest('#tab-stamm')) { HTT_BUERO.zeige('angebote', {ziel: 'kunde', kid: ks.dataset.kseite}); return; }
-  const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel],[data-anew],[data-aedit],[data-amerge],[data-adel]'); if (!b || !b.closest('#tab-stamm')) return;
+  const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel],[data-anew],[data-aedit],[data-amerge],[data-adel],[data-pnew],[data-pedit]'); if (!b || !b.closest('#tab-stamm')) return;
+  if (b.dataset.pnew) return personBearbeiten(null);
+  if (b.dataset.pedit) return personBearbeiten(b.dataset.pedit);
   if (b.dataset.stt) { stTab = b.dataset.stt; stNurDoppelt = false; return render(); }
   const a = b.dataset.st;
   if (a === 'reload') { stamm.loaded = false; return render(); }
