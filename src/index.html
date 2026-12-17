@@ -1123,6 +1123,7 @@ const JA_SCHRITTE = [
   {id: 'inv', t: 'Inventur zum 31.12. (Magazin und Fahrzeug)', d: 'Bestand zählen und als Inventur zum Stichtag buchen.', b: [['Inventur', 'angebote', {ziel: 'inventur'}]]},
   {id: 'pr', t: 'Fertige Projekte abschließen, offene DiCo-Erklärungen', d: 'Projekte mit Schlussrechnung abschließen; Entwürfe in DiCo prüfen und abschließen.', b: [['Projekte', 'angebote', {ziel: 'liste', filter: 'PR'}], ['DiCo', 'dico-manager', null]]},
   {id: 'jb', t: 'Jahresbilanz: Kontoauszug einlesen, MwSt prüfen', d: 'Letzten Kontoauszug des Jahres einlesen, Zuordnungen und MwSt-Abschluss kontrollieren.', b: [['Jahresbilanz', 'jahresbilanz', null]]},
+  {id: 'stb', t: 'Steuerberater-Paket für das Jahr', d: 'Alle Rechnungen (PDF und SDI-XML), Eingangsbelege und die Liste fürs Jahr als ZIP auf den Desktop – danach Mail-Entwurf an den Steuerberater.', b: [['Paket erstellen', 'angebote', {ziel: 'steuerberater'}]]},
   {id: 'sich', t: 'Jahres-Sicherung aller Daten', d: 'Kopie des ganzen Datenkerns in einen eigenen Ordner „Abschluss <Jahr>“.', b: [['Sicherung erstellen', '@sich', null]]},
   {id: 'nr', t: 'Neues Jahr: Nummernkreise', d: 'Rechnungen (RE-<Jahr+1>-001) und DiCo-Nummern beginnen im neuen Jahr automatisch neu – kurz prüfen.', b: [['Angebote → Einstellungen', 'angebote', {ziel: 'einstellungen'}], ['DiCo', 'dico-manager', null]]}
 ];
@@ -1183,7 +1184,8 @@ document.addEventListener('click', async e => {
     if (v === 'auf') { seiteWahl = 'heute'; tab = 'jahr'; render(); } else if (v === 'zu') { tab = 'heute'; render(); } else if (v === 'neu') { ja.geladen = false; renderJahr(); } return; }
   const b = e.target.closest('[data-jab]'); if (b) { const [i, k] = b.dataset.jab.split(':').map(Number); const [, app, auftrag] = JA_SCHRITTE[i].b[k];
     if (app === '@sich') return jaSicherung();
-    seiteWahl = seiteFuer(app, auftrag); return modulZeigen(app, auftrag || undefined); }
+    const a2 = auftrag && auftrag.ziel === 'steuerberater' ? {...auftrag, jahr: ja.jahr} : auftrag;
+    seiteWahl = seiteFuer(app, a2); return modulZeigen(app, a2 || undefined); }
 });
 document.addEventListener('change', async e => {
   const c = e.target.closest('[data-jak]'); if (!c) return; const id = c.dataset.jak;

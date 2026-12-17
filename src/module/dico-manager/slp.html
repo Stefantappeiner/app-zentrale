@@ -1563,6 +1563,15 @@ async function saveProject(as=false){
   return true;
 }
 /* Gespeicherte Pläne im Datenkern melden (für die Suche in HTT Büro): HTT-Daten\stromlaufplan\plaene.json */
+// Plan öffnen; ist die Datei verschoben, suchen lassen und in der Liste neu zuordnen
+async function slpPlanOeffnen(e){ if(!(await guardDirty())) return;
+  try{ if(await HTT.fs.exists(e.pfad)){ loadProject(await TAU.fs.readTextFile(e.pfad),e.pfad); return; } }catch(x){}
+  if(!(await askJN('Plan nicht gefunden',`Die Datei „${String(e.pfad).split(/[\\/]/).pop()}“ ist nicht mehr am gespeicherten Ort – vermutlich verschoben oder umbenannt. Datei suchen und neu zuordnen?`,'📂 Datei suchen'))) return;
+  let f=null; try{ f=await TAU.dialog.open({multiple:false,filters:[{name:'Stromlaufplan-Projekt',extensions:['slp','json']}],defaultPath:await desk()}); }catch(x){}
+  if(!f) return; if(Array.isArray(f)) f=f[0];
+  try{ loadProject(await TAU.fs.readTextFile(f),f); }catch(x){ toast('Datei nicht lesbar','err'); return; }
+  try{ const pf=await HTT.kernPfad(); const pp=HTT.j(pf,'stromlaufplan','plaene.json'); if(await HTT.fs.exists(pp)){ const o=JSON.parse(await HTT.fs.read(pp)); o.eintraege=(o.eintraege||[]).filter(x=>x.pfad!==e.pfad); await HTT.fs.write(pp,JSON.stringify(o,null,1)); } }catch(x){}
+  await slpMelden(f); toast('Plan neu zugeordnet'); }
 async function slpMelden(pfad){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return; const d=HTT.j(pf,'stromlaufplan'),f=HTT.j(d,'plaene.json'); await HTT.fs.mkdir(d);
   let o={app:'stromlaufplan',eintraege:[]}; try{ if(await HTT.fs.exists(f)) o=JSON.parse(await HTT.fs.read(f)); }catch(e){}
   const P=state.projekt,e={pfad,kunde:(P.kd&&P.kd.name)||P.kunde||'',anlage:P.anlage||'',planNr:P.planNr||'',pnr:P.pnr||'',datum:new Date().toISOString().slice(0,10)};
@@ -2068,11 +2077,14 @@ async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.ker
   if(Date.now()-SLPLEBT>25000){ SLPLEBT=Date.now(); try{ await HTT.status(pf,{app:'stromlaufplan',lebt:SLPLEBT}); }catch(e){} }
   const p=HTT.j(pf,'_auftrag','stromlaufplan.json'); if(!(await HTT.fs.exists(p))) return; const a=JSON.parse(await HTT.fs.read(p));
   if(!a||!a.id||a.id===SLPAUF||Date.now()-(a.zeit||0)>600000) return; SLPAUF=a.id; localStorage.setItem('slp-auftrag',a.id);
-  if(a.ziel==='datei'&&a.pfad){ if(!(await guardDirty())) return; try{ loadProject(await TAU.fs.readTextFile(a.pfad),a.pfad); }catch(e){ toast('Plan nicht gefunden: '+a.pfad,'err'); } return; }
+  if(a.ziel==='datei'&&a.pfad){ await slpPlanOeffnen({pfad:a.pfad}); return; }
   if(a.ziel!=='projekt'||!a.projekt) return;
   const rd=async n=>{ const f=HTT.j(pf,n); return (await HTT.fs.exists(f))?JSON.parse(await HTT.fs.read(f)):null; };
   const P=((await rd('projekte.json'))||{eintraege:[]}).eintraege.find(x=>x.id===a.projekt); if(!P){ toast('Projekt '+a.projekt+' nicht gefunden'); return; }
   const K=((await rd('kunden.json'))||{eintraege:[]}).eintraege.find(x=>x.id===P.kunde)||{name:P.kundeName||''};
+  // vorhandenen Plan des Projekts öffnen statt einen zweiten anzulegen
+  const pl=(await rd(HTT.j('stromlaufplan','plaene.json')))||{eintraege:[]}; const E=(pl.eintraege||[]).filter(e=>e.pnr===a.projekt).sort((x,y)=>String(y.datum).localeCompare(String(x.datum)));
+  if(E.length&&await askJN('Stromlaufplan für '+a.projekt,`Für dieses Projekt gibt es schon ${E.length===1?'einen Plan':E.length+' Pläne'} (zuletzt: ${[E[0].anlage,E[0].planNr].filter(Boolean).join(' · ')||E[0].pfad.split(/[\\/]/).pop()}). Diesen Plan öffnen? „Nein“ legt einen neuen Plan an.`,'Öffnen')){ await slpPlanOeffnen(E[0]); return; }
   await newProjectDlg(false); if(typeof NP==='undefined'||!NP.page) return;
   NP.kd={...emptyKd(),name:K.name||'',street:K.strasse||'',zip:K.plz||'',city:K.ort||'',prov:K.prov||'BZ',tax:K.piva||K.cf||'',phone:K.tel||'',email:K.email||''};
   const m=String(P.baustelle||'').match(/^([^,\d]+?)\s+(\d+\w*)\s*(?:,\s*(?:\d{5}\s+)?(.+))?$/); NP.obj={...emptyObj(),label:'',street:m?m[1].trim():(P.baustelle||''),nr:m?m[2]:'',comune:m&&m[3]?m[3].trim():(K.ort||''),prov:K.prov||'BZ'};

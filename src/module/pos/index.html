@@ -220,7 +220,7 @@ async function speichern(){
 function personen(){
  const L=K.personen.map(p=>({id:p.id,name:p.name,kern:true}));
  (D.eigenePersonen||[]).forEach(p=>L.push({id:p.id,name:p.name,kern:false}));
- return L.map(p=>{const x=D.pers[p.id]||{};return {...p,name:x.name||p.name||'?',aufgabe:x.aufgabe||'',regel:x.regel!==false,kurse:x.kurse||[]}});}
+ return L.map(p=>{const x=D.pers[p.id]||{};const generisch=!p.name||/^ich$/i.test(String(p.name).trim());return {...p,name:p.kern?(generisch?(x.name||p.name||'?'):p.name):(p.name||x.name||'?'),generisch:p.kern&&generisch,aufgabe:x.aufgabe||'',regel:x.regel!==false,kurse:x.kurse||[]}});}
 const pById=id=>personen().find(p=>p.id===id);
 function persSet(id,o){D.pers[id]=Object.assign(D.pers[id]||{},o)}
 function kursStand(k){const t=tageBis(k.bis);if(!k.bis)return {c:'',t:'ohne Ablauf'};if(t<0)return {c:'r',t:'abgelaufen '+datDE(k.bis)};if(t<=60)return {c:'o',t:'bis '+datDE(k.bis)};return {c:'g',t:'bis '+datDE(k.bis)}}
@@ -567,7 +567,7 @@ function vPersonen(){const L=personen();
  return `<div class="row"><h1>Mitarbeiter & Kurse</h1><span class="sp"></span></div><div class="mut">Mitarbeiter kommen aus dem Datenkern (Angebots-Assistent → Stunden). Hier legst du Aufgabe, Einsatz und Kurse fest. „Heute“ meldet Kurse, die in 60 Tagen ablaufen.</div>
  ${L.map(x=>`<div class="card"><div class="row"><h2 style="margin:0">${esc(x.name)}</h2>${x.kern?'':'<span class="chip">nur im POS</span>'}<span class="sp"></span>
   <label class="chk"><input type="radio" name="rg${x.id}" data-preg="${x.id}:1" ${x.regel?'checked':''}> regelmäßig</label><label class="chk"><input type="radio" name="rg${x.id}" data-preg="${x.id}:0" ${!x.regel?'checked':''}> gelegentlich</label>${x.kern?'':`<button class="btn del sm" data-pdel="${x.id}">✕</button>`}</div>
-  <div class="grid" style="margin-top:6px"><div class="field"><label>Name im POS</label><input data-pname="${x.id}" value="${esc(x.name)}"></div><div class="field"><label>Aufgabe / Qualifikation</label><input data-pa="${x.id}" value="${esc(x.aufgabe)}" placeholder="z. B. Arbeitgeber, Elektriker (PES)"></div></div>
+  <div class="grid" style="margin-top:6px">${x.kern?(x.generisch?`<div class="field"><label>Name im POS</label><input data-pname="${x.id}" value="${esc(x.name==='Ich'?'':x.name)}" placeholder="Vor- und Nachname"><span class="mut" style="color:#92400e">Im Datenkern heißt diese Person nur „${esc(K.personen.find(q=>q.id===x.id)?.name||'')}“ – besser in der Stundenübersicht → 👷 Mitarbeiter den vollen Namen eintragen.</span></div>`:`<div class="field"><label>Name</label><input value="${esc(x.name)}" disabled><span class="mut">aus dem Datenkern – ändern in der Stundenübersicht → 👷 Mitarbeiter</span></div>`):`<div class="field"><label>Name</label><input data-pname="${x.id}" value="${esc(x.name)}"></div>`}<div class="field"><label>Aufgabe / Qualifikation</label><input data-pa="${x.id}" value="${esc(x.aufgabe)}" placeholder="z. B. Arbeitgeber, Elektriker (PES)"></div></div>
   <table style="margin-top:8px"><tr><th>Kurs</th><th>Besucht am</th><th>Gültig bis</th><th>Stand</th><th>Nachweis</th><th></th></tr>
   ${x.kurse.map((k,i)=>`<tr><td><select data-ka="${x.id}:${i}">${Object.entries(KURS).map(([kk,v])=>`<option value="${kk}" ${k.art===kk?'selected':''}>${esc(v[0])}</option>`).join('')}</select>${k.art==='sonst'?`<input data-kt="${x.id}:${i}" value="${esc(k.text||'')}" placeholder="Bezeichnung" style="margin-left:6px">`:''}</td>
    <td><input type="date" data-kd="${x.id}:${i}" value="${esc(k.datum||'')}"></td><td><input type="date" data-kb="${x.id}:${i}" value="${esc(k.bis||'')}"></td><td><span class="chip ${kursStand(k).c}">${esc(kursStand(k).t)}</span></td><td>${k.datei?`<span class="chip g" title="${esc(k.datei)}">📎 ${esc(dateiName(k.datei).slice(0,28))}</span><button class="btn sec sm" data-kdx="${x.id}:${i}" title="Nachweis entfernen">✕</button>`:`<button class="btn sec sm" onclick="kursDatei('${x.id}',${i})">📎 anhängen</button>`}</td><td><button class="btn del sm" data-kx="${x.id}:${i}">✕</button></td></tr>`).join('')}</table>
@@ -583,7 +583,7 @@ document.addEventListener('click',e=>{if(V!=='personen')return;const t=e.target;
  const pd=t.closest('[data-pdel]');if(pd){D.eigenePersonen=D.eigenePersonen.filter(x=>x.id!==pd.dataset.pdel);delete D.pers[pd.dataset.pdel];speichern();render()}});
 document.addEventListener('change',e=>{if(V!=='personen')return;const t=e.target;let a;
  if(a=t.dataset.preg){const [id,v]=a.split(':');persSet(id,{regel:v==='1'})}
- else if(a=t.dataset.pname){persSet(a,{name:t.value})}
+ else if(a=t.dataset.pname){const e=D.eigenePersonen.find(q=>q.id===a);if(e)e.name=t.value;else persSet(a,{name:t.value})}
  else if(a=t.dataset.ka){const [id,i]=a.split(':');const k=kursL(id)[+i];k.art=t.value;if(k.datum&&!k.bisManuell)k.bis=plusJahre(k.datum,KURS[k.art][2])}
  else if(a=t.dataset.kt){const [id,i]=a.split(':');kursL(id)[+i].text=t.value}
  else if(a=t.dataset.kd){const [id,i]=a.split(':');const k=kursL(id)[+i];k.datum=t.value;if(!k.bisManuell)k.bis=plusJahre(k.datum,(KURS[k.art]||KURS.sonst)[2])}

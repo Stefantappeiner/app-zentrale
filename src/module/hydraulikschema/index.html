@@ -1985,7 +1985,17 @@ const SA_STD = [
   {name:'Elektro-Durchlauferhitzer', cfg:{erz:'de', speicher:'none', hk:[], solar:false, hp:false, sich:false, zirk:false, wwm:false, ha:true}},
 ];
 const loadTpl = () => { try { return JSON.parse(localStorage.getItem('hs-templates') || '[]'); } catch (e) { return []; } };
-const saveTpl = l => { try { localStorage.setItem('hs-templates', JSON.stringify(l)); } catch (e) { toast('Vorlagen konnten nicht gespeichert werden.', 'err'); } };
+const saveTpl = l => { try { localStorage.setItem('hs-templates', JSON.stringify(l)); } catch (e) { toast('Vorlagen konnten nicht gespeichert werden.', 'err'); } tplKernSchreiben(l); };
+// Eigene Vorlagen liegen im Datenkern (HTT-Daten\hydraulikschema\vorlagen.json) – so sind sie gesichert und auf jedem PC gleich
+let TPL_KERN = '';
+async function tplKernPfad() { if (TPL_KERN) return TPL_KERN; try { if (!HTT.fs) return ''; const kp = await HTT.kernPfad(); if (kp) TPL_KERN = HTT.j(kp, 'hydraulikschema', 'vorlagen.json'); } catch (e) {} return TPL_KERN; }
+async function tplKernSchreiben(l) { const p = await tplKernPfad(); if (!p) return; try { await HTT.fs.mkdir(p.replace(/\\[^\\]+$/, '')); } catch (e) {} try { await HTT.fs.write(p, JSON.stringify({app:'hydraulikschema', vorlagen:l, geaendert:new Date().toISOString()}, null, 1)); } catch (e) { toast('Vorlagen konnten nicht im Datenordner gespeichert werden.', 'err'); } }
+async function tplKernLaden() { const p = await tplKernPfad(); if (!p) return; try {
+  if (await HTT.fs.exists(p)) { const j = JSON.parse(await HTT.fs.read(p)); if (Array.isArray(j.vorlagen)) localStorage.setItem('hs-templates', JSON.stringify(j.vorlagen)); }
+  else { const l = loadTpl(); if (l.length) await tplKernSchreiben(l); }
+ } catch (e) {} }
+function tplStart(n) { if (typeof HTT !== 'undefined' && HTT.fs) tplKernLaden(); else if (n < 20) setTimeout(() => tplStart(n + 1), 500); }
+setTimeout(() => tplStart(0), 300);
 function genSchema(c) {
   const out = [];
   const mk = (s, x, y, o = {}) => { const k = {id:uid(), t:'comp', s, x, y, rot:0, mir:false, name:SYM[s].n, label:'', sub:'', dim:'', typ:'', qty:1, inList:true, ...o};
@@ -2358,7 +2368,10 @@ async function hsAuftrag() {
     if (a.ziel !== 'projekt' || !a.projekt) return;
     const L = ((await hkRead('projekte.json')) || {}).eintraege || [], P = L.find(x => x.id === a.projekt); if (!P) { toast('Projekt ' + a.projekt + ' nicht gefunden', 'err'); return; }
     const H = P.hydraulik || {};
-    for (const f of [H.datei, H.kopie].filter(Boolean)) { if (await hkEx(f)) { if (filePath === f) { toast('Projekt ' + a.projekt + ' ist schon offen'); return; } if (!(await okToLeave())) return; load(await T.fs.readTextFile(f), f); toast('Projekt ' + a.projekt + ' geöffnet'); return; } }
+    // Kandidaten: gespeicherter Pfad, Kopie im Projektordner (relativ zum Datenkern), alte Einträge mit nur dem Dateinamen
+    const abs = f => f && /^([A-Za-z]:|\\\\|\/)/.test(f) ? f : (f ? hkJ(hk.pfad, f) : '');
+    for (const f of [H.pfad, abs(H.kopie), abs(H.datei) && H.datei.includes('\\') ? H.datei : ''].filter(Boolean)) { if (await hkEx(f)) { if (filePath === f) { toast('Projekt ' + a.projekt + ' ist schon offen'); return; } if (!(await okToLeave())) return; load(await T.fs.readTextFile(f), f); toast('Projekt ' + a.projekt + ' geöffnet'); return; } }
+    if (H.datei) { hkNeuZuordnen(P, H); return; }
     hkPL = L.filter(p => !p.geloescht); hkPick(P.id);
   } catch (e) {}
 }
@@ -2431,6 +2444,16 @@ function hkList(q) {
   const qi = m.querySelector('#hkQ'); qi.oninput = () => { const p = qi.selectionStart; hkList(qi.value); const e = $('#hkQ'); e.focus(); e.setSelectionRange(p, p); };
   m.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => hkPick(b.dataset.pid));
 }
+// Datei des Projekts nicht gefunden (verschoben/umbenannt): suchen und neu zuordnen statt ein zweites Schema anzulegen
+function hkNeuZuordnen(P, H) {
+  const m = hkModal(`<h3>${hkEsc(P.id)} · ${hkEsc(P.titel || '')}</h3><p>Das Hydraulikschema <b>${hkEsc(H.datei)}</b> wurde nicht gefunden – vermutlich verschoben oder umbenannt.</p>${H.pfad ? `<p class="mut" style="font-size:12px">Zuletzt gespeichert unter: ${hkEsc(H.pfad)}</p>` : ''}
+    <div class="acts"><button class="btn" id="hkX" type="button">Abbrechen</button><button class="btn" id="hkNeu" type="button">Neues Schema anlegen</button><button class="btn pri" id="hkSu" type="button">📂 Datei suchen…</button></div>`);
+  m.querySelector('#hkX').onclick = hkClose;
+  m.querySelector('#hkNeu').onclick = () => { hkClose(); hkPL = [P]; hkPick(P.id); };
+  m.querySelector('#hkSu').onclick = async () => { let f = null; try { f = await T.dialog.open({multiple:false, filters:FILTER, defaultPath:await desk(H.datei)}); } catch (e) {} if (!f) return; if (Array.isArray(f)) f = f[0];
+    hkClose(); if (!(await okToLeave())) return; load(await T.fs.readTextFile(f), f); if (!doc.meta.pnr) doc.meta.pnr = P.id;
+    await hkAfterSave(); toast('Schema wieder mit Projekt ' + P.id + ' verbunden'); };
+}
 async function hkPick(id) {
   const P = hkPL.find(x => x.id === id); if (!P) return;
   const f = saFromProjekt(P);
@@ -2482,7 +2505,7 @@ async function hkAfterSave() {
       if (alt == null || strip(alt) !== strip(neu)) await T.fs.writeTextFile(dst, neu);
       kopie = hkJ('Projekte', doc.meta.pnr, name);
     }
-    P.hydraulik = {datei:name, kopie, rev:doc.meta.rev || 0, revDatum:doc.meta.revDatum || '', datum:new Date().toISOString(), projekt:doc.meta.projekt || '',
+    P.hydraulik = {datei:name, pfad:filePath, kopie, rev:doc.meta.rev || 0, revDatum:doc.meta.revDatum || '', datum:new Date().toISOString(), projekt:doc.meta.projekt || '',
       material:allRows().map(r => ({grp:r.grp, name:r.name, typ:r.typ || '', art:artIdOf(r.typ), dim:r.dim || '', menge:r.qty, einheit:r.unit || ''})), gas:hkGas()};
     P.hydraulikGeaendert = new Date().toISOString(); pf.geaendert = new Date().toISOString();
     await hkWrite('projekte.json', pf); });
