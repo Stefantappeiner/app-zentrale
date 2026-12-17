@@ -344,12 +344,18 @@ const objById=id=>S.objects.find(o=>o.id===id);
 function defaultCompany(){return {id:'company',name:'',owner:'',resp:'',street:'',zip:'',city:'',prov:'BZ',phone:'',email:'',pec:'',vat:'',
   regImp:true,cciaaCity:'Bozen / Bolzano',cciaaNr:'',albo:false,alboCity:'Bozen / Bolzano',alboNr:'',abil:['a'],resp2:'',resp2Abil:[],sigResp2:'',logo:'',sigOwner:'',sigResp:'',stamp:'',norms:{...NORM_DEF},lang:'both',numFmt:'{JJJJ}/{NNN}',numReset:'year',numStart:'',numStartYear:null,numPerGewerk:false}}
 
-function pickResp(gew){const c=S.company;if(c.resp2&&(gew||[]).some(g=>(c.resp2Abil||[]).includes(g)))return c.resp2;return c.resp||''}
-function sigFor(co,name){return name&&co.resp2&&name.trim()===co.resp2.trim()?co.sigResp2:co.sigResp}
+/* Technische Verantwortliche: beliebig viele, jeder mit seinen Buchstaben (Befähigungen) und seiner Unterschrift */
+function techsMig(c){if(Array.isArray(c.techs))return;const T=[];if(c.resp)T.push({id:uid(),name:c.resp,abil:(c.abil||[]).filter(g=>!(c.resp2&&(c.resp2Abil||[]).includes(g))),sig:c.sigResp||''});if(c.resp2)T.push({id:uid(),name:c.resp2,abil:(c.resp2Abil||[]).slice(),sig:c.sigResp2||''});c.techs=T}
+function techs(){const c=S.company;if(!(c.techs||[]).length&&(c.resp||c.resp2)){delete c.techs;techsMig(c)}return (c.techs||[]).filter(t=>t.name&&t.name.trim())}
+// Techniker, die für ALLE angegebenen Gewerke befähigt sind
+function techFor(gew){return techs().filter(t=>(gew||[]).every(g=>(t.abil||[]).includes(g)))}
+const techGew=g=>techs().some(t=>(t.abil||[]).includes(g));
+function pickResp(gew){return (techFor(gew)[0]||{}).name||''}
+function sigFor(co,name){const t=(co.techs||[]).find(x=>name&&x.name&&x.name.trim()===name.trim());return t?t.sig:(name&&co.resp2&&name.trim()===co.resp2.trim()?co.sigResp2:co.sigResp)}
+function techSync(){const c=S.company,T=techs();c.resp=(T[0]||{}).name||'';c.resp2=(T[1]||{}).name||'';c.resp2Abil=T[1]?(T[1].abil||[]).slice():[];c.sigResp=(T[0]||{}).sig||'';c.sigResp2=(T[1]||{}).sig||''}
 function respPicker(d,f,label,cls){
-  const c=S.company;const techs=[];
-  if(c.resp)techs.push([c.resp,(c.abil||[]).filter(g=>!(c.resp2&&(c.resp2Abil||[]).includes(g)))]);
-  if(c.resp2)techs.push([c.resp2,c.resp2Abil||[]]);
+  if(f==='respTech')return respTechPicker(d,label,cls);
+  const techs=window.techs().map(t=>[t.name,t.abil||[]]);
   const cur=getPath(d,f)||'';const names=techs.map(t=>t[0]);
   const other=getPath(d,f+'Other')||(cur&&!names.includes(cur));
   const sug=pickResp(d.gewerke);
@@ -365,7 +371,19 @@ function respPicker(d,f,label,cls){
   else if(sug&&sug===cur)hint=`<span class="hint ok">✓ passt zu den gewählten Gewerken</span>`;
   return {field:h,hint};
 }
-function respDatalist(){const c=S.company;return `<datalist id="respList">${[c.resp,c.resp2].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+// Verantwortlicher der Erklärung: nur Techniker, die für alle gewählten Gewerke befähigt sind
+function respTechPicker(d,label,cls){const ok=techFor(d.gewerke),cur=d.respTech||'',inList=ok.some(t=>t.name===cur);
+  const gtxt=gs=>gs&&gs.length?' – '+gs.map(g=>`${g}) ${GEW[g].s}`).join(', '):'';
+  let h=`<label class="fld ${cls||''}"><span>${label}</span><select data-f="respTech" data-sel="resp">${!inList?`<option value="" ${cur?'':'selected'}>– bitte wählen –</option>`:''}${cur&&!inList?`<option value="${esc(cur)}" selected>${esc(cur)} (nicht befähigt für alle Gewerke)</option>`:''}${ok.map(t=>`<option value="${esc(t.name)}" ${t.name===cur?'selected':''}>${esc(t.name)}${esc(gtxt(t.abil))}</option>`).join('')}</select></label>`;
+  let hint='';
+  if(!techs().length)hint=`<span class="hint">Techniker in den <a href="#" data-nav="company">Firmendaten</a> eintragen.</span>`;
+  else if(!d.gewerke.length)hint=`<span class="hint">Zuerst die Gewerke wählen.</span>`;
+  else if(!ok.length){const gr=pfGruppen(d.gewerke);const ohne=d.gewerke.filter(g=>!techGew(g));
+   hint=`<span class="hint" style="color:var(--warn)">⚠ Kein Techniker ist für ${d.gewerke.map(g=>g+') '+GEW[g].s).join(' + ')} zusammen befähigt.${ohne.length?` Für ${ohne.map(g=>g+') '+GEW[g].s).join(', ')} ist niemand eingetragen.`:''}</span>${gr.length>1&&!ohne.length?` <button class="btn sm" data-act="splitDecl">In ${gr.length} Erklärungen aufteilen</button>`:''}`}
+  else if(cur&&!inList)hint=`<span class="hint" style="color:var(--warn)">⚠ ${esc(cur)} ist nicht für alle gewählten Gewerke befähigt.</span>`;
+  else if(inList)hint=`<span class="hint ok">✓ befähigt für die gewählten Gewerke</span>`;
+  return {field:h,hint}}
+function respDatalist(){return `<datalist id="respList">${techs().map(t=>t.name).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
 /* ---- Nummernkreis ---- */
 function formatNr(fmt,year,seq,g){
   return String(fmt||'{JJJJ}/{NNN}').replace(/\{JJJJ\}/g,year).replace(/\{JJ\}/g,String(year).slice(-2))
@@ -435,7 +453,7 @@ function onField(e){
   if(e.type==='change'&&(scEl.dataset.scope.startsWith('c:')||scEl.dataset.scope.startsWith('o:')))kAutoBald();
   if(scEl.dataset.scope.startsWith('c:')&&e.type==='change'&&['name','tax','city'].includes(el.dataset.f))setTimeout(()=>custDubPruef(o),50);
   if(scEl.dataset.scope==='decl'&&o.projekt&&['status','nr','date','gewerke','respTech'].includes(el.dataset.f))kDicoBald();
-  if(el.dataset.f==='gewerke'&&scEl.dataset.scope==='decl'){const c=S.company,known=['',c.resp,c.resp2];if(known.includes(o.respTech||''))o.respTech=pickResp(o.gewerke);if(known.includes(o.mess.tester||''))o.mess.tester=pickResp(o.gewerke)}
+  if(el.dataset.f==='gewerke'&&scEl.dataset.scope==='decl'){const known=['',...techs().map(t=>t.name)];if(known.includes(o.respTech||'')&&!techFor(o.gewerke).some(t=>t.name===o.respTech))o.respTech=pickResp(o.gewerke);if(known.includes(o.mess.tester||''))o.mess.tester=pickResp(o.gewerke)}
   if(el.dataset.f==='status'&&e.type==='change')onStatusChange(o);
   if(el.dataset.f==='numStart'&&scEl.dataset.scope==='company')o.numStartYear=new Date().getFullYear();
   if(scEl.dataset.scope==='company'&&/^num/.test(el.dataset.f)){const np=$('#numPrev');if(np)np.innerHTML=numPreviewHTML()}
@@ -498,6 +516,13 @@ async function act(name,ds,ev,el){
     S.decls=S.decls.filter(q=>q.id!==x.id);await DB.del('decls',x.id);if(S.curId===x.id)S.curId=null;if(x.projekt)kDicoBald();go('list');break}
   case 'print':{const x=S.decls.find(q=>q.id===ds.id)||d;await doPrint(x);break}
   case 'unlock':d.status='entwurf';saveLater('decls',d);render();break;
+  case 'splitDecl':{const gr=pfGruppen(d.gewerke);if(gr.length<2)return;if(!confirm(`Die Erklärung ${d.nr} in ${gr.length} Erklärungen aufteilen (je Techniker eine)?\n\n`+gr.map(([t,gs],i)=>`${i+1}) ${gs.map(g=>g+') '+GEW[g].s).join(' + ')} – ${t||'?'}`).join('\n')))return;
+    const [t0,g0]=gr[0];const alt=d.gewerke.slice();d.gewerke=g0.slice();d.respTech=t0;if(!d.mess.tester)d.mess.tester=t0;d.norms=[...new Set(g0)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');saveLater('decls',d);const neu=[];
+    for(const [t,gs] of gr.slice(1)){const n=newDecl(gs[0]);['customerId','objectId','desc','art','artOther','usage','usageOther','projekt','lang','date'].forEach(k=>{if(d[k]!==undefined)n[k]=JSON.parse(JSON.stringify(d[k]))});n.project=JSON.parse(JSON.stringify(d.project||n.project));n.gewerke=gs.slice();n.respTech=t;n.mess.tester=t;n.norms=[...new Set(gs)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');if(gs.includes('a')&&d.powerKW)n.powerKW=d.powerKW;if(gs.includes('e')&&d.gasType)n.gasType=d.gasType;S.decls.push(n);await DB.put('decls',n);neu.push(n)}
+    if(d.projekt)kDicoBald();render();toast(`Aufgeteilt: ${[d,...neu].map(x=>x.nr).join(', ')} – Materialliste und Messprotokolle der neuen Erklärung bitte ergänzen`);break}
+  case 'techAdd':{S.company.techs=S.company.techs||[];S.company.techs.push({id:uid(),name:'',abil:[],sig:''});saveLater('settings',S.company,10);render();break}
+  case 'techDel':{const t=(S.company.techs||[]).find(x=>x.id===ds.id);if(!t||!confirm(`Techniker „${t.name||'(ohne Namen)'}“ entfernen? Bestehende Erklärungen behalten ihren Namen.`))return;S.company.techs=S.company.techs.filter(x=>x.id!==ds.id);techSync();saveLater('settings',S.company,10);render();break}
+  case 'techSigDel':{const t=(S.company.techs||[]).find(x=>x.id===ds.id);if(t){t.sig='';techSync();saveLater('settings',S.company,10);render()}break}
   case 'useSug':setPath(d,ds.f,pickResp(d.gewerke));setPath(d,ds.f+'Other',false);saveLater('decls',d);render();break;
   case 'renum':{const old=d.nr;assignNr(d);saveLater('decls',d);render();toast(`Nummer ${old} → ${d.nr}`);break}
   case 'numStartSet':{S.company.numStartYear=new Date().getFullYear();saveLater('settings',S.company);render();break}
@@ -659,7 +684,9 @@ function tAllg(d){
     ${sel('lang','Sprache des Dokuments',d,[['both','Zweisprachig DE / IT'],['de','Deutsch'],['it','Italiano']])}
   </div>
   <h3>Gewerk(e) nach Art. 1 D.M. 37/08</h3>
-  <div class="chips">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}"><input type="checkbox" data-f="gewerke" data-v="${k}" data-rr ${d.gewerke.includes(k)?'checked':''}> ${k}) ${g.s}</label>`).join('')}</div>
+  <div class="chips">${Object.entries(GEW).map(([k,g])=>{const t=techGew(k)||!techs().length;return `<label title="${esc(t?g.de:'Kein Techniker mit Befähigung für '+k+') eingetragen – in den Firmendaten ergänzen')}" style="${t?'':'opacity:.45'}"><input type="checkbox" data-f="gewerke" data-v="${k}" data-rr ${d.gewerke.includes(k)?'checked':''} ${!t&&!d.gewerke.includes(k)?'disabled':''}> ${k}) ${g.s}</label>`}).join('')}</div>
+  ${techs().length&&Object.keys(GEW).some(k=>!techGew(k))?`<div class="hint">Ausgegraut: kein Techniker mit dieser Befähigung – in den <a href="#" data-nav="company">Firmendaten</a> ergänzen.</div>`:''}
+  ${techs().length&&d.gewerke.length&&!techFor(d.gewerke).length?`<div style="margin-top:6px">${respTechPicker(d,'').hint}</div>`:''}
   </div>
   <div class="card"><h3 style="margin-top:0">Auftraggeber &amp; Anlagenstandort</h3><div class="grid">
     ${sel('customerId','Auftraggeber (Kunde)',d,[['','– bitte wählen –'],...S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.id,c.name]),...(kernOn()?KD.kunden.filter(r=>!S.customers.some(c=>c.kid===r.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>['k:'+r.id,'🔗 '+r.name+(r.ort?' ('+r.ort+')':'')+' – aus Datenkern']):[])],{rr:1,cls:'w2'})}
@@ -825,7 +852,7 @@ function svgTree(d){
 const svgImg=(svg,st='')=>`<img alt="Planblatt" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" style="width:100%;height:auto;display:block;${st}">`;
 function slpCtx(d){const c=custById(d.customerId),o=objById(d.objectId);
   const adr=o?[[o.street,o.nr].filter(Boolean).join(' '),o.comune].filter(Boolean).join(', '):c?[c.street,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
-  return {nr:d.nr,kunde:c?.name||'',adresse:adr,anlage:o?.label||'',firma:S.company.name||'',ersteller:d.respTech||pickResp(d.gewerke)||S.company.resp||'',datum:d.date||today(),sprache:S.company.lang==='it'?'it':'de',locked:d.status==='abgeschlossen'}}
+  return {nr:d.nr,kunde:c?.name||'',adresse:adr,anlage:o?.label||'',firma:S.company.name||'',ersteller:d.respTech||pickResp(d.gewerke)||(techs()[0]||{}).name||'',datum:d.date||today(),sprache:S.company.lang==='it'?'it':'de',locked:d.status==='abgeschlossen'}}
 function openSlp(d,mode){
   if(d.status==='abgeschlossen'){toast('Die Erklärung ist abgeschlossen.');return}
   S.slpOpen={id:d.id,mode};
@@ -946,6 +973,13 @@ async function addFiles(files){
   saveLater('decls',d,10);render();toast(files.length+' Datei(en) hinzugefügt');
 }
 document.addEventListener('change',e=>{if(e.target.id==='attFile'){addFiles([...e.target.files])}else if(e.target.dataset.img){imgUpload(e.target)}});
+// Techniker-Liste in den Firmendaten
+document.addEventListener('change',async e=>{const el=e.target,c=S.company,T=id=>(c.techs||[]).find(x=>x.id===id);let a;
+ if(a=el.dataset.tn){const t=T(a);if(t)t.name=el.value.trim()}
+ else if(a=el.dataset.tb){const t=T(a);if(t)t.bis=el.value}
+ else if(a=el.dataset.tabil){const [id,k]=a.split(':');const t=T(id);if(t)t.abil=el.checked?[...new Set([...(t.abil||[]),k])]:(t.abil||[]).filter(x=>x!==k)}
+ else if(a=el.dataset.tsig){const t=T(a),f=el.files[0];if(!t||!f)return;let url=await fileToDataURL(f);t.sig=await shrinkImg(url,900)}
+ else return;techSync();saveLater('settings',c,10);render()});
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#dropzone')){e.preventDefault()}});
 document.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('#dropzone')){e.preventDefault();addFiles([...e.dataTransfer.files])}});
 const thumbURLs={};
@@ -1015,6 +1049,7 @@ function checkDecl(d){
   if(d.gewerke.includes('a')&&!d.powerKW)i.push('Elektro: maximal verfügbare Leistung (kW) fehlt.');
   if(d.gewerke.includes('e')&&!d.gasType)i.push('Gas: Gasart fehlt.');
   if(d.gewerke.some(g=>!(co.abil||[]).includes(g)))i.push('Achtung: Firma ist laut Firmendaten nicht für alle gewählten Gewerke befähigt.');
+  if(techs().length&&d.gewerke.length&&!techFor(d.gewerke).some(t=>t.name===d.respTech))i.push('Achtung: Der technische Verantwortliche ist nicht für alle gewählten Gewerke befähigt – Techniker wechseln oder die Erklärung aufteilen.');
   if(!d.alleg.relazione)i.push('Pflichtanlage „Materialbericht“ nicht angehakt.');
   if(!d.alleg.schema)i.push('Pflichtanlage „Schema der ausgeführten Anlage“ nicht angehakt.');
   if(!d.alleg.certificato)i.push('Pflichtanlage „Kammerauszug / Befähigungsnachweis“ nicht angehakt.');
@@ -1214,7 +1249,7 @@ function vCompany(){
   return `<h1>Firmendaten</h1><div data-scope="company">
   <div class="card"><h3 style="margin-top:0">Unternehmen</h3><div class="grid">
    ${firmaZD()?`<div class="hint full" style="margin-bottom:4px">🔗 Name, Adresse, Kontakt, MwSt-Nr. und Logo gelten für alle Apps und werden in <b>HTT Büro</b> (Stammdaten → Firma) gepflegt. Inhaber, Verantwortliche, Eintragungen, Stempel und Unterschriften bleiben hier in DiCo.</div>`:''}
-   ${inp('name','Firmenname',c,{cls:'w2',ro:firmaZD()})}${inp('owner','Inhaber / gesetzl. Vertreter (Erklärender)',c)}${inp('resp','Technischer Verantwortlicher (1)',c)}
+   ${inp('name','Firmenname',c,{cls:'w2',ro:firmaZD()})}${inp('owner','Inhaber / gesetzl. Vertreter (Erklärender)',c)}
    ${inp('street','Straße, Nr.',c,{cls:'w2',ro:firmaZD()})}${inp('zip','PLZ',c,{ro:firmaZD()})}${inp('city','Ort',c,{ro:firmaZD()})}${inp('prov','Prov.',c,{ro:firmaZD()})}
    ${inp('phone','Telefon',c,{ro:firmaZD()})}${inp('email','E-Mail',c,{ro:firmaZD()})}${inp('pec','PEC',c,{ro:firmaZD()})}${inp('vat','MwSt.-Nr. / P.IVA',c,{ro:firmaZD()})}</div></div>
   <div class="card"><h3 style="margin-top:0">Eintragungen</h3>
@@ -1224,14 +1259,19 @@ function vCompany(){
    ${c.albo?`<div class="grid">${inp('alboCity','Provinz',c)}${inp('alboNr','Nr.',c)}</div>`:''}
    <h3>Befähigungen nach Art. 1 D.M. 37/08</h3>
    <div class="chips">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}"><input type="checkbox" data-f="abil" data-v="${k}" ${(c.abil||[]).includes(k)?'checked':''}> ${k}) ${g.s}</label>`).join('')}</div></div>
-  <div class="card"><h3 style="margin-top:0">Zusätzlicher technischer Verantwortlicher</h3>
-   <p class="hint">Falls im selben Handelskammerauszug ein weiterer technischer Verantwortlicher eingetragen ist (z. B. einer für Elektro, einer für Sanitär/Heizung). Bei neuen Erklärungen wird er automatisch für seine Gewerke eingesetzt.</p>
-   <div class="grid">${inp('resp2','Name 2. techn. Verantwortlicher',c,{cls:'w2'})}</div>
-   <h3>Zuständig für Gewerke</h3>
-   <div class="chips">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}"><input type="checkbox" data-f="resp2Abil" data-v="${k}" ${(c.resp2Abil||[]).includes(k)?'checked':''}> ${k}) ${g.s}</label>`).join('')}</div>
-   <div class="grid" style="margin-top:10px">${imgField('sigResp2','Unterschrift 2. techn. Verantwortlicher')}</div></div>
+  <div class="card"><h3 style="margin-top:0">Technische Verantwortliche</h3>
+   <p class="hint">Alle im Handelskammerauszug eingetragenen technischen Verantwortlichen – jeder mit den Buchstaben, für die er befähigt ist, und seiner Unterschrift. In einer Erklärung stehen nur Techniker zur Wahl, die für alle ihre Gewerke befähigt sind.</p>
+   ${(c.techs||[]).map(t=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px"><div class="grid">
+     <label class="fld w2"><span>Name</span><input data-tn="${t.id}" value="${esc(t.name||'')}" placeholder="Vor- und Nachname"></label>
+     <label class="fld"><span>Befähigung gültig bis (optional)</span><input type="date" data-tb="${t.id}" value="${esc(t.bis||'')}"></label></div>
+    <div class="chips" style="margin-top:6px">${Object.entries(GEW).map(([k,g])=>`<label title="${esc(g.de)}" style="${(c.abil||[]).includes(k)?'':'opacity:.45'}"><input type="checkbox" data-tabil="${t.id}:${k}" ${(t.abil||[]).includes(k)?'checked':''} ${(c.abil||[]).includes(k)||(t.abil||[]).includes(k)?'':'disabled'}> ${k}) ${g.s}</label>`).join('')}</div>
+    ${(t.abil||[]).some(k=>!(c.abil||[]).includes(k))?`<div class="hint" style="color:var(--warn)">⚠ Die Firma ist laut „Befähigungen“ oben nicht für alle diese Buchstaben eingetragen.</div>`:''}
+    ${t.bis&&t.bis<today()?`<div class="hint" style="color:var(--warn)">⚠ Befähigung laut Datum abgelaufen.</div>`:''}
+    <div class="row" style="align-items:center;margin-top:8px"><span class="hint">Unterschrift:</span>${t.sig?`<img src="${t.sig}" style="max-height:50px;max-width:180px;border:1px solid var(--line);border-radius:4px;background:#fff">`:'<span class="hint">keine</span>'}
+     <label class="btn sm">Bild wählen…<input type="file" accept="image/*" data-tsig="${t.id}" style="display:none"></label>${t.sig?`<button class="btn sm del" data-act="techSigDel" data-id="${t.id}">entfernen</button>`:''}<div class="spacer"></div><button class="btn sm del" data-act="techDel" data-id="${t.id}">Techniker entfernen</button></div></div>`).join('')||'<p class="hint">Noch kein Techniker eingetragen.</p>'}
+   <button class="btn sm" style="margin-top:8px" data-act="techAdd">+ Techniker</button></div>
   <div class="card"><h3 style="margin-top:0">Logo, Stempel &amp; Unterschriften</h3><div class="grid" style="grid-template-columns:1fr 1fr">
-   ${imgField('logo','Logo (Briefkopf)')}${imgField('stamp','Firmenstempel')}${imgField('sigOwner','Unterschrift Inhaber / Erklärender')}${imgField('sigResp','Unterschrift techn. Verantwortlicher (1)')}</div>
+   ${imgField('logo','Logo (Briefkopf)')}${imgField('stamp','Firmenstempel')}${imgField('sigOwner','Unterschrift Inhaber / Erklärender')}</div>
    <p class="hint">Tipp: Unterschrift auf weißem Papier fotografieren/scannen, zuschneiden, als PNG hochladen.</p></div>
   <div class="card"><h3 style="margin-top:0">Messgerät (Vorgabe für neue Messprotokolle)</h3><div class="grid">${inp('mInstr','Messgerät (Hersteller/Typ)',c,{ph:'z. B. Fluke 1664 FC'})}${inp('mSerial','Seriennummer',c)}${inp('mCalib','Kalibriert am / bis',c,{ph:'z. B. 03/2026 – 03/2027'})}</div>
    <p class="hint">Wird in jede neue Erklärung eingetragen. Im Messprotokoll kann es pro Erklärung überschrieben werden.</p></div>
@@ -1732,7 +1772,7 @@ function kStart(){(async()=>{try{const W=window.__TAURI__;if(W&&W.path)KVOR=kPj(
 
 async function loadAll(){
   S.company=Object.assign(defaultCompany(),await DB.get('settings','company')||{});
-  S.company.norms=Object.assign({...NORM_DEF},S.company.norms||{});
+  S.company.norms=Object.assign({...NORM_DEF},S.company.norms||{});techsMig(S.company);
   S.customers=await DB.all('customers');S.objects=await DB.all('objects');S.decls=await DB.all('decls');
 }
 (async()=>{

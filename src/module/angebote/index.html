@@ -572,7 +572,7 @@ function hints(){const H=[],td=today();{const L=lsOffen();if(L.length)H.push({pr
   else if(dd<=7)H.push({prio:2,ic:'🟡',txt:`Angebot <b>${esc(d.nr)}</b> · ${esc(k.name||'')} · ${money(totals(d).brutto)} · läuft ${dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen'} ab (${fdate(d.gueltig)})`,act:`<button class="btn sec sm" onclick="preview('${d.id}')">👁</button><button class="btn sec sm" onclick="anVerl('${d.id}')">+30 Tage</button>`})});
  S.wart.filter(w=>w.aktiv&&daysBetween(td,w.next)<=30).forEach(w=>{const k=kById(w.kundeId)||{},dd=daysBetween(td,w.next);H.push({prio:dd<0?2:4,ic:'🔧',txt:`<b>${esc(wName(w))}</b> · ${esc(k.name||'')}${w.baust?' · '+esc(w.baust):''} · ${dd<0?'seit '+(-dd)+' Tagen fällig':dd===0?'heute fällig':'fällig am '+fdate(w.next)}`,act:`<button class="btn sec sm" onclick="mailWart('${w.id}')">✉ Kunde erinnern</button><button class="btn sm" onclick="wartAngebot('${w.id}')">Angebot erstellen</button><button class="btn sec sm" onclick="wartErledigt('${w.id}')">✓ erledigt</button><button class="btn sec sm" onclick="wartSchieben('${w.id}',1)">+1 Monat</button>`})});
  {const pw=S.waren.filter(w=>w.pruefen);if(pw.length)H.push({prio:3,ic:'📷',txt:`<b>${pw.length} Lieferschein${pw.length>1?'e':''} vom Handy</b> zu prüfen (${[...new Set(pw.map(w=>{const P=projects().find(x=>x.root===w.root);return P?(P.base.betreff||P.base.nr):'?'}))].map(esc).join(', ')})`,act:`<button class="btn sm" onclick="belegModal('${pw[0].root}','${pw[0].id}')">Jetzt prüfen</button>`})}
- if(kernAn())projects().forEach(P=>{const nr=pnrOf(P.root);if(!nr||(S.dicoIgn||{})[nr])return;if(!P.docs.some(d=>d.typ==='RE'&&(d.sub==='SR'||!d.sub)))return;if(!dicoPflicht(P)||dicoOf(P.root).some(x=>x.status==='abgeschlossen'))return;
+ if(kernAn())projects().forEach(P=>{const nr=pnrOf(P.root);if(!nr||(S.dicoIgn||{})[nr])return;if(!P.docs.some(d=>d.typ==='RE'&&(d.sub==='SR'||!d.sub)))return;if(!dicoPflicht(P)||dicoStand(P.root,P).fertig)return;
   H.push({prio:4,ic:'📋',txt:`<b>Konformitätserklärung offen</b> · ${esc(nr)} · ${esc(P.base.betreff||'')} · ${esc((kById(P.base.kundeId)||{}).name||'')}${dicoOf(P.root).length?' · DiCo '+esc(dicoOf(P.root).map(x=>x.nr).join(', '))+' noch Entwurf':''}`,act:`<button class="btn sec sm" onclick="projView('${P.root}')">Projekt</button><button class="btn sec sm" onclick="S.dicoIgn=S.dicoIgn||{};S.dicoIgn['${nr}']=1;save();hintsRefresh()" title="z. B. wenn keine Erklärung nötig ist">nicht nötig</button>`})});
  projects().forEach(P=>{if(projZu(P.root)||!bauVerrechnet(P.root))return;const R=bmRows(P.root).filter(r=>r.q>0);if(!R.length)return;H.push({prio:4,ic:'📦',txt:`<b>${esc(pnrOf(P.root)||P.base.nr)}</b> · ${esc(P.base.betreff||'')} · schon verrechnet – ${money(r2(R.reduce((s,r)=>s+r.wert,0)))} Material noch auf der Baustelle`,act:`<button class="btn sec sm" onclick="projView('${P.root}')">Projekt</button>`})});
  if(sichFaellig())H.push({prio:5,ic:'💾',txt:`<b>Datensicherung fällig</b> · letzte: ${S.sich.last?fdate(S.sich.last):'noch nie'}`,act:`<button class="btn sec sm" onclick="sichJetzt()">Jetzt sichern</button>`});
@@ -671,7 +671,7 @@ function projPunkte(P){const root=P.root,docs=P.docs,an=docs.find(d=>d.typ==='AN
  const L=[{k:'an',t:'Angebot angenommen',ok:!an||an.status==='angenommen'||!!ab||re.length>0},{k:'ab',t:'Auftragsbestätigung',ok:!!ab||!an||re.length>0},
   {k:'mat',t:'Material ausgebucht',ok:!mat.length,info:mat.length?money(matW)+' liegen noch auf der Baustelle':''},
   {k:'re',t:'Schlussrechnung',ok:!!fin||!!C.keineRE,info:C.keineRE?'wird nicht verrechnet':''}];
- if(dicoPflicht(P))L.push({k:'dico',t:'Konformitätserklärung abgeschlossen',ok:dicoOf(root).some(x=>x.status==='abgeschlossen')||!!C.dicoNein||!!(S.dicoIgn||{})[pnrOf(root)],info:C.dicoNein?'nicht erforderlich':''});
+ if(dicoPflicht(P)){const ds=dicoStand(root,P);L.push({k:'dico',t:'Konformitätserklärung abgeschlossen',ok:ds.fertig||!!C.dicoNein||!!(S.dicoIgn||{})[pnrOf(root)],info:C.dicoNein?'nicht erforderlich':ds.text})}
  L.push({k:'bez',t:'alles bezahlt',ok:re.length?st.offen<=0.005:!!C.keineRE,info:st.offen>0.005?'offen '+money(st.offen):''});
  (C.eigene||[]).forEach((e,i)=>L.push({k:'e'+i,t:e.t,ok:!!e.done,eigen:i}));return L}
 function projCheckSet(root,f){S.projCheck=S.projCheck||{};const C=S.projCheck[root]=S.projCheck[root]||{};f(C);save();projView(root)}
@@ -685,7 +685,7 @@ function projKachelnHTML(P){const root=P.root,docs=P.docs,an=docs.find(d=>d.typ=
  ${K('✅','Auftrag',ab?esc(ab.nr):'–',ab?fdate(ab.datum):'',ab?true:null,ab?`preview('${ab.id}')`:'')}
  ${K('📦','Material',mat.length?money(matW):'–',mat.length?(bauVerrechnet(root)?'⚠ noch auf der Baustelle':'auf der Baustelle'):'nichts auf der Baustelle',mat.length?(bauVerrechnet(root)?false:null):true,`projTab('${root}','std')`)}
  ${K('💶','Rechnung',reTxt,re.length?(projStats(P).offen>0.005?'offen '+money(projStats(P).offen):'bezahlt'):'',fin?projStats(P).offen<=0.005:null,re.length?`preview('${(fin||re.at(-1)).id}')`:'')}
- ${dicoPflicht(P)||D.length?K('📋','DiCo',D.length?esc(D.map(x=>x.nr||'Entwurf').join(', ')):'–',D.length?(D.some(x=>x.status==='abgeschlossen')?'✓ abgeschlossen':'in Arbeit'):'noch keine',D.some(x=>x.status==='abgeschlossen')?true:dicoPflicht(P)?false:null,`appOeffnen('dico-manager','${root}')`):''}
+ ${dicoPflicht(P)||D.length?K('📋','DiCo',D.length?esc(D.map(x=>x.nr||'Entwurf').join(', ')):'–',D.length?(dicoStand(root,P).fertig?'✓ abgeschlossen':dicoStand(root,P).text):'noch keine',dicoStand(root,P).fertig?true:dicoPflicht(P)?false:null,`appOeffnen('dico-manager','${root}')`):''}
  ${K('💧','Schema',H?'Rev '+(H.rev||0):'–',H?fdate(H.revDatum||H.datum):'kein Schema',H?true:null,`appOeffnen('hydraulikschema','${root}')`)}
  ${K('⚡','Stromlaufplan','öffnen','im Stromlaufplan',null,`appOeffnen('stromlaufplan','${root}')`)}
  ${(()=>{const ZT=S.zeiten.filter(z=>z.root===root),h=r2(ZT.reduce((a,z)=>a+z.h,0)),off=ZT.filter(z=>!z.re||!S.docs.some(d=>d.id===z.re)).length,RU=(S.regieU||[]).filter(r=>r.root===root).length;return K('⏱','Stunden',h?num(h,'de',1)+' h':'–',(off?off+' noch nicht verrechnet':h?'alle verrechnet':'')+(RU?' · '+RU+' ✍':''),h?(off?false:true):null,'')})()}
@@ -788,7 +788,7 @@ function heuteDaten(){const td=today(),O=[],add=(f,t,ziel,n)=>O.push({farbe:f,te
  {const an=S.docs.filter(nachfassFaellig).sort((a,b)=>a.datum.localeCompare(b.datum));an.slice(0,5).forEach(d=>{const k=kById(d.kundeId)||{},dd=daysBetween(d.datum,td);O.push({farbe:'orange',text:`${d.nr} · ${k.name||''} · ${money(totals(d).brutto)} · seit ${dd} Tagen ohne Antwort${d.nachgefasst?' (zuletzt nachgefasst '+fdate(d.nachgefasst)+')':''}`,ziel:{app:'angebote',ziel:'nachfassen',nr:d.nr},knopf:'Nachfassen',n:1})});if(an.length>5)add('orange',`${an.length-5} weitere Angebote seit über 14 Tagen ohne Antwort`,{ziel:'liste',filter:'AN'},an.length-5)}
  const wa=S.wart.filter(w=>w.aktiv&&daysBetween(td,w.next)<=0);if(wa.length)add('orange','Wartung fällig: '+wa.slice(0,4).map(w=>(kById(w.kundeId)||{}).name||wName(w)).join(', ')+(wa.length>4?' …':''),{ziel:'start'},wa.length);
  projects().forEach(P=>{const nr=pnrOf(P.root);if(!nr||projZu(P.root))return;
-  if(!imBlock.has(P.root)&&kernAn()&&finalOf(P.root)&&dicoPflicht(P)&&!dicoOf(P.root).some(x=>x.status==='abgeschlossen')&&!(S.dicoIgn||{})[nr]&&!((S.projCheck||{})[P.root]||{}).dicoNein){
+  if(!imBlock.has(P.root)&&kernAn()&&finalOf(P.root)&&dicoPflicht(P)&&!dicoStand(P.root,P).fertig&&!(S.dicoIgn||{})[nr]&&!((S.projCheck||{})[P.root]||{}).dicoNein){
    if(dicoOf(P.root).length)O.push({farbe:'orange',text:`${nr}: DiCo-Entwurf prüfen und abschließen`,ziel:{app:'dico-manager',ziel:'projekt',projekt:nr},n:1});
    else if((S.dicoQ||{})[P.root])add('info',`${nr}: DiCo-Entwurf wird beim nächsten Öffnen von DiCo angelegt`,{ziel:'projekt',projekt:nr});
    else add('orange',`${nr} schlussgerechnet – DiCo noch offen`,{ziel:'projekt',projekt:nr})}
@@ -826,7 +826,7 @@ async function posTabLaden(root){const el=document.getElementById('posTab');if(!
  el.innerHTML=L.length?`<table><tr><th>Nummer</th><th>Datum</th><th>Baustelle</th><th>Stand</th></tr>${L.map(x=>`<tr><td><b>${esc(x.nr)}</b></td><td>${fdate(x.datum)}</td><td>${esc((x.baustelle&&x.baustelle.name)||'')}</td><td>${x.status==='fertig'?'<span class="badge b-RE">fertig</span>':'<span class="badge">Entwurf</span>'}</td></tr>`).join('')}</table>`:'<div class="mut">Für dieses Projekt gibt es noch keinen Sicherheitsplan (POS). Nur nötig, wenn der Bauherr oder Koordinator einen verlangt.</div>'}
 /* Ablauf eines Projekts: welche Schritte sind erledigt, was ist der nächste */
 function projAblauf(P){const root=P.root,docs=P.docs,an=docs.find(d=>d.typ==='AN'),ab=docs.find(d=>d.typ==='AB'),re=docs.filter(d=>d.typ==='RE'&&d.sub!=='GS'&&d.nr),fin=finalOf(root),st=projStats(P),D=dicoOf(root),C=(S.projCheck||{})[root]||{},ZU=(S.projAbg||{})[root];
- const pfl=(dicoPflicht(P)||D.length>0)&&!C.dicoNein,dOk=D.some(x=>x.status==='abgeschlossen'),bez=!!fin&&st.offen<=0.005;
+ const pfl=(dicoPflicht(P)||D.length>0)&&!C.dicoNein,dOk=dicoStand(root,P).fertig,bez=!!fin&&st.offen<=0.005;
  const L=[{k:'an',t:'Angebot',ok:!!an||!!ab||re.length>0},{k:'ab',t:'Auftrag',ok:!!ab||re.length>0},{k:'aus',t:'Ausführung',ok:!!fin},{k:'re',t:'Rechnung',ok:!!fin}];
  if(pfl)L.push({k:'dico',t:'DiCo',ok:dOk});L.push({k:'bez',t:'bezahlt',ok:bez});
  const ABG=!!an&&an.status==='abgelehnt'&&!ab&&!re.length;
@@ -1007,7 +1007,7 @@ function convert(id,typ){const src=S.docs.find(d=>d.id===id);const d=newFrom(src
 function finishConvert(src,d,typ){if(src.typ==='AN'&&!src.statusDatum)src.statusDatum=today();if(src.typ==='AN'&&src.status!=='angenommen'&&['AB','RE','LS'].includes(typ)){logAdd(src,'Status',`${src.status||'–'} → angenommen`);src.status='angenommen';src.statusDatum=today()}
  logAdd(src,'umgewandelt',`→ ${d.sub?SUBN[d.sub]:TYPN[typ]} ${d.nr}`);logAdd(d,'erstellt',`aus ${src.nr} · ${money(totals(d).brutto)} brutto`);
  S.docs.push(d);save();closeModal();toast(`${d.sub?SUBN[d.sub]:TYPN[typ]} ${d.nr} erstellt`);render();
- const dicoHinweis=()=>{if(typ==='RE'&&(d.sub==='SR'||!d.sub)){const P=projects().find(x=>x.root===rootOf(d));if(P&&dicoPflicht(P)&&!dicoOf(P.root).some(x=>x.status==='abgeschlossen')){
+ const dicoHinweis=()=>{if(typ==='RE'&&(d.sub==='SR'||!d.sub)){const P=projects().find(x=>x.root===rootOf(d));if(P&&dicoPflicht(P)&&!dicoStand(P.root,P).fertig){
   if(dicoOf(P.root).length)uiAlert(`Hinweis: Für Projekt ${pnrOf(P.root)} ist die Konformitätserklärung noch nicht abgeschlossen.`);
   else if(!(S.dicoQ||{})[P.root])uiConfirm(`Konformitätserklärung für ${pnrOf(P.root)||'dieses Projekt'} vorbereiten?\n\nDiCo legt einen Entwurf an – Kunde, Anlagenstandort, Gewerke und Materialliste kommen aus dem Projekt. Prüfen und abschließen machst du selbst.`,()=>dicoVorbereiten(P.root))}}};
  if(typ==='RE'&&bmRows(rootOf(d)).some(r=>r.q>0))ausbModal(rootOf(d),d,dicoHinweis);else dicoHinweis();
@@ -2294,6 +2294,14 @@ async function kernSicherung(){const K=S.kern,t=today();if(K.sichTag===t)return;
 /* --- Konformitätserklärungen aus DiCo --- */
 const DICO_G=['elektro','pv','industrie','heizung','sanitaer'];
 const dicoOf=root=>((S.kern&&S.kern.dico)||{})[pnrOf(root)]||[];
+// DiCo-Stand eines Projekts: fertig erst, wenn ALLE Erklärungen abgeschlossen sind und jeder nötige Bereich abgedeckt ist
+const DICO_BUCH={elektro:'a',pv:'a',industrie:'a',heizung:'c',sanitaer:'d'},BUCH_N={a:'a) Elektro',c:'c) Heizung',d:'d) Sanitär',e:'e) Gas'};
+function dicoBedarf(P){const B=new Set();((P&&P.base&&P.base.pos)||[]).forEach(p=>{if(!inSum(p)||/^(PA|PW|PB)/.test(p.ref||''))return;const s=posSrc(p);if(s&&DICO_BUCH[s.g])B.add(DICO_BUCH[s.g])});return [...B]}
+function dicoStand(root,P){const D=dicoOf(root),zu=D.filter(x=>x.status==='abgeschlossen'),offen=D.filter(x=>x.status!=='abgeschlossen');
+ const alle=zu.some(x=>!Array.isArray(x.gewerke));const cov=new Set(zu.flatMap(x=>x.gewerke||[]));const need=dicoBedarf(P);const fehlt=alle?[]:need.filter(g=>!cov.has(g)&&!offen.some(x=>(x.gewerke||[]).includes(g)));
+ const fehltZu=alle?[]:need.filter(g=>!cov.has(g));const fertig=D.length>0&&!offen.length&&!fehltZu.length;
+ const text=!D.length?'noch keine':fertig?'✓ abgeschlossen':[D.length>1||offen.length?`${zu.length} von ${D.length} abgeschlossen`:'',fehlt.length?fehlt.map(g=>BUCH_N[g]||g).join(', ')+' fehlt noch':''].filter(Boolean).join(' – ')||'in Arbeit';
+ return{D,zu,offen,fehlt,fertig,text}}
 function dicoPflicht(P){return kernAn()&&P.base.pos.some(p=>{if(!inSum(p))return false;const s=posSrc(p);return s&&DICO_G.includes(s.g)&&!/^(PA|PW|PB)/.test(p.ref||'')})}
 function dicoHTML(root,P){const L=dicoOf(root);if(!kernAn())return '';
  if(L.length)return `<div class="info" style="margin:0 0 12px">📋 Konformitätserklärung: ${L.map(x=>`<b>DiCo ${esc(x.nr)}</b> · ${esc((x.gewerke||[]).join(', '))} · <span style="color:${x.status==='abgeschlossen'?'#067647':'#b54708'}">${esc(x.status)}</span>`).join(' &nbsp;|&nbsp; ')}</div>`;
