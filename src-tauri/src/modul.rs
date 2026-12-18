@@ -172,7 +172,8 @@ pub async fn ocr_image(data_url: String) -> Result<String, String> {
 
 /// Speichert die aktuelle Druckansicht (@media print) als PDF – über WebView2 PrintToPdf
 #[tauri::command]
-pub async fn save_pdf(window: tauri::WebviewWindow, path: String) -> Result<(), String> {
+pub async fn save_pdf(window: tauri::WebviewWindow, path: String, breite: Option<f64>, hoehe: Option<f64>) -> Result<(), String> {
+    let (bw, bh) = (breite.unwrap_or(8.27), hoehe.unwrap_or(11.69));
     if let Some(d) = Path::new(&path).parent() {
         std::fs::create_dir_all(d).map_err(err("Ordner konnte nicht angelegt werden"))?;
     }
@@ -183,7 +184,7 @@ pub async fn save_pdf(window: tauri::WebviewWindow, path: String) -> Result<(), 
         let tx2 = tx.clone();
         window
             .with_webview(move |wv| {
-                if let Err(e) = unsafe { pdf_windows(wv, &p, tx2.clone()) } {
+                if let Err(e) = unsafe { pdf_windows(wv, &p, tx2.clone(), bw, bh) } {
                     let _ = tx2.send(Err(e));
                 }
             })
@@ -191,7 +192,7 @@ pub async fn save_pdf(window: tauri::WebviewWindow, path: String) -> Result<(), 
     }
     #[cfg(not(windows))]
     {
-        let _ = &window;
+        let _ = (&window, bw, bh);
         let _ = tx.send(Err("PDF-Speichern gibt es nur unter Windows".into()));
     }
     tauri::async_runtime::spawn_blocking(move || {
@@ -206,6 +207,8 @@ unsafe fn pdf_windows(
     wv: tauri::webview::PlatformWebview,
     path: &str,
     tx: std::sync::mpsc::Sender<Result<(), String>>,
+    bw: f64,
+    bh: f64,
 ) -> Result<(), String> {
     use webview2_com::Microsoft::Web::WebView2::Win32::*;
     use webview2_com::PrintToPdfCompletedHandler;
@@ -221,8 +224,8 @@ unsafe fn pdf_windows(
     set.SetMarginBottom(0.0).map_err(e)?;
     set.SetMarginLeft(0.0).map_err(e)?;
     set.SetMarginRight(0.0).map_err(e)?;
-    set.SetPageWidth(8.27).map_err(e)?;
-    set.SetPageHeight(11.69).map_err(e)?;
+    set.SetPageWidth(bw).map_err(e)?;
+    set.SetPageHeight(bh).map_err(e)?;
     let handler = PrintToPdfCompletedHandler::create(Box::new(move |hr, ok| {
         let _ = tx.send(if hr.is_ok() && ok { Ok(()) } else { Err("PDF konnte nicht gespeichert werden (Datei geöffnet?)".into()) });
         Ok(())
@@ -234,7 +237,7 @@ unsafe fn pdf_windows(
 /// PDF für ein Modul im Rahmen: die Druckansicht des Moduls wird in einem unsichtbaren
 /// Hilfsfenster geladen und dort mit WebView2 als PDF gespeichert (sonst würde der ganze Rahmen gedruckt).
 #[tauri::command]
-pub async fn save_pdf_html(app: tauri::AppHandle, html: String, path: String) -> Result<(), String> {
+pub async fn save_pdf_html(app: tauri::AppHandle, html: String, path: String, breite: Option<f64>, hoehe: Option<f64>) -> Result<(), String> {
     use tauri::{WebviewUrl, WebviewWindowBuilder};
     let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
     let w = WebviewWindowBuilder::new(&app, format!("druck{ms}"), WebviewUrl::App("module/_druck.html".into()))
@@ -253,7 +256,7 @@ pub async fn save_pdf_html(app: tauri::AppHandle, html: String, path: String) ->
     let r = match w.eval(&js) {
         Ok(_) => {
             let _ = warte(1200).await;
-            save_pdf(w.clone(), path).await
+            save_pdf(w.clone(), path, breite, hoehe).await
         }
         Err(e) => Err(format!("PDF: {e}")),
     };

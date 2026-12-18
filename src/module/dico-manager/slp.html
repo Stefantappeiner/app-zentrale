@@ -1469,7 +1469,7 @@ const NP={page:'start',mode:'assist',kd:emptyKd(),obj:emptyObj(),anlage:'',selC:
 async function newProjectDlg(force){
   if(!force&&!(await guardDirty())) return;
   await loadKunden();
-  Object.assign(NP,{page:'start',mode:'assist',kd:emptyKd(),obj:emptyObj(),anlage:'',selC:'',selO:'new',dup:null,dupOk:false,pending:null,pnr:'',planNr:nextPlanNr(false)});
+  Object.assign(NP,{page:'start',mode:'assist',kd:emptyKd(),obj:emptyObj(),anlage:'',selC:'',selO:'new',dup:null,dupOk:false,pending:null,pnr:'',planNr:nextPlanNr(false),vorgabe:null});
   npRender();
 }
 function npFill(){ const K=allKunden(), c=K.customers.find(x=>x.id===NP.selC);
@@ -1547,6 +1547,7 @@ function finishNP(skip){
   const pd=npProjData(skip); $('#modalRoot').innerHTML='';
   if(NP.mode==='assist'){ NP.pending=pd; AS.step=0; AS.a.maxLS=settings.maxLS; AS.a.fils=settings.fils; AS.a.kw=Math.min(AS.a.kw,settings.maxKW);
     const l=(pd.anlage||'').toLowerCase(); if(/werkstatt|halle|schlosser|tischler|landwirt|stall|bäcker|gastro|büro|ufficio|officina/.test(l)) AS.a.objekt=IND; else if(/haus|villa|casa/.test(l)) AS.a.objekt='Einfamilienhaus'; else if(l) AS.a.objekt='Wohnung';
+    if(NP.vorgabe){ const v=NP.vorgabe; if(v.objekt&&AS.a.objekt!==IND) AS.a.objekt=v.objekt; ['flaeche','lLicht','lSteck','lGer'].forEach(k=>{ if(+v[k]>0) AS.a[k]=+v[k]; }); if(v.c) Object.keys(AS.a.c).forEach(k=>{ if(k in v.c) AS.a.c[k]=v.c[k]; }); NP.vorgabe=null; toast('Angaben aus dem Elektroplan übernommen – bitte prüfen'); }
     wizard(); return; }
   if(NP.mode==='leer'){ state=defaultState(); state.kreise=[]; }
   if(NP.mode==='kopie'){ state=clone(state); }
@@ -2084,11 +2085,11 @@ async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.ker
   const K=((await rd('kunden.json'))||{eintraege:[]}).eintraege.find(x=>x.id===P.kunde)||{name:P.kundeName||''};
   // vorhandenen Plan des Projekts öffnen statt einen zweiten anzulegen
   const pl=(await rd(HTT.j('stromlaufplan','plaene.json')))||{eintraege:[]}; const E=(pl.eintraege||[]).filter(e=>e.pnr===a.projekt).sort((x,y)=>String(y.datum).localeCompare(String(x.datum)));
-  if(E.length&&await askJN('Stromlaufplan für '+a.projekt,`Für dieses Projekt gibt es schon ${E.length===1?'einen Plan':E.length+' Pläne'} (zuletzt: ${[E[0].anlage,E[0].planNr].filter(Boolean).join(' · ')||E[0].pfad.split(/[\\/]/).pop()}). Diesen Plan öffnen? „Nein“ legt einen neuen Plan an.`,'Öffnen')){ await slpPlanOeffnen(E[0]); return; }
+  if(E.length&&(a.assist?!(await askJN('Stromlaufplan für '+a.projekt,`Für dieses Projekt gibt es schon ${E.length===1?'einen Plan':E.length+' Pläne'}. Neuen Plan mit den Angaben aus dem Elektroplan ${a.plan||''} anlegen? „Nein“ öffnet den vorhandenen Plan.`,'Neuer Plan')):await askJN('Stromlaufplan für '+a.projekt,`Für dieses Projekt gibt es schon ${E.length===1?'einen Plan':E.length+' Pläne'} (zuletzt: ${[E[0].anlage,E[0].planNr].filter(Boolean).join(' · ')||E[0].pfad.split(/[\\/]/).pop()}). Diesen Plan öffnen? „Nein“ legt einen neuen Plan an.`,'Öffnen'))){ await slpPlanOeffnen(E[0]); return; }
   await newProjectDlg(false); if(typeof NP==='undefined'||!NP.page) return;
   NP.kd={...emptyKd(),name:K.name||'',street:K.strasse||'',zip:K.plz||'',city:K.ort||'',prov:K.prov||'BZ',tax:K.piva||K.cf||'',phone:K.tel||'',email:K.email||''};
   const m=String(P.baustelle||'').match(/^([^,\d]+?)\s+(\d+\w*)\s*(?:,\s*(?:\d{5}\s+)?(.+))?$/); NP.obj={...emptyObj(),label:'',street:m?m[1].trim():(P.baustelle||''),nr:m?m[2]:'',comune:m&&m[3]?m[3].trim():(K.ort||''),prov:K.prov||'BZ'};
-  NP.anlage=P.titel||''; NP.pnr=P.id; npRender(); toast('Projekt '+P.id+' – Kunde und Baustelle übernommen');
+  NP.anlage=P.titel||''; NP.pnr=P.id; NP.vorgabe=a.assist||null; npRender(); toast('Projekt '+P.id+' – Kunde und Baustelle übernommen'+(a.assist?' · Angaben aus dem Elektroplan '+(a.plan||'')+' folgen im Assistenten':''));
  }catch(e){} }
 if(!EMBED&&TAU){ setTimeout(slpAuftrag,2500); setInterval(slpAuftrag,4000); }
 // Version und Auto-Update (wie Hydraulikschema, DiCo Manager und Jahresbilanz)

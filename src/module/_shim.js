@@ -34,7 +34,7 @@
   var KERN = /[\\\/](kunden|standorte|projekte|firma|artikel|lieferanten|personen)\.json$/i;
   function melde(p) { try { if (p && KERN.test(String(p)) && P.HTT_BUERO && P.HTT_BUERO.kernGeaendert) P.HTT_BUERO.kernGeaendert(APP, String(p)); } catch (e) {} }
   var invoke = function (c, a, o) {
-    if (c === 'save_pdf') return T.core.invoke('save_pdf_html', { html: druckHtml(), path: (a || {}).path });
+    if (c === 'save_pdf') return T.core.invoke('save_pdf_html', { html: druckHtml(), path: (a || {}).path, breite: (a || {}).breite, hoehe: (a || {}).hoehe });
     var r = T.core.invoke(c, a, o);
     if (c === 'write_text' || c === 'write_json_file') r.then(function () { melde((a || {}).path); }, function () {});
     return r;

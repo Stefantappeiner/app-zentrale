@@ -579,7 +579,7 @@ async function renderSettings() {
 }
 
 // ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
-const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS']];   // Statusdateien in HTT-Daten\_status
+const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS'], ['elektroplan', 'Elektroplan']];   // Statusdateien in HTT-Daten\_status
 let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
@@ -754,7 +754,7 @@ function htmlKunden() {
   ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
    <td class="a"><button data-kseite="${k.id}">Kundenseite</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">✓ Keine doppelten Kunden gefunden.</div>'}`;
 }
-const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan'})[id] || id;
+const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan', 'elektroplan': 'Elektroplan', 'pos': 'POS'})[id] || id;
 
 function feldForm(felder, o, attr) { return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">${felder.map(([k, l]) => `<div><label>${esc(l)}</label><input ${attr}="${k}" value="${esc(o[k] || '')}"></div>`).join('')}</div>`; }
 function formDialog(titel, inhalt, ok = 'Speichern') {
@@ -1050,7 +1050,7 @@ async function sucheIndex() {
   if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
   const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
   const rd = async n => { try { return await readJ(kj(pf, ...n.split('/'))); } catch { return null; } };
-  const [ku, pr, so, dc, li, ar, sl, po] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json')]);
+  const [ku, pr, so, dc, li, ar, sl, po, ep] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json'), rd('elektroplan/plaene.json')]);
   const eur = v => (+v || 0).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const kn = {}; ((ku && ku.eintraege) || []).filter(k => !k.geloescht).forEach(k => { kn[k.id] = k.name;
     I.push({ic: '👥', t: k.name, d: [k.strasse, [k.plz, k.ort].filter(Boolean).join(' '), k.piva || k.cf].filter(Boolean).join(' · '), art: 'Kunde', such: [k.name, k.ort, k.piva, k.cf, k.id, k.tel, k.email].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: k.id}}); });
@@ -1066,6 +1066,7 @@ async function sucheIndex() {
   ((ar && ar.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '📦', t: (x.n && (x.n.de || x.n.it)) || x.name || x.id, d: [x.id, x.hersteller, x.typ, x.e].filter(Boolean).join(' · '), art: 'Artikel', such: [x.id, x.n && x.n.de, x.n && x.n.it, x.name, x.hersteller, x.typ].join(' '), app: 'angebote', z: {ziel: 'katalog'}}));
   ((sl && sl.eintraege) || []).forEach(x => I.push({ic: '⚡', t: 'Stromlaufplan ' + ([x.anlage, x.planNr].filter(Boolean).join(' · ') || String(x.pfad).split(/[\\/]/).pop()), d: [x.pnr, x.kunde, x.datum ? new Date(x.datum).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: 'Stromlaufplan', such: ['stromlaufplan', x.kunde, x.anlage, x.planNr, x.pnr, x.pfad].join(' '), app: 'stromlaufplan', z: {ziel: 'datei', pfad: x.pfad}}));
   ((po && po.liste) || []).forEach(x => I.push({ic: '🦺', t: 'POS ' + x.nr, d: [x.projekt, x.baustelle && x.baustelle.name, x.status === 'fertig' ? 'fertig' : 'Entwurf'].filter(Boolean).join(' · '), art: 'Sicherheitsplan', such: ['pos sicherheitsplan', x.nr, x.projekt, x.baustelle && x.baustelle.name, x.bauherr && x.bauherr.name].join(' '), app: 'pos', z: {ziel: 'pos', id: x.id}}));
+  ((ep && ep.liste) || []).forEach(x => I.push({ic: '💡', t: 'Elektroplan ' + x.nr + (x.name ? ' · ' + x.name : ''), d: [x.projekt, x.kunde, x.baustelle].filter(Boolean).join(' · '), art: 'Elektroplan', such: ['elektroplan installationsplan', x.nr, x.name, x.projekt, x.kunde, x.baustelle].join(' '), app: 'elektroplan', z: {ziel: 'plan', id2: x.id}}));
   SUCHE.zeit = Date.now(); return (SUCHE.idx = I);
 }
 function sucheTreffer(q) {
@@ -1317,7 +1318,8 @@ const MODULE = {
   'hydraulikschema': {name: 'Hydraulikschema', poll: 'hsAuftrag'},
   'stromlaufplan': {name: 'Stromlaufplan', poll: 'slpAuftrag'},
   'jahresbilanz': {name: 'Jahresbilanz'},
-  'pos': {name: 'POS', direkt: 'posAuftrag'}
+  'pos': {name: 'POS', direkt: 'posAuftrag'},
+  'elektroplan': {name: 'Elektroplan', poll: 'epAuftrag'}
 };
 const SEITE = [
   ['suche', '🔍', 'Suchen …', {suche: true}],
@@ -1330,6 +1332,7 @@ const SEITE = [
   'p:📐:Pläne',
   ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema', haupt: true, kind: true}],
   ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan', haupt: true, kind: true}],
+  ['ep', '💡', 'Elektroplan', {modul: 'elektroplan', haupt: true, kind: true}],
   ['pos', '🦺', 'POS', {modul: 'pos', haupt: true}],
   ['lager', '🏬', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
   'g:Büro',
@@ -1355,7 +1358,8 @@ const MENU = {
   'angebote': {sel: '#nav [data-v]:not([data-v=kunden]):not([data-v=lager]):not([data-v=katalog]):not([data-v=vorlagen]):not([data-v=vassist])', an: el => el.classList.contains('on')},
   'dico-manager': {sel: '#side nav [data-nav]:not(.nur-einzel)', an: el => el.classList.contains('on')},
   'jahresbilanz': {sel: '.app>.nav [data-v]', an: el => el.getAttribute('aria-current') === 'page'},
-  'pos': {sel: '#nav [data-v]', an: el => el.classList.contains('on')}
+  'pos': {sel: '#nav [data-v]', an: el => el.classList.contains('on')},
+  'elektroplan': {sel: '#nav [data-v]', an: el => el.classList.contains('on')}
 };
 const MENU_OBS = {};
 function menuPunkte(app) {
