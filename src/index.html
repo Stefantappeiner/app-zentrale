@@ -1467,6 +1467,9 @@ async function loadHeute() {
   }
   try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
   try { if (!stamm.loaded) await loadStamm(); const n = impOffen().length; if (n) P.push({farbe: 'gelb', text: `${n} Anlagenstandort${n > 1 ? 'e' : ''} aus DiCo noch nicht im Datenkern`, ziel: {app: 'zentrale', tab: 'standorte'}, quelle: 'Stammdaten'}); } catch {}
+  try { if (!stamm.loaded) await loadStamm(); const hz = heuteI(), g60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), dm = s => s.split('-').reverse().join('.');
+    const T = pAktiv().filter(x => x.tv && x.aktiv !== false), ab = T.filter(x => x.bis && x.bis <= g60), ns = T.filter(x => !stamm.sig[x.id]);
+    if (ab.length || ns.length) P.push({farbe: ab.some(x => x.bis < hz) ? 'orange' : 'gelb', text: 'Techniker: ' + [...ab.map(x => `${x.name} – Befähigung ${x.bis < hz ? 'abgelaufen' : 'bis ' + dm(x.bis)}`), ns.length ? 'Unterschrift fehlt bei ' + ns.map(x => x.name).join(', ') : ''].filter(Boolean).join(' · '), ziel: {app: 'zentrale', tab: 'personen'}, quelle: 'Stammdaten'}); } catch {}
   if (cfg.settings.handyOrdner && !DEMO) { try { const H = await handyDateien(); if (H.n) P.push({farbe: 'orange', text: `Vom Handy: ${H.n} Datei${H.n > 1 ? 'en' : ''}${H.von.length ? ' von ' + H.von.join(', ') : ''} – ${[H.z ? H.z + ' Stundeneinträge' : '', H.r ? H.r + ' Regiebericht' + (H.r > 1 ? 'e' : '') : '', H.m ? H.m + ' Material' : '', H.b ? H.b + ' Lieferschein' + (H.b > 1 ? 'e' : '') : ''].filter(Boolean).join(', ') || 'keine neuen Einträge'}`, ziel: {app: 'angebote', ziel: 'handy', ordner: cfg.settings.handyOrdner}, knopf: 'Ansehen & übernehmen', quelle: 'Handy'}); } catch {} }
   const up = cfg.apps.filter(a => appState(a).update); if (up.length) P.push({farbe: 'info', text: `${up.length} Update${up.length > 1 ? 's' : ''} bereit: ${up.map(a => a.name).join(', ')}`, ziel: {app: 'zentrale', tab: 'apps'}, quelle: 'HTT Büro'});
   if (!DEMO && (!cfg.settings.sichLetzt || Date.now() - cfg.settings.sichLetzt > 2 * 864e5)) P.push({farbe: 'gelb', text: cfg.settings.sichLetzt ? 'Letzte Datensicherung ist älter als 2 Tage' : 'Noch keine Datensicherung von HTT Büro', ziel: {app: 'zentrale', tab: 'settings'}, quelle: 'HTT Büro'});
@@ -1489,7 +1492,7 @@ async function renderHeute() {
 }
 async function heuteOeffnen(p) {
   const z = p.ziel || {};
-  if (z.app === 'zentrale') { if (['artikel', 'standorte', 'kunden', 'firma'].includes(z.tab)) { tab = 'stamm'; stTab = z.tab; if (z.tab === 'artikel') artNurVorgabe = /Norm/.test(p.text); } else tab = z.tab || 'apps'; return render(); }
+  if (z.app === 'zentrale') { if (['artikel', 'standorte', 'kunden', 'firma', 'personen'].includes(z.tab)) { tab = 'stamm'; stTab = z.tab; if (z.tab === 'artikel') artNurVorgabe = /Norm/.test(p.text); } else tab = z.tab || 'apps'; return render(); }
   if (MODULE[z.app]) { const {app: _a, ...rest} = z; seiteWahl = seiteFuer(z.app, rest); return modulZeigen(z.app, rest); }
   const app = appByRepo(z.app); const pf = cfg.settings.kernPfad;
   try { await call('write_json_file', {path: kj(pf, '_auftrag', z.app + '.json'), data: JSON.stringify({id: uid(), ...z, zeit: Date.now(), von: 'app-zentrale'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }

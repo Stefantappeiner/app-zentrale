@@ -350,9 +350,14 @@ const techKern=()=>kernOn()&&(KD.pers||[]).some(p=>p.tv&&!p.geloescht);
 function techs(){if(techKern())return KD.pers.filter(p=>p.tv&&!p.geloescht&&p.aktiv!==false&&p.name).map(p=>({id:p.id,name:p.name,abil:(p.abil||[]).slice(),bis:p.bis||'',sig:(KD.sig||{})[p.id]||''}));const c=S.company;if(!(c.techs||[]).length&&(c.resp||c.resp2)){delete c.techs;techsMig(c)}return (c.techs||[]).filter(t=>t.name&&t.name.trim())}
 // Techniker, die für ALLE angegebenen Gewerke befähigt sind
 function techFor(gew){return techs().filter(t=>(gew||[]).every(g=>(t.abil||[]).includes(g)))}
+const techOrt=()=>techKern()?'HTT Büro → Stammdaten → Mitarbeiter':'den Firmendaten';const techOrtL=()=>techKern()?'<b>HTT Büro → Stammdaten → Mitarbeiter</b>':'den <a href="#" data-nav="company">Firmendaten</a>';
 const techGew=g=>techs().some(t=>(t.abil||[]).includes(g));
+function techIdSync(){let ch=0;const T=techs();for(const d of S.decls){if(d.status==='abgeschlossen'||!d.respTech)continue;
+  if(!d.respTechId||d.respTechBound!==d.respTech){const t=T.find(x=>x.name===d.respTech);if(t&&t.id&&(t.id!==d.respTechId||d.respTechBound!==t.name)){d.respTechId=t.id;d.respTechBound=t.name;DB.put('decls',d)}continue}
+  const t=T.find(x=>x.id===d.respTechId);if(t&&t.name!==d.respTech){const alt=d.respTech;d.respTech=t.name;d.respTechBound=t.name;if(d.mess&&d.mess.tester===alt)d.mess.tester=t.name;ch++;DB.put('decls',d)}}
+ return ch}
 function pickResp(gew){const L=techFor(gew);return ((L.find(t=>!techAbg(t))||L[0])||{}).name||''}
-function sigFor(co,name){const t=(techKern()?techs():co.techs||[]).find(x=>name&&x.name&&x.name.trim()===name.trim());return t?t.sig:(name&&co.resp2&&name.trim()===co.resp2.trim()?co.sigResp2:co.sigResp)}
+function sigFor(co,name){const t=((co===S.company&&techKern())?techs():co.techs||[]).find(x=>name&&x.name&&x.name.trim()===name.trim());return t?t.sig:(name&&co.resp2&&name.trim()===co.resp2.trim()?co.sigResp2:co.sigResp)}
 function techSync(){const c=S.company,T=techs();c.resp=(T[0]||{}).name||'';c.resp2=(T[1]||{}).name||'';c.resp2Abil=T[1]?(T[1].abil||[]).slice():[];c.sigResp=(T[0]||{}).sig||'';c.sigResp2=(T[1]||{}).sig||''}
 /* Einmalig: Techniker aus den DiCo-Firmendaten in den Datenkern (personen.json + unterschriften.json) übernehmen */
 async function kTechMig(){const c=S.company;if(KC().techMig||techKern())return;if(!(c.techs||[]).length&&!c.resp)return;
@@ -379,7 +384,7 @@ function respPicker(d,f,label,cls){
     <option value="__other" ${other?'selected':''}>Andere Person …</option></select></label>`;
   if(other)h+=inp(f,'Name (andere Person)',d,{});
   let hint='';
-  if(!techs.length)hint=`<span class="hint">Techniker in den <a href="#" data-nav="company">Firmendaten</a> eintragen.</span>`;
+  if(!techs.length)hint=`<span class="hint">Techniker in ${techOrtL()} eintragen.</span>`;
   else if(sug&&sug!==cur)hint=`<span class="hint" style="color:var(--warn)">💡 Vorschlag für ${d.gewerke.map(g=>GEW[g].s).join(', ')||'die gewählten Gewerke'}: <b>${esc(sug)}</b></span> <button class="btn sm" data-act="useSug" data-f="${f}">Übernehmen</button>`;
   else if(sug&&sug===cur)hint=`<span class="hint ok">✓ passt zu den gewählten Gewerken</span>`;
   return {field:h,hint};
@@ -389,12 +394,12 @@ function respTechPicker(d,label,cls){const ok=techFor(d.gewerke),cur=d.respTech|
   const gtxt=gs=>gs&&gs.length?' – '+gs.map(g=>`${g}) ${GEW[g].s}`).join(', '):'';
   let h=`<label class="fld ${cls||''}"><span>${label}</span><select data-f="respTech" data-sel="resp">${!inList?`<option value="" ${cur?'':'selected'}>– bitte wählen –</option>`:''}${cur&&!inList?`<option value="${esc(cur)}" selected>${esc(cur)} (nicht befähigt für alle Gewerke)</option>`:''}${ok.map(t=>`<option value="${esc(t.name)}" ${t.name===cur?'selected':''}>${esc(t.name)}${esc(gtxt(t.abil))}${techAbg(t,d.date)?' – Befähigung abgelaufen':''}</option>`).join('')}</select></label>`;
   let hint='';
-  if(!techs().length)hint=`<span class="hint">Techniker in den <a href="#" data-nav="company">Firmendaten</a> eintragen.</span>`;
+  if(!techs().length)hint=`<span class="hint">Techniker in ${techOrtL()} eintragen.</span>`;
   else if(!d.gewerke.length)hint=`<span class="hint">Zuerst die Gewerke wählen.</span>`;
   else if(!ok.length){const gr=pfGruppen(d.gewerke);const ohne=d.gewerke.filter(g=>!techGew(g));
    hint=`<span class="hint" style="color:var(--warn)">⚠ Kein Techniker ist für ${d.gewerke.map(g=>g+') '+GEW[g].s).join(' + ')} zusammen befähigt.${ohne.length?` Für ${ohne.map(g=>g+') '+GEW[g].s).join(', ')} ist niemand eingetragen.`:''}</span>${gr.length>1&&!ohne.length?` <button class="btn sm" data-act="splitDecl">In ${gr.length} Erklärungen aufteilen</button>`:''}`}
   else if(cur&&!inList)hint=`<span class="hint" style="color:var(--warn)">⚠ ${esc(cur)} ist nicht für alle gewählten Gewerke befähigt.</span>`;
-  else if(inList&&techAbg(ok.find(t=>t.name===cur),d.date))hint=`<span class="hint" style="color:var(--warn)">⚠ Befähigung von ${esc(cur)} ist laut Firmendaten am ${esc(fmtD(ok.find(t=>t.name===cur).bis))} abgelaufen.</span>`;
+  else if(inList&&techAbg(ok.find(t=>t.name===cur),d.date))hint=`<span class="hint" style="color:var(--warn)">⚠ Befähigung von ${esc(cur)} ist laut ${techKern()?'Stammdaten':'Firmendaten'} am ${esc(fmtD(ok.find(t=>t.name===cur).bis))} abgelaufen.</span>`;
   else if(inList)hint=`<span class="hint ok">✓ befähigt für die gewählten Gewerke</span>`;
   return {field:h,hint}}
 function respDatalist(){return `<datalist id="respList">${techs().map(t=>t.name).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
@@ -525,11 +530,12 @@ async function act(name,ds,ev,el){
   case 'dup':{await flush();const src=S.decls.find(x=>x.id===ds.id)||d;const nd=JSON.parse(JSON.stringify(src));const base=newDecl(src.gewerke[0]);
     Object.assign(nd,{id:base.id,year:base.year,seq:base.seq,numG:base.numG,nr:base.nr,date:today(),status:'entwurf',attachments:[],snap:null,created:Date.now(),projekt:''});
     S.decls.push(nd);await DB.put('decls',nd);toast('Kopie '+nd.nr+' erstellt (ohne Anhänge)');go('editor',{curId:nd.id,tab:'allg'});break}
-  case 'delDecl':{const x=S.decls.find(q=>q.id===ds.id);if(!x||!confirm(`Erklärung ${x.nr} wirklich löschen?`))return;
+  case 'delDecl':{const x=S.decls.find(q=>q.id===ds.id);if(x&&x.status==='abgeschlossen'){toast('Abgeschlossene Erklärungen können nicht gelöscht werden');return}if(!x||!confirm(`Erklärung ${x.nr} wirklich löschen?`))return;
     for(const a of x.attachments||[])await DB.del('files',a.id);
     S.decls=S.decls.filter(q=>q.id!==x.id);await DB.del('decls',x.id);if(S.curId===x.id)S.curId=null;if(x.projekt)kDicoBald();go('list');break}
   case 'print':{const x=S.decls.find(q=>q.id===ds.id)||d;await doPrint(x);break}
-  case 'unlock':d.status='entwurf';saveLater('decls',d);render();break;
+  case 'unlock':openModal(`<h2 style="margin-top:0">Erklärung ${esc(d.nr)} entsperren?</h2><p>Die Erklärung ist bereits ausgestellt. Nach dem Entsperren werden Kunden-, Firmen- und Technikerdaten wieder aus dem aktuellen Stand genommen. Bitte den Grund angeben – er wird bei der Erklärung vermerkt.</p><input id="unlGrund" style="width:100%" placeholder="z. B. Tippfehler in der Adresse"><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="unlockOk">Entsperren</button></div>`);setTimeout(()=>$('#unlGrund')&&$('#unlGrund').focus(),50);break;
+  case 'unlockOk':{const g=($('#unlGrund').value||'').trim();if(g.length<3){toast('Bitte einen Grund angeben');return}d.log=(d.log||[]).concat({t:Date.now(),txt:'Entsperrt: '+g});d.status='entwurf';d.snap=null;closeModal();saveLater('decls',d);if(d.projekt)kDicoBald();render();break}
   case 'splitDecl':{const gr=pfGruppen(d.gewerke);if(gr.length<2)return;if(!confirm(`Die Erklärung ${d.nr} in ${gr.length} Erklärungen aufteilen (je Techniker eine)?\n\n`+gr.map(([t,gs],i)=>`${i+1}) ${gs.map(g=>g+') '+GEW[g].s).join(' + ')} – ${t||'?'}`).join('\n')))return;
     const [t0,g0]=gr[0];const alt=d.gewerke.slice();d.gewerke=g0.slice();d.respTech=t0;if(!d.mess.tester)d.mess.tester=t0;d.norms=[...new Set(g0)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');saveLater('decls',d);const neu=[];
     for(const [t,gs] of gr.slice(1)){const n=newDecl(gs[0]);['customerId','objectId','desc','art','artOther','usage','usageOther','projekt','lang','date'].forEach(k=>{if(d[k]!==undefined)n[k]=JSON.parse(JSON.stringify(d[k]))});n.project=JSON.parse(JSON.stringify(d.project||n.project));n.gewerke=gs.slice();n.respTech=t;n.mess.tester=t;n.norms=[...new Set(gs)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');if(gs.includes('a')&&d.powerKW)n.powerKW=d.powerKW;if(gs.includes('e')&&d.gasType)n.gasType=d.gasType;S.decls.push(n);await DB.put('decls',n);neu.push(n)}
@@ -656,7 +662,7 @@ function vList(){
     <td><b>${esc(d.nr)}</b></td><td>${fmtD(d.date)}</td><td>${d.gewerke.map(g=>`<span class="badge g" title="${esc(GEW[g].s)}">${g}) ${esc(GEW[g].s)}</span>`).join('')}</td>
     <td>${esc(c?.name||'–')}</td><td>${esc(o?[o.label,o.comune].filter(Boolean).join(', '):'–')}</td><td>${esc((d.desc||'').slice(0,60))}</td>
     <td><span class="badge st-${d.status}">${STATUS.find(s=>s[0]===d.status)?.[1]}</span></td>
-    <td style="white-space:nowrap"><button class="btn sm" data-act="print" data-id="${d.id}">PDF/Druck</button> <button class="btn sm" data-act="dup" data-id="${d.id}">Kopie</button> <button class="btn sm del" data-act="delDecl" data-id="${d.id}">Löschen</button></td></tr>`}).join('')}
+    <td style="white-space:nowrap"><button class="btn sm" data-act="print" data-id="${d.id}">PDF/Druck</button> <button class="btn sm" data-act="dup" data-id="${d.id}">Kopie</button> ${d.status==='abgeschlossen'?'<span class="hint" title="Abgeschlossen – gesperrt">🔒</span>':`<button class="btn sm del" data-act="delDecl" data-id="${d.id}">Löschen</button>`}</td></tr>`}).join('')}
   </tbody></table>`:`<div class="empty">${S.decls.length?'Keine Treffer für diesen Filter.':'Noch keine Erklärungen. Mit „+ Neue Erklärung“ beginnen.'}</div>`}
   </div>`;
 }
@@ -674,10 +680,10 @@ function vEditor(){
   const c=custById(d.customerId);
   const tabFn={allg:tAllg,erkl:tErkl,mat:tMat,mess:tMess,schema:tSchema,att:tAtt,prev:tPrev}[S.tab]||tAllg;
   return `<div class="edhead"><button class="btn" data-nav="list">← Liste</button><h1>DiCo ${esc(d.nr)}</h1><span class="hint">${esc(c?.name||'')}</span>${d.projekt?`<span class="badge g" title="Projekt aus dem Angebots-Assistenten">📁 ${esc(d.projekt)}</span>`:''}<div class="spacer"></div>
-    <div data-scope="decl" style="width:160px">${sel('status','',d,STATUS,{rr:1})}</div>
+    ${locked?`<span class="badge g" style="padding:6px 10px">🔒 abgeschlossen</span>`:`<div data-scope="decl" style="width:160px">${sel('status','',d,STATUS,{rr:1})}</div>`}
     <button class="btn" data-act="dup" data-id="${d.id}">Duplizieren</button>
     ${window.__TAURI__&&window.__TAURI__.core?`<button class="btn pri" data-act="pdfSave" data-id="${d.id}">📄 PDF auf Desktop</button><button class="btn" data-act="print" data-id="${d.id}">Drucken</button>`:`<button class="btn pri" data-act="print" data-id="${d.id}">PDF / Drucken</button>`}</div>
-  ${locked?`<div class="lock">🔒 Diese Erklärung ist abgeschlossen. Kunden- und Firmendaten wurden eingefroren. <button class="btn sm" data-act="unlock">Zur Bearbeitung entsperren</button></div>`:''}
+  ${locked?`<div class="lock">🔒 Diese Erklärung ist abgeschlossen und gesperrt. Kunden-, Firmen- und Technikerdaten samt Unterschrift sind eingefroren. Für eine Korrektur: „Duplizieren“ (neue Nummer) – oder in begründeten Fällen <button class="btn sm" data-act="unlock">Entsperren …</button></div>`:''}${(d.log||[]).length?`<div class="hint" style="margin:-4px 0 8px">${d.log.map(l=>`${new Date(l.t).toLocaleString('de-DE')}: ${esc(l.txt)}`).join(' · ')}</div>`:''}
   <div class="tabs">${TABS.map(([k,t])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${tabBadge(d,k)}</button>`).join('')}</div>
   <div data-scope="decl"><fieldset ${locked&&S.tab!=='prev'?'disabled':''}>${tabFn(d)}</fieldset></div>`;
 }
@@ -686,7 +692,7 @@ function tabBadge(d,k){
   return n?` <span class="badge">${n}</span>`:'';
 }
 function onStatusChange(d){
-  if(d.status==='abgeschlossen'){d.snap={company:JSON.parse(JSON.stringify(S.company)),customer:JSON.parse(JSON.stringify(custById(d.customerId)||null)),object:JSON.parse(JSON.stringify(objById(d.objectId)||null)),at:Date.now()};toast('Abgeschlossen – Daten eingefroren')}
+  if(d.status==='abgeschlossen'){d.snap={company:Object.assign(JSON.parse(JSON.stringify(S.company)),{techs:JSON.parse(JSON.stringify(techs()))}),customer:JSON.parse(JSON.stringify(custById(d.customerId)||null)),object:JSON.parse(JSON.stringify(objById(d.objectId)||null)),at:Date.now()};toast('Abgeschlossen – Daten eingefroren')}
   else d.snap=null;
 }
 
@@ -698,8 +704,8 @@ function tAllg(d){
     ${sel('lang','Sprache des Dokuments',d,[['both','Zweisprachig DE / IT'],['de','Deutsch'],['it','Italiano']])}
   </div>
   <h3>Gewerk(e) nach Art. 1 D.M. 37/08</h3>
-  <div class="chips">${Object.entries(GEW).map(([k,g])=>{const t=techGew(k)||!techs().length;return `<label title="${esc(t?g.de:'Kein Techniker mit Befähigung für '+k+') eingetragen – in den Firmendaten ergänzen')}" style="${t?'':'opacity:.45'}"><input type="checkbox" data-f="gewerke" data-v="${k}" data-rr ${d.gewerke.includes(k)?'checked':''} ${!t&&!d.gewerke.includes(k)?'disabled':''}> ${k}) ${g.s}</label>`}).join('')}</div>
-  ${techs().length&&Object.keys(GEW).some(k=>!techGew(k))?`<div class="hint">Ausgegraut: kein Techniker mit dieser Befähigung – in den <a href="#" data-nav="company">Firmendaten</a> ergänzen.</div>`:''}
+  <div class="chips">${Object.entries(GEW).map(([k,g])=>{const t=techGew(k)||!techs().length;return `<label title="${esc(t?g.de:'Kein Techniker mit Befähigung für '+k+') eingetragen – in '+techOrt()+' ergänzen')}" style="${t?'':'opacity:.45'}"><input type="checkbox" data-f="gewerke" data-v="${k}" data-rr ${d.gewerke.includes(k)?'checked':''} ${!t&&!d.gewerke.includes(k)?'disabled':''}> ${k}) ${g.s}</label>`}).join('')}</div>
+  ${techs().length&&Object.keys(GEW).some(k=>!techGew(k))?`<div class="hint">Ausgegraut: kein Techniker mit dieser Befähigung – in ${techOrtL()} ergänzen.</div>`:''}
   ${techs().length&&d.gewerke.length&&!techFor(d.gewerke).length?`<div style="margin-top:6px">${respTechPicker(d,'').hint}</div>`:''}
   </div>
   <div class="card"><h3 style="margin-top:0">Auftraggeber &amp; Anlagenstandort</h3><div class="grid">
@@ -1064,7 +1070,7 @@ function checkDecl(d){
   if(d.gewerke.includes('e')&&!d.gasType)i.push('Gas: Gasart fehlt.');
   if(d.gewerke.some(g=>!(co.abil||[]).includes(g)))i.push('Achtung: Firma ist laut Firmendaten nicht für alle gewählten Gewerke befähigt.');
   if(techs().length&&d.gewerke.length&&!techFor(d.gewerke).some(t=>t.name===d.respTech))i.push('Achtung: Der technische Verantwortliche ist nicht für alle gewählten Gewerke befähigt – Techniker wechseln oder die Erklärung aufteilen.');
-  {const t=techs().find(x=>x.name===d.respTech);if(techAbg(t,d.date))i.push(`Achtung: Die Befähigung von ${d.respTech} ist laut Firmendaten am ${fmtD(t.bis)} abgelaufen – Datum in den Firmendaten prüfen oder anderen Techniker wählen.`)}
+  {const t=techs().find(x=>x.name===d.respTech);if(techAbg(t,d.date))i.push(`Achtung: Die Befähigung von ${d.respTech} ist laut ${techKern()?'Stammdaten':'Firmendaten'} am ${fmtD(t.bis)} abgelaufen – Datum in ${techOrt()} prüfen oder anderen Techniker wählen.`)}
   if(!d.alleg.relazione)i.push('Pflichtanlage „Materialbericht“ nicht angehakt.');
   if(!d.alleg.schema)i.push('Pflichtanlage „Schema der ausgeführten Anlage“ nicht angehakt.');
   if(!d.alleg.certificato)i.push('Pflichtanlage „Kammerauszug / Befähigungsnachweis“ nicht angehakt.');
@@ -1473,6 +1479,7 @@ async function kernSyncDInner(manuell){
   const ff=await kRd('firma.json');
   KD={kunden:(kf.eintraege||[]).filter(r=>!r.geloescht),projekte:(pf.eintraege||[]).filter(r=>!r.geloescht),firma:ff&&ff.daten,alle:kf.eintraege||[]};
    try{KD.pers=(((await kRd('personen.json'))||{}).eintraege||[]);KD.sig=(((await kRd('unterschriften.json'))||{}).eintraege||{})}catch(e){KD.pers=[];KD.sig={}}
+   try{if(techIdSync())kLog('Techniker-Namen in offenen Erklärungen aktualisiert.')}catch(e){}
   // Firma: gepflegt in HTT Büro – hier nur übernehmen; fehlende Felder im Kern werden einmalig ergänzt
   const fo=fFromCo(),hl=fH(fo);
   if(!ff||!ff.daten){if(S.company.name){await kWr('firma.json',{app:'htt-daten',v:1,typ:'firma',daten:fo,geaendert:kNowI(),von:'dico-manager'});k.hf=hl}k.firmaKern=false}
@@ -1780,9 +1787,9 @@ let PF_AUTO=null,DENTW=false;
 async function dicoEntwuerfe(){if(!kernOn()||DENTW||!$('#modal').classList.contains('hidden')||S.slpOpen)return;DENTW=true;
  try{const L=(await kRd(HTT.j('_auftrag','dico-entwuerfe.json')))||[];if(!Array.isArray(L)||!L.length)return;
   await kernSyncD(false);const rest=[],neu=[];
-  for(const e of L){if(S.decls.some(d=>d.projekt===e.projekt))continue;
+  for(const e of L){const da=S.decls.filter(d=>d.projekt===e.projekt),cov=new Set(da.flatMap(d=>d.gewerke||[]));
    if(!KD.projekte.find(p=>p.id===e.projekt)){if(Date.now()-(e.zeit||0)<7*864e5)rest.push(e);continue}
-   PF_AUTO=[];try{pfSel(e.projekt);await pfMake();neu.push(...PF_AUTO)}catch(x){rest.push(e)}finally{PF_AUTO=null;closeModal()}}
+   PF_AUTO=[];try{pfSel(e.projekt);if(da.length){document.querySelectorAll('.pfG').forEach(x=>{if(cov.has(x.value))x.checked=false});if(!pfGewSel().length){closeModal();continue}}await pfMake();neu.push(...PF_AUTO)}catch(x){rest.push(e)}finally{PF_AUTO=null;closeModal()}}
   await kWr(HTT.j('_auftrag','dico-entwuerfe.json'),rest);
   if(neu.length){try{await kDicoProjekte()}catch(e){}render();toast(`DiCo-Entwurf vorbereitet: ${neu.map(d=>d.nr+' ('+d.projekt+')').join(', ')}`)}}
  catch(e){}finally{DENTW=false}}
