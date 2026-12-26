@@ -25,6 +25,7 @@ def aufbau():
         fehlt = [x for x in re.findall(r'<script[^>]+src="([^":]+)"', s) if not os.path.exists(os.path.join(SRC, 'module', m, x))]
         R(f'{m}: alle Dateien vorhanden', not fehlt, fehlt)
     R('DiCo zeichnet mit dem aktuellen Stromlaufplan', lies('src/module/dico-manager/slp.html') == lies('src/module/stromlaufplan/index.html').replace('<script src="../_shim.js"></script>\n', '', 1))
+    R('Preislisten sind von den Sicherungen ausgenommen', lies('src/index.html').count("'sicherung', 'preislisten']") == 3)
     bek = set(re.findall(r'(?:modul::)?(\w+)', re.search(r'generate_handler!\[(.*?)\]', lies('src-tauri/src/lib.rs'), re.S).group(1))) - {'modul'}
     stub = set(re.findall(r'\b(\w+): (?:a|\(\)) =>', lies('tests/tauri_stub.js')))
     a = lies('src/module/angebote/index.html'); teil = re.search(r'const RAW_ITEMS=\[.*?\n\];', a, re.S).group(0) + re.search(r'const DEF_LOHN=.*?\n\];', a, re.S).group(0)
@@ -118,6 +119,31 @@ async def dateien(b, U):
             R(f'Jahresbilanz: {art} wird gelesen', name in t and 'Huber' in t and '1.220,00' in t, t[:300])
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def preislisten(b, U):
+    """Preislisten, Materialliste und Lieferschein mit erfundenen Artikeln und Preisen."""
+    print('Preislisten und Materialliste')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900)
+    kopf = 'IDENTNUMMER;NUMMER2;BEZ_1_SP1;BEZ_2_SP1;EINHEIT_SP1;BEZ_1_SP2;BEZ_2_SP2;EINHEIT_SP2;HERSTELLER;LISTENPREIS;EKPREIS;Warengruppe;EAN_CODE;FESTPREIS;PREISEINHEIT\r\n'
+    liste = lambda ek: (kopf + f'000111;T-1;Testrohr gr\u00fcn 20;;M;Tubo verde 20;;m;MUSTER;1.234,50;{ek};;;;1\r\n000222;T-2;Testbogen 20;;STK;Curva 20;;pz;MUSTER;4;200;;;;100\r\n000333;T-3;Ohne Preis;;STK;x;;pz;MUSTER;0;0;;;;1\r\n').encode('cp1252')
+    async def lies(ek):
+        await f.evaluate("plDatei()"); await f.set_input_files('#fileIn', {'name': 'Musterhandel_Preisliste.csv', 'mimeType': 'text/csv', 'buffer': liste(ek)}); await f.wait_for_selector('#plGo'); await f.click('#plGo'); await g.wait_for_timeout(500)
+    await lies('2,50'); t = await f.evaluate("[S.preisl[0].name,S.preisl[0].n]"); R('Preisliste eingelesen, Artikel ohne Preis ausgelassen', t == ['Musterhandel', 2], t)
+    n0 = await f.evaluate("S.items.length"); R('Preisliste füllt den Katalog nicht', not await f.evaluate("S.items.some(i=>/^Test/.test(i.n.de))"))
+    t = await f.evaluate("async()=>{plSuche();PLS.q='gruen testrohr';await plFinden();const a=[PLS.n,PLS.R[0]];PLS.q='testbogen';await plFinden();return [...a,PLS.R[0].ek]}")
+    if t: R('Suche findet Artikel mit Umlaut, Einheit und Preis stimmen', t[0] == 1 and t[1]['de'] == 'Testrohr grün 20' and t[1]['e'] == 'm' and t[1]['ek'] == 2.5 and t[2] == 2, t)
+    t = await f.evaluate("async()=>{PLS.q='testrohr';await plFinden();plNehmen(0);plNehmen(0);closeModal();return [S.items.length,S.items.at(-1).id,S.items.at(-1).ek]}"); R('Ausgewählter Artikel kommt genau einmal in den Katalog', t == [n0 + 1, 'K0001', 2.5], t)
+    await f.evaluate("()=>{IM={docs:[{src:'pdf',file:'ls.pdf',liefId:S.preisl[0].id,nr:'1',d:today(),art:'ls',lines:[{t:'Rohr',code:'111',q:3,e:'m',ep:0,mat:true},{t:'Bogen',code:'T-2',q:5,e:'Stk',ep:1.9,mat:true}]}],i:0};impDraw()}"); await g.wait_for_timeout(500)
+    t = await f.evaluate("()=>{impBuchen();closeModal();return [S.items.length,S.items.at(-1).ek,S.bew.slice(-2).map(b=>[b.item,b.menge,b.ek])]}"); R('Lieferschein ordnet Bekanntes zu und legt Neues an', t == [n0 + 2, 1.9, [['K0001', 3, 2.5], ['K0002', 5, 1.9]]], t)
+    await lies('2,80'); R('Neue Liste zeigt geänderten Katalogpreis', await f.evaluate("!!PLD&&PLD.some(x=>x.id==='K0001'&&x.alt===2.5&&x.neu===2.8)")); await f.evaluate("plPreisUeb()"); R('Neuer Preis übernommen', await f.evaluate("itemById('K0001').ek") == 2.8)
+    t = await f.evaluate("""async()=>{const X=await libLoad('xlsx.full.min.js','XLSX'),w=X.utils.book_new(),B=(n,r)=>X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(r),n);
+      B('Artikel',[['Artikelnr','Bereich','Bezeichnung DE','Bezeichnung IT','Einheit','EK-Preis €','Lieferant','Lieferanten-Art.-Nr.'],['TX1','Sanitär','Testkasten','Cassetta','Stk',80,'Musterhandel','000999']]);
+      B('Preise vorhandene Artikel',[['Artikelnr','Neuer EK-Preis €'],['E01',0.77]]);B('Material je Pauschale',[['Pauschale','Artikelnr','Menge'],['PS15','TX1',1],['PS15','E01',2],['GIBTSNICHT','TX1',1]]);
+      const p=pById('PS15');p.fp=70;const vor=pText(p,'de');const wb=X.read(X.write(w,{type:'array',bookType:'xlsx'}),{type:'array'});mlVor(n=>wb.Sheets[n]?X.utils.sheet_to_json(wb.Sheets[n],{defval:''}):[]);mlDraw();
+      const st=[MLI.P[0].id,fpStufe(70,mlMat(MLI.P[0])),MLI.fehlt.join()];mlUeb();const q=pById('PS15');return {st,fp:q.fp,ek:r2(pCalc(q).matEk),text:pText(q,'de')===vor,e01:itemById('E01').ek}}""")
+    R('Materialliste: Festpreis unter Einkauf wird gemeldet', t['st'] == ['PS15', 'rot', 'GIBTSNICHT'], t); R('Materialliste: Material zugeordnet, Festpreis bleibt', t['fp'] == 70 and t['ek'] == 81.54 and t['e01'] == .77, t); R('Material erscheint nicht im Angebotstext', t['text'], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def handy(b, U):
     print('Handy-Seite')
     c = await b.new_context(viewport={'width': 390, 'height': 844}); g = await c.new_page(); F = []; g.on('pageerror', lambda e: F.append(str(e)[:200]))
@@ -131,7 +157,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
         await module(b, U)
-        if 'angebote' in WAHL: await angebote(b, U); await handy(b, U)
+        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await handy(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

@@ -913,7 +913,7 @@ async function sicherungMachen(manuell) {
   try {
     const tag = heuteISO(), basis = kj(pf, 'sicherung', 'taeglich'), ziel = kj(basis, tag);
     if (manuell) toast('Datensicherung läuft …');
-    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung'];
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung', 'preislisten'];
     try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
     const n = await call('copy_dir', {from: pf, to: ziel, ohne, ganz: true});
     try { const L = (await call('list_subdirs', {dir: basis})).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(basis, alt)}); } catch {}
@@ -954,7 +954,7 @@ async function sicherungZurueck() {
   const d = new Date(), stempel = heuteISO() + ' ' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
   const vorher = kj(pf, 'sicherung', 'vor-rueckholung', stempel);
   try {
-    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung'];
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung', 'preislisten'];
     try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
     await call('copy_dir', {from: pf, to: vorher, ohne, ganz: true});
   } catch (e) { SICH_LAEUFT = RUECKHOLT = false; wart.remove(); await confirmBox('Nicht zurückgeholt', 'Der jetzige Stand konnte nicht gesichert werden – deshalb wurde nichts verändert.<br><br>' + esc(String(e)), 'OK'); return neuStart(); }
@@ -1032,7 +1032,7 @@ async function jaSicherung() {
   const pf = cfg.settings.kernPfad, ziel = kj(pf, 'Abschluss ' + ja.jahr);
   if (await call('path_exists', {path: ziel}) && !(await confirmBox('Sicherung vorhanden', `Den Ordner „Abschluss ${ja.jahr}“ gibt es schon. Neu erstellen (Inhalt wird überschrieben)?`, 'Neu erstellen'))) return;
   toast('Jahres-Sicherung wird erstellt …');
-  try { const n = await call('copy_dir', {from: pf, to: ziel, ohne: ['_lock', '_status', '_auftrag', '_heute', 'sicherung'].concat([...Array(30)].map((_, i) => 'Abschluss ' + (ja.jahr - 15 + i)))});
+  try { const n = await call('copy_dir', {from: pf, to: ziel, ohne: ['_lock', '_status', '_auftrag', '_heute', 'sicherung', 'preislisten'].concat([...Array(30)].map((_, i) => 'Abschluss ' + (ja.jahr - 15 + i)))});
     ja.stand.sich = `${new Date().toLocaleDateString('de-DE')} · ${n} Dateien in „Abschluss ${ja.jahr}“`; ja.stand.sich_ok = true; await jaSpeichern(); ja.info.sich = '✓ ' + ja.stand.sich; toast(`Jahres-Sicherung erstellt: ${n} Dateien`, 'ok'); renderJahr();
   } catch (e) { toast('Sicherung fehlgeschlagen: ' + e, 'err'); }
 }
