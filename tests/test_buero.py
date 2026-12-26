@@ -165,6 +165,22 @@ async def smarthome(b, U):
     R('Materialliste: Abzug, Stunden und neue Pauschale übernommen', t[:4] == ['ZZ01', 40, 270, 75] and t[4] == [{'k': 'TA2', 'q': 3}] and t[5] == 'Compresi', t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def loxone(b, U):
+    """Loxone in der Elektro-Vorlage und Vergleich mit KNX (erfundene Preise)."""
+    print('Loxone')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900)
+    w = "{A:60,B:20,D:10,G:7,T:3,W:4,AB:5,AC:'Ja',AD:8,AE:6,L:'Loxone'}"
+    t = await f.evaluate("()=>Object.fromEntries(vaZeilen(gwV('elektro')," + w + ").filter(y=>typeof y!=='string'&&/^(PE1[1-9]|SH|LX)/.test(y[0])).map(y=>[y[0],y[1]]))")
+    R('Loxone: Mengen, Erweiterung und Audioserver gerechnet', [t.get(k) for k in ('LX01', 'LX02', 'LX03', 'LX04', 'LX05', 'LX06', 'LX07', 'LX08', 'LX10', 'LX11', 'LX13', 'LX15', 'LX21', 'PE11', 'PE13', 'PE18', 'SH07')] == [1, 1, 15, 60, 10, 7, 4, 5, 1, 8, 6, 1, 2, None, None, None, None], t)
+    t = await f.evaluate("""()=>{const V=shV=>{const v={fr:GW_STD.elektro().fr,l:GW_STD.elektro().l};v.l.push(['PE35',2]);return v},v=V(),a=lxVorlage(v),b=lxVorlage(v),q=v.fr.find(x=>x.k==='L');const z=L=>vaZeilen(v,{B:4,D:2,G:1,L}).filter(y=>/^(PE1[13]|PE35)/.test(y[0])).map(y=>y.join('×')).join(' ');return [a,b,q.o.join(),new Set(v.fr.map(x=>x.k)).size===v.fr.length,z('keines'),z('KNX'),z('Loxone')]}""")
+    R('Bestehende Vorlage um Loxone ergänzt, nur einmal', t == [True, False, 'keines,Funk,KNX,Loxone', True, 'PE11×4 PE13×2 PE35×2', 'PE35×2', 'PE35×2'], t)
+    t = await f.evaluate("""()=>{S.pausch.forEach(p=>{if(/^(SH|LX)/.test(p.id)||p.id==='PE20')p.fp=p.id==='SH07'?1000:p.id==='LX01'?1500:p.id==='PE20'?5:10});const D=vglRechne(gwV('elektro'),{A:3,B:16,D:8,G:6,X:4,AB:2,V:1});const k=n=>(D.R.find(z=>z.t===n)||{});return [k('Zentrale und Programmierung').ks,k('Zentrale und Programmierung').xs,k('Licht mit Leuchten').ks,k('Licht mit Leuchten').xs,k('Bedienung per App').ks,D.knx,D.lox,D.plus,D.fehlt,k('Rauchmelder').beide]}""")
+    R('Vergleich KNX und Loxone mit gleichen Angaben', t == [1000, 1500, 185, 30, 10, 1000 + 185 + 40 + 90 + 70 + 10, 1500 + 40 + 30 + 80 + 60, 30, False, False], t)
+    await g.get_by_text('Neues Angebot').first.click(); await g.wait_for_timeout(700)
+    t = await f.evaluate("()=>{W.gewerke=['elektro'];W.step=3;W.ans={};W.ansMan={};gwSetze('elektro','L','KNX');vglModal('elektro');const a=/Summe, was beide haben/.test($('#modal').textContent);vglNimm('elektro','Loxone');return [a,ans('elektro').L]}"); R('Vergleichsfenster öffnet, Auswahl wird übernommen', t == [True, 'Loxone'], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def lieferangebote(b, U):
     """Lieferantenangebote lesen (erfundene Seiten in drei Bauarten), in Katalog/Pauschale und Badplaner übernehmen."""
     print('Lieferantenangebote')
@@ -208,7 +224,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
         await module(b, U)
-        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await lieferangebote(b, U); await handy(b, U)
+        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await handy(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)
