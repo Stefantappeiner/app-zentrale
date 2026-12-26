@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automatische Tests für HTT Büro. Aufruf:  python3 tests/test_buero.py [--schnell] [modul …]
 Ohne Angabe laufen alle Module. Der Windows-Teil wird durch tauri_stub.js ersetzt, echte Daten werden nie berührt."""
-import asyncio, base64, functools, http.server, json, os, re, shutil, sys, threading, time
+import asyncio, base64, functools, http.server, json, os, re, shutil, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
 from playwright.async_api import async_playwright
 
@@ -24,7 +24,8 @@ def aufbau():
         R(f'{m}: Brücke _shim.js steht als erstes Skript', erstes and '_shim.js' in erstes.group(0))
         fehlt = [x for x in re.findall(r'<script[^>]+src="([^":]+)"', s) if not os.path.exists(os.path.join(SRC, 'module', m, x))]
         R(f'{m}: alle Dateien vorhanden', not fehlt, fehlt)
-    R('DiCo zeichnet mit dem aktuellen Stromlaufplan', lies('src/module/dico-manager/slp.html') == lies('src/module/stromlaufplan/index.html').replace('<script src="../_shim.js"></script>\n', '', 1))
+    doppelt = [m for m in MODULE if re.search(r"const HTT=\{|const NORM_REGELN=|updater\.check", lies(f'src/module/{m}/index.html'))]
+    R('Gemeinsame Teile stehen nur einmal im Programm', not doppelt and 'const NORM_REGELN=' not in lies('src/index.html'), doppelt)
     R('Preislisten sind von den Sicherungen ausgenommen', lies('src/index.html').count("'sicherung', 'preislisten']") == 3)
     bek = set(re.findall(r'(?:modul::)?(\w+)', re.search(r'generate_handler!\[(.*?)\]', lies('src-tauri/src/lib.rs'), re.S).group(1))) - {'modul'}
     stub = set(re.findall(r'\b(\w+): (?:a|\(\)) =>', lies('tests/tauri_stub.js')))
@@ -120,6 +121,14 @@ async def elektro(b, U):
     t = await q.evaluate("""()=>{const sym=[['L',3],['S',2],['W',2],['SD2',4],['TP',1],['TV',1],['SP',5],['LED',1],['UV',1],['KG',2],['EV',1],['D',1]].flatMap(([t,n])=>Array(n).fill({t}));const M=material({kreise:[],geschosse:[{sym}]});return Object.fromEntries(M.map(x=>[x.p||x.n,x.menge]))}""")
     R('Elektroplan nutzt die Pauschalen der Angebotsvorlage', t == {'PE10': 3, 'PE11': 4, 'Dimmer': 1, 'PE15': 8, 'PE16': 1, 'PE17': 1, 'PE20': 5, 'PE21': 1, 'PE23': 1, 'PE26': 1, 'PE27': 1}, t); await g.context.close()
 
+async def eingebettet(b, U):
+    print('Stromlaufplan in DiCo')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('dico')"); await g.wait_for_timeout(2500); q = next(x for x in g.frames if '/dico-manager/' in x.url); await q.get_by_role('button', name='Verbinden').last.click(); await g.wait_for_timeout(1200)
+    await q.evaluate("async()=>{const d=newDecl('a','el');S.decls.push(d);await DB.put('decls',d);await go('editor',{curId:d.id,tab:'allg'});await openSlp(d,'new')}"); ok = await warte(g, "!!IFR['dico-manager'].contentDocument.querySelector('#slpOverlay iframe')&&!IFR['dico-manager'].contentDocument.getElementById('slpWait')")
+    e = next((x for x in g.frames if 'embed=1' in x.url), None); t = await e.evaluate("[EMBED,HTT.fs,state.kreise.length]") if e else None
+    R('Stromlaufplan öffnet sich in DiCo', ok and t and t[0] and t[1] is None and not g.fehler, [ok, t, g.fehler])
+    await e.evaluate("()=>{state.kreise.push(newKreis('licht',state.gruppen[0].id,1,'de'));saveState()}"); await g.wait_for_timeout(1500); n = await q.evaluate("(S.decls.at(-1).slp||{kreise:[]}).kreise.length"); R('Änderung am Plan kommt in der Erklärung an', n == 1, n); await g.context.close()
+
 async def schutz(b, U):
     print('Schutz vor Datenverlust')
     for m, rel, inhalt in (('angebote', 'angebote\\daten.json', '{"docs":[],"kunden":[]}'), ('dico-manager', 'dico\\daten.json', '{"app":"dico-manager","stores":{"decls":{}}}')):
@@ -142,13 +151,13 @@ async def dateien(b, U):
     c = await b.new_context(); s = await c.new_page()
     await s.set_content('<h3>Lieferschein LS-4711</h3><p>Kabel FG16OR16 3G2,5 &nbsp; 100 m &nbsp; 1.234,50</p>'); pdf = base64.b64encode(await s.pdf()).decode()
     await s.set_content('<table style="width:100%;font:12px Arial"><tr><th>Datum</th><th>Beschreibung</th><th>Betrag</th></tr><tr><td>02.03.2026</td><td>Huber Anna RE-2026-001</td><td>1.220,00</td></tr></table>'); konto = base64.b64encode(await s.pdf()).decode()
-    await s.add_script_tag(path=os.path.join(SRC, 'module', 'jahresbilanz', 'vendor', 'xlsx.full.min.js'))
+    await s.add_script_tag(path=os.path.join(SRC, 'module', '_vendor', 'xlsx.full.min.js'))
     excel = await s.evaluate("()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['Datum','Beschreibung','Betrag'],['02.03.2026','Huber Anna RE-2026-001',1220]]),'K');return [...new Uint8Array(XLSX.write(w,{type:'array',bookType:'xlsx'}))]}"); await c.close()
     g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); BUF = "const buf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;"
     if 'angebote' in WAHL:
         await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
         t = await f.evaluate("async p=>{" + BUF + "return await pdfText(buf(p))}", pdf); R('Angebote: PDF-Beleg wird gelesen', 'LS-4711' in t and '1.234,50' in t, t)
-        t = await f.evaluate("async()=>{const X=await libLoad('xlsx.full.min.js','XLSX'),w=X.utils.book_new();X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Artikel','EK'],['Dose',0.65],['Kabel',1234.5]]),'P');return await xlsxRows(X.write(w,{type:'array',bookType:'xlsx'}))}")
+        t = await f.evaluate("async()=>{const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX'),w=X.utils.book_new();X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Artikel','EK'],['Dose',0.65],['Kabel',1234.5]]),'P');return await xlsxRows(X.write(w,{type:'array',bookType:'xlsx'}))}")
         R('Angebote: Excel-Preisliste wird gelesen', json.dumps(t).find('1234.5') > 0 and 'Dose' in json.dumps(t), t)
     if 'jahresbilanz' in WAHL:
         await g.evaluate("seiteKlick('jb')"); await warte(g, "IFR['jahresbilanz'].contentDocument.readyState==='complete'"); f = next(x for x in g.frames if '/jahresbilanz/' in x.url)
@@ -179,7 +188,7 @@ async def preislisten(b, U):
     await f.evaluate("()=>{IM={docs:[{src:'pdf',file:'ls.pdf',liefId:S.preisl[0].id,nr:'1',d:today(),art:'ls',lines:[{t:'Rohr',code:'111',q:3,e:'m',ep:0,mat:true},{t:'Bogen',code:'T-2',q:5,e:'Stk',ep:1.9,mat:true}]}],i:0};impDraw()}"); await g.wait_for_timeout(500)
     t = await f.evaluate("()=>{impBuchen();closeModal();return [S.items.length,S.items.at(-1).ek,S.bew.slice(-2).map(b=>[b.item,b.menge,b.ek])]}"); R('Lieferschein ordnet Bekanntes zu und legt Neues an', t == [n0 + 2, 1.9, [['K0001', 3, 2.5], ['K0002', 5, 1.9]]], t)
     await lies('2,80'); R('Neue Liste zeigt geänderten Katalogpreis', await f.evaluate("!!PLD&&PLD.some(x=>x.id==='K0001'&&x.alt===2.5&&x.neu===2.8)")); await f.evaluate("plPreisUeb()"); R('Neuer Preis übernommen', await f.evaluate("itemById('K0001').ek") == 2.8)
-    t = await f.evaluate("""async()=>{const X=await libLoad('xlsx.full.min.js','XLSX'),w=X.utils.book_new(),B=(n,r)=>X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(r),n);
+    t = await f.evaluate("""async()=>{const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX'),w=X.utils.book_new(),B=(n,r)=>X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(r),n);
       B('Artikel',[['Artikelnr','Bereich','Bezeichnung DE','Bezeichnung IT','Einheit','EK-Preis €','Lieferant','Lieferanten-Art.-Nr.'],['TX1','Sanitär','Testkasten','Cassetta','Stk',80,'Musterhandel','000999']]);
       B('Preise vorhandene Artikel',[['Artikelnr','Neuer EK-Preis €'],['E01',0.77]]);B('Material je Pauschale',[['Pauschale','Artikelnr','Menge'],['PS15','TX1',1],['PS15','E01',2],['GIBTSNICHT','TX1',1]]);
       const p=pById('PS15');p.fp=70;const vor=pText(p,'de');const wb=X.read(X.write(w,{type:'array',bookType:'xlsx'}),{type:'array'});mlVor(n=>wb.Sheets[n]?X.utils.sheet_to_json(wb.Sheets[n],{defval:''}):[]);mlDraw();
@@ -257,7 +266,10 @@ async def lieferangebote(b, U):
 async def handy(b, U):
     print('Handy-Seite')
     c = await b.new_context(viewport={'width': 390, 'height': 844}); g = await c.new_page(); F = []; g.on('pageerror', lambda e: F.append(str(e)[:200]))
-    await g.goto(U + 'module/angebote/index.html#handy'); await g.wait_for_timeout(600); t = await g.inner_text('body'); R('Handy-Seite öffnet ohne Fehler', 'Stunden' in t and not F, F); await c.close()
+    # genau so zusammenstellen, wie es .github/workflows/handy.yml für die echte Handy-Seite macht
+    y = lies('.github/workflows/handy.yml'); bef = re.search(r'- run: \|\n((?:          .*\n)+)', y).group(1); z = os.path.join(SRC, '_seite'); shutil.rmtree(z, ignore_errors=True)
+    subprocess.run(['bash', '-ec', bef.replace('_seite', 'src/_seite')], cwd=W, check=True); g.on('requestfailed', lambda r: F.append('fehlt: ' + r.url)); g.on('response', lambda r: F.append('fehlt: ' + r.url) if r.status >= 400 and 'favicon' not in r.url else None)
+    await g.goto(U + '_seite/handy.html#handy'); await g.wait_for_timeout(600); t = await g.inner_text('body'); R('Handy-Seite öffnet ohne Fehler', 'Stunden' in t and not F, F); await c.close(); shutil.rmtree(z, ignore_errors=True)
 
 async def main():
     t0 = time.time(); aufbau()
@@ -270,6 +282,7 @@ async def main():
         if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await ablauf(b, U); await handy(b, U)
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
+        if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)
 asyncio.run(main())

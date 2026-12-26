@@ -2,9 +2,11 @@
 <html lang="de">
 <head>
 <script src="../_shim.js"></script>
+<script src="../_htt.js"></script>
+<script src="../_normen.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Angebots-Assistent – Entwurf</title>
+<title>Angebote – Entwurf</title>
 <meta name="claude:search" content="Entwurf einer Angebots-App für Handwerksbetriebe: ein Assistent fragt je Gewerk (Elektro, Heizung, Sanitär, PV, Badumbau, Wohnungsumbau, Neubau, Industrie) die Eckdaten ab und erzeugt kalkulierte Pauschal-Positionen. Dazu Kunden, Katalog, Textbausteine, Dokumentkette Angebot bis Rechnung und FatturaPA-XML. Sachliches Büro-Layout mit Seitenleiste.">
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e3e7ee;--acc:#1f6feb;--acc2:#e8f0fe;--ok:#1a7f37;--warn:#b54708;--side:#17212f}
@@ -146,7 +148,7 @@ select.chipsel{border:1px solid #d0d5dd;background:#fff;border-radius:16px;paddi
 <body>
 <div id="app">
   <aside id="nav">
-    <h1>Angebots-Assistent</h1>
+    <h1>Angebote</h1>
     <div class="sub">Elektro · Heizung · Sanitär · PV · Umbau</div>
     <button data-v="home">🏠 Übersicht</button>
     <button data-v="docs">📄 Dokumente</button>
@@ -158,7 +160,6 @@ select.chipsel{border:1px solid #d0d5dd;background:#fff;border-radius:16px;paddi
     <button data-v="vorlagen">🧩 Vorlagen &amp; Texte</button>
     <button data-v="vassist">🪄 Vorlagen-Assistent</button>
     <button data-v="settings">⚙️ Einstellungen</button>
-    <div class="foot nur-einzel" id="footInfo"></div>
   </aside>
   <div style="flex:1;min-width:0"><div id="demoBar" style="display:none;align-items:center;gap:12px;background:#fff4e5;border-bottom:2px solid #f5a524;padding:8px 28px;font-size:13.5px">🧪 <b>Demo-Modus</b> – Beispieldaten zum Ausprobieren. Deine echten Daten und Rechnungsnummern sind getrennt gespeichert und unberührt.<span class="sp"></span><button class="btn sm" onclick="demoEnde()">Demo beenden</button></div><main id="main"></main></div>
 </div>
@@ -671,7 +672,7 @@ async function dsStart(){if(!TAU()||isDemo())return false;
   const zur=DS.fehler?null:await dsLesen(DS.pfad);
   if(!zur||JSON.stringify(zur)!==JSON.stringify(S)){DS.an=false;S=alt;uiAlert('Die Umstellung auf den Datei-Speicher hat nicht geklappt – es wird vorerst wie bisher weitergearbeitet.\n'+(DS.fehler||'Kontrolle der Datei fehlgeschlagen'));return false}
   try{localStorage.setItem('ang-a1',today())}catch(e){}
-  setTimeout(()=>uiAlert('Die Daten des Angebots-Assistenten liegen jetzt als Datei im Datenkern:\n'+DS.pfad+'\n\nAngebote, Rechnungen, Lieferscheine und Lager beginnen neu. Einstellungen, Artikel, Pauschalen und Nummernzähler wurden übernommen.'),600);return true}
+  setTimeout(()=>uiAlert('Die Daten des Angebots-Moduls liegen jetzt als Datei im Datenkern:\n'+DS.pfad+'\n\nAngebote, Rechnungen, Lieferscheine und Lager beginnen neu. Einstellungen, Artikel, Pauschalen und Nummernzähler wurden übernommen.'),600);return true}
  catch(e){DS.an=false;uiAlert('Datei-Speicher nicht verfügbar:\n'+String(e&&e.message||e)+'\nEs wird vorerst wie bisher weitergearbeitet.');return false}}
 // alter Programmspeicher bleibt 30 Tage als Reserve, dann wird er entfernt
 function dsAufraeumen(){try{const d=localStorage.getItem('ang-a1');if(d&&daysBetween(d,today())>30&&localStorage.getItem(LS_KEY)){localStorage.removeItem(LS_KEY)}}catch(e){}}
@@ -787,7 +788,7 @@ function dlgOk(){const v=$('#dlgIn').value.trim();closeModal();if(v)DLG.ok(v)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='docs'&&DFILTER==='PR')DFILTER='';go(b.dataset.v)});
 const IMBUERO=()=>!!(window.HTT_BUERO&&HTT_BUERO.name);
 function go(v){if(v==='home'&&IMBUERO())v='docs';zurMerken(v);if(v==='neu'&&VIEW!=='neu')W=null;R_AKT=null;VIEW=v;render()}
-/* Rückweg: wer aus dem Angebots-Assistenten oder einer Projektseite woanders hinspringt, bekommt oben „← Zurück zu …“ */
+/* Rückweg: wer aus dem Angebots-Modul oder einer Projektseite woanders hinspringt, bekommt oben „← Zurück zu …“ */
 let ZUR=null;
 function zurMerken(v){if(v===VIEW&&!R_AKT)return;if(R_AKT&&R_AKT.art==='projekt'){const P=projects().find(x=>x.root===R_AKT.id);ZUR={art:'projekt',root:R_AKT.id,t:'Projekt '+((P&&(pnrOf(P.root)||P.base.betreff))||'')};return}
  if(VIEW==='neu'&&W&&v!=='neu'){const d=W.doc||{};ZUR={art:'neu',t:(TYPN[d.typ]||'Angebot')+(d.nr?' '+d.nr:'')+(d.betreff?' „'+d.betreff+'“':''),step:W.step}}}
@@ -796,7 +797,7 @@ function zurBar(){if(!ZUR)return;if(zurZiel()||(ZUR.art==='neu'&&!W)){ZUR=null;r
  m.insertAdjacentHTML('afterbegin',`<div class="zurbar" style="display:flex;align-items:center;gap:8px;background:#eef4ff;border:1px solid #c7d7fe;border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:13px"><button class="btn sm" onclick="zurueckGehen()">← Zurück zum ${esc(ZUR.t)}</button><span class="mut">${ZUR.art==='neu'?'Das Angebot ist noch offen – deine Eingaben bleiben erhalten.':'dort geht es weiter, wo du warst'}</span><span style="flex:1"></span><a href="#" class="mut" title="ausblenden" onclick="ZUR=null;this.closest('.zurbar').remove();return false">✕</a></div>`)}
 function zurueckGehen(){const z=ZUR;ZUR=null;if(!z)return;if(z.art==='neu'&&W){R_AKT=null;VIEW='neu';render();return}if(z.art==='projekt'){VIEW='docs';projView(z.root)}}
 function render(){navDot();const db=$('#demoBar');if(db)db.style.display=isDemo()?'flex':'none';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));const m=$('#main');if(R_AKT&&(RAHMEN[R_AKT.art]!=='seite'||R_AKT.view!==VIEW))R_AKT=null;if(R_AKT){const r=R_AKT;if(r.art==='projekt')return projView(r.id);if(r.art==='kunde')return kundeView(r.id)}const y0=window.scrollY||0,key=VIEW+'|'+(VIEW==='neu'&&W?W.step+'|'+((W.doc&&W.doc.id)||''):'')+'|'+(VIEW==='vassist'&&VA?VA.step:'');
- ({home:vHome,umsatz:vUmsatz,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,vassist:vVAssist,settings:vSettings})[VIEW](m);zurBar();
+ ({umsatz:vUmsatz,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,vassist:vVAssist,settings:vSettings})[VIEW](m);zurBar();
  // Seite bleibt stehen, wenn nur Werte geändert wurden; nach oben nur bei neuer Seite oder neuem Schritt
  if(key!==render.key)window.scrollTo(0,0);else if(Math.abs((window.scrollY||0)-y0)>1)window.scrollTo(0,y0);render.key=key;bueroMelden()}
 
@@ -842,25 +843,6 @@ function vDocs(m){
 const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 // Lieferscheine an Kunden, älter als 30 Tage, ohne spätere Rechnung im selben Projekt
 function lsOffen(){const td=today();return S.docs.filter(d=>d.typ==='LS'&&d.nr&&d.datum&&daysBetween(d.datum,td)>30&&!projZu(rootOf(d))&&!S.docs.some(r=>r.typ==='RE'&&r.sub!=='GS'&&rootOf(r)===rootOf(d)&&(r.datum||'')>=d.datum))}
-function hints(){const H=[],td=today();(S.notizen||[]).filter(n=>n.erinnern&&!n.erledigt&&n.erinnern<=td&&!projZu(n.root)).forEach(n=>H.push({prio:2,ic:'⏰',txt:`<b>Erinnerung ${esc(pnrOf(n.root)||'')}</b> · ${esc(n.text.split('\n')[0].slice(0,90))}`,act:`<button class="btn sec sm" onclick="PTAB['${n.root}']='notiz';projView('${n.root}')">Notiz öffnen</button><button class="btn sec sm" onclick="notizErledigt('${n.id}');hintsRefresh()">✓ erledigt</button>`}));{const L=lsOffen();if(L.length)H.push({prio:2,ic:'🟠',txt:`<b>${L.length} Lieferschein${L.length>1?'e':''} seit über 30 Tagen nicht verrechnet</b> · ${L.slice(0,4).map(d=>esc(d.nr)+' '+esc((kById(d.kundeId)||{}).name||'')).join(', ')}${L.length>4?' …':''}`,act:`<button class="btn sec sm" onclick="closeModal();DFILTER='LS';go('docs')">Lieferscheine</button>`})}if(TAU()&&DS.ohne&&!isDemo())H.push({prio:0,ic:'⚠️',txt:'<b>Kein Datenkern eingestellt</b> · die Daten liegen nur im begrenzten Programmspeicher. Bitte in HTT Büro den Datenkern-Ordner einstellen.',act:''});
- S.docs.filter(d=>d.typ==='RE'&&d.sub!=='GS').forEach(d=>{const ps=payState(d);if(ps.st==='bezahlt')return;const k=kById(d.kundeId)||{},f=faelligOf(d),dd=daysBetween(f,td);
-  if(dd>0)H.push({prio:1,ic:'🔴',txt:`<b>${esc(d.nr)}</b> · ${esc(k.name||'')} · ${money(ps.open)} offen · seit ${dd} Tag${dd===1?'':'en'} überfällig${(d.mahn||[]).length?` · zuletzt ${['','Erinnerung','Mahnung','Letzte Mahnung'][d.mahn.at(-1).s]} ${fdate(d.mahn.at(-1).d)}`:''}`,act:`<button class="btn sm" onclick="mahnModal('${d.id}')">⚠ Mahnen</button><button class="btn sec sm" onclick="zahlModal('${d.id}')">💶 Zahlung</button>`});
-  else if(dd>=-7)H.push({prio:3,ic:'🟡',txt:`<b>${esc(d.nr)}</b> · ${esc(k.name||'')} · ${money(ps.open)} · wird ${dd===0?'heute':'am '+fdate(f)} fällig`,act:`<button class="btn sec sm" onclick="zahlModal('${d.id}')">💶 Zahlung</button>`})});
- S.docs.filter(d=>d.typ==='AN'&&d.status==='offen'&&d.gueltig).forEach(d=>{const k=kById(d.kundeId)||{},dd=daysBetween(td,d.gueltig);
-  if(dd<0)H.push({prio:2,ic:'🟠',txt:`Angebot <b>${esc(d.nr)}</b> · ${esc(k.name||'')} · ${money(totals(d).brutto)} · seit ${fdate(d.gueltig)} abgelaufen`,act:`<button class="btn sec sm" onclick="anVerl('${d.id}')">+30 Tage gültig</button><button class="btn sec sm" onclick="setStatus('${d.id}','abgelehnt');hintsRefresh()">abgelehnt</button><button class="btn sec sm" onclick="setStatus('${d.id}','angenommen');hintsRefresh()">angenommen</button>`});
-  else if(dd<=7)H.push({prio:2,ic:'🟡',txt:`Angebot <b>${esc(d.nr)}</b> · ${esc(k.name||'')} · ${money(totals(d).brutto)} · läuft ${dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen'} ab (${fdate(d.gueltig)})`,act:`<button class="btn sec sm" onclick="preview('${d.id}')">👁</button><button class="btn sec sm" onclick="anVerl('${d.id}')">+30 Tage</button>`})});
- S.wart.filter(w=>w.aktiv&&daysBetween(td,w.next)<=30).forEach(w=>{const k=kById(w.kundeId)||{},dd=daysBetween(td,w.next);H.push({prio:dd<0?2:4,ic:'🔧',txt:`<b>${esc(wName(w))}</b> · ${esc(k.name||'')}${w.baust?' · '+esc(w.baust):''} · ${dd<0?'seit '+(-dd)+' Tagen fällig':dd===0?'heute fällig':'fällig am '+fdate(w.next)}`,act:`<button class="btn sec sm" onclick="mailWart('${w.id}')">✉ Kunde erinnern</button><button class="btn sm" onclick="wartAngebot('${w.id}')">Angebot erstellen</button><button class="btn sec sm" onclick="wartErledigt('${w.id}')">✓ erledigt</button><button class="btn sec sm" onclick="wartSchieben('${w.id}',1)">+1 Monat</button>`})});
- {const pw=S.waren.filter(w=>w.pruefen);if(pw.length)H.push({prio:3,ic:'📷',txt:`<b>${pw.length} Lieferschein${pw.length>1?'e':''} vom Handy</b> zu prüfen (${[...new Set(pw.map(w=>{const P=projects().find(x=>x.root===w.root);return P?(P.base.betreff||P.base.nr):'?'}))].map(esc).join(', ')})`,act:`<button class="btn sm" onclick="belegModal('${pw[0].root}','${pw[0].id}')">Jetzt prüfen</button>`})}
- if(kernAn())projects().forEach(P=>{const nr=pnrOf(P.root);if(!nr||(S.dicoIgn||{})[nr])return;if(!P.docs.some(d=>d.typ==='RE'&&(d.sub==='SR'||!d.sub)))return;if(!dicoPflicht(P)||dicoStand(P.root,P).fertig)return;
-  H.push({prio:4,ic:'📋',txt:`<b>Konformitätserklärung offen</b> · ${esc(nr)} · ${esc(P.base.betreff||'')} · ${esc((kById(P.base.kundeId)||{}).name||'')}${dicoOf(P.root).length?' · DiCo '+esc(dicoOf(P.root).map(x=>x.nr).join(', '))+' noch Entwurf':''}`,act:`<button class="btn sec sm" onclick="projView('${P.root}')">Projekt</button><button class="btn sec sm" onclick="S.dicoIgn=S.dicoIgn||{};S.dicoIgn['${nr}']=1;save();hintsRefresh()" title="z. B. wenn keine Erklärung nötig ist">nicht nötig</button>`})});
- projects().forEach(P=>{if(projZu(P.root)||!bauVerrechnet(P.root))return;const R=bmRows(P.root).filter(r=>r.q>0);if(!R.length)return;H.push({prio:4,ic:'📦',txt:`<b>${esc(pnrOf(P.root)||P.base.nr)}</b> · ${esc(P.base.betreff||'')} · schon verrechnet – ${money(r2(R.reduce((s,r)=>s+r.wert,0)))} Material noch auf der Baustelle`,act:`<button class="btn sec sm" onclick="projView('${P.root}')">Projekt</button>`})});
- if(sichFaellig())H.push({prio:5,ic:'💾',txt:`<b>Datensicherung fällig</b> · letzte: ${S.sich.last?fdate(S.sich.last):'noch nie'}`,act:`<button class="btn sec sm" onclick="sichJetzt()">Jetzt sichern</button>`});
- return H.sort((a,b)=>a.prio-b.prio)}
-function anVerl(id){const d=S.docs.find(x=>x.id===id);d.gueltig=addDays(d.gueltig&&d.gueltig>today()?d.gueltig:today(),30);logAdd(d,'Gültigkeit verlängert','bis '+fdate(d.gueltig));save();toast(`${d.nr} gültig bis ${fdate(d.gueltig)}`);hintsRefresh()}
-function hintsRefresh(){if(!$('#modal').classList.contains('hidden')&&$('#mtitle').textContent.startsWith('Heute'))startHints(true);render()}
-function hintList(H){return H.map(h=>`<div class="hint-row"><span>${h.ic}</span><div style="flex:1">${h.txt}</div><div class="row">${h.act}</div></div>`).join('')}
-function startHints(force){if(IMBUERO())return;const H=hints();if(!H.length){if(force)closeModal();return}if(!force&&(S.settings.hinweisAus===today()||!$('#modal').classList.contains('hidden')))return;
- openModal('Heute zu erledigen ('+H.length+')',hintList(H),`<button class="btn sec sm" onclick="S.settings.hinweisAus=today();save();closeModal()">Heute nicht mehr anzeigen</button><button class="btn sm" onclick="closeModal();go('home')">Zur Übersicht</button>`,true)}
 let HYEAR=null;
 function umsatzJahr(y){const m=Array(12).fill(0);S.docs.filter(d=>d.typ==='RE'&&String(d.datum).startsWith(String(y))).forEach(d=>{const i=+d.datum.slice(5,7)-1;m[i]+=(d.sub==='GS'?-1:1)*totals(d).basis});return m.map(r2)}
 function chartSVG(y){const a=umsatzJahr(y),b=umsatzJahr(y-1),mx=Math.max(1,...a,...b),W_=720,H_=240,pl=56,pb=26,pt=12,cw=(W_-pl-8)/12,bw=Math.min(18,(cw-10)/2);
@@ -873,24 +855,6 @@ function chartSVG(y){const a=umsatzJahr(y),b=umsatzJahr(y-1),mx=Math.max(1,...a,
  return `<svg viewBox="0 0 ${W_} ${H_}" style="width:100%;height:auto;display:block" role="img" aria-label="Umsatz ${y} und ${y-1} je Monat">${g}</svg>`}
 function tipShow(e,el){const t=$('#chartTip');t.innerHTML=el.dataset.tip;t.style.display='block';t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY-10)+'px';el.style.fill='rgba(31,111,235,.06)'}
 function tipHide(){$('#chartTip').style.display='none';document.querySelectorAll('svg rect[data-tip]').forEach(r=>r.style.fill='transparent')}
-function vHome(m){const y=HYEAR||new Date().getFullYear(),H=hints(),td=today();
- const anOff=S.docs.filter(d=>d.typ==='AN'&&d.status==='offen'),PS=projects(),lauf=PS.filter(P=>P.base.typ!=='RE'&&(P.base.typ==='AB'||P.base.status==='angenommen')).map(P=>({P,st:projStats(P)})).filter(x=>x.st.wert-x.st.verr>0.01);
- const op=S.docs.filter(d=>d.typ==='RE'&&d.sub!=='GS').map(d=>({d,ps:payState(d)})).filter(x=>x.ps.st!=='bezahlt'),ue=op.filter(x=>x.ps.st==='überfällig');
- const wd=(new Date(td+'T12:00').getDay()+6)%7,mo=addDays(td,-wd),so=addDays(mo,6),wh=r2(S.zeiten.filter(z=>z.d>=mo&&z.d<=so).reduce((a,z)=>a+z.h,0));
- const sa=umsatzJahr(y).reduce((a,b)=>a+b,0),sb=umsatzJahr(y-1).reduce((a,b)=>a+b,0);
- const ys=[...new Set([new Date().getFullYear(),...S.docs.map(d=>+String(d.datum).slice(0,4))])].sort((a,b)=>b-a);
- const kpi=(l,v,sub,go_)=>`<div class="kpi" onclick="${go_}"><div class="mut">${l}</div><div class="v">${v}</div><div class="mut">${sub}</div></div>`;
- m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Übersicht</h2><span class="sp"></span><span class="mut">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><button class="btn" onclick="go('neu')">✨ Neues Angebot</button></div>
- <div class="card">${H.length?`<h3>Heute zu erledigen (${H.length})</h3>${hintList(H)}`:'<b>✓ Alles erledigt</b> <span class="mut">– keine überfälligen Rechnungen und keine ablaufenden Angebote.</span>'}</div>
- <div class="grid4" style="margin-bottom:14px">${kpi('Offene Angebote',anOff.length,money(anOff.reduce((a,d)=>a+totals(d).brutto,0))+' brutto',"DFILTER='AN';go('docs')")}
- ${kpi('Laufende Projekte',lauf.length,lauf.length?'noch zu verrechnen '+money(lauf.reduce((a,x)=>a+x.st.wert-x.st.verr,0)):'–',"DFILTER='PR';go('docs')")}
- ${kpi('Offene Posten',money(op.reduce((a,x)=>a+x.ps.open,0)),ue.length?`<span style="color:#b42318">davon überfällig ${money(ue.reduce((a,x)=>a+x.ps.open,0))}</span>`:op.length+' Rechnung'+(op.length===1?'':'en'),"DFILTER='OP';go('docs')")}
- ${kpi('Stunden diese Woche',num(wh,'de',1)+' h',fdate(mo)+' – '+fdate(so),"DFILTER='PR';go('docs')")}</div>
- <div class="card"><div class="row"><h3 style="margin:0">Umsatz ${y} im Vergleich zu ${y-1}</h3><span class="sp"></span><select onchange="HYEAR=+this.value;render()">${ys.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></div>
-  <div class="row" style="margin:10px 0 4px;gap:24px"><div><div class="mut">${y}</div><b style="font-size:20px">${money(sa)}</b></div><div><div class="mut">${y-1}</div><b style="font-size:20px">${money(sb)}</b></div>${sb?`<div><div class="mut">Veränderung</div><b style="font-size:20px;color:${sa>=sb?'#16692e':'#b42318'}">${sa>=sb?'+':''}${num((sa-sb)/sb*100,'de',1)} %</b></div>`:''}<span class="sp"></span><span><span class="lg"><i style="background:#d90746"></i>${y}</span><span class="lg"><i style="background:#2f6fd6"></i>${y-1}</span></span></div>
-  ${chartSVG(y)}<div class="mut" style="margin-top:4px">Umsatz = Rechnungen netto (ohne MwSt.) nach Rechnungsdatum, Gutschriften abgezogen. <a href="#" onclick="umsatzTab(${y});return false">Als Tabelle anzeigen</a></div></div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><h3>Offene Angebote</h3>${anOff.slice(-6).reverse().map(d=>{const k=kById(d.kundeId)||{};return `<div class="hint-row"><div style="flex:1"><b>${esc(d.nr)}</b> · ${esc(k.name||'')}<div class="mut">${esc(d.betreff||'')} · gültig bis ${fdate(d.gueltig)}</div></div><b>${money(totals(d).brutto)}</b><button class="btn sec sm" onclick="preview('${d.id}')">👁</button></div>`}).join('')||'<div class="mut">keine</div>'}</div>
- <div class="card"><h3>Laufende Projekte</h3>${lauf.slice(0,6).map(({P,st})=>`<div class="hint-row"><div style="flex:1"><b>${esc(P.base.betreff||P.base.nr)}</b><div class="mut">${esc((kById(P.base.kundeId)||{}).name||'')} · verrechnet ${st.wert?num(st.verr/st.wert*100,'de',0):0} % · ${num(st.ist,'de',1)} / ${num(st.soll,'de',1)} h</div></div><button class="btn sec sm" onclick="projView('${P.root}')">Öffnen</button></div>`).join('')||'<div class="mut">keine</div>'}</div></div>`}
 function vUmsatz(m){const y=HYEAR||+today().slice(0,4),s=v=>r2(umsatzJahr(v).reduce((a,b)=>a+b,0)),sa=s(y),sb=s(y-1),ys=[...new Set([+today().slice(0,4),...S.docs.filter(d=>d.typ==='RE').map(d=>+String(d.datum).slice(0,4))])].sort((a,b)=>b-a);
  m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Umsatz</h2><span class="sp"></span><select aria-label="Jahr" onchange="HYEAR=+this.value;render()">${ys.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><button class="btn sec sm" onclick="umsatzTab(${y})">Als Tabelle</button></div>
  <div class="card"><div class="row" style="margin-bottom:8px;gap:24px"><div><div class="mut"><span class="lg"><i style="background:#d90746"></i>${y}</span></div><b style="font-size:20px">${money(sa)}</b></div><div><div class="mut"><span class="lg"><i style="background:#2f6fd6"></i>${y-1}</span></div><b style="font-size:20px">${money(sb)}</b></div>${sb?`<div><div class="mut">Veränderung</div><b style="font-size:20px;color:${sa>=sb?'#16692e':'#b42318'}">${sa>=sb?'+':''}${num((sa-sb)/sb*100,'de',1)} %</b></div>`:''}</div>
@@ -949,7 +913,7 @@ function vProjekte(m){const all=projects().filter(P=>P.docs.some(docMatch)).map(
  ${L.map(({P,s})=>{const k=kById(P.base.kundeId),st=projStats(P),n=s.A.n;return `<tr class="prow" data-proot="${P.root}" onclick="projView('${P.root}')"><td><b>${esc(pnrOf(P.root)||'')}</b>${pnrOf(P.root)?' · ':''}${esc(P.base.betreff||'(ohne Betreff)')}${P.base.baustelle?`<div class="mut">${esc(P.base.baustelle)}</div>`:''}</td><td>${esc(k?k.name:'–')}</td><td>${dots(s.A)}</td><td><span class="badge" style="white-space:nowrap;background:${s.f}">${esc(s.t)}</span></td><td class="r">${st.wert?money(st.wert):'–'}</td><td class="r">${st.offen>0.005?money(st.offen):'<span class="mut">–</span>'}</td><td class="r">${n?`<button class="btn sec sm" onclick="event.stopPropagation();${n.on}">${esc(n.t)}</button>`:''}</td></tr>`}).join('')}</table>`:`<div style="padding:30px;text-align:center" class="mut">${S.docs.length?'Keine Projekte für diesen Filter.':'Noch keine Projekte.'}</div>`}</div>`}
 function projStdSeg(w){return `<div class="seg"><button class="${w==='p'?'on':''}" onclick="DFILTER='PR';go('docs')">Projekte</button><button class="${w==='s'?'on':''}" onclick="go('stunden')">Stunden</button></div>`}
 /* ===================== Projekt als Zentrale: Kacheln, Checkliste, Apps öffnen, abschließen ===================== */
-const APPN={'elektroplan':'Elektroplan','badplaner':'Badplaner','dico-manager':'DiCo Manager','hydraulikschema':'Hydraulikschema','stromlaufplan':'Stromlaufplan','jahresbilanz':'Jahresbilanz','angebote':'Angebots-Assistent'};
+const APPN={'elektroplan':'Elektroplan','badplaner':'Badplaner','dico-manager':'DiCo','hydraulikschema':'Hydraulikschema','stromlaufplan':'Stromlaufplan','jahresbilanz':'Jahresbilanz','angebote':'Angebote'};
 const projZu=root=>!!(S.projAbg||{})[root];
 function projPunkte(P){const root=P.root,docs=P.docs,an=docs.find(d=>d.typ==='AN'),ab=docs.find(d=>d.typ==='AB'),re=docs.filter(d=>d.typ==='RE'&&d.sub!=='GS'&&d.nr),fin=finalOf(root),C=(S.projCheck||{})[root]||{},st=projStats(P);
  const mat=bmRows(root).filter(r=>r.q>0),matW=r2(mat.reduce((s,r)=>s+r.wert,0));
@@ -1019,7 +983,7 @@ async function appAuftrag(app,ziel){const pf=S.kern.pfad,id=uid();await inv('mak
  if(Date.now()-lebt<75000)return 'läuft';const c=await HTT.cfg(),exe=c&&c.apps&&c.apps[app];if(exe){try{await inv('open_path',{path:exe});return 'gestartet'}catch(e){}}return ''}
 async function appOeffnen(app,root){if(!kernAn()){uiAlert('Dafür muss der Datenkern verbunden sein (Einstellungen → Datenkern).');return}const pn=pnrOf(root);if(!pn){uiAlert('Das Projekt bekommt seine Nummer beim nächsten Abgleich – bitte gleich noch einmal versuchen.');kernBald();return}
  try{const r=await appAuftrag(app,{ziel:'projekt',projekt:pn});if(r==='läuft')toast(APPN[app]+' zeigt gleich '+pn);else if(r==='gestartet')toast(APPN[app]+' wird gestartet und öffnet '+pn);else uiAlert(`Bitte ${APPN[app]} starten – es öffnet sich dann direkt beim Projekt ${pn}.\n\nTipp: Ist die App in HTT Büro installiert bzw. verknüpft, startet sie künftig von selbst.`)}catch(e){uiAlert('Konnte '+APPN[app]+' nicht ansprechen:\n'+(e.message||e))}}
-/* Aufträge an den Angebots-Assistenten (aus HTT Büro „Heute“) abholen + Lebenszeichen */
+/* Aufträge an das Angebots-Modul (aus HTT Büro „Heute“) abholen + Lebenszeichen */
 let AUFTR_LETZT=localStorage.getItem('ang-auftrag')||'';
 let LEBT=0;async function auftragPruefen(){if(!kernAn()||isDemo())return;const pf=S.kern.pfad;if(Date.now()-LEBT>25000){LEBT=Date.now();try{await HTT.status(pf,{app:'angebote',lebt:LEBT})}catch(e){}}
  try{const p=pjoin(pf,'_auftrag','angebote.json');if(!(await inv('path_exists',{path:p})))return;const a=JSON.parse(await inv('read_text',{path:p}));if(!a||!a.id||a.id===AUFTR_LETZT||Date.now()-(a.zeit||0)>600000)return;AUFTR_LETZT=a.id;localStorage.setItem('ang-auftrag',a.id);auftragAusfuehren(a)}catch(e){}}
@@ -1091,7 +1055,6 @@ function heuteDaten(){const td=today(),O=[],add=(f,t,ziel,n)=>O.push({farbe:f,te
  const pw=S.waren.filter(w=>w.pruefen);if(pw.length)add('gelb',`${pw.length} Lieferschein${pw.length>1?'e':''} vom Handy zu prüfen`,{ziel:'belegpruefen'},pw.length);
  let zb=0;S.docs.forEach(d=>(d.zahl||[]).forEach(z=>{if(z.bank&&daysBetween(z.d,td)<=7)zb++}));if(zb)add('gruen',`${zb} Zahlung${zb>1?'en':''} aus dem Kontoauszug gebucht (7 Tage)`,{ziel:'liste',filter:'OP'},zb);
  const y=td.slice(0,4),bis=daysBetween(td,y+'-12-31');if(td.slice(5,7)==='12'&&!(S.inventuren||[]).some(i=>i.d===y+'-12-31'))add('info',`Inventur-Stichtag 31.12. in ${bis} Tag${bis===1?'':'en'}`,{ziel:'lager',ort:'mag'});
- if(sichFaellig())add('gelb','Datensicherung im Angebots-Assistenten fällig',{ziel:'start'});
  O.forEach(o=>{const z=o.ziel||{},d=z.nr&&S.docs.find(x=>x.nr===z.nr);if(d)o.pnr=pnrOf(rootOf(d))||''});
  return O}
 /* Projekte und Wartungen für den Plan (Tag/Woche/Monat) in HTT Büro */
@@ -1117,12 +1080,6 @@ let PV=null,PZEIG=false;
 let PTAB={};
 function projTab(root,t){PTAB[root]=t;projView(root)}
 // Sicherung laden: nur echte Angebots-Sicherungen, mit Übersicht und Rückfrage
-function sicherungLaden(){pickFile('.json',t=>{let n;try{n=JSON.parse(t)}catch(e){uiAlert('Die Datei ist keine gültige Sicherung.');return}
- if(!n||typeof n!=='object'||!Array.isArray(n.docs)||!Array.isArray(n.kunden)){uiAlert('Das ist keine Sicherung des Angebots-Assistenten – es wurde nichts geändert.');return}
- const z=x=>Array.isArray(x)?x.length:0;
- uiConfirm(`Sicherung laden?\n\nIn der Datei: ${z(n.kunden)} Kunden, ${z(n.docs)} Dokumente.\nJetzt gespeichert: ${S.kunden.length} Kunden, ${S.docs.length} Dokumente.\n\nDie jetzigen Daten werden komplett ersetzt.`,()=>{try{exportFile('Angebots-Assistent_vor-dem-Laden_'+today()+'.json',JSON.stringify(S,null,1),'application/json')}catch(e){}S=n;migrate();save();render();toast('Sicherung geladen – der vorherige Stand liegt als Datei auf dem Desktop')})})}
-function zuruecksetzen(){if(dsAktiv()){uiAlert('Mit dem Datenordner ist das Zurücksetzen gesperrt, damit nichts versehentlich gelöscht wird.');return}
- uiConfirm('Wirklich ALLE Daten löschen und auf den Beispielzustand zurücksetzen?\nVorher wird eine Sicherung auf dem Desktop gespeichert.',()=>{try{exportFile('Angebots-Assistent_vor-dem-Zuruecksetzen_'+today()+'.json',JSON.stringify(S,null,1),'application/json')}catch(e){}S=defaultState();save();render()})}
 // Angebote mit Auftrag, Lieferschein oder Rechnung gelten als angenommen (für Quote und Auswertung)
 function anStatusAbgleich(){let n=0;(S.docs||[]).filter(d=>d.typ==='AN'&&d.status!=='angenommen').forEach(d=>{const r=rootOf(d);const f=S.docs.filter(x=>x!==d&&rootOf(x)===r&&(x.typ==='AB'||x.typ==='LS'||(x.typ==='RE'&&x.sub!=='GS'))).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)))[0];if(!f)return;d.status='angenommen';d.statusDatum=d.statusDatum||f.datum;n++});if(n)save();return n}
 // Abgelehnte Angebote: nach 30 Tagen wird das Projekt von selbst abgeschlossen („wieder offen“ hebt das auf)
@@ -1217,7 +1174,7 @@ function vStunden(m){const td=today(),MON=SMODE==='m';const mo=MON?(SMON||td.sli
  const PS=projects().filter(P=>P.base.typ!=='RE');const ZT=S.zeiten.filter(z=>z.d>=mo&&z.d<=so&&(!SP||z.p===SP)).sort((a,b)=>(a.d+a.p).localeCompare(b.d+b.p));
  const pname=r=>{const P=PS.find(x=>x.root===r)||projects().find(x=>x.root===r);return P?(P.base.betreff||P.base.nr):'–'};
  const WT=['Mo','Di','Mi','Do','Fr','Sa','So'];const sumBy=f=>{const o={};ZT.forEach(z=>{const k=f(z);o[k]=(o[k]||0)+z.h});return o};
- const byP=sumBy(z=>z.p),byD=sumBy(z=>z.d),byR=sumBy(z=>z.root);const pDef=S.personen.find(x=>x.id===(SP||'p0'))||S.personen[0];
+ const byP=sumBy(z=>z.p),byD=sumBy(z=>z.d),byR=sumBy(z=>z.root);
  m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Stunden</h2><span class="sp"></span>${projStdSeg('s')}<button class="btn sec" onclick="persModal()">👷 Mitarbeiter (${S.personen.filter(x=>x.aktiv).length})</button>${MEHR([['📥 Vom Handy importieren','handyImport()'],['📱 Handy einrichten','handyModal()']])}</div>
  <div class="card"><div class="row"><div class="pchips" style="margin:0"><button class="${MON?'':'on'}" data-smode="w" onclick="SMODE='w';render()">Woche</button><button class="${MON?'on':''}" data-smode="m" onclick="SMODE='m';render()">Monat</button></div>${MON?`<button class="btn sec sm" onclick="SMON=addMonths('${mo}',-1).slice(0,7);render()">◀</button><b style="min-width:220px;text-align:center">${['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+mo.slice(5,7)-1]} ${mo.slice(0,4)}</b><button class="btn sec sm" onclick="SMON=addMonths('${mo}',1).slice(0,7);render()">▶</button><button class="btn sec sm" onclick="SMON='';render()">heute</button>`:`<button class="btn sec sm" onclick="SW=addDays('${mo}',-7);render()">◀</button><b style="min-width:220px;text-align:center">KW ${kwOf(mo)} · ${fdate(mo)} – ${fdate(so)}</b><button class="btn sec sm" onclick="SW=addDays('${mo}',7);render()">▶</button><button class="btn sec sm" onclick="SW=null;render()">heute</button>`}<span class="sp"></span>
   <select onchange="SP=this.value;render()"><option value="">alle Personen</option>${S.personen.map(x=>`<option value="${x.id}" ${SP===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
@@ -1327,8 +1284,7 @@ const addMonths=(d,n)=>{const x=new Date(d+'T12:00');const day=x.getDate();x.set
 const wName=w=>nm(pById(w.ref),'de');
 function wartAnlegen(kundeId,root,ref,baust,next){const int=WINT[ref]||12;const w={id:uid(),kundeId,root:root||'',ref,int,baust:baust||'',next:next||addMonths(today(),int),last:'',aktiv:true};S.wart.push(w);save();return w}
 function wartAngebot(wid){const w=S.wart.find(x=>x.id===wid),k=kById(w.kundeId)||{};W=newW();Object.assign(W.doc,{kundeId:w.kundeId,lang:k.lang||W.doc.lang,baustelle:w.baust,betreff:nm(pById(w.ref),k.lang||'de')});W.doc.pos=[{id:uid(),kind:'t',g:'wartung',text:''},mkP(w.ref,1)];W.edit=false;W.generated=true;W.step=4;W.wartId=wid;closeModal();VIEW='neu';render()}
-function wartErledigt(wid){const w=S.wart.find(x=>x.id===wid);w.last=today();w.next=addMonths(today(),w.int);save();toast(`Nächste ${wName(w)}: ${fdate(w.next)}`);hintsRefresh()}
-function wartSchieben(wid,m){const w=S.wart.find(x=>x.id===wid);w.next=addMonths(w.next,m);save();hintsRefresh()}
+function wartErledigt(wid){const w=S.wart.find(x=>x.id===wid);w.last=today();w.next=addMonths(today(),w.int);save();toast(`Nächste ${wName(w)}: ${fdate(w.next)}`);render()}
 /* Wartungstermine als Kalenderdatei (.ics) auf den Desktop – ganztägig, Erinnerung 7 Tage vorher */
 function icsEsc(t){return String(t||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n')}
 function icsFold(l){const o=[];let r=l;while(r.length>74){o.push(r.slice(0,74));r=' '+r.slice(74)}o.push(r);return o.join('\r\n')}
@@ -1675,7 +1631,7 @@ function vaAusAngebot(id){const d=S.docs.find(x=>x.id===id);if(!d)return;let n=0
 function vaSpeichern(){const f=vaFehler();if(f){VA.step=f[0];render();uiAlert(f[1]);return}const v=VA;
  const alt=v.id&&S.pakete.find(x=>x.id===v.id);const k={id:v.id||uid(),name:v.name.trim(),g:v.g,...(alt&&alt.gw?{gw:alt.gw}:{}),l:v.l.map(z=>z.o?[z.ref,z.m,z.w||'','opt']:z.w?[z.ref,z.m,z.w]:[z.ref,z.m]),fr:clone(v.fr),textIds:[...v.textIds],akVorl:v.akVorl,tage:v.tage,va:true};
  const i=S.pakete.findIndex(x=>x.id===k.id);if(i>=0)S.pakete[i]=k;else S.pakete.push(k);save();VA=null;if(ZUR&&ZUR.art==='neu'&&W){toast('Vorlage gespeichert – zurück im Angebot, die Änderungen gelten sofort');zurueckGehen();return}toast('Vorlage gespeichert – sie steht jetzt unter „Neues Angebot“');go('vorlagen')}
-// Vorlage im Angebots-Assistenten verwenden: erst die Fragen, dann das Angebot
+// Vorlage im Angebots-Modul verwenden: erst die Fragen, dann das Angebot
 function paketFragen(id,einf){const k=S.pakete.find(x=>x.id===id);if(!k)return;const a=vaAntw(k.fr,{});
  openModal('🧩 '+k.name,`<p class="mut" style="margin-top:0">Ein paar Angaben, dann steht das Angebot.</p><div class="grid">${k.fr.map(f=>`<div class="field"><label>${esc(f.l)}</label>${f.t==='n'?`<input type="number" step="any" data-pk="${f.k}" value="${esc(a[f.k])}">`:`<select data-pk="${f.k}">${(f.t==='j'?['Ja','Nein']:(f.o||[])).map(o=>`<option ${a[f.k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</div>`).join('')}</div>`,
  `<button class="btn" onclick="paketAusFragen('${k.id}',${einf?1:0})">${einf?'Einfügen':'Angebot erstellen →'}</button>`)}
@@ -1913,7 +1869,7 @@ function vWart(m){m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 s
 function vKunden(m){if(KUTAB==='w'){vWart(m);return}if(KUTAB==='l'){KUTAB='k';LTAB='lief';VIEW='lager';render();return}kSeen('kunden');
  const q=(KSUCH||'').toLowerCase(),L=S.kunden.filter(k=>!q||[k.name,k.ort,k.piva,k.cf,k.strasse].join(' ').toLowerCase().includes(q)),PS=projects();
  const pz=k=>{const P=PS.filter(x=>x.base.kundeId===k.id),ue=P.filter(x=>x.docs.some(d=>d.typ==='RE'&&d.sub!=='GS'&&d.nr&&payState(d).st==='überfällig')).length,lf=P.filter(x=>projStand(x).k!=='zu'&&projStand(x).k!=='fertig'&&projStand(x).k!=='abg').length;return P.length?`${P.length}${ue?` · <span style="color:#b42318">${ue} überfällig</span>`:lf?` · ${lf} laufend`:''}`:'<span class="mut">–</span>'};
- m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Kunden</h2><span class="sp"></span>${kuSeg('k')}<button class="btn" onclick="kundeForm()">＋ Neuer Kunde</button>${MEHR([['📥 Kunden aus DiCo Manager lesen','dicoImport()','nur-einzel']])}</div>
+ m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Kunden</h2><span class="sp"></span>${kuSeg('k')}<button class="btn" onclick="kundeForm()">＋ Neuer Kunde</button>${MEHR([['📥 Kunden aus DiCo lesen','dicoImport()','nur-einzel']])}</div>
  <div class="row" style="margin-bottom:12px"><input id="kSearch" type="search" placeholder="🔍 Name, Ort, MwSt.-Nr. …" value="${esc(KSUCH||'')}" style="max-width:360px" oninput="KSUCH=this.value;render();const e=$('#kSearch');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
  <div class="card" style="padding:0"><table><tr><th>Name</th><th>Adresse</th><th>MwSt.-Nr. / StNr.</th><th>Projekte</th><th></th></tr>
  ${L.map(k=>`<tr class="zk" ${ZKLICK(`kundeView('${k.id}')`)}><td><b>${esc(k.name)}</b>${kIsNeu(k.id)?KNEU:''}${(k.lang||'de')!=='de'?` <span class="badge">${esc((k.lang||'').toUpperCase())}</span>`:''}${(k.kontakte||[]).length||(k.radr||[]).length?`<div class="mut">${[(k.kontakte||[]).map(c=>esc(c.name)).join(', '),(k.radr||[]).length?k.radr.length+' Rechnungsadresse'+(k.radr.length>1?'n':''):''].filter(Boolean).join(' · ')}</div>`:''}</td><td>${esc([k.strasse,[k.plz,k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td>${esc(k.piva||k.cf||'')}</td><td>${pz(k)}</td>
@@ -2010,8 +1966,8 @@ function delKunde(id){if(S.docs.some(d=>d.kundeId===id)){uiAlert('Kunde wird in 
 function dicoImport(){pickFile('.json,.csv',(txt,name)=>{let rows=[];try{if(name.toLowerCase().endsWith('.csv')){const c=parseCSV(txt),h=c[0].map(s=>s.toLowerCase());rows=c.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}else{let j=JSON.parse(txt);rows=Array.isArray(j)?j:(j.kunden||j.customers||j.clienti||[])}}catch(e){uiAlert('Datei konnte nicht gelesen werden.');return}
  const g=(o,keys)=>{for(const k of Object.keys(o)){if(keys.includes(k.toLowerCase().replace(/[^a-z]/g,'')))return String(o[k]??'').trim()}return ''};let added=0;
  rows.forEach(r=>{const name=g(r,['name','nome','firma','kunde','ragionesociale','cliente','denominazione']);if(!name||S.kunden.some(k=>k.name.toLowerCase()===name.toLowerCase()))return;
-  S.kunden.push({id:uid(),name,strasse:g(r,['strasse','street','adresse','indirizzo','via','address']),plz:g(r,['plz','cap','zip']),ort:g(r,['ort','comune','citta','stadt','city']),prov:g(r,['prov','provinz','provincia']),land:g(r,['land','nazione','country'])||'IT',piva:g(r,['piva','partitaiva','mwst','mwstnr','vat']),cf:g(r,['cf','tax','codicefiscale','steuernummer','steuernr']),sdi:g(r,['sdi','codicedestinatario','sdicode','codicesdi']),pec:g(r,['pec']),tel:g(r,['tel','telefon','telefono','phone']),email:g(r,['email','mail']),lang:S.settings.lang,quelle:'DiCo Manager'});added++});
- save();toast(`${added} Kunden aus dem DiCo Manager übernommen`);render()})}
+  S.kunden.push({id:uid(),name,strasse:g(r,['strasse','street','adresse','indirizzo','via','address']),plz:g(r,['plz','cap','zip']),ort:g(r,['ort','comune','citta','stadt','city']),prov:g(r,['prov','provinz','provincia']),land:g(r,['land','nazione','country'])||'IT',piva:g(r,['piva','partitaiva','mwst','mwstnr','vat']),cf:g(r,['cf','tax','codicefiscale','steuernummer','steuernr']),sdi:g(r,['sdi','codicedestinatario','sdicode','codicesdi']),pec:g(r,['pec']),tel:g(r,['tel','telefon','telefono','phone']),email:g(r,['email','mail']),lang:S.settings.lang,quelle:'DiCo'});added++});
+ save();toast(`${added} Kunden aus dem DiCo übernommen`);render()})}
 
 /* ===================== Katalog ===================== */
 function vKatalog(m){const items=S.items.filter(i=>(!KFILTER||i.g===KFILTER)&&!i.aus),ps=S.pausch.filter(p=>!KFILTER||p.g===KFILTER);
@@ -2144,7 +2100,7 @@ function vVorlagen(m){m.innerHTML=`<h2>Vorlagen &amp; Texte</h2>
  <table class="pe" style="margin-top:6px"><tr><th>Stufe DE</th><th>IT</th><th>EN</th><th class="r">%</th><th></th></tr>${v.st.map((st,si)=>`<tr>${['de','it','en'].map(l=>`<td><input class="t" value="${esc(st.n[l]||'')}" onchange="S.akonto[${vi}].st[${si}].n.${l}=this.value;save()"></td>`).join('')}<td class="r"><input class="m" value="${num(st.p)}" onchange="S.akonto[${vi}].st[${si}].p=pn(this.value);save();render()"></td><td><button class="btn del sm" onclick="S.akonto[${vi}].st.splice(${si},1);save();render()">✕</button></td></tr>`).join('')}</table></div>`).join('')}</div>
  <div class="card"><div class="row"><h3 style="margin:0">Vorlagen-Pakete</h3><span class="sp"></span><button class="btn sm" onclick="vaNeu()">🪄 Neue Vorlage mit Assistent</button></div><p class="mut">Fertige Positionsblöcke – im Assistenten oder im Positionseditor einfügen. Vorlagen mit Fragen baust du im Vorlagen-Assistenten; ein Paket aus dem Positionseditor speicherst du mit „Als Vorlagen-Paket speichern“.</p>
  <table><tr><th>Name</th><th>Inhalt</th><th class="r">Summe netto</th><th></th></tr>${S.pakete.filter(k=>!k.gw).map(k=>{let s=0;vaZeilen(k,{}).forEach(x=>{if(Array.isArray(x)&&!x[2])s+=vaPreis(x[0])*x[1]});const inh=k.l.map(([r,q,w,o])=>String(r).startsWith('#')?`<b>${esc(vaRefName(r).replace(/—/g,'').replace('Zwischentitel: ',''))}:</b>`:`${typeof q==='string'&&q.startsWith('=')?esc(q):num(q)}× ${esc(vaRefName(r))}${o?' <i>(Option)</i>':''}${w?` <i>(nur wenn ${esc(w)})</i>`:''}`).join(', ');return `<tr><td><b>${esc(k.name)}</b>${(k.fr||[]).length?`<div class="mut">${k.fr.length} Fragen</div>`:''}</td><td class="mut">${inh}</td><td class="r">${money(s)}${(k.fr||[]).length?'<div class="mut">mit Standardwerten</div>':''}</td><td class="r" style="white-space:nowrap"><button class="btn sec sm" onclick="vaNeu('${k.id}')" title="im Vorlagen-Assistenten bearbeiten">✏️</button> <button class="btn del sm" onclick="uiConfirm('Vorlage „${esc(k.name).replace(/'/g,'')}“ löschen?',()=>{S.pakete=S.pakete.filter(x=>x.id!=='${k.id}');save();render()})">🗑</button></td></tr>`}).join('')}</table></div>
- <div class="card"><h3>Gewerke im Angebots-Assistenten</h3><p class="mut" style="margin-top:-6px">Die Fragen und Mengenregeln der Gewerk-Kacheln unter „Neues Angebot“. Mit ✏️ im Vorlagen-Assistenten ändern; ↺ setzt auf den mitgelieferten Stand zurück.</p>
+ <div class="card"><h3>Gewerke im Angebots-Modul</h3><p class="mut" style="margin-top:-6px">Die Fragen und Mengenregeln der Gewerk-Kacheln unter „Neues Angebot“. Mit ✏️ im Vorlagen-Assistenten ändern; ↺ setzt auf den mitgelieferten Stand zurück.</p>
  <table>${Object.keys(GEWERKE).map(g=>{const V=gwV(g);return `<tr><td>${GEWERKE[g].ic} <b>${esc(GEWERKE[g].n.de)}</b></td><td class="mut">${V?`${V.fr.length} Fragen · ${V.l.filter(z=>!String(z[0]).startsWith('#')).length} Positionen`:'eingebaut'}</td><td class="r" style="white-space:nowrap">${V?`<button class="btn sec sm" onclick="vaNeu('${V.id}')">✏️</button> <button class="btn sec sm" onclick="gwStandard('${g}')" title="mitgelieferter Stand">↺</button>`:GW_STD[g]?`<button class="btn sec sm" onclick="S.pakete.push(gwStdVorlage('${g}'));save();render()">als Vorlage anlegen</button>`:''}</td></tr>`}).join('')}</table></div>
  <div class="card"><div class="row"><h3 style="margin:0">Textbausteine (DE / IT / EN)</h3><span class="sp"></span><button class="btn sm" onclick="S.texte.push({id:uid(),art:'schluss',name:'Neuer Baustein',def:false,x:{de:'',it:'',en:''}});save();render()">+ Baustein</button></div>
  ${S.texte.map((t,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div class="row"><input value="${esc(t.name)}" onchange="S.texte[${i}].name=this.value;save()"><select onchange="S.texte[${i}].art=this.value;save()"><option value="einl" ${t.art==='einl'?'selected':''}>Einleitung</option><option value="schluss" ${t.art==='schluss'?'selected':''}>Schlusstext</option></select><label class="chk" style="padding:0"><input type="checkbox" ${t.def?'checked':''} onchange="S.texte[${i}].def=this.checked;save()">standardmäßig aktiv</label><span class="sp"></span><button class="btn del sm" onclick="S.texte.splice(${i},1);save();render()">🗑</button></div>
@@ -2153,16 +2109,9 @@ function vVorlagen(m){m.innerHTML=`<h2>Vorlagen &amp; Texte</h2>
 
 /* ===================== Einstellungen ===================== */
 function pickImg(cb){const f=$('#fileIn');f.value='';f.accept='image/*';f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,900/img.width);const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};img.onerror=()=>uiAlert('Bild konnte nicht gelesen werden.');img.src=r.result};r.readAsDataURL(file)};f.click()}
-function dicoFirma(){pickFile('.json',txt=>{let j;try{j=JSON.parse(txt)}catch(e){uiAlert('Datei konnte nicht gelesen werden.');return}const co=j.company||j.firma;if(!co){uiAlert('In dieser Datei sind keine Firmendaten. Bitte im DiCo Manager unter „Datensicherung“ eine Sicherung erstellen und diese Datei wählen.');return}
+function dicoFirma(){pickFile('.json',txt=>{let j;try{j=JSON.parse(txt)}catch(e){uiAlert('Datei konnte nicht gelesen werden.');return}const co=j.company||j.firma;if(!co){uiAlert('In dieser Datei sind keine Firmendaten. Bitte in DiCo unter „Datensicherung“ eine Sicherung erstellen und diese Datei wählen.');return}
  const map={firma:co.name,strasse:co.street,plz:co.zip,ort:co.city,prov:co.prov,tel:co.phone,email:co.email,piva:co.vat};const neu=Object.entries(map).filter(([k,v])=>v);
- uiConfirm(`Aus der DiCo-Sicherung übernehmen:\n${co.logo?'• Logo\n':''}${neu.map(([k,v])=>'• '+k+': '+v).join('\n')}\n\nDer DiCo Manager selbst wird nicht verändert.`,()=>{neu.forEach(([k,v])=>S.settings[k]=String(v).replace(/^IT/i,'').trim());if(co.logo)S.settings.logo=co.logo;save();toast('Firmendaten übernommen');render()})})}
-function sichFaellig(){if(isDemo())return false;const a=S.sich||{};if(a.auto==='aus')return false;if(!a.last)return true;const dd=daysBetween(a.last,today());return a.auto==='start'?dd>=1:a.auto==='tag'?dd>=1:dd>=7}
-function sichJetzt(){if(isDemo()){toast('Im Demo-Modus wird keine Datensicherung erstellt');return}const fn='Angebots-Assistent_Sicherung_'+today()+'.json',ziel=S.sich.ziel==='desktop'?'Desktop':S.sich.ziel==='cloud'?(S.sich.pfad||'Cloud-Ordner'):'Desktop + '+(S.sich.pfad||'Cloud-Ordner');if(TAU()){sichTauri(fn);return}S.sich.last=today();save();
- try{download(fn,JSON.stringify(S),'application/json')}catch(e){}toast('Sicherung erstellt → '+ziel+' ('+fn+')');hintsRefresh()}
-async function sichTauri(fn){const a=S.sich,ziele=[];if(a.ziel!=='cloud')ziele.push(await deskDir());if(a.ziel!=='desktop'){if(!a.pfad){uiAlert('Bitte zuerst den Cloud-Ordner für die Sicherung wählen.');return}ziele.push(a.pfad)}
- const txt=JSON.stringify(S);let ok=0,err='';for(const d of ziele){try{await inv('write_text',{path:pjoin(d,fn),data:txt});ok++;
-  try{const alt=(await inv('list_dir',{dir:d})).filter(f=>/^Angebots-Assistent_Sicherung_\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();for(const f of alt.slice(0,Math.max(0,alt.length-(a.vers||10))))await inv('remove_backup',{path:pjoin(d,f)})}catch(e){}}catch(e){err=String(e)}}
- if(ok){a.last=today();save();toast('💾 Sicherung gespeichert ('+fn+')');hintsRefresh()}if(err)uiAlert('Sicherung teilweise fehlgeschlagen:\n'+err);if(VIEW==='settings')render()}
+ uiConfirm(`Aus der DiCo-Sicherung übernehmen:\n${co.logo?'• Logo\n':''}${neu.map(([k,v])=>'• '+k+': '+v).join('\n')}\n\nDiCo selbst wird nicht verändert.`,()=>{neu.forEach(([k,v])=>S.settings[k]=String(v).replace(/^IT/i,'').trim());if(co.logo)S.settings.logo=co.logo;save();toast('Firmendaten übernommen');render()})})}
 /* --- E-Mail-Entwurf --- */
 let ML=null;
 function fillT(tpl,v){return String(tpl||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?v[k]:m)}
@@ -2576,40 +2525,10 @@ function vSettings(m){const s=S.settings;const fld=(k,l,t='text')=>`<div class="
  <div class="field"><label>MwSt. Standard</label><select onchange="S.settings.iva=this.value==='RC'?'RC':+this.value;save()">${[22,10,4,'RC'].map(v=>`<option ${String(s.iva)===String(v)?'selected':''}>${v}</option>`).join('')}</select></div>${fld('benutzer','Dein Name (für Änderungsprotokoll)')}${fld('tage','Angebot gültig (Tage)','number')}${fld('ziel','Zahlungsziel Rechnungen (Tage)','number')}
  <div class="field"><label>Standardsprache</label><select onchange="S.settings.lang=this.value;save()">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${s.lang===k?'selected':''}>${v}</option>`).join('')}</select></div></div></div>
  <div class="card"><h3>Standard-Anzeige für neue Dokumente</h3>${showBox(k=>k in (S.settings.show||{})?S.settings.show[k]:DEF_SHOW[k],'setDefShow')}</div>
- ${kernCard()}
- <div class="card nur-einzel"><h3>💾 Automatische Datensicherung</h3><div class="grid">
- <div class="field"><label>Automatisch sichern</label><select onchange="S.sich.auto=this.value;save();render()">${[['aus','aus'],['start','bei jedem Start'],['tag','täglich'],['woche','wöchentlich']].map(([v,l])=>`<option value="${v}" ${S.sich.auto===v?'selected':''}>${l}</option>`).join('')}</select></div>
- <div class="field"><label>Speicherort</label><select onchange="S.sich.ziel=this.value;save();render()"><option value="desktop" ${S.sich.ziel==='desktop'?'selected':''}>Desktop</option><option value="cloud" ${S.sich.ziel==='cloud'?'selected':''}>Cloud-Ordner (Google Drive / OneDrive / Dropbox)</option><option value="beide" ${S.sich.ziel==='beide'?'selected':''}>Desktop und Cloud-Ordner</option></select></div>
- <div class="field"><label>Aufbewahren (letzte Sicherungen)</label><input type="number" min="1" value="${S.sich.vers}" onchange="S.sich.vers=Math.max(1,pn(this.value));save()"></div></div>
- ${S.sich.ziel!=='desktop'?`<div class="field" style="margin-top:10px"><label>Cloud-Ordner</label><div class="row"><input id="sichPfad" style="flex:1" value="${esc(S.sich.pfad)}" placeholder="z. B. G:\\Meine Ablage\\Angebots-Assistent\\Sicherungen" onchange="S.sich.pfad=this.value;save()"><button class="btn sec sm" onclick="pickFolder(p=>{S.sich.pfad=p;save();render()})">Ordner wählen…</button></div>
- <div class="mut" style="margin-top:4px">Die Sicherung wird in diesen Ordner geschrieben; Google Drive für Desktop, OneDrive oder Dropbox laden sie automatisch in die Cloud hoch. Es werden keine Zugangsdaten in der App gespeichert.</div></div>`:''}
- <div class="field" style="margin-top:12px"><label>📱 Handy-Eingang (Ordner, in den das Handy seine Dateien speichert)</label><div class="row"><input id="hePfad" style="flex:1" value="${esc(S.sich.handyPfad||'')}" placeholder="z. B. G:\Meine Ablage\Angebots-Assistent\Handy-Eingang" onchange="S.sich.handyPfad=this.value;save()"><button class="btn sec sm" onclick="pickFolder(p=>{S.sich.handyPfad=p;save();render()})">Ordner wählen…</button><button class="btn sec sm" onclick="handyAuto(true)">Jetzt prüfen</button></div>
- <div class="mut" style="margin-top:4px">Die Windows-App schaut beim Start und alle 10 Minuten in diesen Ordner, importiert neue Handy-Dateien automatisch und verschiebt sie danach in den Unterordner „importiert“. Am Handy beim Senden einfach „In Drive speichern“ → diesen Ordner wählen.${S.sich.handyLast?` Zuletzt geprüft: ${new Date(S.sich.handyLast).toLocaleString('de-DE')}.`:''}</div></div>
- <div class="row" style="margin-top:10px"><button class="btn" onclick="sichJetzt()">💾 Jetzt sichern</button><span class="mut">Letzte Sicherung: <b>${S.sich.last?fdate(S.sich.last):'noch nie'}</b>${sichFaellig()?' · <span style="color:#b42318">fällig</span>':''}</span></div></div>
  <div class="card"><h3>🧪 Ausprobieren mit Beispieldaten</h3><p class="mut" style="margin-top:-6px">Der Demo-Modus legt Kunden, Angebote, Aufträge, Rechnungen, Stunden, Wartungen usw. als Beispiel an. Deine echten Daten werden dabei <b>nicht</b> verändert und es werden <b>keine</b> echten Rechnungsnummern verbraucht. „Demo beenden“ bringt dich zurück zu deinen Daten.</p>
- ${isDemo()?`<button class="btn" onclick="demoEnde()">Demo beenden</button> <button class="btn sec" onclick="demoStart(true)">Beispieldaten neu erzeugen</button>`:`<button class="btn" onclick="demoStart()">🧪 Demo-Modus starten</button>`}</div>
- <div class="card nur-einzel"><h3>Datensicherung manuell</h3><div class="row"><button class="btn sec" onclick="exportFile('Angebots-Assistent_Sicherung_'+today()+'.json',JSON.stringify(S,null,1),'application/json')">💾 Sicherung exportieren</button><button class="btn sec" onclick="sicherungLaden()">📂 Sicherung laden</button><button class="btn del" onclick="zuruecksetzen()">Zurücksetzen</button></div>
- <p class="mut">${TAU()?'Exporte (PDF, SDI-XML, Sicherung) werden direkt auf dem Desktop gespeichert.':'In der fertigen Windows-App werden Exporte (PDF, SDI-XML, Sicherung) direkt auf dem Desktop gespeichert.'}</p></div>`}
+ ${isDemo()?`<button class="btn" onclick="demoEnde()">Demo beenden</button> <button class="btn sec" onclick="demoStart(true)">Beispieldaten neu erzeugen</button>`:`<button class="btn" onclick="demoStart()">🧪 Demo-Modus starten</button>`}</div>`}
 
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
-const HTT={fs:null,
- j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
- async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
- async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
- async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
- async zentrale(){return !!(await HTT.cfg())},
- // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
- async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
-  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
-  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
-  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
- async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
-  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
- // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
- async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
-  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
-  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
 
 /* ===================== Windows-App (Tauri) ===================== */
 const TAU=()=>window.__TAURI__||null;
@@ -2621,8 +2540,6 @@ async function deskDir(){try{return await TAU().path.desktopDir()}catch(e){retur
 async function exportFile(name,content,mime){
  if(!TAU()){download(name,content,mime);return name}
  try{const p=pjoin(await deskDir(),name);await inv('write_text',{path:p,data:content});toast('Auf dem Desktop gespeichert: '+name);return p}catch(e){uiAlert('Speichern fehlgeschlagen:\n'+e);return null}}
-async function pickFolder(cb){if(!TAU()){toast('In der Windows-App öffnet sich hier die Ordnerauswahl');return}
- try{const p=await TAU().dialog.open({directory:true,multiple:false});if(p)cb(String(p))}catch(e){uiAlert('Ordnerauswahl nicht möglich:\n'+e)}}
 let PREVT='Dokument';
 async function pdfDesktop(){
  $('#printArea').innerHTML=PREVH;
@@ -2964,55 +2881,6 @@ function firmaOut(){const s=S.settings,o={};FIRMA_F.forEach(k=>o[k]=k==='logo'?(
 function firmaIn(c){FIRMA_F.forEach(k=>{if(!(k in c))return;S.settings[k]=k==='logo'?(c.logo===IMG_LOGO?'std':c.logo):c[k]})}
 
 /* Vorgaben Kennzeichnung/Norm und „in DiCo-Materialliste“ – bitte prüfen (werden als Vorgabe markiert) */
-const NORM_REGELN=[
- [/schraub|dübel|tassell|vite|kabelbinder|fascett|klebeband|nastro|silikon|silicone|befestig|fissagg|kleinmaterial|minuteria/i,'',0],
- [/duschrinne|canalina doccia|bodenablauf|piletta|pozzetto/i,'UNI EN 1253'],
- [/montagesystem|struttura di montaggio|staffaggio|unterkonstruktion/i,'CE · UNI EN 1090-1'],
- [/solarkabel|cavo solare|h1z2z2/i,'CPR (UE 305/2011) · CEI EN 50618'],
- [/schutzkasten|quadro di campo|string ?box|generatoranschlusskasten/i,'CE · CEI EN 61439-2'],
- [/kabeltrasse|kabelkanal|passerella|canalina|cable tray/i,'CE · CEI EN 61537 / CEI EN 50085'],
- [/wellrohr|corrugato|isolierrohr|tubo protettivo|conduit|tubo rigido/i,'CE · CEI EN 61386'],
- [/netzwerk|cat\s?6|cat\s?7|presa di rete|rj45/i,'CE · EN 50173'],
- [/cee/i,'CE · CEI EN 60309-1/-2'],
- [/unterputzdose|scatola|abzweigdose|verbindungsdose|hohlwanddose/i,'CE · CEI 23-48'],
- [/kabel|cavo|aderleitung|FG1[678]|FS1[78]|N07V|H07|NYM|cable|wire/i,'CPR (UE 305/2011) · CEI UNEL 35016 · CEI 20-13'],
- [/erdungsleiter|conduttore di terra|potentialausgleich|equipotenzial/i,'CEI 64-8 · CPR (UE 305/2011)'],
- [/fi\/ls|rcbo|magnetotermico differenziale/i,'CE · CEI EN 61009-1'],
- [/\bfi\b|fi-schalter|differenziale|rcd/i,'CE · CEI EN 61008-1'],
- [/\bls\b|ls-schalter|magnetotermico|mcb|leitungsschutz/i,'CE · CEI EN 60898-1'],
- [/verteiler\s*\d|verteilerkasten|unterverteil|quadro elettrico|centralino|distribution board/i,'CE · CEI EN 61439-3'],
- [/steckdose|presa|schalter|interruttore|taster|pulsante|socket|switch/i,'CE · CEI 23-50 · CEI EN 60669-1'],
- [/leuchte|lampada|plafoniera|faretto|luminaire|led/i,'CE · CEI EN 60598-1'],
- [/modul|pannello fotovolt|pv-modul/i,'CE · CEI EN 61215 · CEI EN 61730'],
- [/wechselrichter|inverter/i,'CE · CEI 0-21 · CEI EN 62109'],
- [/batterie|batteria|accumulo elettr/i,'CE · CEI EN 62619'],
- [/wallbox|ladestation|colonnina/i,'CE · CEI EN 61851-1'],
- [/wärmepumpe|pompa di calore|heat pump/i,'CE · UNI EN 14511 · Reg. UE 813/2013'],
- [/kessel|therme|caldaia|boiler a gas/i,'CE · Reg. UE 2016/426 · UNI EN 15502'],
- [/umwälzpumpe|heizungspumpe|circolatore|pumpe/i,'CE · UNI EN 16297 · Reg. CE 641/2009'],
- [/heizkörper|radiator|radiatore|termoarredo/i,'CE · UNI EN 442'],
- [/fußboden|fussboden|fbh|pannello radiante|flächenheiz/i,'CE · UNI EN 1264'],
- [/speicher|puffer|bollitore|accumulo|boiler/i,'CE · UNI EN 12897 · Reg. UE 812/2013'],
- [/ausdehnung|vaso d.espansione|expansion/i,'CE · UNI EN 13831'],
- [/sicherheitsventil|valvola di sicurezza/i,'CE · UNI EN ISO 4126-1'],
- [/druckminder|riduttore di pressione/i,'UNI EN 1567'],
- [/filter|filtro/i,'UNI EN 13443-1'],
- [/enthärt|addolcitore/i,'UNI EN 14743'],
- [/gas/i,'UNI 7129 · UNI EN 331'],
- [/kupfer|rame/i,'UNI EN 1057'],
- [/verbundrohr|mehrschicht|multistrato|alu-?verbund/i,'UNI EN ISO 21003'],
- [/pe-?x|pex/i,'UNI EN ISO 15875'],
- [/pe-?hd|polietilene|pe-rohr/i,'UNI EN 12201'],
- [/abfluss|scarico|ht-rohr|pp-?ht|kg-rohr/i,'UNI EN 1451 · UNI EN 1329'],
- [/dämm|isolier|isolante|kautschuk|armaflex/i,'CE · UNI EN 14304'],
- [/wc|waschtisch|lavabo|bidet|dusche|doccia|wanne|vasca|urinal/i,'CE · UNI EN 997 / EN 14688 / EN 14527'],
- [/armatur|mischbatterie|rubinett|miscelatore/i,'UNI EN 817 · UNI EN 200'],
- [/ventil|valvola|mischer|hahn|kugelhahn/i,'CE · UNI EN 1213 / EN 13828'],
- [/verteiler|collettore|manifold/i,'CE']];
-function artVorgabe(a){const s=[(a.n||{}).de,(a.n||{}).it,(a.n||{}).en,a.typ].filter(Boolean).join(' ');
- if(['bau','allgemein','wartung'].includes(a.g))return{norm:'',dico:false};
- for(const r of NORM_REGELN)if(r[0].test(s))return{norm:r[1],dico:r[2]!==0};
- return{norm:'CE',dico:true}}
 
 /* ===================== Artikelstamm „artikel.json“ (gepflegt in HTT Büro) ===================== */
 const artZ=()=>kernAn()&&!!(S.kern&&S.kern.artKern);
@@ -3074,7 +2942,7 @@ async function kernSyncInner(manuell){
     if(hl===hc){H[r.kid]=hl}
     else if(lok&&!ker){Object.keys(c).forEach(k=>{if(!['id','geaendert','von','geloescht'].includes(k)&&!(k in r))delete c[k]});Object.assign(c,kOut(r),{geaendert:kNow(),von:'angebote'});H[r.kid]=hl;dirty=true}
     else if(ker&&!lok){const id=r.id,kid=r.kid,q=r.quelle;Object.keys(r).forEach(k=>delete r[k]);Object.assign(r,kIn(c),{id,kid});if(q)r.quelle=q;H[r.kid]=kHash(r);neuLokal++;kMark(typ,id);kProt(typ,`${cfg.n} „${r.name}“ aus ${c.von||'Datenkern'} aktualisiert.`)}
-    else{if(typ==='personen')['tv','abil','bis'].forEach(k=>{if(k in c)r[k]=clone(c[k]);else delete r[k]});kProt(typ,`${cfg.n} „${r.name}“ wurde hier und in ${c.von||'einer anderen App'} geändert – Stand aus dem Angebots-Assistenten übernommen. Vorheriger Kern-Stand: ${JSON.stringify(kIn(c))}`);Object.assign(c,kOut(r),{geaendert:kNow(),von:'angebote'});H[r.kid]=kHash(r);dirty=true}
+    else{if(typ==='personen')['tv','abil','bis'].forEach(k=>{if(k in c)r[k]=clone(c[k]);else delete r[k]});kProt(typ,`${cfg.n} „${r.name}“ wurde hier und in ${c.von||'einer anderen App'} geändert – Stand aus dem Angebots-Modul übernommen. Vorheriger Kern-Stand: ${JSON.stringify(kIn(c))}`);Object.assign(c,kOut(r),{geaendert:kNow(),von:'angebote'});H[r.kid]=kHash(r);dirty=true}
     keep.push(r)}
    const kids=new Set(keep.map(r=>r.kid));
    for(const c of core){if(c.geloescht||kids.has(c.id))continue;
@@ -3084,7 +2952,7 @@ async function kernSyncInner(manuell){
    if(dirty){file.eintraege=core;file.geaendert=kNow();await kWrite(cfg.f,file)}}
   // Artikelstamm (gepflegt in HTT Büro)
   try{neuLokal+=await kArtikelSync()}catch(e){kProt('artikel','Artikelstamm nicht lesbar: '+(e.message||e))}
-  // Firma: wird in HTT Büro gepflegt – hier nur übernehmen (erstmalig: aus dem Angebots-Assistenten anlegen)
+  // Firma: wird in HTT Büro gepflegt – hier nur übernehmen (erstmalig: aus dem Angebots-Modul anlegen)
   const ff=(await kRead('firma.json'))||{app:'htt-daten',v:1,typ:'firma',daten:null};const fo=firmaOut();
   if(!ff.daten){ff.daten=fo;ff.geaendert=kNow();ff.von='angebote';await kWrite('firma.json',ff);K.firmaKern=false}
   else{const kf={};FIRMA_F.forEach(k=>kf[k]=ff.daten[k]??'');if(!kf.regime)kf.regime=S.settings.regime||'RF01';if(kHash(kf)!==kHash(fo)){firmaIn(kf);neuLokal++;kProt('firma','Firmendaten aus '+(ff.von==='app-zentrale'?'HTT Büro':ff.von||'dem Datenkern')+' übernommen.')}K.firmaKern=true}
@@ -3092,7 +2960,7 @@ async function kernSyncInner(manuell){
   // Anlagenstandorte (gepflegt in HTT Büro, hier nur lesen)
   try{const sf=await kRead('standorte.json');S.kstd=((sf&&sf.eintraege)||[]).filter(s=>!s.geloescht);S.kstdAlle=((sf&&sf.eintraege)||[]).filter(s=>s.geloescht&&s.ersetzt).map(s=>[s.id,s.ersetzt])}catch(e){}
   (S.kstdAlle||[]).forEach(([a,b])=>S.docs.forEach(d=>{if(d.standortId===a)d.standortId=b}));
-  // Projekte (Quelle: Angebots-Assistent; fremde Felder wie Pläne/Erklärungen bleiben erhalten)
+  // Projekte (Quelle: Angebote; fremde Felder wie Pläne/Erklärungen bleiben erhalten)
   pnrAll();const pf=(await kRead('projekte.json'))||kEmpty('projekte');const pc=pf.eintraege||[],pById={};pc.forEach(c=>pById[c.id]=c);let pd=false;const HP=K.h.projekte=K.h.projekte||{};const aktiv=new Set();
   projects().forEach(P=>{const id=pnrOf(P.root);if(!id)return;aktiv.add(id);const b=P.base,k=kById(b.kundeId),hasRE=P.docs.some(d=>d.typ==='RE');
    const gw=[...new Set(b.pos.map(p=>{const s=posSrc(p);return s&&s.g}).filter(Boolean))];
@@ -3138,7 +3006,7 @@ function finanzDaten(){const E=[];
  return E}
 async function kFinanzen(){const E=finanzDaten(),OL=offenListen(),h=JSON.stringify([E,OL]);if(h===S.kern.hFin)return;
  await inv('write_text',{path:pjoin(S.kern.pfad,'finanzen.json'),data:JSON.stringify({app:'htt-daten',v:1,typ:'finanzen',von:'angebote',geaendert:kNow(),hinweis:'Einnahmen = Zahlungseingänge je MwSt-Satz; Ausgaben = Wareneingänge (netto, 22 %)',eintraege:E,offeneRechnungen:OL.re,lieferantenRechnungen:OL.lr},null,1)});S.kern.hFin=h}
-async function kStatus(an){let v='';try{v=await TAU().app.getVersion()}catch(e){}await HTT.status(S.kern.pfad,{app:'angebote',name:'Angebots-Assistent',version:v,an,fehler:''})}
+async function kStatus(an){let v='';try{v=await TAU().app.getVersion()}catch(e){}await HTT.status(S.kern.pfad,{app:'angebote',name:'Angebote',version:v,an,fehler:''})}
 function kernBald(){if(!kernAn())return;clearTimeout(KTIMER);KTIMER=setTimeout(()=>kernSync(false),2500)}
 async function kernSicherung(){const K=S.kern,t=today();if(K.sichTag===t)return;const dir=pjoin(K.pfad,'sicherung','datenkern');
  for(const f of ['firma.json','kunden.json','lieferanten.json','personen.json','projekte.json']){const src=pjoin(K.pfad,f);if(await inv('path_exists',{path:src}))await inv('copy_file',{from:src,to:pjoin(dir,t+'_'+f)})}
@@ -3160,7 +3028,7 @@ function dicoStand(root,P){const D=dicoOf(root),zu=D.filter(x=>x.status==='abges
 function dicoPflicht(P){return kernAn()&&dicoBuch(P).length>0}
 function dicoHTML(root,P){const L=dicoOf(root);if(!kernAn())return '';
  if(L.length)return `<div class="info" style="margin:0 0 12px">📋 Konformitätserklärung: ${L.map(x=>`<b>DiCo ${esc(x.nr)}</b> · ${esc((x.gewerke||[]).join(', '))} · <span style="color:${x.status==='abgeschlossen'?'#067647':'#b54708'}">${esc(x.status)}</span>`).join(' &nbsp;|&nbsp; ')}</div>`;
- return dicoPflicht(P)?`<div class="info" style="margin:0 0 12px;background:#fff6e5;border-color:#f5c26b">📋 Noch keine Konformitätserklärung – im DiCo Manager „📋 Aus Projekt…“ → ${esc(pnrOf(root))} wählen.</div>`:''}
+ return dicoPflicht(P)?`<div class="info" style="margin:0 0 12px;background:#fff6e5;border-color:#f5c26b">📋 Noch keine Konformitätserklärung – in DiCo „📋 Aus Projekt…“ → ${esc(pnrOf(root))} wählen.</div>`:''}
 /* --- Projektordner: <Kern>\Projekte\P-2026-007 --- */
 function projBase(){return kernAn()?S.kern.pfad:KV_VORSCHLAG}
 function projDir(root){const n=pnrOf(root),b=projBase();return n&&b?pjoin(b,'Projekte',n):''}
@@ -3192,8 +3060,8 @@ function kvDraw(){const R=KV.R,leer=!R.firma&&Object.keys(KERN_TYP).every(t=>!R[
   ${ve.length?`<table style="margin-top:6px"><tr><th>Hier</th><th>Im Kern</th><th>Gleiche Person/Firma?</th></tr>${ve.map(x=>{const i=M.indexOf(x);return `<tr><td><b>${esc(x.r.name)}</b><div class="mut">${esc(x.r.strasse||'')} ${esc(x.r.ort||'')} ${esc(x.r.piva||x.r.cf||'')}</div></td><td><b>${esc(x.c.name)}</b><div class="mut">${esc(x.c.strasse||'')} ${esc(x.c.ort||'')} ${esc(x.c.piva||x.c.cf||'')} · ${esc(x.c.von||'')}</div></td><td><select onchange="KV.m.${typ}[${i}].link=this.value==='1'"><option value="1" ${x.link?'selected':''}>ja, verknüpfen</option><option value="0" ${x.link?'':'selected'}>nein, getrennt führen</option></select></td></tr>`}).join('')}</table>`:''}`};
  const fd=R.firma&&kHash(R.firma)!==kHash(firmaOut());
  openModal('🔗 Datenkern verbinden',`<p style="margin-top:0">Ordner: <b>${esc(KV.pfad)}</b></p>
-  ${leer?`<div class="info">Der Ordner ist noch leer. Es werden angelegt: Firmendaten, ${S.kunden.length} Kunden, ${S.lief.length} Lieferanten, ${S.personen.length} Mitarbeiter und die Projekte mit Projektnummer.</div>`:`<div class="info">Im Ordner gibt es schon Daten. Bitte die Vorschau prüfen – nichts wird ohne „Verbinden“ geändert. Bei verknüpften Einträgen bleiben deine Daten aus dem Angebots-Assistenten gültig, leere Felder werden aus dem Kern ergänzt.</div>
-  ${fd?`<div class="field" style="margin-top:10px"><label>Firmendaten unterscheiden sich (Kern: ${esc(R.firma.firma||'')}, ${esc(R.firma.ort||'')})</label><select id="kvFirma"><option value="app">Daten aus dem Angebots-Assistenten verwenden</option><option value="kern">Daten aus dem Kern übernehmen</option></select></div>`:''}
+  ${leer?`<div class="info">Der Ordner ist noch leer. Es werden angelegt: Firmendaten, ${S.kunden.length} Kunden, ${S.lief.length} Lieferanten, ${S.personen.length} Mitarbeiter und die Projekte mit Projektnummer.</div>`:`<div class="info">Im Ordner gibt es schon Daten. Bitte die Vorschau prüfen – nichts wird ohne „Verbinden“ geändert. Bei verknüpften Einträgen bleiben deine Daten aus dem Angebots-Modul gültig, leere Felder werden aus dem Kern ergänzt.</div>
+  ${fd?`<div class="field" style="margin-top:10px"><label>Firmendaten unterscheiden sich (Kern: ${esc(R.firma.firma||'')}, ${esc(R.firma.ort||'')})</label><select id="kvFirma"><option value="app">Daten aus dem Angebots-Modul verwenden</option><option value="kern">Daten aus dem Kern übernehmen</option></select></div>`:''}
   ${Object.keys(KERN_TYP).map(sec).join('')}`}
   <p class="mut" style="margin-top:14px">Täglich wird eine Kopie im Unterordner „sicherung“ abgelegt (30 Tage). Andere Apps (DiCo, Pläne, Jahresbilanz) werden erst in den nächsten Schritten angebunden.</p>`,
   `<button class="btn sec sm" onclick="closeModal()">Abbrechen</button><button class="btn sm" onclick="kvApply()">🔗 Verbinden</button>`)}
@@ -3202,15 +3070,6 @@ async function kvApply(){const K=S.kern,fsel=$('#kvFirma');K.pfad=KV.pfad;K.h={}
  if(KV.R.firma){if(fsel&&fsel.value==='kern'){firmaIn(KV.R.firma);K.h.firma=kHash(firmaOut())}else K.h.firma=kHash(KV.R.firma)}
  K.an=true;K.prot=K.prot||[];kProt('kern','Mit Datenkern verbunden: '+KV.pfad);save();closeModal();const ok=await kernSync(true);render();
  if(ok)uiAlert('Datenkern verbunden.\nKunden, Lieferanten, Mitarbeiter, Firmendaten und Projekte werden ab jetzt automatisch abgeglichen (beim Start, nach Änderungen und alle 5 Minuten).')}
-function kernTrennen(){uiConfirm('Verbindung zum Datenkern trennen?\nDeine Daten bleiben in der App und im Kern-Ordner erhalten, es wird nur nicht mehr abgeglichen.',()=>{S.kern.an=false;kProt('kern','Verbindung getrennt');kStatus(false);save();render()})}
-function kernProt(){openModal('🔗 Datenkern – Protokoll',(S.kern.prot||[]).length?`<table>${S.kern.prot.map(p=>`<tr><td class="mut" style="white-space:nowrap">${new Date(p.t).toLocaleString('de-DE')}</td><td style="word-break:break-word">${esc(p.text.length>400?p.text.slice(0,400)+' …':p.text)}</td></tr>`).join('')}</table>`:'<p class="mut">Noch keine Einträge.</p>',`<button class="btn sm" onclick="closeModal()">Schließen</button>`,true)}
-function kernCard(){const K=S.kern,t=!!TAU();
- return `<div class="card nur-einzel"><div class="row"><h3 style="margin:0">🔗 Gemeinsame Daten (Datenkern „HTT-Daten“)</h3><span class="sp"></span>${K.an?`<span class="badge" style="background:${K.fehler?'#fde2e1;color:#b42318':'#dcfae6;color:#067647'}">${K.fehler?'⚠ nicht erreichbar':'● verbunden'}</span>`:'<span class="badge">nicht verbunden</span>'}</div>
- <p class="mut" style="margin:6px 0 10px">Firmendaten, Kunden, Lieferanten, Mitarbeiter und Projekte liegen in einem gemeinsamen Ordner, den später auch DiCo Manager, Stromlaufplan, Hydraulikschema und Jahresbilanz nutzen. Angebote, Rechnungen und Stunden bleiben hier in der App. Jedes Projekt bekommt eine Projektnummer (z. B. ${esc(Object.values(S.pnr||{})[0]||'P-2026-001')}).</p>
- <div class="field"><label>Ordner${K.zentrale?' <span class="mut">(eingestellt in HTT Büro)</span>':''}</label><div class="row"><input id="kernPfad" style="flex:1" value="${esc(K.zentrale||(K.an?K.pfad:(K.pfad||KV_VORSCHLAG)))}" ${K.an||K.zentrale?'readonly':''} placeholder="z. B. C:\\HTT-Daten">${K.an&&K.pfad===(K.zentrale||K.pfad)?'':`${K.zentrale?'':`<button class="btn sec sm" onclick="pickFolder(p=>{$('#kernPfad').value=p})">Ordner wählen…</button>`}<button class="btn sm" onclick="kernVerbinden($('#kernPfad').value.trim())">Vorschau &amp; verbinden</button>`}</div></div>
- ${K.an?`<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="kernSync(true)">🔄 Jetzt abgleichen</button><button class="btn sec sm" onclick="inv('open_path',{path:S.kern.pfad}).catch(e=>toast(''+e))">📂 Ordner öffnen</button><button class="btn sec sm" onclick="kernProt()">📋 Protokoll (${(K.prot||[]).length})</button><button class="btn del sm" onclick="kernTrennen()">Trennen</button><span class="mut">${K.fehler?`<span style="color:#b42318">${esc(K.fehler)}</span>`:K.last?'Zuletzt abgeglichen: '+new Date(K.last).toLocaleString('de-DE'):''}</span></div>`:''}
- ${t?'':`<div class="mut" style="margin-top:8px">ℹ️ Der Datenkern funktioniert nur in der Windows-App (hier im Browser kein Zugriff auf Ordner).</div>`}
- <div class="mut" style="margin-top:6px">Vorerst lokal auf dem PC; später kann der Ordner in die Cloud (z. B. Google Drive) verschoben werden – dann hier neu verbinden.</div></div>`}
 let KV_VORSCHLAG='';
 async function kernStart(){if(!TAU()||GESPERRT)return;try{KV_VORSCHLAG=pjoin(await TAU().path.documentDir(),'HTT-Daten')}catch(e){}
  const zp=await HTT.kernPfad();S.kern.zentrale=zp||'';if(zp&&!isDemo()&&(!S.kern.an||S.kern.pfad!==zp)){setTimeout(()=>{toast('Datenkern-Ordner aus HTT Büro – bitte Vorschau prüfen und verbinden');go('settings');kernVerbinden(zp)},1500);return}if(kernAn())kernSync(false);setInterval(()=>kernSync(false),300000)}
@@ -3447,7 +3306,7 @@ function invListe(){const L=S.invLauf;if(!L)return;const B='border:1px solid #99
 /* ----- Zählliste einlesen (Excel/CSV): setzt den Bestand auf die gezählte Menge ----- */
 let ZL=null;
 function zlDatei(st){const f=$('#fileIn');f.value='';f.removeAttribute('capture');f.multiple=false;f.accept='.xlsx,.xls,.csv';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const buf=await file.arrayBuffer();let B;
-  if(/\.csv$/i.test(file.name))B=[{n:'',R:parseCSV(new TextDecoder('utf-8').decode(buf))}];else{const X=await libLoad('xlsx.full.min.js','XLSX'),wb=X.read(new Uint8Array(buf),{type:'array'});B=wb.SheetNames.map(n=>({n,R:X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}))}
+  if(/\.csv$/i.test(file.name))B=[{n:'',R:parseCSV(new TextDecoder('utf-8').decode(buf))}];else{const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX'),wb=X.read(new Uint8Array(buf),{type:'array'});B=wb.SheetNames.map(n=>({n,R:X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}))}
   const L=zlLesen(B);if(!L.length){uiAlert('In dieser Datei ist keine Zählliste zu finden. Gebraucht werden die Spalten „Artikel“ und „Gezählt“ (oder „Menge“).');return}ZL={file:file.name,d:st||invStich(),ort:'mag',L,offen:'',null0:false};zlDraw()}catch(e){uiAlert('Die Datei konnte nicht gelesen werden:\n'+(e&&e.message||e))}};f.click()}
 function zlLesen(B){const M=new Map();B.forEach(({R})=>{const hi=R.slice(0,8).findIndex(r=>r.some(c=>/^(artikel|bezeichnung|beschreibung)$/i.test(String(c).trim())));if(hi<0)return;const H=R[hi].map(c=>String(c).trim().toLowerCase()),f=re=>H.findIndex(h=>re.test(h));
   const iN=f(/^(artikel|bezeichnung|beschreibung)$/),iG=f(/^gez(ä|ae)hlt/),iS=f(/^stimmt/),iV=f(/^(menge \d{4}|soll)/),iM=f(/^(menge|anzahl)$/),iE=f(/^(eh|einh|einheit)\.?$/),iP=f(/^(ek|einzelpreis|preis)/),iL=f(/^lieferant/),iB=f(/^bereich/);if(iG<0&&iM<0)return;
@@ -3502,7 +3361,7 @@ async function pdfText(buf){const V='../elektroplan/vendor/',L=await import(V+'p
  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),c=await pg.getTextContent();const rows={};c.items.forEach(it=>{const y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push(it)});
   Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>out.push(rows[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' ').replace(/\s+/g,' ').trim()))}
  return out.filter(Boolean).join('\n')}
-async function xlsxRows(buf){const X=await libLoad('xlsx.full.min.js','XLSX');const wb=X.read(new Uint8Array(buf),{type:'array'});return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+async function xlsxRows(buf){const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX');const wb=X.read(new Uint8Array(buf),{type:'array'});return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
 /* p7m (CAdES): XML aus der Signaturhülle holen – auch bei Base64 und in Stücke geteiltem Inhalt */
 function p7mXml(u8){const s=new TextDecoder('latin1').decode(u8);if(/<\?xml|FatturaElettronica/.test(s)&&!/^\s*MI/.test(s)){const x=derOctets(u8);if(x)return x}
  try{const b=atob(s.replace(/[^A-Za-z0-9+/=]/g,''));const v=new Uint8Array(b.length);for(let i=0;i<b.length;i++)v[i]=b.charCodeAt(i);if(/FatturaElettronica/.test(new TextDecoder('latin1').decode(v)))return derOctets(v)}catch(e){}return null}
@@ -3582,7 +3441,6 @@ function impPrep(D){if(IM&&IM.root&&!IM.zielFrei){D.ziel='b:'+IM.root;(D.lines||
  D.lines.forEach(l=>{l.e=unitMap(l.e);const mk=(D.liefId||D.lief||'')+'|'+(l.code||l.t.toLowerCase());const m=(S.artMap||{})[mk];const it=(m&&itemById(m)&&!itemById(m).aus?itemById(m):null)||(l.code&&artByLnr(D.liefId,l.code))||S.items.find(i=>!i.aus&&i.n.de.toLowerCase()===l.t.toLowerCase());
   l.art=it?it.n.de:l.t;l.on=l.mat!==false;l.ort=l.ort||'';})}
 function impDraw(){const D=IM.docs[IM.i];impPrep(D);if(plListen().length&&TAU())setTimeout(()=>plBeleg(D),0);const dup=D.nr&&(S.waren.some(w=>w.beleg===D.nr&&(!D.liefId||w.liefId===D.liefId))||(S.ls||[]).some(l=>l.nr===D.nr&&(!D.liefId||l.liefId===D.liefId)&&D.art==='ls'));
- const vOrte=lgOrte().filter(([o])=>o.startsWith('b:')).map(([o,n])=>['v:'+o.slice(2),n+' – direkt verbraucht']);
  const ortOpts=(v,leer)=>`${leer?`<option value="">wie oben</option>`:''}${lgOrte().map(([o,n])=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(n)}</option>`).join('')}`;
  const lsO=weLsOffen(D.liefId);
  const sum=D.lines.reduce((s,l)=>s+(l.gp!=null&&l.gp!==0?l.gp:r2((l.q||0)*(l.ep||0))),0);
@@ -3796,7 +3654,7 @@ function badPreis(r){const pa=r.p&&pById(r.p),n=r.menge||1,A=r.art||[],ek=A.redu
 /* ===================== 📥 Materialliste einlesen (Excel: Artikel, Preise, Material je Pauschale) ===================== */
 let MLI=null;
 const mlGruppe=t=>{t=String(t||'').toLowerCase();return t.startsWith('photo')?'pv':Object.keys(GRUPPEN).find(k=>t.startsWith(k.slice(0,4)))||'allgemein'};
-function mlDatei(){const f=$('#fileIn');f.value='';f.removeAttribute('capture');f.multiple=false;f.accept='.xlsx';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const X=await libLoad('xlsx.full.min.js','XLSX'),wb=X.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});mlVor(n=>{const w=wb.Sheets[n];if(!w)return[];const k=X.utils.sheet_to_json(w,{header:1,defval:''}).findIndex(z=>/^(Artikelnr|Pauschale)$/.test(String(z[0]).trim()));return X.utils.sheet_to_json(w,{defval:'',range:Math.max(0,k)})});mlDraw()}catch(e){MLI=null;uiAlert('Die Materialliste konnte nicht gelesen werden:\n'+(e&&e.message||e))}};f.click()}
+function mlDatei(){const f=$('#fileIn');f.value='';f.removeAttribute('capture');f.multiple=false;f.accept='.xlsx';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX'),wb=X.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});mlVor(n=>{const w=wb.Sheets[n];if(!w)return[];const k=X.utils.sheet_to_json(w,{header:1,defval:''}).findIndex(z=>/^(Artikelnr|Pauschale)$/.test(String(z[0]).trim()));return X.utils.sheet_to_json(w,{defval:'',range:Math.max(0,k)})});mlDraw()}catch(e){MLI=null;uiAlert('Die Materialliste konnte nicht gelesen werden:\n'+(e&&e.message||e))}};f.click()}
 function mlVor(blatt){const A=blatt('Artikel').filter(r=>r['Artikelnr']&&r['Bezeichnung DE']).map(r=>({id:String(r['Artikelnr']).trim(),g:mlGruppe(r['Bereich']),de:String(r['Bezeichnung DE']).trim(),it:String(r['Bezeichnung IT']||r['Bezeichnung DE']).trim(),e:String(r['Einheit']||'Stk').trim(),ek:plZahl(r['EK-Preis €']),lief:String(r['Lieferant']||'').trim(),nr:String(r['Lieferanten-Art.-Nr.']||'').trim(),her:String(r['Hersteller']||'').trim()}));
  if(!A.length)throw 'Das Blatt „Artikel“ fehlt oder ist leer.';const EK=Object.fromEntries(A.map(a=>[a.id,a.ek]));
  A.forEach(a=>{const i=itemById(a.id);a.alt=i?i.ek:null;a.on=!i||Math.abs(i.ek-a.ek)>.004});
@@ -3834,7 +3692,7 @@ function fpModal(alle){const L=S.pausch.filter(p=>p.fp!=null&&p.fp!==''&&pCalc(p
 
 /* ===================== Start ===================== */
 
-(async()=>{load();if(location.hash==='#handy'||/^#[hpei]=/.test(location.hash)){handyStart();return}if(window.__TAURI__){try{await dsStart()}catch(e){}}if(GESPERRT){window.HTT_BEREIT=true;return}try{fix44()}catch(e){}if(IMBUERO()&&VIEW==='home')VIEW='docs';render();window.HTT_BEREIT=true;setTimeout(()=>startHints(false),400);if(window.__TAURI__)setInterval(auftragPruefen,4000);if(window.__TAURI__){setTimeout(()=>handyAuto(false),1500);setInterval(()=>handyAuto(false),600000);setTimeout(kernStart,800)}})();
+(async()=>{load();if(location.hash==='#handy'||/^#[hpei]=/.test(location.hash)){handyStart();return}if(window.__TAURI__){try{await dsStart()}catch(e){}}if(GESPERRT){window.HTT_BEREIT=true;return}try{fix44()}catch(e){}if(IMBUERO()&&VIEW==='home')VIEW='docs';render();window.HTT_BEREIT=true;if(window.__TAURI__)setInterval(auftragPruefen,4000);if(window.__TAURI__){setTimeout(()=>handyAuto(false),1500);setInterval(()=>handyAuto(false),600000);setTimeout(kernStart,800)}})();
 window.addEventListener('hashchange',()=>{if(/^#[hpei]=/.test(location.hash)||(location.hash==='#handy'&&!document.body.classList.contains('hmode')))handyStart()});
 </script>
 </body>

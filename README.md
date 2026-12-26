@@ -4,7 +4,7 @@ Windows-App für den Betrieb: Projekte, Angebote und Rechnungen, Kunden, Lager, 
 
 - `src/index.html`, `planung.js`, `pruefhandy.js`: Rahmen mit Seitenleiste, Heute, Planung, Prüflisten, Einstellungen, Datensicherung
 - `src/module/`: alle Module (Angebote, DiCo, Hydraulikschema, Stromlaufplan, Jahresbilanz, POS, Elektroplan, Badplaner). Sie werden direkt hier bearbeitet; die früheren Einzel-Repositories sind stillgelegt
-- `src/module/dico-manager/slp.html`: Kopie des Stromlaufplans, nach Änderungen `python3 tools/slp_kopieren.py`
+- gemeinsame Teile: `_shim.js` (Zugriff auf Windows), `_htt.js` (Datenkern), `_normen.js` (Norm-Vorgaben), `_plan.js`/`_plan.css` (Elektroplan und Badplaner), `_vendor/` (Excel-Leser). DiCo zeichnet direkt mit dem Stromlaufplan-Modul (`?embed=1`)
 - `normen.json`: Normenliste für DiCo, wird beim Start abgerufen
 - `tests/`: automatische Tests, `python3 tests/test_buero.py [modul]`
 - Handy-Seite: entsteht bei jedem Release aus dem Angebots-Modul (`.github/workflows/handy.yml`)

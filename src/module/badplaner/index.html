@@ -2,52 +2,11 @@
 <html lang="de">
 <head>
 <script src="../_shim.js"></script>
+<script src="../_plan.js"></script>
 <meta charset="utf-8">
 <title>Badplaner</title>
+<link rel="stylesheet" href="../_plan.css">
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--line:#e3e7ee;--ink:#1d2433;--mut:#667085;--acc:#2563eb;--acc2:#e8effd;--ok:#166534;--okb:#dcf3e6;--wa:#92400e;--wab:#fdecc8;--er:#991b1b;--erb:#fde2e2}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
-#app{display:flex;min-height:100vh}
-#nav{width:200px;background:#fff;border-right:1px solid var(--line);padding:14px 8px;flex:none}
-#nav b{display:block;padding:4px 10px 12px;font-size:16px}
-#nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
-#nav button.on{background:var(--acc2);font-weight:700}
-.in-buero #nav{display:none}
-#main{flex:1;min-width:0;padding:20px 24px 60px;max-width:1400px}
-#main.voll{padding:0;max-width:none;height:100vh;display:flex;flex-direction:column}
-h1{font-size:20px;font-weight:600;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px}
-.mut{color:var(--mut);font-size:12.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field{display:flex;flex-direction:column;gap:3px}.field label{font-size:12px;color:var(--mut)}
-input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cfd5df;border-radius:7px;background:#fff;color:inherit;min-width:0}
-input.n{width:64px;text-align:right}
-button{font:inherit;cursor:pointer}
-.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:7px 13px;font-weight:600}
-.btn.sec{background:#fff;color:var(--ink);border-color:#cfd5df;font-weight:500}
-.btn.sm{padding:4px 9px;font-size:12.5px}.btn.del{background:#fff;color:var(--er);border-color:#f1c4c4}
-.btn.on{background:var(--acc2);border-color:var(--acc);color:#1e40af}
-.btn:disabled{opacity:.5;cursor:default}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid #eef1f5;text-align:left;vertical-align:middle}th{color:var(--mut);font-weight:600;font-size:12px}
-tr.klick{cursor:pointer}tr.klick:hover td{background:#f8fafc}
-.chip{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11.5px;background:#eef2f7;margin:2px 3px 2px 0;white-space:nowrap}
-.chip.g{background:var(--okb);color:var(--ok)}.chip.o{background:var(--wab);color:var(--wa)}.chip.r{background:var(--erb);color:var(--er)}.chip.b{background:var(--acc2);color:#1e40af}
-.steps{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
-.steps button{border:0;padding:6px 12px;border-radius:20px;background:#e8ecf2;font-size:12.5px;color:#4b5563}
-.steps button.ok{background:var(--okb);color:var(--ok)}.steps button.on{background:var(--acc);color:#fff;font-weight:600}
-.opt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
-.opt.on{border:2px solid var(--acc);background:#f5f8ff}
-.note{background:#fff8e6;border:1px solid #f3d98b;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#7a5b00;margin-top:10px}
-.err{background:var(--erb);border:1px solid #f1c4c4;border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--er);margin-top:10px}
-#toast{pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;display:none;z-index:60}
-#modal{position:fixed;inset:0;background:rgba(15,20,30,.35);display:none;align-items:center;justify-content:center;z-index:50}
-#modal .box{background:#fff;border-radius:12px;padding:16px 18px;width:min(560px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-/* Editor */
-.ed-top{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.ed-top h1{font-size:16px;margin:0 8px 0 0}
 .ed{display:flex;min-height:0}
 .pal{width:196px;flex:none;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:6px 8px}
 .pal .gr{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.04em;margin:8px 2px 2px;text-transform:uppercase}
@@ -112,20 +71,8 @@ details.mehr{position:relative;display:inline-block}details.mehr summary{list-st
    Daten: HTT-Daten\badplaner\plaene.json, Unterlagen in HTT-Daten\badplaner\unterlagen\
    ===================================================================== */
 const TAU=window.__TAURI__||null;
-const inv=(c,a)=>TAU.core.invoke(c,a);
-const $=s=>document.querySelector(s);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const J=(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\');
-const heute=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const uid=()=>Math.random().toString(36).slice(2,10);
-const clone=o=>JSON.parse(JSON.stringify(o));
-const datDE=d=>{if(!d)return '';const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}.${m[2]}.${m[1]}`:d};
-const zahl=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0};
-const f1=(n,d=1)=>(Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toLocaleString('de-DE');
 const m2=cm=>f1(cm/100,2)+' m';
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3800)}
-function modal(html){$('#mbox').innerHTML=html;$('#modal').style.display='flex'}
-function modalZu(){$('#modal').style.display='none'}
 function frage(titel,text,ja='Ja',nein='Abbrechen'){return new Promise(res=>{modal(`<h2>${esc(titel)}</h2><p style="margin:6px 0 14px;white-space:pre-line">${esc(text)}</p><div class="row"><span class="sp"></span><button class="btn sec" id="mN">${esc(nein)}</button><button class="btn" id="mJ">${esc(ja)}</button></div>`);$('#mN').onclick=()=>{modalZu();res(false)};$('#mJ').onclick=()=>{modalZu();res(true)}})}
 function eingabe(titel,text,wert=''){return new Promise(res=>{modal(`<h2>${esc(titel)}</h2><p style="margin:6px 0 8px">${esc(text)}</p><input id="mI" style="width:100%" value="${esc(wert)}"><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn sec" id="mN">Abbrechen</button><button class="btn" id="mJ">OK</button></div>`);const i=$('#mI');i.focus();i.select();const ok=()=>{modalZu();res(i.value)};$('#mJ').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};$('#mN').onclick=()=>{modalZu();res(null)}})}
 
@@ -161,9 +108,7 @@ const farbName=c=>(FARBEN.find(f=>f[1].toLowerCase()===String(c).toLowerCase())|
 const fmtMass=f=>{const m=String(f).match(/(\d+)\s*×\s*(\d+)/);return m?[+m[1],+m[2]]:[30,30]};
 
 /* ---------------- Geometrie (alles in cm) ---------------- */
-function flaeche(r){const p=r.pts;let a=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a/2)}
 function bbox(r){const xs=r.pts.map(p=>p[0]),ys=r.pts.map(p=>p[1]);const x=Math.min(...xs),y=Math.min(...ys),X=Math.max(...xs),Y=Math.max(...ys);return {x,y,X,Y,w:X-x,h:Y-y}}
-function innen(r,x,y){const p=r.pts;let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 function kanten(r){const p=r.pts,E=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1)continue;let nx=-dy/L,ny=dx/L;
   const tx=(a[0]+b[0])/2+nx*4,ty=(a[1]+b[1])/2+ny*4;if(!innen(r,tx,ty)){nx=-nx;ny=-ny}E.push({i,a,b,L,dx:dx/L,dy:dy/L,nx,ny})}return E} // n = nach innen
 const rotAus=(nx,ny)=>((Math.round(Math.atan2(-nx,ny)*180/Math.PI)%360)+360)%360;
@@ -203,28 +148,15 @@ let D=null;let K={pfad:'',firma:null,kunden:[],projekte:[]};
 let V='liste',P=null,ST=1;
 let UNT=null;   // geladene Unterlage (dataURL)
 const leer=()=>({app:'badplaner',v:1,seq:{},liste:[],einst:{format:'A4'}});
-async function kernPfad(){
- try{if(window.parent!==window&&window.parent.cfg&&window.parent.cfg.settings)return window.parent.cfg.settings.kernPfad||''}catch(e){}
- if(!TAU)return '';
- try{const h=await TAU.path.homeDir();const c=JSON.parse(await inv('read_text',{path:J(h,'.htt','einstellungen.json')}));return c.kernPfad||''}catch(e){return ''}}
-async function lies(p){try{return JSON.parse(await inv('read_text',{path:p}))}catch(e){return null}}
-async function kernLaden(){K.pfad=await kernPfad();if(!K.pfad||!TAU)return;
- const [f,ku,pr]=await Promise.all(['firma.json','kunden.json','projekte.json'].map(n=>lies(J(K.pfad,n))));
- K.firma=(f&&f.daten)||null;const E=x=>((x&&x.eintraege)||[]).filter(e=>!e.geloescht);K.kunden=E(ku);K.projekte=E(pr)}
 let GESPERRT=false;   // Datei nicht lesbar → nichts speichern
 async function laden(){await kernLaden();let d=null;
  if(K.pfad&&TAU){if(window.HTT_SCHUTZ){try{d=await HTT_SCHUTZ({kern:K.pfad,rel:'badplaner\\plaene.json',titel:'Badplaner',reserve:'bp-daten'})}catch(e){GESPERRT=true;d={}}}else d=await lies(J(K.pfad,'badplaner','plaene.json'))}
  if(!d){try{d=JSON.parse(localStorage.getItem('bp-daten')||'null')}catch(e){}}
  D=Object.assign(leer(),d||{});D.einst=Object.assign(leer().einst,D.einst||{})}
 let SPT=null;
-function speichernBald(){clearTimeout(SPT);SPT=setTimeout(speichern,600)}
 async function speichern(){clearTimeout(SPT);if(GESPERRT)return;const s=JSON.stringify(D);
  try{localStorage.setItem('bp-daten',s)}catch(e){}
  if(K.pfad&&TAU){try{await inv('make_dir',{path:J(K.pfad,'badplaner')}).catch(()=>{});await inv('write_text',{path:J(K.pfad,'badplaner','plaene.json'),data:s})}catch(e){toast('Speichern im Datenordner fehlgeschlagen: '+e)}}}
-async function sperre(fn){if(!K.pfad||!TAU)return fn();const d=J(K.pfad,'_lock'),lk=J(d,'kern.lock');
- for(let i=0;i<30;i++){let frei=true;try{if(await inv('path_exists',{path:lk})){const t=+(await inv('read_text',{path:lk}))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
- try{await inv('make_dir',{path:d});await inv('write_text',{path:lk,data:String(Date.now())})}catch(e){}
- try{return await fn()}finally{try{await inv('write_text',{path:lk,data:'0'})}catch(e){}}}
 function naechsteNr(){const j=new Date().getFullYear();D.seq[j]=(D.seq[j]||0)+1;return `BP-${j}-${String(D.seq[j]).padStart(3,'0')}`}
 function neuerPlan(pnr){const p={id:uid(),nr:'',name:'',projekt:'',kunde:'',baustelle:'',datum:heute(),quelle:'mass',
   raum:{form:'rechteck',L:320,B:240,H:260,lL:100,lB:90,ecke:'or'},pts:[],oeff:[],ans:[],obj:[],
@@ -233,7 +165,6 @@ function neuerPlan(pnr){const p={id:uid(),nr:'',name:'',projekt:'',kunde:'',baus
  p.pts=formPunkte(p.raum);p.oeff.push({id:uid(),e:2,t:70,b:80,art:'tuer',anschlag:'l',innen:true});
  if(pnr)projektSetzen(p,pnr);return p}
 function projektSetzen(p,pnr){const x=K.projekte.find(y=>y.id===pnr);p.projekt=pnr||'';if(!x)return;p.kunde=x.kundeName||'';p.baustelle=x.baustelle||'';if(!p.name)p.name=x.titel?x.titel+' – Bad':''}
-async function planSichern(){if(!P)return;if(!D.liste.includes(P)){P.nr=naechsteNr();D.liste.push(P)}P.geaendert=new Date().toISOString();await speichern()}
 function migr(p){p.oeff=p.oeff||[];p.ans=p.ans||[];p.obj=p.obj||[];p.mat=p.mat||{aus:{}};p.mat.aus=p.mat.aus||{};p.fl=p.fl||neuerPlan().fl}
 
 /* ---------------- Rückgängig ---------------- */
@@ -376,8 +307,6 @@ window.bpAuftrag=async()=>{await STARTP;if(!K.pfad||!TAU)return;try{const p=J(K.
 document.addEventListener('click',e=>{const b=e.target.closest('#nav [data-v]');if(b)zeige(b.dataset.v)});
 
 /* Einheitliche Bedienung (HTT Büro 2.28): Umschalter, ⋯-Menü, leerer Zustand */
-const MEHR=I=>`<details class="mehr" onclick="event.stopPropagation()"><summary title="Weitere Aktionen">⋯</summary><div class="mmenu">${I.filter(Boolean).map(([t,on,c])=>`<button class="${c||''}" onclick="${on}">${t}</button>`).join('')}</div></details>`;
-const LEER=(ic,t,txt,btn)=>`<div class="leer"><div class="li">${ic}</div><b>${t}</b><div>${txt}</div>${btn?`<div style="margin-top:14px">${btn}</div>`:''}</div>`;
 document.addEventListener('click',e=>{document.querySelectorAll('details.mehr[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.mmenu button'))d.removeAttribute('open')})});
 function render(){
  document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='plan'&&b.dataset.v==='liste'&&P&&D.liste.includes(P))||(V==='plan'&&b.dataset.v==='neu'&&P&&!D.liste.includes(P))||(V==='import'&&b.dataset.v==='neu')));
@@ -503,7 +432,6 @@ function zeichne(){const sv=$('#sv');if(!sv||!P)return;const b=sv.getBoundingCli
  let s=planSvg({fs,sel:SEL||{},unter:ST===1,ecken:ST===1,bf:ST===2||ST===4,zonen:ZONEN,raster:ST!==1,pr:ST>1?pruefung():[]});
  if(TOOL==='kal'&&KAL.length)s+=`<circle cx="${KAL[0][0]}" cy="${KAL[0][1]}" r="${6/VW.s}" fill="#d92d20"/>`;
  sv.innerHTML=s;const hi=$('#cvHint');if(hi)hi.innerHTML=hinweis()}
-function svPunkt(e){const sv=$('#sv'),b=sv.getBoundingClientRect();return [VW.x+(e.clientX-b.left)/VW.s,VW.y+(e.clientY-b.top)/VW.s]}
 function objBei(x,y){const L=P.obj.slice().sort((a,b)=>(OBJ[b.t].hoch?1:0)-(OBJ[a.t].hoch?1:0)||(a.t==='dusche'?1:0)-(b.t==='dusche'?1:0));for(const o of L){const r=fp(o),m=o.t==='dwand'?6:0;if(x>=r.x0-m&&x<=r.x1+m&&y>=r.y0-m&&y<=r.y1+m)return o}return null}
 function oeffBei(x,y){let best=null;P.oeff.forEach(o=>{const L=oeffLage(o);if(!L)return;const e=L.e,px=x-e.a[0],py=y-e.a[1];const t=px*e.dx+py*e.dy,d=Math.abs(px*e.nx+py*e.ny+WD/2);if(t>=o.t-o.b/2&&t<=o.t+o.b/2&&d<Math.max(20,12/VW.s))best=o});return best}
 function ansBei(x,y){return P.ans.find(a=>{const e=kante(a.e);if(!e)return false;const [ax,ay]=pk(e,a.t,8);return Math.hypot(ax-x,ay-y)<Math.max(14,14/VW.s)})}
@@ -655,7 +583,6 @@ function laZeigen(){const D=LAB,o=$('#laS'),y=o?o.scrollTop:0,offen=D.pos.filter
  <div class="mut" style="margin-top:8px">Diese Preise gelten nur für dieses Bad. Katalog und Pauschalen bleiben unverändert.</div>`);const n=$('#laS');if(n)n.scrollTop=y}
 function laZu(){$('#mbox').classList.remove('breit');modalZu()}
 function laNehmen(){const D=LAB;merk();const N=D.pos.filter(p=>p.nehmen).map(p=>({id:uid(),nr:p.nr,t:p.n,q:p.q,e:p.e,lp:p.lp,ek:p.ek,lief:D.lief,ang:D.nr,bis:D.bis,k:p.k,on:p.on}));P.la=[...(D.ersetzen?[]:P.la||[]),...N];LAB=null;laZu();planSichern();render();toast(`${N.length} Artikel für dieses Bad übernommen`)}
-function laAn(id,v){merk();P.la.find(a=>a.id===id).on=v;planSichern();render()}
 function laMenge(id,v){merk();P.la.find(a=>a.id===id).q=Math.max(0,zahl(v));planSichern();render()}
 function laWeg(id){merk();P.la=P.la.filter(a=>a.id!==id);planSichern();render()}
 function laStdSet(k,v){merk();P.laStd=P.laStd||{};P.laStd[k]=Math.max(0,zahl(v));planSichern();render()}
@@ -696,7 +623,7 @@ async function angebotUebergeben(){if(!P.projekt||!K.pfad||!TAU){toast('Nur mit 
   await inv('write_text',{path:J(K.pfad,'projekte.json'),data:JSON.stringify(pf,null,1)})});
  if(!ok){toast('Projekt '+P.projekt+' nicht im Datenkern gefunden');return}P.uebergeben=new Date().toISOString();await speichern();render();
  toast(`Materialliste (Rev. ${P.rev}) gemeldet – im Angebot: „📥 Materialliste aus Badplaner“`);
- try{if(window.HTT_BUERO&&window.HTT_BUERO.zeige&&await frage('Angebot öffnen?',`Die Materialliste von ${P.nr} liegt beim Projekt ${P.projekt}. Jetzt das Projekt im Angebots-Assistenten öffnen?`,'Öffnen','Später'))window.HTT_BUERO.zeige('angebote',{ziel:'projekt',projekt:P.projekt})}catch(e){}}
+ try{if(window.HTT_BUERO&&window.HTT_BUERO.zeige&&await frage('Angebot öffnen?',`Die Materialliste von ${P.nr} liegt beim Projekt ${P.projekt}. Jetzt das Projekt im Angebots-Modul öffnen?`,'Öffnen','Später'))window.HTT_BUERO.zeige('angebote',{ziel:'projekt',projekt:P.projekt})}catch(e){}}
 
 
 /* ---------------- Unterlage einlesen: PDF, Bild, SVG, DXF ---------------- */
@@ -718,8 +645,6 @@ async function unterlageSetzen(r,name){P.unter={name,w:r.w,h:r.h,cmpx:r.cmpx||1,
  P.quelle=P.quelle==='import'?'import':'plan';await planSichern();VW.ok=false;if(ST!==1)ST=1;render();toast(r.cmpx?'Plan mit Maßstab eingelesen – Raum über den Plan ziehen':'Plan eingelesen – jetzt mit „📏 Maßstab festlegen“ eine bekannte Länge anklicken')}
 async function unterlageLaden(){if(!P.unter)return null;if(UNT)return UNT;if(P.unter.url)return UNT=P.unter.url;
  if(P.unter.datei&&K.pfad&&TAU){try{UNT='data:image/png;base64,'+await inv('read_b64',{path:J(K.pfad,P.unter.datei)});return UNT}catch(e){}}return null}
-function bildSkalieren(url,max=3600){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const w=Math.round((im.naturalWidth||im.width||1600)*s),h=Math.round((im.naturalHeight||im.height||1000)*s);
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);res({url:c.toDataURL('image/png'),w,h})};im.onerror=()=>rej(new Error('Bild nicht lesbar'));im.src=url})}
 async function pdfSeiteBild(doc,nr,max){const page=await doc.getPage(nr);const v1=page.getViewport({scale:1});const sc=Math.min(4,max/Math.max(v1.width,v1.height));const vp=page.getViewport({scale:sc});
  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await page.render({canvasContext:x,viewport:vp}).promise;
  return {url:c.toDataURL('image/png'),w:c.width,h:c.height,sc}}
@@ -751,12 +676,6 @@ function dxfSegmente(d){const S=[],T=[];const fak={1:2.54,2:30.48,4:0.1,5:1,6:10
   else if(e.typ==='INSERT'&&d.blocks[e.name]){const b=d.blocks[e.name],sx=e.sx||1,sy=e.sy||1,r=(e.a1||0)*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
    walk(b.ents,(x,y)=>{const lx=(x-b.x)*sx,ly=(y-b.y)*sy;return tf(e.x+lx*cs-ly*sn,e.y+lx*sn+ly*cs)},tiefe+1)}})};
  walk(d.ents,(x,y)=>[x*fak,-y*fak],0);return {S,T}}
-async function dxfZuBild(txt){const d=dxfLesen(txt);const {S,T}=dxfSegmente(d);if(!S.length)throw new Error('In der DXF-Datei wurden keine Linien gefunden');
- let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12;S.forEach(s=>s.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));
- const rand=50,bw=x1-x0+2*rand,bh=y1-y0+2*rand,pxcm=Math.min(3,3600/Math.max(bw,bh));const c=document.createElement('canvas');c.width=Math.round(bw*pxcm);c.height=Math.round(bh*pxcm);
- const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#333';g.lineWidth=Math.max(1,pxcm*0.8);g.beginPath();S.forEach(([[ax,ay],[bx,by]])=>{g.moveTo((ax-x0+rand)*pxcm,(ay-y0+rand)*pxcm);g.lineTo((bx-x0+rand)*pxcm,(by-y0+rand)*pxcm)});g.stroke();
- g.fillStyle='#555';g.font=`${Math.round(14*pxcm)}px Arial`;T.forEach(t=>g.fillText(t.t,(t.p[0]-x0+rand)*pxcm,(t.p[1]-y0+rand)*pxcm));
- return {url:c.toDataURL('image/png'),w:c.width,h:c.height,cmpx:1/pxcm}}
 
 /* ---------------- Fremde Planung / Angebot importieren ---------------- */
 const IMP_TYP=[...PAL.map(k=>[k,OBJ[k].ic+' '+OBJ[k].de]),['us','🗄 Unterschrank (zum Waschtisch)'],['fl_boden','Fliesen Boden'],['fl_wand','Fliesen Wand'],['inkl','in WC-Anlage enthalten'],['mat','eigene Position (ohne Preis)'],['nicht','nicht übernehmen']];
@@ -918,7 +837,6 @@ async function drei3Bild(w,h){const d=document.createElement('div');d.style.cssT
  try{drei3Weg();const t=await drei3(d,{aus:true,w,h});if(!t)return '';const url=t.r.domElement.toDataURL('image/png');try{t.r.dispose();t.r.forceContextLoss()}catch(e){}return url}catch(e){return ''}finally{d.remove();T3=null;if(altEl&&document.body.contains(altEl))drei3(altEl)}}
 
 /* ---------------- PDF ---------------- */
-async function desk(name){try{const d=await TAU.path.desktopDir();return await TAU.path.join(d,name)}catch(e){return name}}
 function druckHtml(bild){const A3=D.einst.format==='A3';const [W,H]=A3?[420,297]:[297,210];const fi=K.firma||{};const F=fliesen(),pr=pruefung(),M=material(P,true).filter(r=>r.an);
  const kopf=`<div style="position:absolute;right:8mm;bottom:8mm;width:${A3?130:110}mm;border:0.4mm solid #222;font-size:7.5pt;background:#fff"><div style="padding:1.5mm 3mm;border-bottom:0.3mm solid #222"><b style="font-size:10pt">Badplanung</b> <span class="it">/ Progetto bagno</span></div>
   <table style="border:0"><tr><td style="border:0;border-right:0.3mm solid #ccc;width:50%">Kunde / Committente<br><b>${esc(P.kunde)}</b></td><td style="border:0">Baustelle / Cantiere<br><b>${esc(P.baustelle)}</b></td></tr>

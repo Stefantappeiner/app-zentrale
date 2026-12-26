@@ -2,6 +2,7 @@
    Läuft als erstes Skript im Modul. Gibt dem Modul den Zugriff des Rahmens (Dateien, Dialoge, Befehle)
    und passt drei Dinge an: kein eigenes Update, kein Umbenennen des Fensters, PDF über ein Hilfsfenster. */
 (function () {
+  if (/[?&]embed\b/.test(location.search)) return;   // in DiCo eingebetteter Stromlaufplan: ohne eigenen Dateizugriff
   var P; try { P = window.parent; if (P === window || !P.__TAURI__) return; } catch (e) { return; }
   var T = P.__TAURI__;
   // Kennzeichen „läuft in HTT Büro“ + gemeinsamer HTT-Stil (nach den eigenen Stilen des Moduls, damit er gewinnt)

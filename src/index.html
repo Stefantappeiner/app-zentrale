@@ -229,6 +229,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 </div>
 <div id="toasts"></div>
 
+<script src="module/_normen.js"></script>
 <script src="planung.js"></script>
 <script src="pruefhandy.js"></script>
 <script>
@@ -357,7 +358,7 @@ async function renderSettings() {
 }
 
 // ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
-const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS'], ['elektroplan', 'Elektroplan'], ['badplaner', 'Badplaner']];   // Statusdateien in HTT-Daten\_status
+const KERN_APPS = [['angebote', 'Angebote'], ['dico-manager', 'DiCo'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS'], ['elektroplan', 'Elektroplan'], ['badplaner', 'Badplaner']];   // Statusdateien in HTT-Daten\_status
 let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
@@ -456,7 +457,7 @@ async function renderStamm() {
 function htmlFirma() {
   const f = stamm.firma || {};
   return `<div class="settings" style="max-width:760px"><div class="box"><h3>Firmendaten – gelten für alle Apps</h3>
-    <div class="hint" style="margin-bottom:6px">Briefkopf im Angebots-Assistenten, Ausdrucke in DiCo, Schriftfelder in Hydraulikschema und Stromlaufplan, Jahresbilanz. Stempel und Messgeräte bleiben in DiCo; Techniker und ihre Unterschriften unter „👷 Mitarbeiter“.${stamm.firma ? '' : '<br><b style="color:var(--warn)">Im Datenkern sind noch keine Firmendaten.</b> Hier eintragen – oder den Angebots-Assistenten einmal abgleichen lassen.'}</div>
+    <div class="hint" style="margin-bottom:6px">Briefkopf im Angebots-Modul, Ausdrucke in DiCo, Schriftfelder in Hydraulikschema und Stromlaufplan, Jahresbilanz. Stempel und Messgeräte bleiben in DiCo; Techniker und ihre Unterschriften unter „👷 Mitarbeiter“.${stamm.firma ? '' : '<br><b style="color:var(--warn)">Im Datenkern sind noch keine Firmendaten.</b> Hier eintragen – oder das Angebots-Modul einmal abgleichen lassen.'}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 12px">${FIRMA_FELDER.map(([k, l]) => `<div><label>${esc(l)}</label><input data-ff="${k}" value="${esc(f[k] || '')}"></div>`).join('')}
     <div><label>Steuerregime (SDI)</label><select data-ff="regime">${[['RF01', 'RF01 – Ordinario'], ['RF19', 'RF19 – Forfettario']].map(([v, l]) => `<option value="${v}" ${(f.regime || 'RF01') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
     <label>Logo</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="ffLogo" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;min-width:160px;min-height:56px;display:grid;place-items:center">${f.logo ? `<img src="${esc(f.logo)}" style="max-height:56px;max-width:240px">` : '<span class="muted">kein Logo</span>'}</div>
@@ -481,7 +482,7 @@ const pAktiv = () => stamm.personen.filter(x => !x.geloescht);
 const heuteI = () => heuteISO();
 function htmlPersonen() {
   const L = pAktiv().slice().sort((x, y) => (!!y.tv - !!x.tv) || String(x.name).localeCompare(String(y.name), 'de'));
-  return `<div class="hint" style="margin:-4px 0 10px">Alle Mitarbeiter – gilt für Stunden (Angebots-Assistent), POS und DiCo. Wer im Handelskammerauszug als <b>technischer Verantwortlicher</b> eingetragen ist, bekommt hier seine Buchstaben nach D.M. 37/08 und seine Unterschrift. DiCo und das Projekt ordnen die Techniker danach automatisch zu.</div>
+  return `<div class="hint" style="margin:-4px 0 10px">Alle Mitarbeiter – gilt für Stunden (Angebote), POS und DiCo. Wer im Handelskammerauszug als <b>technischer Verantwortlicher</b> eingetragen ist, bekommt hier seine Buchstaben nach D.M. 37/08 und seine Unterschrift. DiCo und das Projekt ordnen die Techniker danach automatisch zu.</div>
   <div class="toolbar"><span style="flex:1"></span><button data-pnew="1" class="primary">+ Mitarbeiter</button></div>
   ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Techn. Verantwortlicher</th><th>Befähigt für</th><th>gültig bis</th><th>Unterschrift</th><th></th></tr>${L.map(x => { const ab = x.tv && x.bis && x.bis < heuteI();
     return `<tr><td class="v">${esc(x.id)}</td><td><b>${esc(x.name)}</b>${x.aktiv === false ? ' <span class="muted">(inaktiv)</span>' : ''}</td><td>${x.tv ? '✓ ja' : '<span class="muted">–</span>'}</td><td>${x.tv ? (x.abil || []).map(g => `<span class="badge" title="${esc((BUCHST.find(b => b[0] === g) || [, ''])[1])}">${g})</span>`).join(' ') || '<span style="color:var(--warn)">⚠ keine</span>' : ''}</td><td>${x.tv && x.bis ? `<span ${ab ? 'style="color:var(--err)"' : ''}>${x.bis.split('-').reverse().join('.')}${ab ? ' ⚠ abgelaufen' : ''}</span>` : ''}</td><td>${x.tv ? (stamm.sig[x.id] ? `<img src="${esc(stamm.sig[x.id])}" style="max-height:26px;max-width:110px;background:#fff">` : '<span style="color:var(--warn)">fehlt</span>') : ''}</td>
@@ -496,7 +497,7 @@ async function personBearbeiten(id) {
    <div id="pTv" style="${x.tv ? '' : 'display:none'};margin-top:8px"><label>Befähigt für (D.M. 37/08, Art. 1)</label><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px">${BUCHST.map(([g, l]) => `<label class="check" style="margin:0"><input type="checkbox" data-chk="${g}" ${(x.abil || []).includes(g) ? 'checked' : ''}> ${g}) ${l}</label>`).join('')}</div>
    <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Befähigung gültig bis (optional)</label><input type="date" data-f="bis" value="${esc(x.bis || '')}"></div>
    <div><label>Unterschrift (Bild)</label><div style="display:flex;gap:8px;align-items:center"><span id="pSigV">${pSig ? `<img src="${esc(pSig)}" style="max-height:34px;max-width:140px;background:#fff;border:1px solid var(--line)">` : '<span class="muted">keine</span>'}</span><button type="button" onclick="document.getElementById('pSigF').click()">Bild wählen …</button><button type="button" class="danger" onclick="pSig='';document.getElementById('pSigV').innerHTML='<span class=muted>keine</span>'">✕</button><input type="file" id="pSigF" accept="image/*" class="hidden" onchange="pSigLaden(this)"></div></div></div></div>
-   <div class="hint" style="margin-top:10px">Stundensatz und Lohngruppe stellst du im Angebots-Assistenten (Stundenübersicht → Mitarbeiter) ein.</div>`;
+   <div class="hint" style="margin-top:10px">Stundensatz und Lohngruppe stellst du im Angebots-Modul (Stundenübersicht → Mitarbeiter) ein.</div>`;
   const v = await formDialog(neu ? 'Neuer Mitarbeiter' : `${x.name} bearbeiten`, inhalt); if (!v) return;
   if (!v.name) return toast('Name fehlt', 'err');
   const abil = (v._chk || []).slice().sort();
@@ -509,7 +510,7 @@ async function personBearbeiten(id) {
       const sf = (await kRd('unterschriften.json')) || {app: 'htt-daten', v: 1, typ: 'unterschriften', eintraege: {}}; sf.eintraege = sf.eintraege || {};
       const alt = sf.eintraege[r.id] || ''; const neuS = v.tv ? (pSig || '') : alt;
       if (neuS !== alt) { await kSich('unterschriften.json'); if (neuS) sf.eintraege[r.id] = neuS; else delete sf.eintraege[r.id]; sf.geaendert = nowI(); await kWr('unterschriften.json', sf); } });
-    stamm.loaded = false; toast('Gespeichert – DiCo und Angebots-Assistent übernehmen es beim nächsten Abgleich', 'ok'); render();
+    stamm.loaded = false; toast('Gespeichert – DiCo und Angebote übernehmen es beim nächsten Abgleich', 'ok'); render();
   } catch (e) { toast(String(e.message || e), 'err'); }
 }
 window.pSigLaden = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 600 / im.width, 200 / im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); pSig = c.toDataURL('image/png'); document.getElementById('pSigV').innerHTML = `<img src="${pSig}" style="max-height:34px;max-width:140px;background:#fff;border:1px solid var(--line)">`; }; im.src = r.result; }; r.readAsDataURL(f); };
@@ -525,7 +526,7 @@ function htmlKunden() {
   ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
    <td class="a"><button data-kseite="${k.id}">Kundenseite</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">✓ Keine doppelten Kunden gefunden.</div>'}`;
 }
-const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan', 'elektroplan': 'Elektroplan', 'badplaner': 'Badplaner', 'pos': 'POS'})[id] || id;
+const appName = id => ({'angebote': 'Angebote', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan', 'elektroplan': 'Elektroplan', 'badplaner': 'Badplaner', 'pos': 'POS'})[id] || id;
 
 function feldForm(felder, o, attr) { return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">${felder.map(([k, l]) => `<div><label>${esc(l)}</label><input ${attr}="${k}" value="${esc(o[k] || '')}"></div>`).join('')}</div>`; }
 function formDialog(titel, inhalt, ok = 'Speichern') {
@@ -552,7 +553,7 @@ async function kundeZusammen(id) {
   const nS = sAktiv().filter(s => s.kunde === id).length, nP = stamm.projekte.filter(p => p.kunde === id).length;
   const v = await formDialog('Kunden zusammenführen', `<p><b>${esc(k.name)}</b> <span class="muted">(${esc(k.id)})</span> wird zusammengeführt in:</p>
     <select data-f="ziel">${andere.map(x => `<option value="${x.id}">${dop.has(x.id) ? '★ ' : ''}${esc(x.name)} · ${esc(x.id)}${x.ort ? ' · ' + esc(x.ort) : ''}</option>`).join('')}</select>
-    <div class="relinfo" style="margin-top:12px">• ${nS} Standort(e) und ${nP} Projekt(e) gehen auf den Ziel-Kunden über.<br>• Leere Felder beim Ziel werden mit den Daten von „${esc(k.name)}“ ergänzt.<br>• ${esc(k.id)} wird als gelöscht markiert („ersetzt durch“ Ziel). Angebots-Assistent und DiCo stellen ihre Dokumente beim nächsten Abgleich auf den Ziel-Kunden um.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
+    <div class="relinfo" style="margin-top:12px">• ${nS} Standort(e) und ${nP} Projekt(e) gehen auf den Ziel-Kunden über.<br>• Leere Felder beim Ziel werden mit den Daten von „${esc(k.name)}“ ergänzt.<br>• ${esc(k.id)} wird als gelöscht markiert („ersetzt durch“ Ziel). Angebote und DiCo stellen ihre Dokumente beim nächsten Abgleich auf den Ziel-Kunden um.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
   const ziel = v.ziel;
   try {
     await kernSperre(async () => {
@@ -575,7 +576,7 @@ function htmlStandorte() {
   const by = {}; L.forEach(s => (by[s.kunde] = by[s.kunde] || []).push(s));
   const kunden = Object.keys(by).sort((a, b) => String(kName(a)).localeCompare(String(kName(b)), 'de'));
   const nD = Object.keys(dop).length;
-  return `<div class="hint" style="margin:-4px 0 10px">Anlagenstandorte (Baustellen) je Kunde. Im Angebots-Assistenten und in DiCo kannst du neue anlegen – ändern, zusammenführen und löschen geht hier.</div>
+  return `<div class="hint" style="margin:-4px 0 10px">Anlagenstandorte (Baustellen) je Kunde. Im Angebots-Modul und in DiCo kannst du neue anlegen – ändern, zusammenführen und löschen geht hier.</div>
   <div class="toolbar"><label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label><span style="flex:1"></span><button data-snew="" class="primary">+ Standort</button></div>
   ${kunden.length ? kunden.map(kid => `<div class="group"><h2>${esc(kName(kid))} <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">${esc(kid)}</span> <button class="link" data-snew="${esc(kid)}">+ Standort</button></h2>
    <table><tr><th>Nr.</th><th>Bezeichnung</th><th>Adresse</th><th>Kataster</th><th>Eigentümer</th><th>Projekte</th><th></th></tr>${by[kid].map(s => `<tr><td class="v">${esc(s.id)}</td><td><b>${esc(s.label || '–')}</b>${dop[s.id] ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">mögl. Doppel</span>' : ''}</td><td>${esc(stoAdr(s))}</td><td class="v">${esc(s.kataster || '')}</td><td class="v">${esc(s.owner || '')}</td><td class="v">${esc((prj[s.id] || []).join(', '))}</td>
@@ -684,55 +685,6 @@ document.addEventListener('change', e => {
 });
 
 /* Vorgaben Kennzeichnung/Norm und „in DiCo-Materialliste“ – bitte prüfen (werden als Vorgabe markiert) */
-const NORM_REGELN=[
- [/schraub|dübel|tassell|vite|kabelbinder|fascett|klebeband|nastro|silikon|silicone|befestig|fissagg|kleinmaterial|minuteria/i,'',0],
- [/duschrinne|canalina doccia|bodenablauf|piletta|pozzetto/i,'UNI EN 1253'],
- [/montagesystem|struttura di montaggio|staffaggio|unterkonstruktion/i,'CE · UNI EN 1090-1'],
- [/solarkabel|cavo solare|h1z2z2/i,'CPR (UE 305/2011) · CEI EN 50618'],
- [/schutzkasten|quadro di campo|string ?box|generatoranschlusskasten/i,'CE · CEI EN 61439-2'],
- [/kabeltrasse|kabelkanal|passerella|canalina|cable tray/i,'CE · CEI EN 61537 / CEI EN 50085'],
- [/wellrohr|corrugato|isolierrohr|tubo protettivo|conduit|tubo rigido/i,'CE · CEI EN 61386'],
- [/netzwerk|cat\s?6|cat\s?7|presa di rete|rj45/i,'CE · EN 50173'],
- [/cee/i,'CE · CEI EN 60309-1/-2'],
- [/unterputzdose|scatola|abzweigdose|verbindungsdose|hohlwanddose/i,'CE · CEI 23-48'],
- [/kabel|cavo|aderleitung|FG1[678]|FS1[78]|N07V|H07|NYM|cable|wire/i,'CPR (UE 305/2011) · CEI UNEL 35016 · CEI 20-13'],
- [/erdungsleiter|conduttore di terra|potentialausgleich|equipotenzial/i,'CEI 64-8 · CPR (UE 305/2011)'],
- [/fi\/ls|rcbo|magnetotermico differenziale/i,'CE · CEI EN 61009-1'],
- [/\bfi\b|fi-schalter|differenziale|rcd/i,'CE · CEI EN 61008-1'],
- [/\bls\b|ls-schalter|magnetotermico|mcb|leitungsschutz/i,'CE · CEI EN 60898-1'],
- [/verteiler\s*\d|verteilerkasten|unterverteil|quadro elettrico|centralino|distribution board/i,'CE · CEI EN 61439-3'],
- [/steckdose|presa|schalter|interruttore|taster|pulsante|socket|switch/i,'CE · CEI 23-50 · CEI EN 60669-1'],
- [/leuchte|lampada|plafoniera|faretto|luminaire|led/i,'CE · CEI EN 60598-1'],
- [/modul|pannello fotovolt|pv-modul/i,'CE · CEI EN 61215 · CEI EN 61730'],
- [/wechselrichter|inverter/i,'CE · CEI 0-21 · CEI EN 62109'],
- [/batterie|batteria|accumulo elettr/i,'CE · CEI EN 62619'],
- [/wallbox|ladestation|colonnina/i,'CE · CEI EN 61851-1'],
- [/wärmepumpe|pompa di calore|heat pump/i,'CE · UNI EN 14511 · Reg. UE 813/2013'],
- [/kessel|therme|caldaia|boiler a gas/i,'CE · Reg. UE 2016/426 · UNI EN 15502'],
- [/umwälzpumpe|heizungspumpe|circolatore|pumpe/i,'CE · UNI EN 16297 · Reg. CE 641/2009'],
- [/heizkörper|radiator|radiatore|termoarredo/i,'CE · UNI EN 442'],
- [/fußboden|fussboden|fbh|pannello radiante|flächenheiz/i,'CE · UNI EN 1264'],
- [/speicher|puffer|bollitore|accumulo|boiler/i,'CE · UNI EN 12897 · Reg. UE 812/2013'],
- [/ausdehnung|vaso d.espansione|expansion/i,'CE · UNI EN 13831'],
- [/sicherheitsventil|valvola di sicurezza/i,'CE · UNI EN ISO 4126-1'],
- [/druckminder|riduttore di pressione/i,'UNI EN 1567'],
- [/filter|filtro/i,'UNI EN 13443-1'],
- [/enthärt|addolcitore/i,'UNI EN 14743'],
- [/gas/i,'UNI 7129 · UNI EN 331'],
- [/kupfer|rame/i,'UNI EN 1057'],
- [/verbundrohr|mehrschicht|multistrato|alu-?verbund/i,'UNI EN ISO 21003'],
- [/pe-?x|pex/i,'UNI EN ISO 15875'],
- [/pe-?hd|polietilene|pe-rohr/i,'UNI EN 12201'],
- [/abfluss|scarico|ht-rohr|pp-?ht|kg-rohr/i,'UNI EN 1451 · UNI EN 1329'],
- [/dämm|isolier|isolante|kautschuk|armaflex/i,'CE · UNI EN 14304'],
- [/wc|waschtisch|lavabo|bidet|dusche|doccia|wanne|vasca|urinal/i,'CE · UNI EN 997 / EN 14688 / EN 14527'],
- [/armatur|mischbatterie|rubinett|miscelatore/i,'UNI EN 817 · UNI EN 200'],
- [/ventil|valvola|mischer|hahn|kugelhahn/i,'CE · UNI EN 1213 / EN 13828'],
- [/verteiler|collettore|manifold/i,'CE']];
-function artVorgabe(a){const s=[(a.n||{}).de,(a.n||{}).it,(a.n||{}).en,a.typ].filter(Boolean).join(' ');
- if(['bau','allgemein','wartung'].includes(a.g))return{norm:'',dico:false};
- for(const r of NORM_REGELN)if(r[0].test(s))return{norm:r[1],dico:r[2]!==0};
- return{norm:'CE',dico:true}}
 
 // ------------------------------------------------------------------ Artikelstamm (artikel.json)
 const ART_GRUPPEN = {elektro: 'Elektro', heizung: 'Heizung', sanitaer: 'Sanitär', pv: 'Photovoltaik', industrie: 'Industrie', bau: 'Bau / Umbau', wartung: 'Wartung', allgemein: 'Allgemein'};
@@ -747,13 +699,13 @@ function doppelArtikel() {
   return d;
 }
 function htmlArtikel() {
-  if (!stamm.artikelDa) return `<div class="empty"><b>Noch kein Artikelstamm im Datenkern</b>Der Angebots-Assistent übernimmt seinen Katalog beim nächsten Abgleich automatisch (ab Version 1.3.0). Danach erscheinen die Artikel hier.</div>`;
+  if (!stamm.artikelDa) return `<div class="empty"><b>Noch kein Artikelstamm im Datenkern</b>Das Angebots-Modul übernimmt seinen Katalog beim nächsten Abgleich automatisch (ab Version 1.3.0). Danach erscheinen die Artikel hier.</div>`;
   const dop = doppelArtikel(), q = nrm(query);
   let L = aAktiv().filter(a => (!artGr || a.g === artGr) && (!q || nrm([a.id, (a.n || {}).de, (a.n || {}).it, a.hersteller, a.typ, a.norm, ...(a.lnr || []).map(x => x.nr)].join(' ')).includes(q)));
   if (stNurDoppelt) L = L.filter(a => dop[a.id]); if (artNurVorgabe) L = L.filter(a => a.normVorgabe);
   L.sort((a, b) => String(a.id).localeCompare(String(b.id), 'de', {numeric: true}));
   const nV = aAktiv().filter(a => a.normVorgabe).length, nD = Object.keys(dop).length;
-  return `<div class="hint" style="margin:-4px 0 10px">Gemeinsamer Artikelstamm für Angebot, Lager, Hydraulikschema und DiCo-Materialliste. Einkaufspreise, Pauschalen und Beschreibungstexte bleiben im Angebots-Assistenten.</div>
+  return `<div class="hint" style="margin:-4px 0 10px">Gemeinsamer Artikelstamm für Angebot, Lager, Hydraulikschema und DiCo-Materialliste. Einkaufspreise, Pauschalen und Beschreibungstexte bleiben im Angebots-Modul.</div>
   <div class="toolbar"><select data-st="artGr" style="max-width:200px"><option value="">Alle Gruppen</option>${Object.entries(ART_GRUPPEN).map(([k, v]) => `<option value="${k}" ${artGr === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
    <label class="check" style="margin:0"><input type="checkbox" data-st="nurV" ${artNurVorgabe ? 'checked' : ''}> Norm noch prüfen${nV ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nV}</span>` : ''}</label>
    <label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label><span style="flex:1"></span><button data-anew="1" class="primary">+ Artikel</button></div>
@@ -792,7 +744,7 @@ async function artikelZusammen(id) {
   const andere = aAktiv().filter(x => x.id !== id).sort((x, y) => (dop.has(y.id) - dop.has(x.id)) || String(x.id).localeCompare(String(y.id), 'de', {numeric: true}));
   const v = await formDialog('Artikel zusammenführen', `<p><b>${esc((a.n || {}).de || '')}</b> <span class="muted">(${esc(a.id)})</span> wird zusammengeführt in:</p>
     <select data-f="ziel">${andere.map(x => `<option value="${esc(x.id)}">${dop.has(x.id) ? '★ ' : ''}${esc(x.id)} · ${esc((x.n || {}).de || '')}${x.hersteller ? ' · ' + esc(x.hersteller + ' ' + (x.typ || '')) : ''}</option>`).join('')}</select>
-    <div class="relinfo" style="margin-top:12px">• Lieferanten-Nummern werden übernommen, leere Felder beim Ziel ergänzt.<br>• Der Angebots-Assistent stellt Pauschalen, Lagerbuchungen und Dokumente beim nächsten Abgleich auf den Ziel-Artikel um. Einkaufspreise bleiben dort.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
+    <div class="relinfo" style="margin-top:12px">• Lieferanten-Nummern werden übernommen, leere Felder beim Ziel ergänzt.<br>• Das Angebots-Modul stellt Pauschalen, Lagerbuchungen und Dokumente beim nächsten Abgleich auf den Ziel-Artikel um. Einkaufspreise bleiben dort.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
   try {
     await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'), q = f.eintraege.find(x => x.id === id), z = f.eintraege.find(x => x.id === v.ziel); if (!q || !z) throw new Error('Artikel nicht gefunden');
       ['hersteller', 'typ', 'norm', 'e', 'g'].forEach(k => { if (!z[k] && q[k]) z[k] = q[k]; }); z.n = z.n || {}; ['de', 'it', 'en'].forEach(l => { if (!z.n[l] && (q.n || {})[l]) z.n[l] = q.n[l]; });
@@ -803,7 +755,7 @@ async function artikelZusammen(id) {
 }
 async function artikelLoeschen(id) {
   const a = stamm.artikel.find(x => x.id === id); if (!a) return;
-  if (!await confirmBox('Artikel löschen', `„${esc((a.n || {}).de || '')}“ (${esc(a.id)}) aus dem Artikelstamm löschen? Im Angebots-Assistenten wird er ausgeblendet; bestehende Dokumente und Lagerbuchungen bleiben unverändert. Wird er noch gebraucht, besser zusammenführen.`, 'Löschen', true)) return;
+  if (!await confirmBox('Artikel löschen', `„${esc((a.n || {}).de || '')}“ (${esc(a.id)}) aus dem Artikelstamm löschen? Im Angebots-Modul wird er ausgeblendet; bestehende Dokumente und Lagerbuchungen bleiben unverändert. Wird er noch gebraucht, besser zusammenführen.`, 'Löschen', true)) return;
   try { await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'); const r = f.eintraege.find(x => x.id === id); if (r) { r.geloescht = true; r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); } });
     stamm.loaded = false; toast('Artikel gelöscht', 'ok'); render(); } catch (e) { toast(String(e.message || e), 'err'); }
 }
@@ -1064,8 +1016,8 @@ async function verknuepfungPruefen() {
 
 /* ================= HTT Büro: Seitenleiste und eingebaute Module ================= */
 const MODULE = {
-  'angebote': {name: 'Angebots-Assistent', poll: 'auftragPruefen', direkt: 'auftragAusfuehren'},
-  'dico-manager': {name: 'DiCo Manager', poll: 'dicoAuftrag'},
+  'angebote': {name: 'Angebote', poll: 'auftragPruefen', direkt: 'auftragAusfuehren'},
+  'dico-manager': {name: 'DiCo', poll: 'dicoAuftrag'},
   'hydraulikschema': {name: 'Hydraulikschema', poll: 'hsAuftrag'},
   'stromlaufplan': {name: 'Stromlaufplan', poll: 'slpAuftrag'},
   'jahresbilanz': {name: 'Jahresbilanz'},
@@ -1269,7 +1221,7 @@ async function mailEntwurf({an, betreff, text, anhang = []}) {
   await call('write_text', {path: pf, data: mailEml({an, betreff, text, dateien})});
   await call('launch_path', {path: pf});
 }
-// Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Assistenten)
+// Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Modul)
 window.HTT_BUERO = {
   zeige: async (app, auftrag) => { seiteWahl = seiteFuer(app, auftrag); await modulZeigen(app, auftrag || null); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
   kernGeaendert: (von, pfad) => kernMelden(von),
@@ -1339,7 +1291,7 @@ async function renderHeute() {
     <button class="hk1" data-hz="UM"><b>${eur(kz.umsatz)}</b><span>Umsatz ${kz.jahr}${vj !== null ? ' · ' + (vj >= 0 ? '+' : '') + vj + ' % zum Vorjahr' : ''}</span></button></div>` : '';
   const kurz = (t, p) => { t = String(t); if (p.kunde) t = t.replace(' · ' + p.kunde, ''); return t.startsWith(p.nr) ? t.slice(p.nr.length).replace(/^[:\s–·]+/, '') : t; };
   const zeilen = heuteZeilen().map(({p, q, i, farbe, vorn, punkte}) => { const dot = `<span class="hdot hd-${esc(farbe)}"></span>`;
-    if (!p) return `<div class="hz" data-hp="${i}">${dot}<div class="hzt">${esc(q.text)}${q.quelle && q.quelle !== 'Angebots-Assistent' ? `<div class="muted">${esc(q.quelle)}</div>` : ''}</div><button data-hp="${i}">${esc(q.knopf || 'Öffnen')}</button></div>`;
+    if (!p) return `<div class="hz" data-hp="${i}">${dot}<div class="hzt">${esc(q.text)}${q.quelle && q.quelle !== 'Angebote' ? `<div class="muted">${esc(q.quelle)}</div>` : ''}</div><button data-hp="${i}">${esc(q.knopf || 'Öffnen')}</button></div>`;
     const mehr = punkte.filter(x => x !== vorn);
     return `<div class="hz" data-hpj="${i}">${dot}<div class="hzt"><b>${esc(p.nr)}</b> ${esc(p.titel)}${p.kunde ? ' · ' + esc(p.kunde) : ''}<div class="muted">${esc(vorn ? kurz(vorn.q.text, p) : p.grund || '')}</div>${mehr.map(x => `<div class="muted"><a class="link" data-hp="${x.i}">${esc(kurz(x.q.text, p))}</a></div>`).join('')}</div>`
       + (vorn ? `<button data-hp="${vorn.i}">${esc(vorn.q.knopf || 'Öffnen')}</button>` : (p.mahnen ? `<button data-hpm="${i}">Mahnen</button>` : '') + `<button data-hpk="${i}">${esc(p.knopf || 'Öffnen')}</button>`) + '</div>'; });

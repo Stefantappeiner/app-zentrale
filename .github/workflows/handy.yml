@@ -24,7 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir _seite
-          grep -v '_shim.js"></script>' src/module/angebote/index.html > _seite/handy.html
+          sed -e '/_shim.js"><\/script>/d' -e 's#src="\.\./_#src="_#' src/module/angebote/index.html > _seite/handy.html
+          cp src/module/_htt.js src/module/_normen.js _seite/
           cp src/module/angebote/qrcode.min.js _seite/
           cp docs/index.html _seite/
       - uses: actions/configure-pages@v5

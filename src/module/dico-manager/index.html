@@ -2,9 +2,10 @@
 <html lang="de">
 <head>
 <script src="../_shim.js"></script>
+<script src="../_htt.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DiCo Manager – Konformitätserklärungen</title>
+<title>DiCo – Konformitätserklärungen</title>
 <style>
 :root{--bg:#f3f5f8;--card:#fff;--line:#dde2ea;--txt:#1c2430;--mut:#6b7685;--acc:#1f5fbf;--acc2:#e8f0fc;--ok:#1a8a4a;--okb:#e5f5ec;--bad:#c62828;--badb:#fdecec;--warn:#b26a00;--warnb:#fff4e0}
 *{box-sizing:border-box}
@@ -90,8 +91,6 @@ details.mehr{position:relative;display:inline-block}details.mehr summary{list-st
 #modal{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:center;justify-content:center;z-index:50}
 #modal.hidden{display:none}
 #modal .box{background:#fff;border-radius:12px;padding:20px;max-width:92vw;max-height:92vh;overflow:auto;min-width:420px}
-#updBar{position:fixed;top:0;left:215px;right:0;background:#e8f5ec;border-bottom:1px solid #b9e2c8;color:#145f34;padding:9px 20px;display:flex;gap:12px;align-items:center;z-index:40}
-#updBar.hidden{display:none}
 #normBar{position:fixed;bottom:0;left:215px;right:0;background:#e8f0fc;border-top:1px solid #b6cdf0;color:#14406f;padding:9px 20px;display:flex;gap:12px;align-items:center;z-index:40}
 #normBar.hidden{display:none}
 body.upd #main{padding-top:62px}
@@ -191,12 +190,11 @@ input.ro{background:var(--bg,#f3f5f8);color:var(--muted,#64748b);cursor:default}
 <body>
 <div id="app">
   <aside id="side">
-    <div class="brand">DiCo Manager<small>Konformitätserklärungen<br>D.M. 37/2008</small></div>
+    <div class="brand">DiCo<small>Konformitätserklärungen<br>D.M. 37/2008</small></div>
     <nav>
       <button data-nav="list">Erklärungen</button>
       <button data-nav="customers" class="nur-einzel">Kunden &amp; Objekte</button>
       <button data-nav="company">Firmendaten</button>
-      <button data-nav="backup" class="nur-einzel">Datensicherung</button>
       <button data-nav="kern" class="nur-einzel">🔗 Datenkern</button>
     </nav>
     <div class="foot nur-einzel"><span id="appVer"></span></div>
@@ -206,7 +204,6 @@ input.ro{background:var(--bg,#f3f5f8);color:var(--muted,#64748b);cursor:default}
 <div id="print"></div>
 <div id="modal" class="hidden"></div>
 <div id="toast"></div>
-<div id="updBar" class="hidden"></div>
 <div id="normBar" class="hidden"></div>
 
 <script>
@@ -538,7 +535,6 @@ function render(){
   if(S.view==='list')m.innerHTML=vList();
   else if(S.view==='customers')m.innerHTML=vCustomers();
   else if(S.view==='company')m.innerHTML=vCompany();
-  else if(S.view==='backup')m.innerHTML=vBackup();
   else if(S.view==='kern')m.innerHTML=vKern();
   else if(S.view==='editor'){if(!cur()){S.view='list';return render()}m.innerHTML=vEditor();if(S.tab==='prev')fillPreview()}
 }
@@ -639,7 +635,7 @@ async function act(name,ds,ev,el){
   case 'custSel':S.custSel=ds.id;render();break;
   case 'custDel':{const c=custById(ds.id);const used=S.decls.filter(x=>x.customerId===c.id).length;
     if(used){alert(`Kunde wird in ${used} Erklärung(en) verwendet und kann nicht gelöscht werden.`);return}
-    if(!confirm(c.kid?`Kunde „${c.name}“ aus DiCo entfernen?\n(Im Angebots-Assistenten und in den Stammdaten bleibt er erhalten.)`:`Kunde „${c.name}“ mit allen Objekten löschen?`))return;
+    if(!confirm(c.kid?`Kunde „${c.name}“ aus DiCo entfernen?\n(Im Angebots-Modul und in den Stammdaten bleibt er erhalten.)`:`Kunde „${c.name}“ mit allen Objekten löschen?`))return;
     if(c.kid){const k=KC();k.kIgn=[...new Set([...(k.kIgn||[]),c.kid])];saveLater('settings',S.company,10)}
     for(const o of S.objects.filter(o=>o.customerId===c.id))await DB.del('objects',o.id);
     S.objects=S.objects.filter(o=>o.customerId!==c.id);S.customers=S.customers.filter(x=>x.id!==c.id);await DB.del('customers',c.id);S.custSel=null;render();break}
@@ -650,14 +646,11 @@ async function act(name,ds,ev,el){
   /* Firma */
   case 'imgDel':S.company[ds.k]='';saveLater('settings',S.company);render();break;
   /* Backup */
-  case 'export':exportAll();break;
   case 'closeModal':closeModal();break;
-  case 'updCheck':checkUpdate(true);break;
   case 'normCheck':checkNorms(true);break;
   case 'normShow':showNormDiff();break;
   case 'normApply':applyNorms();break;
   case 'normLater':S.company.normsDismissed=S.normsRemote?.stand;saveLater('settings',S.company);$('#normBar').classList.add('hidden');break;
-  case 'updInstall':installUpdate();break;
   /* Datenkern */
   case 'mGeraet':d.mess.instrument=S.company.mInstr||'';d.mess.serial=S.company.mSerial||'';d.mess.calib=S.company.mCalib||'';saveLater('decls',d);render();break;
   case 'kPick':kPick();break;
@@ -675,7 +668,6 @@ async function act(name,ds,ev,el){
   case 'pfBack':projListDraw();break;
   case 'pfMake':pfMake();break;
   case 'pdfSave':{const x=S.decls.find(q=>q.id===ds.id)||d;await pdfSave(x);break}
-  case 'updLater':$('#updBar').classList.add('hidden');document.body.classList.remove('upd');break;
   }
 }
 
@@ -723,7 +715,7 @@ function vEditor(){
   const d=cur();const locked=d.status==='abgeschlossen';if(!d.mess.inb)d.mess.inb={on:false};const W=wegOf(d);
   const c=custById(d.customerId);
   const tabFn={allg:tAllg,erkl:tErkl,mat:tMat,mess:tMess,schema:tSchema,att:tAtt,prev:tPrev}[S.tab]||tAllg;
-  return `<div class="edhead"><button class="btn" data-nav="list">← Liste</button><h1>DiCo ${esc(d.nr)}</h1><span class="hint">${esc(c?.name||'')}</span>${d.projekt?`<span class="badge g" title="Projekt aus dem Angebots-Assistenten">📁 ${esc(d.projekt)}</span>`:''}<div class="spacer"></div>
+  return `<div class="edhead"><button class="btn" data-nav="list">← Liste</button><h1>DiCo ${esc(d.nr)}</h1><span class="hint">${esc(c?.name||'')}</span>${d.projekt?`<span class="badge g" title="Projekt aus dem Angebots-Modul">📁 ${esc(d.projekt)}</span>`:''}<div class="spacer"></div>
     ${locked?`<span class="badge g" style="padding:6px 10px">🔒 abgeschlossen</span>`:`<div data-scope="decl" style="width:160px">${sel('status','',d,STATUS,{rr:1})}</div>`}
     <button class="btn" data-act="dup" data-id="${d.id}">Duplizieren</button>
     ${window.__TAURI__&&window.__TAURI__.core?`<button class="btn pri" data-act="pdfSave" data-id="${d.id}">📄 PDF auf Desktop</button><button class="btn" data-act="print" data-id="${d.id}">Drucken</button>`:`<button class="btn pri" data-act="print" data-id="${d.id}">PDF / Drucken</button>`}</div>
@@ -951,7 +943,7 @@ async function openSlp(d,mode){
   if(d.status==='abgeschlossen'){toast('Die Erklärung ist abgeschlossen.');return}
   if(mode==='edit')await slpVonDatei(d);
   S.slpOpen={id:d.id,mode};
-  const ov=document.createElement('div');ov.id='slpOverlay';ov.innerHTML='<iframe src="slp.html?embed=1" title="Stromlaufplan bearbeiten"></iframe><div id="slpWait">Stromlaufplan wird geladen …</div>';document.body.appendChild(ov);
+  const ov=document.createElement('div');ov.id='slpOverlay';ov.innerHTML='<iframe src="../stromlaufplan/index.html?embed=1" title="Stromlaufplan bearbeiten"></iframe><div id="slpWait">Stromlaufplan wird geladen …</div>';document.body.appendChild(ov);
   S.slpReady=false;clearTimeout(S.slpTimer);
   S.slpTimer=setTimeout(()=>{if(S.slpOpen&&!S.slpReady){const w=$('#slpWait');if(w)w.innerHTML='Der Stromlaufplan-Editor reagiert nicht. <button class="btn sm pri" data-act="slpClose">Schließen</button>'}},6000);
 }
@@ -1421,39 +1413,6 @@ function vCompany(){
   </div>`;
 }
 
-/* ================= Ansicht: Datensicherung ================= */
-function vBackup(){
-  const files=S.decls.reduce((s,d)=>s+d.attachments.length,0);
-  return `<h1>Datensicherung</h1>
-  <div class="card"><h3 style="margin-top:0">Sicherung erstellen</h3><p>Exportiert <b>alle</b> Daten (Firmendaten, ${S.customers.length} Kunden, ${S.objects.length} Objekte, ${S.decls.length} Erklärungen, ${files} Anhänge) in eine einzige JSON-Datei. Diese Datei z. B. auf USB-Stick, NAS oder Cloud speichern.</p>
-   <button class="btn pri" data-act="export">Sicherung herunterladen</button></div>
-  <div class="card"><h3 style="margin-top:0">Sicherung wiederherstellen</h3><p class="res-nok">Achtung: ersetzt alle aktuellen Daten in der App.</p>
-   <label class="btn">Sicherungsdatei wählen…<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label></div>
-  <div class="card"><h3 style="margin-top:0">Programm-Updates</h3><p>Installierte Version: <b>${esc(S.version||'– (Browser)')}</b>. Die App prüft beim Start automatisch auf neue Versionen.</p>
-   <button class="btn" data-act="updCheck">Jetzt nach Updates suchen</button></div>
-  <div class="card"><h3 style="margin-top:0">Speicher</h3><p id="storeInfo" class="hint">wird ermittelt…</p></div>`;
-}
-document.addEventListener('change',e=>{if(e.target.id==='importFile'&&e.target.files[0])importAll(e.target.files[0])});
-async function exportAll(){
-  await flush();toast('Sicherung wird erstellt…');
-  const files=await DB.all('files');const f2=[];for(const f of files)f2.push({id:f.id,data:await fileToDataURL(f.blob)});
-  const data={app:'dico-manager',version:1,exported:new Date().toISOString(),company:S.company,customers:S.customers,objects:S.objects,decls:S.decls,files:f2};
-  download(new Blob([JSON.stringify(data)],{type:'application/json'}),`DiCo-Sicherung_${today()}.json`);
-}
-async function importAll(file){
-  let data;try{data=JSON.parse(await file.text())}catch(e){alert('Datei ist keine gültige Sicherung.');return}
-  if(data.app!=='dico-manager'){alert('Datei ist keine DiCo-Manager-Sicherung.');return}
-  if(!confirm(`Sicherung vom ${String(data.exported).slice(0,10)} wiederherstellen?\n${data.decls.length} Erklärungen, ${data.customers.length} Kunden.\nAlle aktuellen Daten werden ersetzt!`))return;
-  for(const s of STORES)await DB.clear(s);
-  await DB.put('settings',data.company);
-  for(const c of data.customers)await DB.put('customers',c);
-  for(const o of data.objects)await DB.put('objects',o);
-  for(const d of data.decls)await DB.put('decls',d);
-  for(const f of data.files){const blob=await (await fetch(f.data)).blob();await DB.putRaw('files',{id:f.id,blob})}
-  await loadAll();toast('Sicherung wiederhergestellt');go('list');
-}
-async function storeInfo(){const el=$('#storeInfo');if(!el)return;if(navigator.storage?.estimate){const e=await navigator.storage.estimate();el.textContent=`Belegt: ${fmtSize(e.usage||0)} von ca. ${fmtSize(e.quota||0)} verfügbar.`}else el.textContent='Keine Angabe verfügbar.'}
-new MutationObserver(()=>{if($('#storeInfo')&&$('#storeInfo').textContent.startsWith('wird'))storeInfo()}).observe(document.getElementById('main'),{childList:true});
 
 /* ================= Normen-Aktualisierung ================= */
 async function checkNorms(manual){
@@ -1494,58 +1453,11 @@ function applyNorms(){
   toast(`${take.length} Gewerk(e) aktualisiert`+(n?`, ${n} Entwürfe angepasst`:''));
 }
 
-/* ================= Auto-Update (Tauri) ================= */
 const TAURI=window.__TAURI__;
-async function checkUpdate(manual){
-  if(!TAURI||!TAURI.updater){if(manual)toast('Updates gibt es nur in der installierten App.');return}
-  try{
-    if(manual)toast('Suche nach Updates…');
-    const u=await TAURI.updater.check();
-    if(!u){if(manual)toast('Du hast die neueste Version.');return}
-    if(await HTT.zentrale()){const bar=$('#updBar');bar.innerHTML=`<b>Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">– bitte über HTT Büro aktualisieren</span><div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`;bar.classList.remove('hidden');document.body.classList.add('upd');return}
-    S.update=u;
-    const bar=$('#updBar');
-    bar.innerHTML=`<b>Neue Version ${esc(u.version)} verfügbar</b><span class="hint" style="color:#145f34">(installiert: ${esc(u.currentVersion)})</span><div class="spacer"></div><button class="btn sm pri" data-act="updInstall">Jetzt aktualisieren</button><button class="btn sm" data-act="updLater">Später</button>`;
-    bar.classList.remove('hidden');document.body.classList.add('upd');
-  }catch(e){if(manual)toast('Update-Prüfung fehlgeschlagen: '+(e.message||e))}
-}
-async function installUpdate(){
-  const u=S.update;if(!u)return;
-  await flush();
-  const bar=$('#updBar');let total=0,done=0;
-  bar.innerHTML='<b>Update wird heruntergeladen…</b> <span id="updProg"></span>';
-  try{
-    await u.downloadAndInstall(ev=>{
-      if(ev.event==='Started')total=ev.data.contentLength||0;
-      else if(ev.event==='Progress'){done+=ev.data.chunkLength;const p=$('#updProg');if(p&&total)p.textContent=Math.round(done/total*100)+' %'}
-      else if(ev.event==='Finished'){bar.innerHTML='<b>Update wird installiert – die App startet gleich neu…</b>'}
-    });
-    if(TAURI.process)await TAURI.process.relaunch();
-  }catch(e){bar.innerHTML=`<b>Update fehlgeschlagen:</b> ${esc(e.message||e)}<div class="spacer"></div><button class="btn sm" data-act="updLater">Schließen</button>`}
-}
 
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
-const HTT={fs:null,
- j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
- async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
- async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
- async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
- async zentrale(){return !!(await HTT.cfg())},
- // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
- async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
-  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
-  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
-  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
- async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
-  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
- // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
- async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
-  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
-  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
 
-if(window.__TAURI__&&window.__TAURI__.fs){const F=window.__TAURI__.fs;HTT.fs={exists:p=>F.exists(p),read:p=>F.readTextFile(p),write:(p,d)=>F.writeTextFile(p,d),mkdir:p=>F.mkdir(p,{recursive:true}).catch(()=>{}),list:async d=>(await F.readDir(d)).map(e=>e.name),remove:p=>F.remove(p),home:()=>window.__TAURI__.path.homeDir()}}
-/* ================= Datenkern „HTT-Daten“ (gemeinsam mit dem Angebots-Assistenten) ================= */
+/* ================= Datenkern „HTT-Daten“ (gemeinsam mit dem Angebots-Modul) ================= */
 const KF=()=>window.__TAURI__&&window.__TAURI__.fs;
 const kPj=(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\');
 const KC=()=>S.company.kern||(S.company.kern={an:false,pfad:'',hf:'',prot:[],last:'',fehler:''});
@@ -1569,7 +1481,7 @@ const F_MAP=[['name','firma'],['street','strasse'],['zip','plz'],['city','ort'],
 const fFromCo=()=>{const o={};F_MAP.forEach(([a,b])=>o[b]=S.company[a]||'');return o};
 const fH=o=>JSON.stringify(F_MAP.map(([,b])=>String(o[b]??'')));
 function fToCo(o){F_MAP.forEach(([a,b])=>{if(b in o)S.company[a]=o[b]||''})}
-/* Gewerke Angebots-Assistent → D.M. 37/08 */
+/* Gewerke Angebote → D.M. 37/08 */
 const POS_GEW=p=>{const r=p.ref||'';if(/^(PE03|PE16|PE17|PE24|PE25|PE26|PE32|PE34)$/.test(r))return ['b'];if(r==='PE33')return ['g'];if(r==='PH02')return ['c','e'];if(/^(PA|PW|PB)/.test(r)||r==='PI01')return [];
  return ({elektro:['a'],pv:['a'],industrie:['a'],heizung:['c'],sanitaer:['d'],gas:['e']})[p.g]||[]};
 const projGew=P=>[...new Set([...(P.positionen||[]).flatMap(POS_GEW),...(P.hydraulik&&P.hydraulik.gas?['e']:[])])].sort();
@@ -1628,7 +1540,7 @@ async function kernSyncDInner(manuell){
   if(S.view!=='editor')render();return true}
  catch(e){k.fehler=String(e&&e.message||e);saveLater('settings',S.company,10);if(manuell)alert('Datenkern-Abgleich fehlgeschlagen:\n'+k.fehler);return false}
  finally{KBUSY=false}}
-/* Aufträge aus dem Angebots-Assistenten / HTT Büro abholen (Projekt öffnen) + Lebenszeichen */
+/* Aufträge aus dem Angebots-Modul / HTT Büro abholen (Projekt öffnen) + Lebenszeichen */
 let DAUF=localStorage.getItem('dico-auftrag')||'',DLEBT=0;
 async function dicoAuftrag(){if(!kernOn())return;const pf=KC().pfad;if(Date.now()-DLEBT>25000){DLEBT=Date.now();try{await HTT.status(pf,{app:'dico-manager',lebt:DLEBT})}catch(e){}}
  try{const a=await kRd(kPj('_auftrag','dico-manager.json'));if(!a||!a.id||a.id===DAUF||Date.now()-(a.zeit||0)>600000)return;DAUF=a.id;localStorage.setItem('dico-auftrag',a.id);
@@ -1708,7 +1620,7 @@ async function kStoSync(){const k=KC();k.stoIgn=k.stoIgn||[];let upd=0;const sto
  if(h!==k.impH){try{if(imp.length||await kEx(ipf)){if(!(await kEx(ip)))await KF().mkdir(ip,{recursive:true});await KF().writeTextFile(ipf,JSON.stringify({app:'dico-manager',erstellt:kNowI(),eintraege:imp},null,1))}k.impH=h}catch(e){}}
  return upd}
 async function objInKern(o){const c=custById(o.customerId);if(!kernOn()||!c||!c.kid)return;
- if(!confirm(`Standort „${o.label||[o.street,o.nr].join(' ')}“ in den Datenkern übernehmen?\nEr steht dann auch im Angebots-Assistenten und in HTT Büro zur Verfügung.`))return;
+ if(!confirm(`Standort „${o.label||[o.street,o.nr].join(' ')}“ in den Datenkern übernehmen?\nEr steht dann auch im Angebots-Modul und in HTT Büro zur Verfügung.`))return;
  try{await HTT.sperre(KC().pfad,async()=>{const f=(await kRd('standorte.json'))||{app:'htt-daten',v:1,typ:'standorte',eintraege:[]};f.eintraege=f.eintraege||[];
   let s=f.eintraege.find(s=>!s.geloescht&&s.kunde===c.kid&&stoN(s.street)&&stoKeyD(s)===stoKeyD(o));
   if(!s){let mx=0;f.eintraege.forEach(x=>{const m=String(x.id||'').match(/^S-(\d+)$/);if(m)mx=Math.max(mx,+m[1])});s={id:'S-'+String(mx+1).padStart(4,'0'),kunde:c.kid};O_F.forEach(x=>s[x]=o[x]||'');f.eintraege.push(s)}
@@ -1725,7 +1637,7 @@ async function kDicoProjekteInner(pf){
  if(dirty){pf.geaendert=kNowI();await kWr('projekte.json',pf)}
  KD.projekte=(pf.eintraege||[]).filter(r=>!r.geloescht);
  try{const sp=await kRd('stromlaufplan\\plaene.json');KD.slp=(sp&&sp.eintraege)||[]}catch(e){KD.slp=[]}}
-async function kStatusD(an){await kSichD();return HTT.status(KC().pfad,{app:'dico-manager',name:'DiCo Manager',version:S.version||'',an,fehler:''});try{const dir=kPj(KC().pfad,'_status');if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().writeTextFile(kPj(dir,'dico-manager.json'),JSON.stringify({app:'dico-manager',name:'DiCo Manager',version:S.version||'',an,last:KC().last||kNowI(),fehler:''},null,1))}catch(e){}}
+async function kStatusD(an){await kSichD();return HTT.status(KC().pfad,{app:'dico-manager',name:'DiCo',version:S.version||'',an,fehler:''});try{const dir=kPj(KC().pfad,'_status');if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().writeTextFile(kPj(dir,'dico-manager.json'),JSON.stringify({app:'dico-manager',name:'DiCo',version:S.version||'',an,last:KC().last||kNowI(),fehler:''},null,1))}catch(e){}}
 async function kSichD(){const k=KC();if(k.sichApp===HTT.heute())return;try{await flush();const files=await DB.all('files'),f2=[];for(const f of files)f2.push({id:f.id,data:await fileToDataURL(f.blob)});
  await HTT.sicherung(k.pfad,'dico-manager',JSON.stringify({app:'dico-manager',version:1,exported:new Date().toISOString(),company:S.company,customers:S.customers,objects:S.objects,decls:S.decls,files:f2}));k.sichApp=HTT.heute();saveLater('settings',S.company,10)}catch(e){}}
 let KDT=null;function kDicoBald(){if(!kernOn())return;clearTimeout(KDT);KDT=setTimeout(()=>kDicoProjekte().catch(()=>{}),1500)}
@@ -1735,7 +1647,7 @@ function vKern(){const k=KC(),t=!!KF();
  const links=S.customers.filter(c=>c.kid).length,pend=S.customers.filter(c=>c.kPend).length;
  return `<h1>🔗 Gemeinsame Daten (Datenkern „HTT-Daten“)</h1>
  <div class="card"><div class="row"><h3 style="margin:0">Verbindung</h3><div class="spacer"></div>${k.an?`<span class="badge ${k.fehler?'st-storniert':'st-abgeschlossen'}">${k.fehler?'⚠ nicht erreichbar':'● verbunden'}</span>`:'<span class="badge">nicht verbunden</span>'}</div>
- <p class="hint">Gleicher Ordner wie im Angebots-Assistenten. Firmendaten (Name, Adresse, MwSt-Nr., Logo) werden abgeglichen; Stempel und Unterschriften bleiben nur in DiCo.
+ <p class="hint">Gleicher Ordner wie im Angebots-Modul. Firmendaten (Name, Adresse, MwSt-Nr., Logo) werden abgeglichen; Stempel und Unterschriften bleiben nur in DiCo.
  Kunden aus dem Datenkern kommen <b>nur dann</b> in DiCo, wenn du sie in einer Erklärung auswählst oder ausdrücklich übernimmst.</p>
  ${S.kernZ?'<div class="hint" style="margin-bottom:4px">Ordner eingestellt in HTT Büro.</div>':''}<div class="row"><input id="kPfad" style="flex:1" value="${esc(S.kernZ||(k.an?k.pfad:(k.pfad||KVOR)))}" ${k.an||S.kernZ?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten">
  ${k.an&&(!S.kernZ||S.kernZ===k.pfad)?'':`${S.kernZ?'':'<button class="btn" data-act="kPick">Ordner wählen…</button>'}<button class="btn pri" data-act="kConnect">Vorschau &amp; verbinden</button>`}</div>
@@ -1746,7 +1658,7 @@ function vKern(){const k=KC(),t=!!KF();
 async function kPick(){const W=window.__TAURI__;if(!W||!W.dialog){toast('Nur in der Windows-App');return}try{const p=await W.dialog.open({directory:true,multiple:false});if(p)$('#kPfad').value=String(p)}catch(e){alert('Ordnerauswahl nicht möglich: '+e)}}
 let KVW=null;
 async function kConnect(){const pf=($('#kPfad')||{}).value?.trim();if(!KF()){toast('Nur in der Windows-App');return}if(!pf){toast('Bitte Ordner wählen');return}
- if(!(await kEx(pf))){alert('Ordner nicht gefunden:\n'+pf+'\n\nBitte zuerst im Angebots-Assistenten den Datenkern anlegen oder einen vorhandenen Ordner wählen.');return}
+ if(!(await kEx(pf))){alert('Ordner nicht gefunden:\n'+pf+'\n\nBitte zuerst im Angebots-Modul den Datenkern anlegen oder einen vorhandenen Ordner wählen.');return}
  let kun=[],fir=null;try{kun=(((await kRd('kunden.json',pf))||{}).eintraege||[]).filter(r=>!r.geloescht);fir=((await kRd('firma.json',pf))||{}).daten||null}catch(e){alert('Dateien nicht lesbar: '+e);return}
  const used=new Set();
  const m=S.customers.map(c=>{const t=kNorm(c.tax);let r=t?kun.find(x=>!used.has(x.id)&&(kNorm(x.piva)===t||kNorm(x.cf)===t)):null;let art=r?'gleich':'';
@@ -1761,7 +1673,7 @@ async function kConnect(){const pf=($('#kPfad')||{}).value?.trim();if(!KF()){toa
  ${fd?`<label class="fld full"><span>Firmendaten unterscheiden sich (Datenkern: ${esc(fir.firma||'')}, ${esc(fir.ort||'')})</span><select id="kvF"><option value="kern">Daten aus dem Datenkern übernehmen</option><option value="dico">Daten aus DiCo verwenden</option></select></label>`:''}
  <h3>Gleiche Kunden (werden verknüpft): ${gl.length}</h3>${gl.length?`<div class="hint">${gl.slice(0,12).map(x=>esc(x.c.name)).join(', ')}${gl.length>12?' …':''}</div>`:''}
  ${ve.length?`<h3>Gleicher Name, andere Daten – gleiche Person/Firma?</h3><table class="t"><tbody>${ve.map(x=>`<tr><td><b>${esc(x.c.name)}</b><br><span class="hint">DiCo: ${esc([x.c.street,x.c.city,x.c.tax].filter(Boolean).join(', '))}</span><br><span class="hint">Kern: ${esc([x.r.strasse,x.r.ort,x.r.piva||x.r.cf].filter(Boolean).join(', '))}</span></td><td><select data-kv="${m.indexOf(x)}"><option value="0">nein, getrennt</option><option value="1">ja, verknüpfen</option></select></td></tr>`).join('')}</tbody></table>`:''}
- ${nur.length?`<h3>Nur in DiCo: ${nur.length}</h3><label class="chk"><input type="checkbox" id="kvNeu"> diese Kunden auch in den Datenkern eintragen (erscheinen dann auch im Angebots-Assistenten)</label>`:''}
+ ${nur.length?`<h3>Nur in DiCo: ${nur.length}</h3><label class="chk"><input type="checkbox" id="kvNeu"> diese Kunden auch in den Datenkern eintragen (erscheinen dann auch im Angebots-Modul)</label>`:''}
  <div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="kApply">🔗 Verbinden</button></div>`)}
 async function kApply(){const V=KVW,k=KC();$$('[data-kv]').forEach(s=>{V.m[+s.dataset.kv].link=s.value==='1'});const neu=$('#kvNeu')&&$('#kvNeu').checked;
  k.pfad=V.pf;k.an=true;k.fehler='';
@@ -1856,7 +1768,7 @@ function pfSel(id){const P=KD.projekte.find(x=>x.id===id);if(!P)return;const gw=
  pfGroups();document.querySelectorAll('.pfG').forEach(x=>x.addEventListener('change',pfGroups));const sc=$('#pfSch');if(sc)sc.addEventListener('change',()=>{const me=$('#pfMe');if(me&&!sc.checked)me.checked=false})}
 function pfGewSel(){return [...document.querySelectorAll('.pfG:checked')].map(x=>x.value)}
 const techAbg=(t,dat)=>!!(t&&t.bis&&t.bis<(dat||today()));
-/* Plan aus dem Projekt (Angebots-Assistent): Buchstabe → Techniker; Rest automatisch */
+/* Plan aus dem Projekt (Angebote): Buchstabe → Techniker; Rest automatisch */
 function pfPlanGr(gs,P){const plan=(P&&P.dicoPlan)||[],T=techs();const m=new Map(),rest=[];
  gs.forEach(g=>{const e=plan.find(x=>(x.gewerke||[]).includes(g)&&T.some(t=>kNorm(t.name)===kNorm(x.tech)&&(t.abil||[]).includes(g)));if(e){const n=T.find(t=>kNorm(t.name)===kNorm(e.tech)).name;if(!m.has(n))m.set(n,[]);m.get(n).push(g)}else rest.push(g)});
  const out=[...m.entries()];pfGruppen(rest,plan.map(x=>x.tech).concat((P&&P.techniker)||[])).forEach(([t,g])=>{const e=out.find(x=>x[0]===t&&t);if(e)e[1].push(...g);else out.push([t,g])});return out.flatMap(([t,g])=>{const e=g.filter(x=>!WEG_G.hsg.includes(x)),h=g.filter(x=>WEG_G.hsg.includes(x));return [e.length?[t,e]:null,h.length?[t,h]:null].filter(Boolean)})}
@@ -1897,7 +1809,7 @@ async function pfMake(){const {P,b,sv}=PF;const gs=pfGewSel();if(!gs.length){toa
  try{await kDicoProjekte()}catch(e){}
  if(PF_AUTO){PF_AUTO.push(...made);return}
  toast(made.length>1?`${made.length} Entwürfe erstellt: ${made.map(d=>d.nr).join(', ')}`:`Entwurf ${made[0].nr} erstellt`);go('editor',{curId:made[0].id,tab:'allg'})}
-/* Entwürfe nach der Schlussrechnung (Wunsch aus dem Angebots-Assistenten in HTT-Daten\_auftrag\dico-entwuerfe.json) */
+/* Entwürfe nach der Schlussrechnung (Wunsch aus dem Angebots-Modul in HTT-Daten\_auftrag\dico-entwuerfe.json) */
 let PF_AUTO=null,DENTW=false;
 async function dicoEntwuerfe(){if(!kernOn()||DENTW||!$('#modal').classList.contains('hidden')||S.slpOpen)return;DENTW=true;
  try{const L=(await kRd(HTT.j('_auftrag','dico-entwuerfe.json')))||[];if(!Array.isArray(L)||!L.length)return;

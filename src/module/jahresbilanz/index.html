@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <script src="../_shim.js"></script>
+<script src="../_htt.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jahresbilanz und MwSt</title>
@@ -43,8 +44,6 @@ details.mehr{position:relative;display:inline-block}details.mehr summary{list-st
 <body>
 
 <style>
-#upd{display:none;background:#ff9d00;color:#1a1000;padding:10px 20px;gap:10px 16px;align-items:center;flex-wrap:wrap}
-#upd button{background:#1a1000;color:#fff;border:0}
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 .nav{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 20px}
@@ -70,7 +69,6 @@ main{padding:0 clamp(16px,3vw,36px) 40px}
  main{padding-bottom:90px}
 }
 </style>
-<div id="upd" role="status"><span id="updT">Neue Version verfügbar.</span><button id="updB" type="button">Jetzt installieren und neu starten</button><button id="updL" type="button" style="background:transparent;color:inherit;border:1px solid #1a100060">Später</button></div>
 <div class="app">
 <nav class="nav" aria-label="Hauptmenü">
  <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#fff"><path d="M5 19V11M10 19V7M15 19v-5M20 19V4"/></svg></i><div><b id="brandN">Meine Firma</b><span class="small mut">Jahresbilanz</span></div></div>
@@ -683,7 +681,7 @@ function camt(txt){const doc=new DOMParser().parseFromString(txt,'application/xm
   const nm=cd==='CRDT'?T(n,'Dbtr')&&T(T(n,'Dbtr'),'Nm'):T(n,'Cdtr')&&T(T(n,'Cdtr'),'Nm');
   const u=[...n.getElementsByTagNameNS('*','Ustrd')].map(x=>x.textContent).join(' ')||T(n,'AddtlNtryInf')?.textContent||'';
   return{d:parseDate(dt.slice(0,10)),x:normT([nm?.textContent,u].filter(Boolean).join(' – '))||'(ohne Text)',amt:r2(cd==='DBIT'?-amt:amt)}})}
-const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no('Excel-Leser nicht verfügbar');document.head.appendChild(s)});
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../_vendor/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no('Excel-Leser nicht verfügbar');document.head.appendChild(s)});
 let PDFL=null;const loadPDF=async()=>{if(PDFL)return;const V='../elektroplan/vendor/';try{const L=await import(V+'pdf.min.mjs');L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.mjs';PDFL=L}catch(e){throw 'PDF-Leser nicht verfügbar'}};   // gemeinsamer PDF-Leser aller Module
 async function pdfItems(buf){await loadPDF();const doc=await PDFL.getDocument({data:buf,isEvalSupported:false}).promise;const out=[];let col=null,pend=null,anyText=false;
  const AM=/^-?\d{1,3}(?:[.\s]?\d{3})*,\d{2}-?$|^-?\d+\.\d{2}$/;
@@ -765,7 +763,7 @@ $('#bMap').addEventListener('change',e=>{const k=e.target.dataset.m;if(!k)return
 function showPrev(){$('#bStart').hidden=true;$('#bPrev').hidden=false;$('#bName').textContent=B.name;$('#s1').className='';$('#s2').className='on'}
 function resetB(){$('#bStart').hidden=false;$('#bPrev').hidden=true;$('#s1').className='on';$('#s2').className='';B.items=[]}
 function renderB(){
- $('#bt tbody').innerHTML=B.items.map(it=>{const nt=it.r==='rc'?it.amt:r2(it.amt/(1+(+it.r)/100));return`<tr data-i="${it.i}" class="${it.on?'':'off'}"><td><input type="checkbox" data-k="on" ${it.on?'checked':''} aria-label="übernehmen"></td><td style="white-space:nowrap">${esc(dmy(it.d))}</td><td style="min-width:220px"><input data-k="x" value="${esc(it.x)}" aria-label="Beschreibung"></td><td class="num" style="font-weight:600;color:var(--${it.amt>0?'in':'out'})">${it.amt>0?'+':'−'}${f(Math.abs(it.amt))} <button type="button" data-flip title="Einnahme ⇄ Ausgabe umdrehen" aria-label="Vorzeichen umdrehen" style="min-height:30px;padding:0 8px;font-size:13px;margin-left:4px">⇄</button></td><td><select data-k="r" aria-label="MwSt">${['22','10','4','0','rc'].map(r=>`<option value="${r}" ${r===it.r?'selected':''}>${r==='rc'?'RC':r==='0'?'0 %':r+' %'}</option>`).join('')}</select></td><td class="num">${f(Math.abs(nt))}</td><td class="small mut">${it.m?`<label style="display:flex;gap:6px;align-items:flex-start;color:var(--ink,#111);font-weight:500;margin-bottom:3px"><input type="checkbox" data-k="meld" ${it.meld?'checked':''} style="width:18px;height:18px;flex:none" aria-label="an den Angebots-Assistenten melden"><span>${esc(abgText(it))}<br><span class="mut" style="font-weight:400">${it.m.typ==='ein'?'Zahlung an den Angebots-Assistenten melden':'als bezahlt melden'}</span></span></label>`:''}${esc(it.h)}</td></tr>`}).join('')||'<tr><td colspan="7" class="mut">Keine Bewegungen erkannt – bitte Spalten zuordnen.</td></tr>';
+ $('#bt tbody').innerHTML=B.items.map(it=>{const nt=it.r==='rc'?it.amt:r2(it.amt/(1+(+it.r)/100));return`<tr data-i="${it.i}" class="${it.on?'':'off'}"><td><input type="checkbox" data-k="on" ${it.on?'checked':''} aria-label="übernehmen"></td><td style="white-space:nowrap">${esc(dmy(it.d))}</td><td style="min-width:220px"><input data-k="x" value="${esc(it.x)}" aria-label="Beschreibung"></td><td class="num" style="font-weight:600;color:var(--${it.amt>0?'in':'out'})">${it.amt>0?'+':'−'}${f(Math.abs(it.amt))} <button type="button" data-flip title="Einnahme ⇄ Ausgabe umdrehen" aria-label="Vorzeichen umdrehen" style="min-height:30px;padding:0 8px;font-size:13px;margin-left:4px">⇄</button></td><td><select data-k="r" aria-label="MwSt">${['22','10','4','0','rc'].map(r=>`<option value="${r}" ${r===it.r?'selected':''}>${r==='rc'?'RC':r==='0'?'0 %':r+' %'}</option>`).join('')}</select></td><td class="num">${f(Math.abs(nt))}</td><td class="small mut">${it.m?`<label style="display:flex;gap:6px;align-items:flex-start;color:var(--ink,#111);font-weight:500;margin-bottom:3px"><input type="checkbox" data-k="meld" ${it.meld?'checked':''} style="width:18px;height:18px;flex:none" aria-label="an das Angebots-Modul melden"><span>${esc(abgText(it))}<br><span class="mut" style="font-weight:400">${it.m.typ==='ein'?'Zahlung an das Angebots-Modul melden':'als bezahlt melden'}</span></span></label>`:''}${esc(it.h)}</td></tr>`}).join('')||'<tr><td colspan="7" class="mut">Keine Bewegungen erkannt – bitte Spalten zuordnen.</td></tr>';
  sumB()}
 function sumB(){const S2=B.items.filter(x=>x.on),pi=S2.filter(x=>x.amt>0).reduce((s,x)=>s+x.amt,0),po=S2.filter(x=>x.amt<0).reduce((s,x)=>s-x.amt,0);
  $('#bS').innerHTML=`<b>${S2.length}</b> von ${B.items.length} ausgewählt · Eingänge <b style="color:var(--in)">${f(pi)}</b> · Ausgänge <b style="color:var(--out)">${f(po)}</b>`;
@@ -778,7 +776,7 @@ $('#bNone').addEventListener('click',()=>{B.items.forEach(x=>x.on=false);renderB
 $('#bRate').addEventListener('change',e=>{if(!e.target.value)return;B.items.filter(x=>x.on).forEach(x=>x.r=e.target.value);e.target.value='';renderB()});
 $('#bReset').addEventListener('click',resetB);
 $('#bGo').addEventListener('click',async()=>{const S2=B.items.filter(x=>x.on),M=B.items.filter(x=>x.m&&x.meld);if(!S2.length&&!M.length)return;
- if(M.length){try{const n=await zahlungenMelden(M);toast(n+' Zahlung(en) an den Angebots-Assistenten gemeldet – sie werden beim nächsten Abgleich gebucht')}catch(e){toast('Melden fehlgeschlagen: '+(e.message||e));return}}
+ if(M.length){try{const n=await zahlungenMelden(M);toast(n+' Zahlung(en) an das Angebots-Modul gemeldet – sie werden beim nächsten Abgleich gebucht')}catch(e){toast('Melden fehlgeschlagen: '+(e.message||e));return}}
  if(!S2.length){resetB();location.hash='buchungen';return}leaveDemo();
  const add=S2.map(x=>{const t=x.amt>0?'in':'out',g=Math.abs(x.amt);return{id:uid(),d:x.d,t,x:x.x||'(ohne Text)',n:x.r==='rc'?g:r2(g/(1+(+x.r)/100)),r:x.r,a:t==='out'?x.a:100,src:'bank',bk:x.bk}});
  entries.push(...add);const ys=add.map(e=>+e.d.slice(0,4));S.year=Math.max(...ys);years();render();markDirty();
@@ -794,16 +792,6 @@ $('#bDemo').addEventListener('click',e=>{e.preventDefault();const y=S.year;const
  const txt=L.map(r=>r.join(';')).join('\n')+'\n'+m.map(([d,t,a])=>d+'.'+y+';'+d+'.'+y+';"'+t+'";'+a).join('\n');
  readBank('Beispiel-Kontoauszug.csv',async()=>txt)});
 
-// ---- Auto-Update (Desktop-App)
-if(T&&T.updater){(async()=>{try{const up=await T.updater.check();if(!up)return;
- if(await HTT.zentrale()){$('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über HTT Büro aktualisieren.`;$('#updB').style.display='none';$('#upd').style.display='flex';$('#updL').onclick=()=>$('#upd').style.display='none';return}
- $('#updT').textContent=`Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`;$('#upd').style.display='flex';
- $('#updL').onclick=()=>$('#upd').style.display='none';
- $('#updB').onclick=async()=>{$('#updB').disabled=true;$('#updL').style.display='none';let got=0,len=0;
-  try{if(dirty)await saveNow();await up.downloadAndInstall(ev=>{if(ev.event==='Started')len=ev.data.contentLength||0;
-    else if(ev.event==='Progress'){got+=ev.data.chunkLength;$('#updT').textContent='Update wird geladen … '+(len?Math.round(got/len*100)+' %':Math.round(got/1048576)+' MB')}
-    else if(ev.event==='Finished')$('#updT').textContent='Update installiert – App startet neu …'});
-   await T.process.relaunch()}catch(e){$('#updT').textContent='Update fehlgeschlagen: '+e;$('#updB').disabled=false}}}catch(e){}})()}
 
 // ---- Schließen mit ungespeicherten Änderungen
 let closing=null;const ask=()=>new Promise(r=>{closing=r;$('#dlg').style.display='flex';$('#dlgS').focus()});
@@ -814,27 +802,8 @@ else addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnVa
 if(T&&T.app)T.app.getVersion().then(v=>$('#ver').textContent='Version '+v).catch(()=>{});
 
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
-const HTT={fs:null,
- j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
- async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
- async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
- async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
- async zentrale(){return !!(await HTT.cfg())},
- // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
- async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
-  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
-  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
-  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
- async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
-  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
- // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
- async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
-  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
-  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
 
-if(T&&T.fs){const F=T.fs;HTT.fs={exists:p=>F.exists(p),read:p=>F.readTextFile(p),write:(p,d)=>F.writeTextFile(p,d),mkdir:p=>F.mkdir(p,{recursive:true}).catch(()=>{}),list:async d=>(await F.readDir(d)).map(e=>e.name),remove:p=>F.remove(p),home:()=>T.path.homeDir()}}
-// ---- Datenkern „HTT-Daten“: Zahlungseingänge und Wareneingänge aus dem Angebots-Assistenten
+// ---- Datenkern „HTT-Daten“: Zahlungseingänge und Wareneingänge aus dem Angebots-Modul
 const KJ=(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\');
 const KS=()=>S.kern||(S.kern={an:false,pfad:'',ausgAb:2027});
 const kOnJ=()=>!!(T&&T.fs&&KS().an&&KS().pfad);
@@ -859,9 +828,9 @@ async function kOpen(){if(!kOnJ()){location.hash='einstellungen';toast('Bitte zu
  const ov=document.createElement('div');ov.id='kOv';ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px';
  ov.innerHTML=`<div class="card" style="max-width:900px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px">
   <h3 style="margin:0">🔗 Buchungen aus dem Datenkern</h3>
-  <p class="small mut" style="margin:0">Einnahmen = Zahlungseingänge aus dem Angebots-Assistenten (Datum der Zahlung, anteilig je MwSt-Satz). Ausgaben = Wareneingänge ab Steuerjahr ${P.ab}${P.ohneAusg?` (${P.ohneAusg} Wareneingänge vor ${P.ab} werden nicht übernommen)`:''}. Nichts wird ohne „Übernehmen“ gebucht.</p>
+  <p class="small mut" style="margin:0">Einnahmen = Zahlungseingänge aus dem Angebots-Modul (Datum der Zahlung, anteilig je MwSt-Satz). Ausgaben = Wareneingänge ab Steuerjahr ${P.ab}${P.ohneAusg?` (${P.ohneAusg} Wareneingänge vor ${P.ab} werden nicht übernommen)`:''}. Nichts wird ohne „Übernehmen“ gebucht.</p>
   <div class="scroll" style="overflow:auto"><table class="stack" id="kT"><thead><tr><th></th><th>Datum</th><th>Beschreibung</th><th class="num">Netto</th><th>MwSt</th><th></th></tr></thead><tbody>
-  ${P.neu.map(x=>row(x,'neu')).join('')}${P.aend.map(a=>row(a.x,'aend')).join('')}${P.weg.map(e=>row({k:e.kk,d:e.d,t:e.t,x:e.x+' (im Angebots-Assistenten gelöscht)',n:e.n,r:e.r},'weg',false)).join('')}
+  ${P.neu.map(x=>row(x,'neu')).join('')}${P.aend.map(a=>row(a.x,'aend')).join('')}${P.weg.map(e=>row({k:e.kk,d:e.d,t:e.t,x:e.x+' (im Angebots-Modul gelöscht)',n:e.n,r:e.r},'weg',false)).join('')}
   ${P.neu.length+P.aend.length+P.weg.length?'':'<tr><td colspan="6" class="mut">Alles ist schon übernommen.</td></tr>'}</tbody></table></div>
   <div class="row" style="justify-content:flex-end;gap:10px"><button type="button" id="kX">Schließen</button><button type="button" class="pri" id="kGo" ${P.neu.length+P.aend.length+P.weg.length?'':'disabled'}>Übernehmen</button></div></div>`;
  document.body.appendChild(ov);$('#kX').onclick=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});$('#kGo').onclick=kApplyJ}
@@ -872,7 +841,7 @@ function kApplyJ(){const sel=new Set($$('#kT [data-kk]').filter(c=>c.checked).ma
  const del=new Set(P.weg.filter(e=>sel.has('weg|'+e.kk)).map(e=>e.id));if(del.size){entries=entries.filter(e=>!del.has(e.id));d=del.size}
  years();render();markDirty();$('#kOv').remove();KN=0;kBadge();toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
 function kCardJ(){const K=KS();return `<div class="card nur-einzel" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
- <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Assistenten. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
+ <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Modul. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
  ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in HTT Büro.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>
  <div><label class="f" for="kAb">Wareneingänge automatisch als Ausgaben ab Steuerjahr</label><input id="kAb" type="number" min="2020" max="2100" value="${esc(K.ausgAb||2027)}" style="width:120px"></div>
  <div class="row"><button type="button" id="kCon" class="pri">${K.an?'Speichern':'Verbinden'}</button>${K.an?'<button type="button" id="kOff">Trennen</button>':''}<span class="small mut">${K.an?'● verbunden':'nicht verbunden'}${T&&T.fs?'':' · nur in der Windows-App'}</span></div></div>`}

@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <script src="../_shim.js"></script>
+<script src="../_htt.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stromlaufplan-Assistent</title>
@@ -94,7 +95,6 @@ label.opt input{width:auto;margin-top:3px}
 label.opt small{display:block;color:var(--mut);font-size:12.5px}
 #print{display:none}
 .emb-only{display:none}html.embed .emb-only{display:inline-block}html.embed .std-only{display:none!important}
-#upd{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f2a4a;color:#fff;padding:10px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:70}
 .toast{background:#1f2328;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2)}.toast.err{background:#c62828}
 #pv.drawing svg{cursor:crosshair;touch-action:none}
@@ -160,13 +160,12 @@ details.hmehr{position:relative}details.hmehr summary{list-style:none;cursor:poi
 </div>
 <div id="modalRoot"></div>
 <div id="print"></div>
-<div id="upd" style="display:none"><span id="updT"></span><button class="pri" id="updB">Jetzt aktualisieren</button><button id="updL">Später</button></div>
 <div id="toasts"></div>
 <div id="askRoot"></div>
 
 <script>
 'use strict';
-/* Läuft die App eingebettet im DiCo Manager? – muss vor allem anderen feststehen */
+/* Läuft die App eingebettet in DiCo? – muss vor allem anderen feststehen */
 const EMBED=(()=>{ try{ return new URLSearchParams(location.search).has('embed')&&window.parent!==window; }catch(e){ return false; } })();
 /* Sicherheitsnetz: unerwartete Fehler sichtbar melden statt still stehen zu bleiben */
 window.addEventListener('error',e=>{ try{ showFatal(e.message||String(e.error)); }catch(_){} });
@@ -1182,7 +1181,7 @@ function renderEditor(){
       ${F('Anlage / Impianto (im Schriftfeld)','projekt.anlage',P.anlage,'text')}${F('Wohnfläche m² (optional)','projekt.flaeche',P.flaeche,'num')}
       ${F('Sprache Plan','projekt.sprache',P.sprache,'select',{opts:[['de','Deutsch'],['it','Italiano']]})}
     </div></div>
-    <div class="box blue">Änderungen werden laufend in der Erklärung gespeichert. Mit „✓ Fertig“ geht es zurück zum DiCo Manager.</div>`;
+    <div class="box blue">Änderungen werden laufend in der Erklärung gespeichert. Mit „✓ Fertig“ geht es zurück zum DiCo.</div>`;
   }
   else if(step==='projekt'){
     syncProj(S); const P=S.projekt, K=allKunden();
@@ -1413,7 +1412,7 @@ async function saveDetailSVG(){
   sh.forEach((s,i)=>setTimeout(()=>saveFile(fname(` Blatt ${i+2}.svg`),s.svg,'image/svg+xml'),i*300));
 }
 function saveSVG(){ return saveFile(fname('.svg'),sheetList(state,calc(state))[0].svg,'image/svg+xml'); }
-/* ================= Projekt, Kunden und Austausch mit dem DiCo Manager ================= */
+/* ================= Projekt, Kunden und Austausch mit dem DiCo ================= */
 let curPath='', savedHash='';
 try{ curPath=localStorage.getItem('slp-path')||''; savedHash=localStorage.getItem('slp-saved')||''; }catch(e){}
 const hashState=()=>JSON.stringify(state);
@@ -1441,7 +1440,7 @@ function syncProj(S){
 function nextPlanNr(commit){ const y=new Date().getFullYear(), sq=settings.planSeq||{}, n=(sq[y]||0)+1; if(commit){ settings.planSeq={...sq,[y]:n}; saveSettings(); } return `SLP-${y}-${String(n).padStart(3,'0')}`; }
 const todayIso=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
-/* ---- Kundenliste (kommt vom DiCo Manager über den Austauschordner) ---- */
+/* ---- Kundenliste (kommt vom DiCo über den Austauschordner) ---- */
 const DEMO_KUNDEN={customers:[
   {id:'demo1',name:'Müller Hans',street:'Hauptstraße 12',zip:'39100',city:'Bozen',prov:'BZ',tax:'',phone:'0471 123456',email:'',notes:''},
   {id:'demo2',name:'Schlosserei Gruber KG',street:'Industriezone 5',zip:'39042',city:'Brixen',prov:'BZ',tax:'',phone:'0472 765432',email:'',notes:''},
@@ -1456,7 +1455,7 @@ async function loadKunden(){
   return dico;
 }
 function allKunden(){ return {customers:dico.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)),objects:dico.objects.slice()}; }
-const KDF=['name','street','zip','city','prov','phone','email','tax'], OBF=['label','street','nr','comune','prov'];
+const OBF=['label','street','nr','comune','prov'];
 // Kunden des Projekts in der eigenen Kundenliste merken
 function rememberKunde(){
   const P=state.projekt; if(EMBED||!P.kd||!P.kd.name) return;
@@ -1466,7 +1465,7 @@ function rememberKunde(){
   const objs=(old?.o||[]).filter(o=>!hasObj||o.id!==P.obj.id); if(hasObj) objs.push({...P.obj});
   L.push({c:{...P.kd},o:objs}); settings.localKunden=L; saveSettings();
 }
-/* ---- Plan im Format des DiCo-Schaltschemas (für den eingebauten Editor im DiCo Manager) ---- */
+/* ---- Plan im Format des DiCo-Schaltschemas (für den eingebauten Editor in DiCo) ---- */
 function dicoBoards(S,R){
   const ph=+S.netz.phasen===3?3:1, Z=S.zuleitung, z=R.zul, T=LBL.de, x=s=>String(s).replace(/×/g,'x');
   const groups=groupsOf(S,T).filter(G=>G.ks.length).map(G=>{ const g=G.g, fi=g.typ==='FI'||g.typ==='FI/LS';
@@ -1822,8 +1821,8 @@ function generate(a){
   return S;
 }
 
-/* ================= Eingebettet im DiCo Manager =================
-   Läuft die App im DiCo Manager (Reiter „Schaltschema“), kommen Kunde und Anlage aus der Erklärung
+/* ================= Eingebettet in DiCo =================
+   Läuft die App in DiCo (Reiter „Schaltschema“), kommen Kunde und Anlage aus der Erklärung
    und der Plan wird dort gespeichert – kein eigenes Speichern, kein Austausch. */
 let CTX=null;
 function applyCtx(){ if(!CTX) return; const P=state.projekt;
@@ -1876,27 +1875,9 @@ if(EMBED){
 }
 
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
-const HTT={fs:null,
- j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
- async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
- async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
- async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
- async zentrale(){return !!(await HTT.cfg())},
- // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
- async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
-  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
-  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
-  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
- async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
-  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
- // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
- async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
-  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
-  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
 
 // Datenkern: Ordner aus HTT Büro, tägliche Sicherung der gespeicherten Pläne und Status melden
-if(TAU&&TAU.fs&&!EMBED){ const F=TAU.fs; HTT.fs={exists:p=>F.exists(p),read:p=>F.readTextFile(p),write:(p,d)=>F.writeTextFile(p,d),mkdir:p=>F.mkdir(p,{recursive:true}).catch(()=>{}),list:async d=>(await F.readDir(d)).map(e=>e.name),remove:p=>F.remove(p),home:()=>TAU.path.homeDir()};
+if(TAU&&TAU.fs&&!EMBED){ const F=TAU.fs; 
   setTimeout(async()=>{ try{ const pf=await HTT.kernPfad(); if(!pf||!(await HTT.fs.exists(pf))) { if(KF){ KF=null; localStorage.removeItem('slp-kfirma'); typeof refresh==="function"&&refresh(); } return; }
     try{ const fp=HTT.j(pf,'firma.json'); const d=(await HTT.fs.exists(fp))?(JSON.parse(await HTT.fs.read(fp)).daten||null):null; if(JSON.stringify(d)!==JSON.stringify(KF)){ KF=d; if(d) localStorage.setItem('slp-kfirma',JSON.stringify(d)); else localStorage.removeItem('slp-kfirma'); typeof refresh==="function"&&refresh(); } }catch(e){}
     let v=''; try{ v=await TAU.app.getVersion(); }catch(e){}
@@ -2341,7 +2322,7 @@ function hrPrint(){const N=hrPagesCount(state),S=hrSheets(state,1,N);$('#print')
 
 $('#btnMotor').onclick=()=>msOpen();
 $('#btnHeiz').onclick=()=>{if(!hrOn(state)){if(state.kreise.length&&!confirm('Heizraum-Vorlage starten?\n\nDie Stromkreise dieses Projekts werden durch die Heizraum-Vorlage ersetzt. Tipp: vorher „Speichern unter“ oder ein neues Projekt anlegen.'))return;state.heizraum=hrDefault();hrApply(state);try{saveState()}catch(e){}}hrOpen()};
-// Aufträge aus dem Angebots-Assistenten / HTT Büro abholen (neuer Plan für das Projekt) + Lebenszeichen
+// Aufträge aus dem Angebots-Modul / HTT Büro abholen (neuer Plan für das Projekt) + Lebenszeichen
 let SLPAUF=localStorage.getItem('slp-auftrag')||'',SLPLEBT=0;
 async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return;
   if(Date.now()-SLPLEBT>25000){ SLPLEBT=Date.now(); try{ await HTT.status(pf,{app:'stromlaufplan',lebt:SLPLEBT}); }catch(e){} }
@@ -2362,19 +2343,8 @@ async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.ker
  }catch(e){} }
 if(firstRun&&!EMBED&&!savedHash&&!curPath){ syncProj(state); ensureDraw(state); markSaved(); }   // unberührter Beispielplan: keine Rückfrage
 if(!EMBED&&TAU){ window.HTT_BEREIT=true; setTimeout(slpAuftrag,2500); setInterval(slpAuftrag,4000); }
-// Version und Auto-Update (wie Hydraulikschema, DiCo Manager und Jahresbilanz)
+// Version und Auto-Update (wie Hydraulikschema, DiCo und Jahresbilanz)
 if(TAU&&TAU.app) TAU.app.getVersion().then(v=>{ $('#appVer').textContent='v'+v; }).catch(()=>{});
-if(TAU&&TAU.updater&&!EMBED){ (async()=>{ try{
-  const up=await TAU.updater.check(); if(!up) return;
-  if(await HTT.zentrale()){ $('#updT').textContent=`Neue Version ${up.version} verfügbar – bitte über HTT Büro aktualisieren.`; $('#updB').style.display='none'; $('#upd').style.display='flex'; $('#updL').onclick=()=>{ $('#upd').style.display='none'; }; return; }
-  $('#updT').textContent=`Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`; $('#upd').style.display='flex';
-  $('#updL').onclick=()=>{ $('#upd').style.display='none'; };
-  $('#updB').onclick=async()=>{ $('#updB').disabled=true; $('#updL').style.display='none'; let got=0,len=0;
-    try{ saveState();
-      await up.downloadAndInstall(ev=>{ if(ev.event==='Started') len=ev.data.contentLength||0; else if(ev.event==='Progress'){ got+=ev.data.chunkLength; $('#updT').textContent='Update wird geladen … '+(len?Math.round(got/len*100)+' %':Math.round(got/1048576)+' MB'); } else if(ev.event==='Finished') $('#updT').textContent='Update installiert – App startet neu …'; });
-      await TAU.process.relaunch();
-    }catch(e){ $('#updT').textContent='Update fehlgeschlagen: '+e; $('#updB').disabled=false; } };
-}catch(e){} })(); }
 renderEditor();
 if(EMBED){ state=defaultState(); state.kreise=[]; window.parent.postMessage({type:'slp-ready'},'*'); }
 else { syncProj(state); if(firstRun) setTimeout(()=>newProjectDlg(true),300); else loadKunden(); }

@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <script src="../_shim.js"></script>
+<script src="../_htt.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hydraulikschema</title>
@@ -24,9 +25,6 @@ button{cursor:pointer}
 .btn.icon{width:34px;padding:0;justify-content:center}
 :focus-visible{outline:3px solid #ff9d00;outline-offset:1px}
 #app{display:flex;flex-direction:column;height:100vh}
-#upd{display:none;background:#ff9d00;color:#1a1000;padding:6px 16px;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
-#upd .btn{height:28px;background:#1a1000;color:#fff;border:0}
-#upd .btn.l{background:transparent;color:#1a1000;border:1px solid #1a100055}
 header{background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .brand{display:flex;align-items:center;gap:10px;margin-right:6px}
 .brand h1{margin:0;font-size:15px;font-weight:700;line-height:1.2}
@@ -179,8 +177,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bor
 </head>
 <body>
 <div id="app">
-  <div id="upd" role="status"><span id="updT">Neue Version verfügbar.</span><button id="updB" class="btn" type="button">Jetzt installieren und neu starten</button><button id="updL" class="btn l" type="button">Später</button></div>
-  <header>
+    <header>
     <div class="brand">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f4fe0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h7v12H3z M10 9h8v6 M18 15h3 M14 9V4"/></svg>
       <div><h1>Hydraulikschema</h1><div class="sub"><span id="docName">Neues Schema</span> <span id="hsSt"></span></div></div>
@@ -1385,7 +1382,7 @@ function renderList() {
       <label class="fld">Projekt<input data-meta="projekt" value="${esc(doc.meta.projekt)}" placeholder="z. B. EFH Huber – Heizung"></label>
       <label class="fld">Kunde / Ort<input data-meta="kunde" value="${esc(doc.meta.kunde)}"></label>
       <label class="fld">Erstellt von<input data-meta="ersteller" value="${esc(doc.meta.ersteller)}"></label>
-      <label class="fld">Datum<input data-meta="datum" value="${esc(doc.meta.datum)}"></label><label class="fld">Revision<input value="${doc.meta.rev ? esc(doc.meta.rev + ' vom ' + (doc.meta.revDatum || '')) : '0 (erste Fassung)'}" readonly title="Wird beim Speichern automatisch erhöht, wenn sich das Schema an einem neuen Tag geändert hat"></label>${doc.meta.pnr ? `<label class="fld">Projekt-Nr. (Datenkern)<input value="${esc(doc.meta.pnr)}" readonly title="Verknüpft mit dem Projekt im Angebots-Assistenten"></label>` : ''}</div>
+      <label class="fld">Datum<input data-meta="datum" value="${esc(doc.meta.datum)}"></label><label class="fld">Revision<input value="${doc.meta.rev ? esc(doc.meta.rev + ' vom ' + (doc.meta.revDatum || '')) : '0 (erste Fassung)'}" readonly title="Wird beim Speichern automatisch erhöht, wenn sich das Schema an einem neuen Tag geändert hat"></label>${doc.meta.pnr ? `<label class="fld">Projekt-Nr. (Datenkern)<input value="${esc(doc.meta.pnr)}" readonly title="Verknüpft mit dem Projekt im Angebots-Modul"></label>` : ''}</div>
     <div class="card"><h3>Berechnung</h3>
       <label class="fld">Maßstab: 1 Rasterkästchen = … m<input id="lScale" type="number" min="0.05" step="0.05" value="${esc(doc.settings.scale)}"></label>
       <label class="chk"><input type="checkbox" id="lFit"${doc.settings.fittings ? ' checked' : ''}>Bögen und T-Stücke zählen</label>
@@ -1969,7 +1966,6 @@ function download(name, txt, type) { const a = document.createElement('a'); a.hr
 // ------------------------------------------------------------------ Schema-Assistent und Vorlagen
 const SA_ERZ = {therme:'Gastherme', kessel:'Gas-Standkessel', wp:'Wärmepumpe', hybrid:'Hybrid (Wärmepumpe + Gas)', holz:'Holzkessel', pellet:'Pelletkessel', de:'Elektro-Durchlauferhitzer (nur Warmwasser)'};
 const SA_BET = {heiz:'nur Heizen', '2l':'Heizen + Kühlen, 2-Leiter (umschaltbar)', '4l':'Heizen + Kühlen, 4-Leiter (getrennt)'};
-const SA_ZIEL = {hk:'Heizkörper', fbh:'Fußbodenheizung', fc:'Gebläsekonvektoren', kd:'Kühldecke / Flächenkühlung', kreg:'Kühlregister (Lüftung / Klima)'};
 const SA_SP = {none:'kein Speicher', wws:'WW-Speicher', puffer_wws:'Puffer + WW-Speicher', hyg:'Hygienespeicher', kombi:'Kombispeicher'};
 const SA_STD = [
   {name:'Gastherme + WW-Speicher + 1 Heizkreis', cfg:{erz:'therme', speicher:'wws', hk:[{art:'u', ziel:'hk'}], solar:false, hp:false, sich:true, zirk:true, wwm:false, ha:true}},
@@ -2306,27 +2302,8 @@ function confirmBox(title, text, ok) {
 }
 
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
-const HTT={fs:null,
- j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
- async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
- async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
- async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
- async zentrale(){return !!(await HTT.cfg())},
- // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
- async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');
-  for(let i=0;i<30;i++){let frei=true;try{if(await HTT.fs.exists(lk)){const t=+(await HTT.fs.read(lk))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
-  try{await HTT.fs.mkdir(d);await HTT.fs.write(lk,String(Date.now()))}catch(e){}
-  try{return await fn()}finally{try{await HTT.fs.remove(lk)}catch(e){}}},
- async status(pfad,o){try{const d=HTT.j(pfad,'_status');await HTT.fs.mkdir(d);const f=HTT.j(d,o.app+'.json');let alt={};try{if(await HTT.fs.exists(f))alt=JSON.parse(await HTT.fs.read(f))}catch(e){}
-  await HTT.fs.write(f,JSON.stringify({...alt,...o,last:new Date().toISOString()},null,1))}catch(e){}},
- // Tägliche Sicherung in HTT-Daten\sicherung\<app>\, ältere als „tage“ werden entfernt
- async sicherung(pfad,app,daten,tage=30){const d=HTT.j(pfad,'sicherung',app),f=HTT.j(d,`${app}_${HTT.heute()}.json`);await HTT.fs.mkdir(d);await HTT.fs.write(f,daten);
-  try{const g=new Date(Date.now()-tage*864e5).toISOString().slice(0,10);for(const n of await HTT.fs.list(d)){const m=String(n).match(/_(\d{4}-\d{2}-\d{2})\.json$/);if(m&&m[1]<g)await HTT.fs.remove(HTT.j(d,n))}}catch(e){}
-  await HTT.status(pfad,{app,sicherung:HTT.heute()});return f}};
 
-if (T && T.fs) { const F = T.fs; HTT.fs = {exists:p => F.exists(p), read:p => F.readTextFile(p), write:(p, d) => F.writeTextFile(p, d), mkdir:p => F.mkdir(p, {recursive:true}).catch(() => {}), list:async d => (await F.readDir(d)).map(e => e.name), remove:p => F.remove(p), home:() => T.path.homeDir()}; }
-// ------------------------------------------------------------------ Datenkern „HTT-Daten“ (gemeinsam mit Angebots-Assistent und DiCo)
+// ------------------------------------------------------------------ Datenkern „HTT-Daten“ (gemeinsam mit Angebote und DiCo)
 const HK_LS = 'hs-kern';
 let hk = (() => { try { return JSON.parse(localStorage.getItem(HK_LS)) || {}; } catch (e) { return {}; } })();
 const hkSave = () => { try { localStorage.setItem(HK_LS, JSON.stringify(hk)); } catch (e) {} };
@@ -2354,7 +2331,7 @@ function artInfo(id) { let a = hkArt.find(x => x.id === id), g = 0; while (a && 
 const artTxt = a => [a.hersteller, a.typ].filter(Boolean).join(' ') || a.n.de || '';
 function artTyp(s) { const id = artIdOf(s); if (!id || !hkOn()) return s || ''; const a = artInfo(id); return a ? `${artTxt(a)} [${a.id}]` : (s || ''); }
 const artDatalist = () => `<datalist id="dlArt">${hkArt.filter(a => !a.geloescht).map(a => `<option value="${esc(artTxt(a) + ' [' + a.id + ']')}">${esc(a.n.de)}</option>`).join('')}</datalist>`;
-/* Aufträge aus dem Angebots-Assistenten / HTT Büro abholen (Projekt öffnen) + Lebenszeichen */
+/* Aufträge aus dem Angebots-Modul / HTT Büro abholen (Projekt öffnen) + Lebenszeichen */
 let hsAuf = localStorage.getItem('hs-auftrag') || '', hsLebt = 0;
 async function hsAuftrag() {
   if (!hkOn()) return;
@@ -2394,7 +2371,7 @@ const hkEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&
 
 /* Einstellungen */
 function hkSettings() {
-  const m = hkModal(`<h3>🔗 Datenkern „HTT-Daten“</h3><p>Gleicher Ordner wie im Angebots-Assistenten. Das Hydraulikschema liest dort die Projekte und meldet Schema und Materialliste beim Projekt zurück – Kunden und Firmendaten werden nicht verändert.</p>
+  const m = hkModal(`<h3>🔗 Datenkern „HTT-Daten“</h3><p>Gleicher Ordner wie im Angebots-Modul. Das Hydraulikschema liest dort die Projekte und meldet Schema und Materialliste beim Projekt zurück – Kunden und Firmendaten werden nicht verändert.</p>
      ${hk.zentrale ? '<p style="margin:0 0 6px"><b>Ordner eingestellt in HTT Büro.</b></p>' : ''}<label class="fld" style="margin-bottom:10px"><span>Ordner</span><input id="hkP" ${hk.zentrale ? 'readonly' : ''} value="${hkEsc(hk.pfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"></label>
     <div class="acts" style="justify-content:space-between"><button class="btn" id="hkPick" type="button">Ordner wählen …</button>
     <span style="display:flex;gap:8px">${hk.an ? '<button class="btn" id="hkOff" type="button">Trennen</button>' : ''}<button class="btn" id="hkX" type="button">Abbrechen</button><button class="btn pri" id="hkOk" type="button">Verbinden</button></span></div>
@@ -2404,7 +2381,7 @@ function hkSettings() {
   m.querySelector('#hkOff')?.addEventListener('click', async () => { await hkStatus(false); hk.an = false; hkSave(); hkClose(); toast('Datenkern getrennt'); });
   m.querySelector('#hkOk').onclick = async () => { const p = m.querySelector('#hkP').value.trim();
     if (!hkFs()) { toast('Nur in der Windows-App', 'err'); return; }
-    if (!p || !(await hkEx(hkJ(p, 'projekte.json')))) { toast('Im Ordner gibt es keine projekte.json – bitte den Datenkern-Ordner des Angebots-Assistenten wählen.', 'err'); return; }
+    if (!p || !(await hkEx(hkJ(p, 'projekte.json')))) { toast('Im Ordner gibt es keine projekte.json – bitte den Datenkern-Ordner des Angebots-Moduls wählen.', 'err'); return; }
     hk = {pfad:p, an:true}; hkSave(); await hkStatus(true); hkClose(); toast('Mit Datenkern verbunden'); };
 }
 
@@ -2900,25 +2877,7 @@ addEventListener('resize', () => render());
 
 // Datenkern: vorhandenen Ordner erkennen, Status melden
 setTimeout(async () => { await hkAuto(); if (hkOn()) { hkStatus(true); hkFirmaLaden(); if (await hkArtLaden()) { try { renderProps(); } catch (e) {} } } window.HTT_BEREIT = true; hsAuftrag(); setInterval(hsAuftrag, 4000); }, 200);
-// Auto-Update (wie DiCo Manager und Jahresbilanz)
-if (T && T.updater) { (async () => { try {
-  const up = await T.updater.check(); if (!up) return;
-  if (await HTT.zentrale()) { $('#updT').textContent = `Neue Version ${up.version} verfügbar – bitte über HTT Büro aktualisieren.`; $('#updB').style.display = 'none'; $('#upd').style.display = 'flex'; $('#updL').onclick = () => $('#upd').style.display = 'none'; return; }
-  $('#updT').textContent = `Neue Version ${up.version} verfügbar (installiert: ${up.currentVersion}).`; $('#upd').style.display = 'flex';
-  $('#updL').onclick = () => $('#upd').style.display = 'none';
-  $('#updB').onclick = async () => {
-    $('#updB').disabled = true; $('#updL').style.display = 'none'; let got = 0, len = 0;
-    try {
-      if (dirty && !(await save(false))) { $('#updB').disabled = false; $('#updL').style.display = ''; return; }
-      await up.downloadAndInstall(ev => {
-        if (ev.event === 'Started') len = ev.data.contentLength || 0;
-        else if (ev.event === 'Progress') { got += ev.data.chunkLength; $('#updT').textContent = 'Update wird geladen … ' + (len ? Math.round(got / len * 100) + ' %' : Math.round(got / 1048576) + ' MB'); }
-        else if (ev.event === 'Finished') $('#updT').textContent = 'Update installiert – App startet neu …';
-      });
-      await T.process.relaunch();
-    } catch (e) { $('#updT').textContent = 'Update fehlgeschlagen: ' + e; $('#updB').disabled = false; }
-  };
-} catch (e) {} })(); }
+// Auto-Update (wie DiCo und Jahresbilanz)
 
 // Schließen mit ungespeicherten Änderungen
 if (T && T.window) {
