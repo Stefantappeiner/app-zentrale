@@ -407,7 +407,7 @@ async function kernSperre(fn) {
 const kRd = async (n, typ) => (await readJ(kj(cfg.settings.kernPfad, n))) || (typ ? leer(typ) : null);
 const kWr = async (n, o) => { const r = await call('write_json_file', {path: kj(cfg.settings.kernPfad, n), data: JSON.stringify(o, null, 1)}); try { if (typeof kernMelden === 'function') kernMelden('zentrale'); } catch {} return r; };
 // Vor jeder Änderung: Sicherung der betroffenen Datei (einmal pro Tag) in HTT-Daten\sicherung\app-zentrale
-async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + new Date().toISOString().slice(0, 10) + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
+async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + heuteISO() + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
 async function loadStamm() {
   const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false, personen: [], sig: {}};
   if (!pf) { stamm = s; return; }
@@ -478,7 +478,7 @@ async function firmaSpeichern() {
 // ---- Mitarbeiter & technische Verantwortliche (personen.json; Unterschriften in unterschriften.json)
 const BUCHST = [['a', 'Elektro'], ['b', 'Elektronik/TV'], ['c', 'Heizung/Klima'], ['d', 'Sanitär'], ['e', 'Gas'], ['f', 'Aufzüge'], ['g', 'Brandschutz']];
 const pAktiv = () => stamm.personen.filter(x => !x.geloescht);
-const heuteI = () => new Date().toISOString().slice(0, 10);
+const heuteI = () => heuteISO();
 function htmlPersonen() {
   const L = pAktiv().slice().sort((x, y) => (!!y.tv - !!x.tv) || String(x.name).localeCompare(String(y.name), 'de'));
   return `<div class="hint" style="margin:-4px 0 10px">Alle Mitarbeiter – gilt für Stunden (Angebots-Assistent), POS und DiCo. Wer im Handelskammerauszug als <b>technischer Verantwortlicher</b> eingetragen ist, bekommt hier seine Buchstaben nach D.M. 37/08 und seine Unterschrift. DiCo und das Projekt ordnen die Techniker danach automatisch zu.</div>
@@ -1095,7 +1095,7 @@ const SEITE = [
 const istEintrag = x => Array.isArray(x);
 const IFR = {}; let seiteWahl = null, aktivModul = null;
 // Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
-const ZIEL_SEITE = {neu: 'projekte', stunden: 'projekte', projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', wartungen: 'kunden', lieferanten: 'lager', lager: 'lager', inventur: 'lager', einstellungen: 'einst', settings: 'einst', katalog: 'einst', vorlagen: 'einst', vassist: 'einst'};
+const ZIEL_SEITE = {umsatz: 'heute', belegpruefen: 'projekte', neu: 'projekte', stunden: 'projekte', projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', wartungen: 'kunden', lieferanten: 'lager', lager: 'lager', inventur: 'lager', einstellungen: 'einst', settings: 'einst', katalog: 'einst', vorlagen: 'einst', vassist: 'einst'};
 let modSeite = null; // Seite, die das Angebots-Modul zuletzt gemeldet hat
 let schmal = false; try { schmal = localStorage.getItem('buero-schmal') === '1'; } catch {}
 function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => istEintrag(x) && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
@@ -1300,8 +1300,8 @@ async function loadHeute() {
   if (!pf) { heute = h; return; }
   await planLaden(); await handysLaden();
   for (const [id, name] of KERN_APPS) {
-    const d = await readJ(kj(pf, '_heute', id + '.json')); if (d && Array.isArray(d.punkte)) d.punkte.forEach(p => P.push({...p, quelle: name})); if (d && Array.isArray(d.projekte)) h.projekte.push(...d.projekte); if (d && d.kennzahlen && id === 'angebote') h.kz = d.kennzahlen; if (d && d.plan && id === 'angebote') h.plan = d.plan;
-    const s = await readJ(kj(pf, '_status', id + '.json')); if (s) h.lebt[id] = s;
+    const d = await readJ(kj(pf, '_heute', id + '.json')).catch(() => null); if (d && Array.isArray(d.punkte)) d.punkte.forEach(p => P.push({...p, quelle: name})); if (d && Array.isArray(d.projekte)) h.projekte.push(...d.projekte); if (d && d.kennzahlen && id === 'angebote') h.kz = d.kennzahlen; if (d && d.plan && id === 'angebote') h.plan = d.plan;
+    const s = await readJ(kj(pf, '_status', id + '.json')).catch(() => null); if (s) h.lebt[id] = s;
   }
   try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
   try { if (!stamm.loaded) await loadStamm(); const n = impOffen().length; if (n) P.push({farbe: 'gelb', text: `${n} Anlagenstandort${n > 1 ? 'e' : ''} aus DiCo noch nicht im Datenkern`, ziel: {app: 'zentrale', tab: 'standorte'}, quelle: 'Stammdaten'}); } catch {}
@@ -1353,7 +1353,7 @@ document.addEventListener('click', e => {
   if (tab !== 'heute') return; const b = e.target.closest('[data-hz],[data-hzu]'); if (!b || !b.closest('#tab-heute')) return;
   if (b.dataset.hzu != null) { const z = ((heute.kz || {}).zuletzt || [])[+b.dataset.hzu]; if (z) { seiteWahl = 'projekte'; modulZeigen('angebote', {ziel: 'projekt', root: z.root, projekt: z.pnr}); } return; }
   const k = b.dataset.hz; if (k === 'PR') { seiteWahl = 'projekte'; return modulZeigen('angebote', {ziel: 'projekte', stand: 'lauf'}); }
-  seiteWahl = 'angebote'; modulZeigen('angebote', k === 'UM' ? {ziel: 'start'} : {ziel: 'dokumente', filter: k});
+  seiteWahl = k === 'UM' ? 'heute' : 'angebote'; modulZeigen('angebote', k === 'UM' ? {ziel: 'umsatz'} : {ziel: 'dokumente', filter: k});
 });
 async function heuteOeffnen(p) {
   const z = p.ziel || {};

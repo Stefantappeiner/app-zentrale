@@ -476,10 +476,11 @@ function newKreis(v,gid,nr,lang){
   return {id:uid(),gruppe:gid,vorlage:v,bez:'F'+nr,name:V[lang==='it'?'it':'n'],phasen:ph,phase:'L1',p:V.p,cos:V.cos,gz:1,laenge:15,
     kabel:ph===3?'FG16OR16':'FS17',posa:ph===3?'B2':'B1',temp:30,haeufung:1,s:'auto',geraet:V.geraet||'LS',in:'auto',char:(typeof settings!=='undefined'?settings.char:'C'),icn:6,fiTyp:V.fi||'A',idn:.03};
 }
+const HTT_HEUTE=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function defaultState(){
   const g={id:uid(),bez:'Q1',name:'Licht + Steckdosen',typ:'FI',in:40,fiTyp:'A',idn:.03,maxLS:settings.maxLS};
   return {v:1,
-    projekt:{firma:'',ersteller:'',kunde:'',adresse:'',anlage:'Wohnung',planNr:'SLP-01',datum:new Date().toISOString().slice(0,10),sprache:'de',flaeche:''},
+    projekt:{firma:'',ersteller:'',kunde:'',adresse:'',anlage:'Wohnung',planNr:'SLP-01',datum:HTT_HEUTE(),sprache:'de',flaeche:''},
     netz:{system:'TT',phasen:1,ik:6,kw:3,ra:100,duMax:4},
     haupt:{bez:'Q0',in:'auto',char:'C',icn:6,fi:false,fiTyp:'A',idn:.3},
     zuleitung:{bez:'W0',kabel:'FG16OR16',posa:'B2',laenge:10,s:'auto',temp:30,haeufung:1},
@@ -1595,7 +1596,7 @@ async function slpPlanOeffnen(e){ if(!(await guardDirty())) return;
   await slpMelden(f); toast('Plan neu zugeordnet'); }
 async function slpMelden(pfad){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return; const d=HTT.j(pf,'stromlaufplan'),f=HTT.j(d,'plaene.json'); await HTT.fs.mkdir(d);
   let o={app:'stromlaufplan',eintraege:[]}; try{ if(await HTT.fs.exists(f)) o=JSON.parse(await HTT.fs.read(f)); }catch(e){}
-  const P=state.projekt,e={pfad,kunde:(P.kd&&P.kd.name)||P.kunde||'',anlage:P.anlage||'',planNr:P.planNr||'',pnr:P.pnr||'',datum:new Date().toISOString().slice(0,10)};
+  const P=state.projekt,e={pfad,kunde:(P.kd&&P.kd.name)||P.kunde||'',anlage:P.anlage||'',planNr:P.planNr||'',pnr:P.pnr||'',datum:HTT_HEUTE()};
   if(hrOn(state)){ try{ e.heizraum=true; e.material=hrMaterial(state.heizraum); }catch(er){} }
   if(state.motor) e.motor=true;
   o.eintraege=(o.eintraege||[]).filter(x=>x.pfad!==pfad);o.eintraege.unshift(e);o.eintraege=o.eintraege.slice(0,500);o.geaendert=new Date().toISOString(); await HTT.fs.write(f,JSON.stringify(o,null,1)); }catch(e){} }
@@ -1876,7 +1877,7 @@ if(EMBED){
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>new Date().toISOString().slice(0,10),
+ heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
  async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
  async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
  async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
@@ -2358,6 +2359,7 @@ async function slpAuftrag(){ if(EMBED||!TAU) return; try{ const pf=await HTT.ker
   const m=String(P.baustelle||'').match(/^([^,\d]+?)\s+(\d+\w*)\s*(?:,\s*(?:\d{5}\s+)?(.+))?$/); NP.obj={...emptyObj(),label:'',street:m?m[1].trim():(P.baustelle||''),nr:m?m[2]:'',comune:m&&m[3]?m[3].trim():(K.ort||''),prov:K.prov||'BZ'};
   NP.anlage=P.titel||''; NP.pnr=P.id; NP.vorgabe=a.assist||null; NP.hrA=a.assist?null:hrAusPositionen(P); if(NP.hrA) NP.mode='heiz'; npRender(); toast('Projekt '+P.id+' – Kunde und Baustelle übernommen'+(a.assist?' · Angaben aus dem Elektroplan '+(a.plan||'')+' folgen im Assistenten':''));
  }catch(e){} }
+if(firstRun&&!EMBED&&!savedHash&&!curPath){ syncProj(state); ensureDraw(state); markSaved(); }   // unberührter Beispielplan: keine Rückfrage
 if(!EMBED&&TAU){ window.HTT_BEREIT=true; setTimeout(slpAuftrag,2500); setInterval(slpAuftrag,4000); }
 // Version und Auto-Update (wie Hydraulikschema, DiCo Manager und Jahresbilanz)
 if(TAU&&TAU.app) TAU.app.getVersion().then(v=>{ $('#appVer').textContent='v'+v; }).catch(()=>{});

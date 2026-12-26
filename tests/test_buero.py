@@ -55,6 +55,7 @@ async def module(b, U):
         g.fehler.clear(); await g.evaluate(f"seiteKlick('{MODULE[m]}')")
         ok = await warte(g, f"aktivModul==='{m}'&&IFR['{m}'].contentDocument.readyState==='complete'&&IFR['{m}'].contentDocument.body.innerText.length>80")
         await g.wait_for_timeout(400); R(f'{m} öffnet ohne Fehler', ok and not g.fehler, g.fehler)
+    if 'stromlaufplan' in WAHL: R('Stromlaufplan: unberührter Beispielplan gilt nicht als geändert', not await next(x for x in g.frames if '/stromlaufplan/' in x.url).evaluate('isDirty()'))
     for t in ('werkzeuge', 'einst', 'heute'):
         g.fehler.clear(); await g.evaluate(f"seiteKlick('{t}')"); await g.wait_for_timeout(200); R(f'Seite „{t}“ ohne Fehler', not g.fehler, g.fehler)
     u = await g.evaluate('__UNBEKANNT__'); R('Keine unbekannten Windows-Befehle', not u, u)
@@ -86,8 +87,50 @@ async def angebote(b, U):
     f = next(x for x in g.frames if '/angebote/' in x.url); ist = await f.evaluate("[S.docs.length,S.kunden.length]"); R('Nach Neustart ist alles noch da', ist == soll, f'{ist} statt {soll}')
     R('Keine Fehler im Ablauf', not g.fehler, g.fehler); await g.context.close()
 
+async def ablauf(b, U):
+    """Abläufe, die früher Fehler hatten (2.44): Gutschrift, Storno, Nummern, Regiestunden, Teilrechnung, Rückzahlung, Löschen, Kopie."""
+    print('Zusammenhängende Abläufe')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900)
+    await f.evaluate("""()=>{Object.assign(S.settings,{piva:'01234567890',cf:'01234567890',firma:'Test',strasse:'X 1',plz:'39012',ort:'Meran'});S.lohn.forEach(l=>l.satz=40);S.kunden.push({id:'k1',name:'Testkunde',strasse:'Weg 1',plz:'39012',ort:'Meran',prov:'BZ',land:'IT',cf:'RSSMRA80A01F205X',lang:'de'});
+      window.mkT=(pos,x)=>{const d=Object.assign({id:uid(),typ:'AN',nr:nextNr('AN'),datum:today(),kundeId:'k1',lang:'de',status:'offen',iva:22,rabatt:0,betreff:'T',pos:pos.map(p=>Object.assign({id:uid(),kind:'f',e:'Stk',text:'Pos'},p)),textIds:[],log:[]},x);d.root=d.id;S.docs.push(d);return d};window.LD=()=>S.docs.at(-1);window.NR=()=>S.counters['RE'+today().slice(0,4)]}""")
+    t = await f.evaluate("""async()=>{const a=mkT([{menge:1,ep:1000}]);convert(a.id,'AB');const ab=LD();convert(ab.id,'RE');const r=LD();closeModal();await xmlExport(r.id);await new Promise(x=>setTimeout(x,300));sdiSetzen(r.id,'hoch');r.mahn=[{s:1,d:today()}];
+      const n=NR();gsModal(r.id);mkGS(r.id,'betrag');$('#gsB').value='99999';mkGS(r.id,'betrag');mkGS(r.id,'pos');const luecke=NR()-n;closeModal();gsModal(r.id);mkGS(r.id,'voll');const x=LD(),m=S.docs.length;closeModal();convert(ab.id,'RE');closeModal();const neu=LD();
+      return [[x.sub,x.sdi,x.sdiXml,x.mahn,sdiStand(x)],luecke,x.nr,S.docs.length-m,neu.sub||'',totals(neu).brutto,finalOf(a.id).id===neu.id]}""")
+    R('Gutschrift startet ohne SDI-Stand, XML und Mahnung der Rechnung', t[0] == ['GS', None, None, None, ''], t[0]); R('Abgewiesene Gutschrift verbraucht keine Nummer', t[1] == 0 and t[2].endswith('-002'), t[1:3]); R('Nach Storno ist eine neue Rechnung möglich', t[3:] == [1, '', 1220, True], t[3:])
+    t = await f.evaluate("""()=>{const a=mkT([{menge:10,ep:100,sk:10}]);convert(a.id,'AB');const ab=LD();closeModal();teilModal(ab.id);document.querySelectorAll('.tq').forEach(x=>x.nextElementSibling.click());const s=pn($('#tqTot').textContent.replace(/[^0-9,.]/g,''));mkTeil(ab.id);return [s,LD().sub,totals(LD()).basis]}"""); R('Teilrechnung mit Zeilenrabatt', t == [900, 'TR', 900], t)
+    t = await f.evaluate("""()=>{const a=mkT([{menge:1,ep:500}]);convert(a.id,'AB');const ab=LD();S.zeiten.push({id:'zt1',root:a.id,p:'p0',d:today(),h:3,l:'L1',t:'x'},{id:'zt2',root:a.id,p:'p0',d:today(),h:2,l:'L1',t:'y'});convert(ab.id,'RE');const r=LD();closeModal();const o=()=>stdOffen(a.id).length,E=[o()];
+      editDoc(r.id);stdInRechnung();stdInRechnungOk();E.push(o());W=null;E.push(o());editDoc(r.id);stdInRechnung();stdInRechnungOk();saveDoc();E.push(o());editDoc(r.id);W.doc.pos=W.doc.pos.filter(p=>p.kind!=='l');saveDoc();E.push(o());return E}"""); R('Regiestunden: abgebrochen bleiben offen, gespeichert verrechnet, entfernt wieder offen', t == [2, 0, 2, 0, 2], t)
+    t = await f.evaluate("""()=>{const a=mkT([{menge:1,ep:1000}]);convert(a.id,'RE');const r=LD();closeModal();r.zahl=[{d:today(),b:1220}];gsModal(r.id);$('#gsB').value='100';mkGS(r.id,'betrag');const x=LD(),v=rueckOffen(x);zahlModal(x.id);$('#rzB').value='500';rueckAdd(x.id);const zuviel=(x.zahl||[]).length;$('#rzB').value='122';rueckAdd(x.id);closeModal();const P=projects().find(p=>p.root===a.id);
+      const F=finanzDaten().filter(e=>e.x.includes(x.nr));return [v,zuviel,rueckOffen(x),projStats(P).offen,F.map(e=>[e.n,e.r,e.brutto])]}"""); R('Rückzahlung einer Gutschrift: Projekt ausgeglichen, Jahresbilanz mit Minus', t == [122, 0, 0, 0, [[-100, '22', -122]]], t)
+    t = await f.evaluate("""()=>{const it=S.items.find(i=>!i.aus),a=mkT([{kind:'i',ref:it.id,menge:5,ep:20,n:it.n}]);convert(a.id,'AB');const ab=LD();closeModal();const o='b:'+a.id,q=()=>bestand()[o+'|'+it.id]||0;bewAdd({ort:o,item:it.id,menge:6,ek:3,art:'zu'});convert(ab.id,'RE');ausbFertig(true);closeModal();const r=LD(),E=[q()];delDoc(r.id);DLG.yes();closeModal();E.push(q());
+      const k=mkT([{menge:1,ep:1}],{status:'abgelehnt',grund:'x',statusDatum:'2026-01-01',nachgefasst:'2026-01-01'});k.log=[{t:'x',a:'alt'}];copyDoc(k.id);doCopy(k.id);const c=LD();W=null;closeModal();return [E,[c.status,c.grund,c.statusDatum,c.nachgefasst,c.log.length]]}"""); R('Rechnung löschen bringt das Material zurück', t[0] == [0, 6], t[0]); R('Kopie beginnt ohne Ablehnung und Verlauf', t[1] == ['offen', None, None, None, 1], t[1])
+    t = await f.evaluate("""()=>{const r=S.docs.find(d=>d.sdi&&d.sdi.st==='hoch');VIEW='docs';W=null;editDoc(r.id);const v=VIEW,m=$('#mbody').innerText;DLG.yes();const n=VIEW;W=null;closeModal();return [v,/schon hochgeladen/.test(m),n]}"""); R('Hochgeladene Rechnung: Rückfrage vor dem Bearbeiten', t == ['docs', True, 'neu'], t)
+    t = await f.evaluate("""()=>{S.wart.push({id:'w1',kundeId:'k1',root:'',ref:'PW01',baust:'',last:'',next:addDays(today(),-3),aktiv:true});S.waren.push({id:'wb',root:S.docs[0].root,d:today(),b:0,pruefen:true,t2:'x',lief:''});const Z=x=>heuteDaten().find(p=>p.text.includes(x)).ziel,E=[];
+      const los=z=>{const {app,...r}=z;auftragAusfuehren(r);const e=seiteJetzt()+'|'+VIEW+'|'+!$('#modal').classList.contains('hidden');closeModal();return e};E.push(los(Z('Wartung fällig')),los(Z('vom Handy zu prüfen')),los({ziel:'umsatz'}),!!document.querySelector('#main svg'));return E}"""); R('„Heute“ führt zu Wartungen, Lieferschein und Umsatz', t[0].startswith('wartungen') and t[1].endswith('true') and t[2].startswith('umsatz') and t[3], t)
+    t = await f.evaluate("""()=>{const a=mkT([{menge:1,ep:1}]);convert(a.id,'RE');const r=LD();closeModal();r.sub='GS';r.sdi={st:'hoch',d:today()};r.sdiXml='x';delete r.xml;S.zeiten.push({id:'zalt',root:a.id,p:'p0',d:today(),h:4,l:'L1',re:S.docs[0].id});delete S.fix44;fix44();return [r.sdi===undefined,r.sdiPruef,S.zeiten.find(z=>z.id==='zalt').re===undefined,heuteDaten().some(p=>p.text.includes(r.nr))]}"""); R('Alte Fehlstände werden einmalig bereinigt und gemeldet', t == [True, 1, True, True], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+    c = await b.new_context(timezone_id='Europe/Rome'); s = await c.new_page(); await s.clock.install(time='2026-12-31T23:30:00Z')
+    for m, js in (('angebote', 'today()'), ('dico-manager', 'today()'), ('jahresbilanz', 'HTT.heute()')): await s.goto(U + f'module/{m}/index.html'); t = await s.evaluate("(()=>{try{return " + js + "}catch(e){return window.__jb.HTT.heute()}})()"); R(f'{m}: kurz nach Mitternacht gilt der neue Tag', t == '2027-01-01', t)
+    await c.close()
+
+async def elektro(b, U):
+    print('Elektroplan ins Angebot')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('ep')"); await g.wait_for_timeout(1200); q = next(x for x in g.frames if '/elektroplan/' in x.url)
+    t = await q.evaluate("""()=>{const sym=[['L',3],['S',2],['W',2],['SD2',4],['TP',1],['TV',1],['SP',5],['LED',1],['UV',1],['KG',2],['EV',1],['D',1]].flatMap(([t,n])=>Array(n).fill({t}));const M=material({kreise:[],geschosse:[{sym}]});return Object.fromEntries(M.map(x=>[x.p||x.n,x.menge]))}""")
+    R('Elektroplan nutzt die Pauschalen der Angebotsvorlage', t == {'PE10': 3, 'PE11': 4, 'Dimmer': 1, 'PE15': 8, 'PE16': 1, 'PE17': 1, 'PE20': 5, 'PE21': 1, 'PE23': 1, 'PE26': 1, 'PE27': 1}, t); await g.context.close()
+
 async def schutz(b, U):
     print('Schutz vor Datenverlust')
+    for m, rel, inhalt in (('angebote', 'angebote\\daten.json', '{"docs":[],"kunden":[]}'), ('dico-manager', 'dico\\daten.json', '{"app":"dico-manager","stores":{"decls":{}}}')):
+        if m not in WAHL: continue
+        p = K + '\\' + rel; si = K + '\\sicherung\\taeglich\\2026-12-20\\' + rel
+        for fall, d in (('beschädigt', {p: '{"docs":[{"kaputt'}), ('fehlt', {})):
+            g = await seite(b, U, {**GRUND, si: inhalt, **d}); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate(f"seiteKlick('{MODULE[m]}')"); ok = await warte(g, f"!!IFR['{m}'].contentDocument.getElementById('httSchutz')"); await g.wait_for_timeout(2500)
+            t = await g.evaluate("p=>(__DATEIEN__[p.toLowerCase()]||{}).d", p); a = await g.evaluate(f"!!IFR['{m}'].contentDocument.getElementById('httSchutz')&&!/Datenkern verbinden/.test(IFR['{m}'].contentDocument.body.innerText)")
+            R(f'{m}: Datei {fall} – Hinweis, nichts wird überschrieben', ok and a and t == d.get(p) and not g.fehler, [ok, a, t, g.fehler])
+            q = next(x for x in g.frames if f'/{m}/' in x.url); await q.click('#hsZ'); await g.wait_for_timeout(2500); t = await g.evaluate("p=>JSON.parse(__DATEIEN__[p.toLowerCase()].d)", p); R(f'{m}: Datei {fall} – Sicherung geladen', ('docs' in t or 'stores' in t) and not await g.evaluate(f"!!IFR['{m}'].contentDocument.getElementById('httSchutz')"), str(t)[:80]); await g.context.close()
+    g = await seite(b, U, {**GRUND, K + '\\_heute\\angebote.json': '{"kaputt', K + '\\_status\\pos.json': '{"kaputt'}); R('„Heute“ öffnet trotz beschädigter Hilfsdateien', await warte(g, "tab==='heute'&&heute.loaded") and not g.fehler, g.fehler); await g.context.close()
     for m, rel in {'pos': 'pos\\pos.json', 'elektroplan': 'elektroplan\\plaene.json', 'badplaner': 'badplaner\\plaene.json'}.items():
         if m not in WAHL: continue
         p = K + '\\' + rel; g = await seite(b, U, {**GRUND, p: '{"liste":[{"kaputt'}); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate(f"seiteKlick('{MODULE[m]}')")
@@ -224,7 +267,8 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
         await module(b, U)
-        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await handy(b, U)
+        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await ablauf(b, U); await handy(b, U)
+        if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

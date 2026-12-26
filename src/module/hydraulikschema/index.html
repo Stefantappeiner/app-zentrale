@@ -2308,7 +2308,7 @@ function confirmBox(title, text, ok) {
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>new Date().toISOString().slice(0,10),
+ heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
  async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
  async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
  async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
@@ -2791,7 +2791,7 @@ setInterval(async () => { hsStZeigen(); if (!T || !T.fs || !filePath || !dirty |
 const hsBlaetter = () => ['Schema'].concat([['items2', 'Heizung'], ['items3', 'Wasser'], ['items4', 'Gas']].filter(([k]) => (doc[k] || []).length).map(x => x[1]));
 async function hsMelden() { if (!hkOn() || !filePath) return; try { const d = hkJ(hk.pfad, 'hydraulikschema'); try { await T.fs.mkdir(d, {recursive:true}); } catch (e) {}
   const o = (await hkRead('hydraulikschema\\plaene.json')) || {app:'hydraulikschema', eintraege:[]};
-  const e = {pfad:filePath, titel:fname(filePath).replace(/\.hydraulik$/i, ''), kunde:doc.meta.kunde || '', pnr:doc.meta.pnr || '', projekt:doc.meta.projekt || '', blaetter:hsBlaetter(), datum:new Date().toISOString().slice(0, 10)};
+  const e = {pfad:filePath, titel:fname(filePath).replace(/\.hydraulik$/i, ''), kunde:doc.meta.kunde || '', pnr:doc.meta.pnr || '', projekt:doc.meta.projekt || '', blaetter:hsBlaetter(), datum:HTT.heute()};
   o.eintraege = [e].concat((o.eintraege || []).filter(x => x.pfad !== filePath)).slice(0, 500); o.geaendert = new Date().toISOString(); await hkWrite('hydraulikschema\\plaene.json', o); } catch (e) {} }
 let HS_M = 'edit', HS_L = [], HS_F = '', HS_Q = '';
 async function hsListeLaden() { HS_L = []; if (!hkOn()) return; try { const o = await hkRead('hydraulikschema\\plaene.json'); HS_L = ((o && o.eintraege) || []).slice();

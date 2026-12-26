@@ -75,14 +75,15 @@
   // Datei mit Schutz lesen (POS, Elektroplan, Badplaner): fehlt sie → null; ist sie da, aber nicht lesbar → Hinweis mit Sicherungen, und es wird ein Fehler geworfen (Modul speichert dann nicht)
   window.HTT_SCHUTZ = async function (o) {
     var inv = T.core.invoke, J = function () { return [].slice.call(arguments).join('\\'); }, pfad = J(o.kern, o.rel), f = '';
-    var gut = function (t) { var x = JSON.parse(t); if (!x || typeof x !== 'object' || !Array.isArray(x.liste)) throw new Error('Inhalt passt nicht'); return x; };
-    var zahl = function (n) { return n === 1 ? '1 Eintrag' : n + ' Einträge'; };
-    if (!(await inv('path_exists', { path: pfad }))) return null;
-    for (var i = 0; i < 3; i++) { try { return gut(await inv('read_text', { path: pfad })); } catch (e) { f = String(e && e.message || e); await pause(300); } }
+    var gut = function (t) { var x = JSON.parse(t); if (!x || typeof x !== 'object' || !(o.ok ? o.ok(x) : Array.isArray(x.liste))) throw new Error('Inhalt passt nicht'); return x; };
+    var zahl = function (x) { if (o.n) return o.n(x); var n = x.liste.length; return n === 1 ? '1 Eintrag' : n + ' Einträge'; };
+    var da = await inv('path_exists', { path: pfad }); if (!da && !o.ok) return null;
+    for (var i = 0; da && i < 3; i++) { try { return gut(await inv('read_text', { path: pfad })); } catch (e) { f = String(e && e.message || e); await pause(300); } }
     var L = [], b = J(o.kern, 'sicherung', 'taeglich');
-    try { var r = localStorage.getItem(o.reserve); if (r) L.push({ t: 'Letzter Stand im Programm · ' + zahl(gut(r).liste.length), d: r }); } catch (e) {}
+    try { var r = o.reserve && localStorage.getItem(o.reserve); if (r) L.push({ t: 'Letzter Stand im Programm · ' + zahl(gut(r)), d: r }); } catch (e) {}
     try { var S = (await inv('list_subdirs', { dir: b })).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x); }).sort().reverse();
-      for (var k = 0; k < S.length; k++) { try { var s = await inv('read_text', { path: J(b, S[k], o.rel) }); L.push({ t: 'Sicherung ' + S[k].split('-').reverse().join('.') + ' · ' + zahl(gut(s).liste.length), d: s }); } catch (e) {} } } catch (e) {}
+      for (var k = 0; k < S.length; k++) { try { var s = await inv('read_text', { path: J(b, S[k], o.rel) }); L.push({ t: 'Sicherung ' + S[k].split('-').reverse().join('.') + ' · ' + zahl(gut(s)), d: s }); } catch (e) {} } } catch (e) {}
+    if (!da) { if (!L.length) return null; f = 'Die Datei fehlt'; }   // erster Start: weder Datei noch Sicherung
     var w = document.createElement('div'); w.id = 'httSchutz'; w.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(17,24,39,.55);display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.5 Inter,system-ui,sans-serif';
     w.innerHTML = '<div style="background:#fff;color:#111827;border-radius:12px;padding:24px;max-width:500px;width:100%"><h2 style="margin:0 0 8px;font-size:20px"></h2><p style="margin:0 0 14px">Damit nichts überschrieben wird, ist das Speichern gesperrt. Deine Datei wurde nicht verändert.</p>' +
       (L.length ? '<label for="hsW">Stand zum Laden</label><select id="hsW" style="width:100%;margin:4px 0 8px;padding:8px;font:inherit"></select><p style="margin:0 0 14px;font-size:13px;color:#4b5563">Die beschädigte Datei wird vorher als Kopie aufgehoben.</p>' : '<p style="margin:0 0 14px"><b>Keine lesbare Sicherung gefunden.</b></p>') +
@@ -90,7 +91,7 @@
     w.querySelector('h2').textContent = 'Die Datei von ' + o.titel + ' ist nicht lesbar'; w.querySelector('#hsM').textContent = 'Meldung: ' + f;
     L.forEach(function (x, n) { var p = document.createElement('option'); p.value = n; p.textContent = x.t; w.querySelector('#hsW').appendChild(p); });
     document.body.appendChild(w); w.querySelector('#hsN').onclick = function () { location.reload(); };
-    if (L.length) w.querySelector('#hsZ').onclick = async function () { this.disabled = true; try { await inv('copy_file', { from: pfad, to: pfad.replace(/[^\\\/]*$/, '') + 'defekt-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json' }); await inv('write_text', { path: pfad, data: L[+w.querySelector('#hsW').value].d }); location.reload(); } catch (e) { this.disabled = false; w.querySelector('#hsM').textContent = 'Laden fehlgeschlagen: ' + (e && e.message || e); } };
+    if (L.length) w.querySelector('#hsZ').onclick = async function () { this.disabled = true; try { if (da) await inv('copy_file', { from: pfad, to: pfad.replace(/[^\\\/]*$/, '') + 'defekt-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json' }); await inv('write_text', { path: pfad, data: L[+w.querySelector('#hsW').value].d }); location.reload(); } catch (e) { this.disabled = false; w.querySelector('#hsM').textContent = 'Laden fehlgeschlagen: ' + (e && e.message || e); } };
     throw new Error('gesperrt');
   };
   window.__TAURI__ = Object.assign({}, T, {

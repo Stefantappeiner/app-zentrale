@@ -482,18 +482,19 @@ function stueckliste(S){const m=new Map();S.forEach(s=>{const k=s.t+(s.t==='G'?'
 function stueckHtml(S){const L=stueckliste(S);return L.length?`<table>${L.map(x=>`<tr><td style="width:36px">${symIcon(x.s.t,x.s)}</td><td>${esc(symName(x.s))}</td><td style="text-align:right"><b>${x.n}</b></td></tr>`).join('')}</table>`:'<div class="mut">Noch keine Symbole.</div>'}
 // Material fürs Angebot: Pauschalen aus dem Katalog (PE01 …) und freie Positionen
 function material(p){const S=alleSym(p),n=t=>S.filter(s=>t.includes(s.t)).length,R=[];
- const add=(ref,name,menge,e='Stk')=>{if(menge>0)R.push({p:ref,n:name,menge,e})};
- add('PE01','Steckdose komplett verlegt',n(['SD'])+2*n(['SD2'])+3*n(['SD3']));
- add('PE02','Lichtauslass mit Schalter',n(['L','LW']));add('','Einbauleuchte / Spot (Anschluss)',n(['SP']));
- add('PE03','Netzwerkanschluss Cat6',n(['TP']));
- add('PE04','Unterverteilung komplett',n(['UV']));
- add('PE05','Zusätzlicher Stromkreis',p.kreise.filter(k=>k.art!=='daten').length);
- add('PE08','Maschinenanschluss CEE',n(['CEE']));
- add('','Zusatzschaltstelle (Wechsel-/Kreuzschaltung)',n(['W','K'])-Math.ceil(n(['W','K'])/2)+n(['K']));
- add('','Taster / Stromstoßschaltung',n(['T']));add('','Dimmer',n(['D']));add('','Herdanschluss',n(['H']));
- const gc={};S.filter(s=>s.t==='G').forEach(s=>gc[s.code||'']=(gc[s.code||'']||0)+1);Object.entries(gc).forEach(([c,m])=>add('','Geräteanschluss '+((GCODE[c]||[c||''])[0]),m));
- add('','LED-Band / Lichtleiste (Anschluss)',n(['LED']));add('','Bewegungsmelder',n(['BM']));add('','Rauchmelder',n(['RM']));add('','Antennendose TV/SAT',n(['TV']));add('','Klingel / Sprechanlage',n(['KG']));
- add('','Ladestation E-Auto (Anschluss)',n(['EV']));return R}
+ // dieselben Pauschalen wie in der Elektro-Vorlage der Angebote; „pruef“ = Menge oder Umfang vor dem Versand prüfen
+ const add=(ref,name,menge,e='Stk',pruef)=>{if(menge>0)R.push({p:ref,n:name,menge,e,...(pruef?{pruef}:{})})},g=c=>S.filter(s=>s.t==='G'&&s.code===c).length;
+ add('PE10','Lampenauslass',n(['L','LW']));add('PE11','Schalter',n(['S','SS','W','K','T']));add('','Dimmer',n(['D']));
+ add('PE13','Rolloschalter mit Anschluss',g('RO'));
+ add('PE15','Steckdose',n(['SD'])+2*n(['SD2'])+3*n(['SD3']));
+ add('PE16','TV/SAT-Steckdose',n(['TV']));add('PE17','RJ45-Datensteckdose',n(['TP']));
+ add('PE20','Einbau-/Aufbaustrahler',n(['SP']));add('PE21','LED-Stripe',n(['LED']),'m','Länge prüfen (je Symbol 1 m)');
+ add('PE23','Hauptverteilung',n(['UV']));add('PE08','Maschinenanschluss CEE',n(['CEE']));add('','Herdanschluss',n(['H']));
+ add('PE29','Klimagerät anschließen',g('KL'));
+ const gc={};S.filter(s=>s.t==='G'&&!['RO','KL'].includes(s.code)).forEach(s=>gc[s.code||'']=(gc[s.code||'']||0)+1);Object.entries(gc).forEach(([c,m])=>add('','Geräteanschluss '+((GCODE[c]||[c||''])[0]),m));
+ add('','Bewegungsmelder',n(['BM']));add('','Rauchmelder',n(['RM']));
+ add('PE26','Video-Gegensprechanlage',n(['KG'])?1:0,'Stk','Umfang prüfen (2 Innenstellen, 1 Außenstelle)');
+ add('PE27','Ladestation E-Auto',n(['EV']));return R}
 async function angebotUebergeben(){if(!P.projekt||!K.pfad||!TAU){toast('Nur mit Projekt und Datenkern');return}await planSichern();const M=material(P);let ok=true;
  await sperre(async()=>{const pf=(await lies(J(K.pfad,'projekte.json')))||{app:'htt-daten',v:1,typ:'projekte',eintraege:[]};const x=(pf.eintraege||[]).find(y=>y.id===P.projekt);if(!x){ok=false;return}
   P.rev=(P.rev||0)+1;x.elektro={plan:P.id,nr:P.nr,name:P.name,rev:P.rev,datum:new Date().toISOString(),material:M,kreise:P.kreise.length,symbole:alleSym().length};x.elektroGeaendert=x.elektro.datum;pf.geaendert=x.elektro.datum;

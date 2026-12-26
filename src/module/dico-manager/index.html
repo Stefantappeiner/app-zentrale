@@ -278,7 +278,7 @@ const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const num = x=>{const v=parseFloat(String(x??'').replace(',','.').replace(/[^\d.\-]/g,''));return isNaN(v)?null:v};
-const today = ()=>new Date().toISOString().slice(0,10);
+const today = ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD = s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${d}.${m}.${y}`};
 const fmtSize = b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?undefined:a[k],o)}
@@ -343,6 +343,7 @@ async function dsStartD(){await IDB.open();if(!TAURI||!window.__TAURI__.fs)retur
   if(!kp&&comp&&comp.kern&&comp.kern.an&&comp.kern.pfad)kp=comp.kern.pfad;
   if(!kp){FDB.ohne=true;return}
   FDB.dir=HTT.j(kp,'dico');FDB.pfad=HTT.j(FDB.dir,'daten.json');
+  if(window.HTT_SCHUTZ)await HTT_SCHUTZ({kern:kp,rel:'dico\\daten.json',titel:'DiCo',ok:o=>!!o.stores,n:o=>Object.keys(o.stores.decls||{}).length+' Erklärungen'});   // nicht lesbar: Hinweis, DiCo startet nicht
   try{if(await FDB.F().exists(FDB.pfad)){await FDB.lesen();FDB.an=true;DB=FDB;dsAufrD();return}
     try{await FDB.F().mkdir(FDB.dir,{recursive:true})}catch(e){}
     FDB.d={settings:comp?{company:comp}:{},customers:{},objects:{},decls:{}};FDB.fn={};FDB.an=true;await FDB.schreiben();
@@ -1526,7 +1527,7 @@ async function installUpdate(){
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>new Date().toISOString().slice(0,10),
+ heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
  async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
  async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
  async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
@@ -1930,7 +1931,7 @@ async function loadAll(){
 }
 (async()=>{
   try{await dsStartD();await DB.open();await loadAll();if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}
-  catch(e){document.getElementById('main').innerHTML='<div class="card">Fehler beim Öffnen der Datenbank: '+esc(e.message)+'</div>';return}
+  catch(e){window.HTT_BEREIT=true;if(e&&e.message==='gesperrt')return;document.getElementById('main').innerHTML='<div class="card">Fehler beim Öffnen der Datenbank: '+esc(e.message)+'</div>';return}
   render();kStart();
   if(TAURI&&TAURI.app){try{S.version=await TAURI.app.getVersion();$('#appVer').textContent='Version '+S.version}catch(_){}}
   setTimeout(()=>checkNorms(false),5000);

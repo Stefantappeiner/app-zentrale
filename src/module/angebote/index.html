@@ -637,8 +637,9 @@ function migrate(){{const D=defaultState();for(const k in D)if(S[k]===undefined)
  if(!(S.ver>=2)){const OLDH={PE01:0.8,PE02:1.0,PE03:0.9,PE04:6.0,PE05:1.2,PE06:4.0,PE07:1.5,PE08:2.5,PE09:0.4,PH01:24.0,PH02:14.0,PH03:24.0,PH04:4.0,PH05:0.25,PH06:2.0,PH07:5.0,PS01:4.0,PS02:3.0,PS03:8.0,PS04:5.0,PS05:2.5,PS06:2.0,PB01:1.2,PB02:0.9,PB03:0.7,PB04:4.0,PP01:0.7,PP02:6.0,PP03:0.4,PP04:4.0,PP05:6.0,PI01:0.5,PA01:3.0};const neu=Object.fromEntries(RAW_PAUSCH.map(r=>[r[0],r[7]]));
   S.pausch.forEach(p=>{const o=OLDH[p.id];if(o!==undefined&&neu[p.id]&&p.a.length===1&&p.a[0][0]==='L1'&&Math.abs(p.a[0][1]-o)<1e-9)p.a=neu[p.id].map(x=>[...x])});S.ver=2;save()}katalog26();smart41();smart43()}
 let SAVEWARN=0;
-function save(){try{try{pnrAll()}catch(e){}if(dsAktiv()){dsSchreiben();kernBald();return true}localStorage.setItem(curKey(),JSON.stringify(S));kernBald();return true}catch(e){if(Date.now()-SAVEWARN>5000){SAVEWARN=Date.now();setTimeout(()=>uiAlert('Achtung: Der Speicher ist voll – die letzte Änderung konnte nicht dauerhaft gespeichert werden.\nBitte Fotos verkleinern/löschen oder eine Datensicherung machen.\n(In der Windows-App gibt es diese Grenze nicht.)'),50)}return false}}
+function save(){if(GESPERRT)return false;try{try{pnrAll()}catch(e){}if(dsAktiv()){dsSchreiben();kernBald();return true}localStorage.setItem(curKey(),JSON.stringify(S));kernBald();return true}catch(e){if(Date.now()-SAVEWARN>5000){SAVEWARN=Date.now();setTimeout(()=>uiAlert('Achtung: Der Speicher ist voll – die letzte Änderung konnte nicht dauerhaft gespeichert werden.\nBitte Fotos verkleinern/löschen oder eine Datensicherung machen.\n(In der Windows-App gibt es diese Grenze nicht.)'),50)}return false}}
 /* ===================== Datei-Speicher (A1): HTT-Daten\angebote\daten.json, Fotos als Dateien ===================== */
+let GESPERRT=false;   // Datei da, aber nicht lesbar: nichts speichern und nichts abgleichen
 const DS={an:false,ohne:false,pfad:'',dir:'',schreibt:false,wieder:false,fotos:new Set(),fehler:'',warn:0};
 const A1_NEU=['docs','waren','ls','bew','inventuren','invLauf','fotos','zeiten','projAbg','projCheck','weLetzte','zahlGebucht','kArtPend','dicoIgn'];
 const dsAktiv=()=>DS.an&&!isDemo();
@@ -662,6 +663,7 @@ async function dsStart(){if(!TAU()||isDemo())return false;
  if(!kp){DS.ohne=true;return false}DS.ohne=false;
  DS.dir=pjoin(kp,'angebote');DS.pfad=pjoin(DS.dir,'daten.json');
  try{try{for(const n of await inv('list_dir',{dir:pjoin(DS.dir,'fotos')}))DS.fotos.add(n)}catch(e){}
+  if(window.HTT_SCHUTZ){try{await HTT_SCHUTZ({kern:kp,rel:'angebote\\daten.json',titel:'Angebote und Rechnungen',ok:o=>Array.isArray(o.docs),n:o=>o.docs.length+' Belege'})}catch(e){GESPERRT=true;return false}}
   if(await inv('path_exists',{path:DS.pfad})){S=await dsLesen(DS.pfad);migrate();DS.an=true;dsAufraeumen();if(DS.geholt){const n=DS.geholt;dsSchreiben();setTimeout(()=>toast(n+(n===1?' Foto':' Fotos')+' aus der Tagessicherung zurückgeholt'),900)}if(DS.fehlt.length){const n=DS.fehlt.length;setTimeout(()=>uiAlert((n===1?'1 Foto ist':n+' Fotos sind')+' gerade nicht lesbar. Die Zuordnung bleibt gespeichert – sobald die Datei wieder da ist, erscheint das Bild von selbst.\n\nOrdner: '+pjoin(DS.dir,'fotos')),900)}return true}
   // Erster Start: Angebote, Rechnungen, Lieferscheine, Lager usw. neu beginnen – Einstellungen, Stammdaten und Nummernzähler bleiben
   const alt=S,neu=clone(alt);A1_NEU.forEach(k=>{if(Array.isArray(neu[k]))neu[k]=[];else if(neu[k]&&typeof neu[k]==='object')neu[k]={};else delete neu[k]});if(!neu.docs)neu.docs=[];S=neu;migrate();
@@ -683,7 +685,7 @@ const money=(v,l='de')=>new Intl.NumberFormat(LOC[l]||'de-DE',{style:'currency',
 const num=(v,l='de',d=2)=>new Intl.NumberFormat(LOC[l]||'de-DE',{maximumFractionDigits:d}).format(v||0);
 const pn=v=>{if(typeof v==='number')return v;v=String(v||'').trim().replace(/[€\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isNaN(n)?0:n};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};   // Ortszeit, nicht UTC
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const fdate=(d,l='de')=>d?new Date(d+'T12:00').toLocaleDateString(LOC[l]):'';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -757,7 +759,7 @@ function ivaRows(d,tt,l,R){const t=T[l],multi=tt.groups.length>1;if(!tt.groups.l
 function mkP(ref,menge){const p=pById(ref);if(!p)return null;const om=ohneMat(p);return{id:uid(),kind:'p',ref,e:p.e,menge,ep:om?0:pCalc(p).preis,text:'',n:clone(p.n),...(om?{warn:true}:{})}}
 function mkI(ref,menge){const it=itemById(ref);if(!it)return null;return{id:uid(),kind:'i',ref,e:it.e,menge,ep:r2(vk(it.ek)),text:'',n:clone(it.n)}}
 function mkL(ref,menge){const l=lById(ref);if(!l)return null;return{id:uid(),kind:'l',ref,e:'h',menge,ep:l.satz,text:'',n:clone(l.n)}}
-function nextNr(typ,datum){const y=(/^\d{4}-/.test(datum||'')?+datum.slice(0,4):0)||new Date().getFullYear(),k=typ+y;S.counters[k]=(S.counters[k]||0)+1;return `${typ}-${y}-${String(S.counters[k]).padStart(3,'0')}`}
+function nextNr(typ,datum){const y=(/^\d{4}-/.test(datum||'')?+datum.slice(0,4):0)||+today().slice(0,4),k=typ+y;S.counters[k]=(S.counters[k]||0)+1;return `${typ}-${y}-${String(S.counters[k]).padStart(3,'0')}`}
 function download(name,content,mime){const b=new Blob([content],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function pickFile(accept,cb){const f=$('#fileIn');f.value='';f.removeAttribute('capture');f.multiple=false;f.accept=accept;f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>cb(String(r.result),file.name);r.readAsText(file,'utf-8')};f.click()}
 function parseCSV(txt){const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return[];const f=lines[0];const sep=(f.match(/;/g)||[]).length>=(f.match(/,/g)||[]).length?';':',';return lines.map(l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(s=>s.trim())})}
@@ -794,7 +796,7 @@ function zurBar(){if(!ZUR)return;if(zurZiel()||(ZUR.art==='neu'&&!W)){ZUR=null;r
  m.insertAdjacentHTML('afterbegin',`<div class="zurbar" style="display:flex;align-items:center;gap:8px;background:#eef4ff;border:1px solid #c7d7fe;border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:13px"><button class="btn sm" onclick="zurueckGehen()">← Zurück zum ${esc(ZUR.t)}</button><span class="mut">${ZUR.art==='neu'?'Das Angebot ist noch offen – deine Eingaben bleiben erhalten.':'dort geht es weiter, wo du warst'}</span><span style="flex:1"></span><a href="#" class="mut" title="ausblenden" onclick="ZUR=null;this.closest('.zurbar').remove();return false">✕</a></div>`)}
 function zurueckGehen(){const z=ZUR;ZUR=null;if(!z)return;if(z.art==='neu'&&W){R_AKT=null;VIEW='neu';render();return}if(z.art==='projekt'){VIEW='docs';projView(z.root)}}
 function render(){navDot();const db=$('#demoBar');if(db)db.style.display=isDemo()?'flex':'none';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));const m=$('#main');if(R_AKT&&(RAHMEN[R_AKT.art]!=='seite'||R_AKT.view!==VIEW))R_AKT=null;if(R_AKT){const r=R_AKT;if(r.art==='projekt')return projView(r.id);if(r.art==='kunde')return kundeView(r.id)}const y0=window.scrollY||0,key=VIEW+'|'+(VIEW==='neu'&&W?W.step+'|'+((W.doc&&W.doc.id)||''):'')+'|'+(VIEW==='vassist'&&VA?VA.step:'');
- ({home:vHome,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,vassist:vVAssist,settings:vSettings})[VIEW](m);zurBar();
+ ({home:vHome,umsatz:vUmsatz,stunden:vStunden,docs:vDocs,neu:vNeu,kunden:vKunden,lager:vLager,katalog:vKatalog,vorlagen:vVorlagen,vassist:vVAssist,settings:vSettings})[VIEW](m);zurBar();
  // Seite bleibt stehen, wenn nur Werte geändert wurden; nach oben nur bei neuer Seite oder neuem Schritt
  if(key!==render.key)window.scrollTo(0,0);else if(Math.abs((window.scrollY||0)-y0)>1)window.scrollTo(0,y0);render.key=key;bueroMelden()}
 
@@ -819,7 +821,7 @@ function docAkt(d){if(d.typ==='RE'&&d.sub!=='GS'){const ps=payState(d);if(ps.ope
 function docMehr(d){const RE=d.typ==='RE',GS=RE&&d.sub==='GS';return MEHR([['👁 Vorschau',`preview('${d.id}')`],['✏️ Bearbeiten',`editDoc('${d.id}')`],
  d.typ==='AN'?['⧉ Als neues Angebot kopieren',`copyDoc('${d.id}')`]:null,d.typ==='AN'&&d.status!=='angenommen'?['✓ angenommen',`setStatus('${d.id}','angenommen');render()`]:null,d.typ==='AN'?(d.status==='abgelehnt'?['↺ wieder offen',`setStatus('${d.id}','offen');render();toast('Angebot wieder offen')`]:['✗ abgelehnt',`setStatus('${d.id}','abgelehnt')`]):null,
  d.typ==='AN'||d.typ==='AB'?['🚚 → Lieferschein',`convert('${d.id}','LS')`]:null,d.typ==='AN'?['💶 → Rechnung …',`reModal('${d.id}')`]:null,
- RE&&!GS?['💶 Zahlung erfassen',`zahlModal('${d.id}')`]:null,RE?['📤 SDI-XML',`xmlExport('${d.id}')`]:null,RE&&!GS&&payState(d).open>0?['⚠ Mahnen',`mahnModal('${d.id}')`]:null,RE&&!GS?['↩ Gutschrift / Storno',`gsModal('${d.id}')`]:null,
+ RE&&!GS?['💶 Zahlung erfassen',`zahlModal('${d.id}')`]:null,GS?['💶 Rückzahlung erfassen',`rueckModal('${d.id}')`]:null,RE?['📤 SDI-XML',`xmlExport('${d.id}')`]:null,RE&&!GS&&payState(d).open>0?['⚠ Mahnen',`mahnModal('${d.id}')`]:null,RE&&!GS?['↩ Gutschrift / Storno',`gsModal('${d.id}')`]:null,
  (d.typ==='AN'&&d.status==='angenommen')||d.typ==='AB'||(RE&&d.sub!=='AK'&&!GS)?['📊 Nachkalkulation',`nkView('${d.id}')`]:null,['📜 Verlauf',`logView('${d.id}')`],['🗑 Löschen',`delDoc('${d.id}')`,'rot']])}
 function docStatus(d){if(d.typ==='AN'){const c={offen:'#f2f4f7;color:#344054',angenommen:'#dcfce7;color:#166534',abgelehnt:'#fee4e2;color:#b42318'}[d.status]||'#f2f4f7';return `<span class="badge" style="background:${c}">${esc(d.status||'')}</span>`}
  if(d.typ==='RE'){if(d.sub==='GS')return `<span class="badge" style="color:${PSC.gutschrift}">Gutschrift</span><div class="mut">zu ${esc(d.von||'')}</div>${sdiBadge(d)}`;const ps=payState(d),dd=daysBetween(faelligOf(d),today());
@@ -889,6 +891,10 @@ function vHome(m){const y=HYEAR||new Date().getFullYear(),H=hints(),td=today();
   ${chartSVG(y)}<div class="mut" style="margin-top:4px">Umsatz = Rechnungen netto (ohne MwSt.) nach Rechnungsdatum, Gutschriften abgezogen. <a href="#" onclick="umsatzTab(${y});return false">Als Tabelle anzeigen</a></div></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><h3>Offene Angebote</h3>${anOff.slice(-6).reverse().map(d=>{const k=kById(d.kundeId)||{};return `<div class="hint-row"><div style="flex:1"><b>${esc(d.nr)}</b> · ${esc(k.name||'')}<div class="mut">${esc(d.betreff||'')} · gültig bis ${fdate(d.gueltig)}</div></div><b>${money(totals(d).brutto)}</b><button class="btn sec sm" onclick="preview('${d.id}')">👁</button></div>`}).join('')||'<div class="mut">keine</div>'}</div>
  <div class="card"><h3>Laufende Projekte</h3>${lauf.slice(0,6).map(({P,st})=>`<div class="hint-row"><div style="flex:1"><b>${esc(P.base.betreff||P.base.nr)}</b><div class="mut">${esc((kById(P.base.kundeId)||{}).name||'')} · verrechnet ${st.wert?num(st.verr/st.wert*100,'de',0):0} % · ${num(st.ist,'de',1)} / ${num(st.soll,'de',1)} h</div></div><button class="btn sec sm" onclick="projView('${P.root}')">Öffnen</button></div>`).join('')||'<div class="mut">keine</div>'}</div></div>`}
+function vUmsatz(m){const y=HYEAR||+today().slice(0,4),s=v=>r2(umsatzJahr(v).reduce((a,b)=>a+b,0)),sa=s(y),sb=s(y-1),ys=[...new Set([+today().slice(0,4),...S.docs.filter(d=>d.typ==='RE').map(d=>+String(d.datum).slice(0,4))])].sort((a,b)=>b-a);
+ m.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Umsatz</h2><span class="sp"></span><select aria-label="Jahr" onchange="HYEAR=+this.value;render()">${ys.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><button class="btn sec sm" onclick="umsatzTab(${y})">Als Tabelle</button></div>
+ <div class="card"><div class="row" style="margin-bottom:8px;gap:24px"><div><div class="mut"><span class="lg"><i style="background:#d90746"></i>${y}</span></div><b style="font-size:20px">${money(sa)}</b></div><div><div class="mut"><span class="lg"><i style="background:#2f6fd6"></i>${y-1}</span></div><b style="font-size:20px">${money(sb)}</b></div>${sb?`<div><div class="mut">Veränderung</div><b style="font-size:20px;color:${sa>=sb?'#16692e':'#b42318'}">${sa>=sb?'+':''}${num((sa-sb)/sb*100,'de',1)} %</b></div>`:''}</div>
+ ${chartSVG(y)}<div class="mut" style="margin-top:4px">Rechnungen netto (ohne MwSt.) nach Rechnungsdatum, Gutschriften abgezogen.</div></div>`}
 function umsatzTab(y){const a=umsatzJahr(y),b=umsatzJahr(y-1),MO=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
  openModal(`Umsatz ${y} / ${y-1} (netto)`,`<table><tr><th>Monat</th><th class="r">${y}</th><th class="r">${y-1}</th><th class="r">Differenz</th></tr>${MO.map((mn,i)=>`<tr><td>${mn}</td><td class="r">${money(a[i])}</td><td class="r">${money(b[i])}</td><td class="r">${money(a[i]-b[i])}</td></tr>`).join('')}<tr style="font-weight:700"><td>Summe</td><td class="r">${money(a.reduce((x,v)=>x+v,0))}</td><td class="r">${money(b.reduce((x,v)=>x+v,0))}</td><td class="r">${money(a.reduce((x,v)=>x+v,0)-b.reduce((x,v)=>x+v,0))}</td></tr></table>`)}
 /* --- Angebots-Auswertung (im Hintergrund, nur auf Abruf) --- */
@@ -910,7 +916,7 @@ function auswertung(){const y=AWJ,AN=S.docs.filter(d=>d.typ==='AN'&&(!y||d.datum
  :'<div class="mut" style="padding:20px 0">Noch keine entschiedenen Angebote. Setze Angebote in der Dokumentliste auf „angenommen“ oder „abgelehnt“ – die Auswertung füllt sich dann automatisch.</div>'}`,'',true)}
 /* --- Projekte --- */
 function projects(){const m={};S.docs.forEach(d=>{const r=rootOf(d);(m[r]=m[r]||[]).push(d)});return Object.entries(m).map(([root,docs])=>{const TO={AN:1,AB:2,LS:3,RE:4};docs.sort((a,b)=>(a.datum+TO[a.typ]+a.nr).localeCompare(b.datum+TO[b.typ]+b.nr));const base=docs.find(d=>d.typ==='AB')||docs.find(d=>d.typ==='AN')||docs[0];return{root,docs,base}}).sort((a,b)=>b.docs.at(-1).datum.localeCompare(a.docs.at(-1).datum))}
-function projStats(P){const re=P.docs.filter(d=>d.typ==='RE');const wert=P.base.typ==='RE'?0:totals(P.base).brutto;const verr=re.reduce((a,d)=>a+(d.sub==='GS'?-1:1)*totals(d).brutto,0);const paid=re.reduce((a,d)=>a+(d.zahl||[]).reduce((x,z)=>x+z.b,0),0);
+function projStats(P){const re=P.docs.filter(d=>d.typ==='RE');const wert=P.base.typ==='RE'?0:totals(P.base).brutto;const verr=re.reduce((a,d)=>a+(d.sub==='GS'?-1:1)*totals(d).brutto,0);const paid=re.reduce((a,d)=>a+(d.sub==='GS'?-1:1)*(d.zahl||[]).reduce((x,z)=>x+z.b,0),0);
  const ist=r2(S.zeiten.filter(z=>z.root===P.root).reduce((a,z)=>a+z.h,0)),soll=r2(P.base.pos.filter(inSum).reduce((a,p)=>a+planOf(p).h,0));const mat=r2(S.waren.filter(w=>w.root===P.root).reduce((a,w)=>a+w.b,0));return{wert,verr:r2(verr),paid:r2(paid),offen:r2(verr-paid),ist,soll,mat}}
 function nkStats(P){const d=P.base,root=P.root,nk=d.nk||{p:{}},PP=d.pos.filter(inSum),ids=new Set(PP.map(p=>p.id)),has=v=>v!==undefined&&v!=='';
  const ZT=S.zeiten.filter(z=>z.root===root),WE=S.waren.filter(w=>w.root===root);let soll=0,sm=0,ih=0,im=0;
@@ -970,7 +976,7 @@ function projKachelnHTML(P){const root=P.root,docs=P.docs,an=docs.find(d=>d.typ=
  ${!H?'':K('💧','Schema',H?'Rev '+(H.rev||0):'–',H?fdate(H.revDatum||H.datum):'kein Schema',H?true:null,`appOeffnen('hydraulikschema','${root}')`)}
  ${(()=>{const SL=dicoOf(root).filter(x=>x.slp);return !SL.length?'':K('⚡','Stromlaufplan',SL.length?'aus DiCo '+esc(SL.map(x=>x.nr).join(', ')):'öffnen',SL.length?SL.reduce((n,x)=>n+(+x.slp||0),0)+' Blätter · im Stromlaufplan öffnen':'im Stromlaufplan',SL.length?true:null,`appOeffnen('stromlaufplan','${root}')`)})()}${(()=>{const E=elkOf(root);return !E?'':K('💡','Elektroplan',E?esc(E.nr||'')+' · Rev '+(E.rev||0):'–',E?(E.symbole||0)+' Symbole · '+(E.kreise||0)+' Stromkreise':'noch kein Plan',E?true:null,`appOeffnen('elektroplan','${root}')`)})()}${(()=>{const B=badOf(root);return !B?'':K('🛁','Badplaner',B?esc(B.nr||'')+' · Rev '+(B.rev||0):'–',B?(B.objekte||0)+' Objekte'+(B.flaeche?' · '+num(B.flaeche,'de',1)+' m²':''):'noch kein Bad',B?true:null,`appOeffnen('badplaner','${root}')`)})()}
  ${(()=>{if(!(window.HTT_BUERO&&HTT_BUERO.pruefInfo))return '';const I=HTT_BUERO.pruefInfo(root,pnrOf(root));return !I.n?'':K('☑','Prüflisten',I.n?I.fertig+' von '+I.n+' fertig':'–',I.nok?'⚠ '+I.nok+' nicht in Ordnung':I.n?esc(I.namen):'＋ Prüfliste anlegen',I.n?(I.nok?false:I.fertig===I.n?true:null):null,`pruefOeffnen('${root}')`)})()}
- ${(()=>{const ZT=S.zeiten.filter(z=>z.root===root),h=r2(ZT.reduce((a,z)=>a+z.h,0)),off=ZT.filter(z=>!z.re||!S.docs.some(d=>d.id===z.re)).length,RU=(S.regieU||[]).filter(r=>r.root===root).length;return !h&&!RU?'':K('⏱','Stunden',h?num(h,'de',1)+' h':'–',(off?off+' noch nicht verrechnet':h?'alle verrechnet':'')+(RU?' · '+RU+' ✍':''),h?(off?false:true):null,`projTab('${root}','std')`)})()}
+ ${(()=>{const ZT=S.zeiten.filter(z=>z.root===root),h=r2(ZT.reduce((a,z)=>a+z.h,0)),off=ZT.filter(z=>!z.re||!S.docs.some(d=>d.id===z.re&&!storniert(d))).length,RU=(S.regieU||[]).filter(r=>r.root===root).length;return !h&&!RU?'':K('⏱','Stunden',h?num(h,'de',1)+' h':'–',(off?off+' noch nicht verrechnet':h?'alle verrechnet':'')+(RU?' · '+RU+' ✍':''),h?(off?false:true):null,`projTab('${root}','std')`)})()}
  ${MEHR(neuK,'＋ Hinzufügen').replace('pneu mehr','pneu mehr pkneu')}
  </div>
  ${projCheckHTML(P)}`}
@@ -1021,7 +1027,7 @@ let LEBT=0;async function auftragPruefen(){if(!kernAn()||isDemo())return;const p
    zeige(seite, p) – seite: home | angebote | dokumente{filter} | projekte | projekt{nr|root} | kunden | kunde{kid|id} | lieferanten | wartungen |
    neu | stunden | lager{ort} | inventur | katalog | vorlagen | einstellungen | dok{nr} | mahnen{nr}
    seiteJetzt() sagt HTT Büro, welche Seite gerade offen ist (für die Markierung in der Seitenleiste). */
-const SEITE_VIEW={home:'home',neu:'neu',stunden:'stunden',katalog:'katalog',vorlagen:'vorlagen',vassist:'vassist',einstellungen:'settings'};
+const SEITE_VIEW={home:'home',neu:'neu',stunden:'stunden',katalog:'katalog',vorlagen:'vorlagen',vassist:'vassist',einstellungen:'settings',umsatz:'umsatz'};
 function zeige(seite,p){p=p||{};const s=seite||'home';
  if(s==='angebote'){if(['projekte','kunden','lieferanten','wartungen','projekt','kunde','lager','katalog','vorlagen','vassist'].includes(seiteJetzt()))return zeige('home');return}
  closeModal();PV=null;R_AKT=null;
@@ -1035,6 +1041,7 @@ function zeige(seite,p){p=p||{};const s=seite||'home';
  if(s==='lager'){LTAB=p.ort||'mag';go('lager');return}
  if(s==='inventur'){LTAB='mag';go('lager');setTimeout(()=>invModal(),150);return}
  if(s==='handy'){go('stunden');setTimeout(()=>handyOrdnerVorschau(p.ordner),100);return}
+ if(s==='belegpruefen'){const w=S.waren.find(w=>w.pruefen);if(!w)return toast('Kein Lieferschein mehr zu prüfen');const P=projects().find(x=>x.root===w.root);DFILTER='PR';go('docs');if(P){PTAB[P.root]='std';projView(P.root)}belegModal(w.root,w.id);return}
  if(s==='dok'){const d=S.docs.find(x=>x.nr===p.nr);DFILTER='';go('docs');if(d)preview(d.id);else toast((p.nr||'')+' nicht gefunden');return}
  if(s==='mahnen'){const d=S.docs.find(x=>x.typ==='RE'&&x.nr===p.nr);DFILTER='OP';go('docs');if(d)mahnModal(d.id);else toast('Rechnung '+(p.nr||'')+' nicht gefunden');return}
  DFILTER='';go('home')}
@@ -1070,17 +1077,18 @@ function heuteDaten(){const td=today(),O=[],add=(f,t,ziel,n)=>O.push({farbe:f,te
  S.docs.filter(d=>d.typ==='RE'&&d.sdi&&d.nr).forEach(d=>{const k=kById(d.kundeId)||{},st=d.sdi.st,dd=daysBetween(d.sdi.d||d.datum,td);
   if(st==='ab')O.push({farbe:'rot',text:`${d.nr} · ${k.name||''} · vom SDI abgelehnt${d.sdi.code?' ('+d.sdi.code+')':''} – korrigieren und neue XML erzeugen`,ziel:{app:'angebote',ziel:'dok',nr:d.nr},knopf:'öffnen',n:1});
   else if(st==='xml'&&dd>=2)O.push({farbe:'orange',text:`${d.nr} · ${k.name||''} · SDI-XML seit ${dd} Tagen nicht als hochgeladen markiert`,ziel:{app:'angebote',ziel:'dok',nr:d.nr},knopf:'öffnen',n:1})});
+ S.docs.filter(d=>d.sdiPruef&&d.nr).forEach(d=>O.push({farbe:'rot',text:`Gutschrift ${d.nr}: prüfen, ob sie beim SDI hochgeladen ist`,ziel:{app:'angebote',ziel:'dok',nr:d.nr},knopf:'Prüfen',n:1}));
  const lsO=lsOffen();if(lsO.length)add('orange',`${lsO.length} Lieferschein${lsO.length>1?'e':''} seit über 30 Tagen nicht verrechnet`,{ziel:'liste',filter:'LS'},lsO.length);
  {const an=S.docs.filter(nachfassFaellig).sort((a,b)=>a.datum.localeCompare(b.datum));an.slice(0,5).forEach(d=>{const k=kById(d.kundeId)||{},dd=daysBetween(d.datum,td);O.push({farbe:'orange',text:`${d.nr} · ${k.name||''} · ${money(totals(d).brutto)} · seit ${dd} Tagen ohne Antwort${d.nachgefasst?' (zuletzt nachgefasst '+fdate(d.nachgefasst)+')':''}`,ziel:{app:'angebote',ziel:'nachfassen',nr:d.nr},knopf:'Nachfassen',n:1})});if(an.length>5)add('orange',`${an.length-5} weitere Angebote seit über 14 Tagen ohne Antwort`,{ziel:'liste',filter:'AN'},an.length-5)}
 (S.notizen||[]).filter(n=>n.erinnern&&!n.erledigt&&n.erinnern<=td&&!projZu(n.root)).forEach(n=>{const nr=pnrOf(n.root);if(nr)add('gelb',`⏰ ${nr}: ${n.text.split('\n')[0].slice(0,80)}`,{ziel:'projekt',projekt:nr,tab:'notiz'})});
- const wa=S.wart.filter(w=>w.aktiv&&daysBetween(td,w.next)<=0);if(wa.length)add('orange','Wartung fällig: '+wa.slice(0,4).map(w=>(kById(w.kundeId)||{}).name||wName(w)).join(', ')+(wa.length>4?' …':''),{ziel:'start'},wa.length);
+ const wa=S.wart.filter(w=>w.aktiv&&daysBetween(td,w.next)<=0);if(wa.length)add('orange','Wartung fällig: '+wa.slice(0,4).map(w=>(kById(w.kundeId)||{}).name||wName(w)).join(', ')+(wa.length>4?' …':''),{ziel:'wartungen'},wa.length);
  projects().forEach(P=>{const nr=pnrOf(P.root);if(!nr||projZu(P.root))return;
   if(!imBlock.has(P.root)&&kernAn()&&finalOf(P.root)&&dicoPflicht(P)&&!dicoStand(P.root,P).fertig&&!(S.dicoIgn||{})[nr]&&!((S.projCheck||{})[P.root]||{}).dicoNein){
    if(dicoOf(P.root).length)O.push({farbe:'orange',text:`${nr}: DiCo-Entwurf prüfen und abschließen`,ziel:{app:'dico-manager',ziel:'projekt',projekt:nr},n:1});
    else if((S.dicoQ||{})[P.root])add('info',`${nr}: DiCo-Entwurf wird beim nächsten Öffnen von DiCo angelegt`,{ziel:'projekt',projekt:nr});
    else add('orange',`${nr} schlussgerechnet – DiCo noch offen`,{ziel:'projekt',projekt:nr})}
   if(bauVerrechnet(P.root)&&bmRows(P.root).some(r=>r.q>0))add('gelb',`${nr} verrechnet – Material liegt noch auf der Baustelle`,{ziel:'projekt',projekt:nr})});
- const pw=S.waren.filter(w=>w.pruefen);if(pw.length)add('gelb',`${pw.length} Lieferschein${pw.length>1?'e':''} vom Handy zu prüfen`,{ziel:'start'},pw.length);
+ const pw=S.waren.filter(w=>w.pruefen);if(pw.length)add('gelb',`${pw.length} Lieferschein${pw.length>1?'e':''} vom Handy zu prüfen`,{ziel:'belegpruefen'},pw.length);
  let zb=0;S.docs.forEach(d=>(d.zahl||[]).forEach(z=>{if(z.bank&&daysBetween(z.d,td)<=7)zb++}));if(zb)add('gruen',`${zb} Zahlung${zb>1?'en':''} aus dem Kontoauszug gebucht (7 Tage)`,{ziel:'liste',filter:'OP'},zb);
  const y=td.slice(0,4),bis=daysBetween(td,y+'-12-31');if(td.slice(5,7)==='12'&&!(S.inventuren||[]).some(i=>i.d===y+'-12-31'))add('info',`Inventur-Stichtag 31.12. in ${bis} Tag${bis===1?'':'en'}`,{ziel:'lager',ort:'mag'});
  if(sichFaellig())add('gelb','Datensicherung im Angebots-Assistenten fällig',{ziel:'start'});
@@ -1098,6 +1106,10 @@ function heuteKennzahlen(){const td=today(),y=+td.slice(0,4),anOff=S.docs.filter
  const sa=umsatzJahr(y).reduce((a,b)=>a+b,0),sb=umsatzJahr(y-1).reduce((a,b)=>a+b,0);
  const zul=PS.slice(0,5).map(P=>{const d=P.docs.at(-1)||P.base;return{root:P.root,pnr:pnrOf(P.root)||'',titel:P.base.betreff||P.base.nr||'',kunde:(kById(P.base.kundeId)||{}).name||'',was:(d.sub?SUBN[d.sub]:TYPN[d.typ]||'')+(d.nr?' '+d.nr:''),datum:d.datum||''}});
  return{anOffN:anOff.length,anOffSum:r2(anOff.reduce((a,d)=>a+totals(d).brutto,0)),laufN:lauf.length,opSum:r2(op.reduce((a,p)=>a+p.open,0)),opN:op.length,ueN:ue.length,ueSum:r2(ue.reduce((a,p)=>a+p.open,0)),jahr:y,umsatz:r2(sa),vorjahr:r2(sb),zuletzt:zul}}
+/* 2.44: Folgen alter Fehler einmalig bereinigen und melden */
+function fix44(){if(S.fix44)return;S.fix44=today();const G=S.docs.filter(d=>d.sub==='GS'&&d.sdi&&!d.xml);G.forEach(d=>{delete d.sdi;delete d.sdiXml;delete d.mahn;d.sdiPruef=1});
+ let h=0,n=0;S.zeiten.forEach(z=>{const d=z.re&&S.docs.find(x=>x.id===z.re);if(d&&!d.pos.some(p=>p.kind==='l')){delete z.re;h+=z.h;n++}});if(!S.docs.length&&!S.zeiten.length)return;save();
+ if(G.length||n)setTimeout(()=>uiAlert((G.length?`Diese Gutschriften hatten fälschlich den SDI-Stand der Rechnung übernommen: ${G.map(d=>d.nr).join(', ')}.\nBitte im Portal prüfen, ob sie dort sind, sonst die SDI-XML erzeugen und hochladen.\n\n`:'')+(n?`${num(h,'de',2)} Stunden (${n} Einträge) waren als verrechnet markiert, stehen aber auf keiner Rechnung. Sie sind jetzt wieder offen.`:'')),1200)}
 async function kHeute(){const O=heuteDaten(),PJ=heuteProjekte().slice(0,12),KZ=heuteKennzahlen(),PD=planDaten(),h=JSON.stringify([O,PJ,KZ,PD]);if(h===S.kern.hHeute)return;const pf=S.kern.pfad;try{const alt=JSON.parse(await inv('read_text',{path:pjoin(pf,'_heute','angebote.json')}));if(JSON.stringify([alt.punkte,alt.projekte||[],alt.kennzahlen||null,alt.plan||null])===h){S.kern.hHeute=h;return}}catch(e){}await inv('make_dir',{path:pjoin(pf,'_heute')}).catch(()=>{});
  await inv('write_text',{path:pjoin(pf,'_heute','angebote.json'),data:JSON.stringify({app:'angebote',stand:new Date().toISOString(),punkte:O,projekte:PJ,kennzahlen:KZ,plan:PD},null,1)});S.kern.hHeute=h}
 
@@ -1228,11 +1240,11 @@ function gsModal(id){const d=S.docs.find(x=>x.id===id),tt=totals(d);const prev=g
  <div class="card"><h3>Positionen / Mengen gutschreiben</h3><p class="mut" style="margin-top:-6px">z. B. nicht ausgeführte Leistung oder zurückgenommenes Material.</p>
  <table class="pe"><tr><th>Position</th><th class="r">verrechnet</th><th class="r">gutschreiben</th></tr>${d.pos.filter(inSum).map(p=>`<tr><td>${esc(posName(p,'de'))}</td><td class="r">${num(p.menge,'de',3)} ${unitL(p.e,'de')}</td><td class="r"><input class="m gq" data-id="${p.id}" value="0"></td></tr>`).join('')}</table>
  <button class="btn sm" style="margin-top:8px" onclick="mkGS('${id}','pos')">Erstellen</button></div>`,'',true)}
-function mkGS(id,mode){const src=S.docs.find(x=>x.id===id),l=src.lang,t=T[l];const d=newFrom(src,'RE');d.sub='GS';d.gsZu=src.id;d.gsRef={nr:src.nr,datum:src.datum};delete d.faellig;d.einl=`${t.gszu} ${src.nr} ${t.vom} ${fdate(src.datum,l)}.`;d.schluss='';
+function mkGS(id,mode){const src=S.docs.find(x=>x.id===id),l=src.lang,t=T[l];const nk='RE'+today().slice(0,4),nv=S.counters[nk]||0,zurueck=()=>{S.counters[nk]=nv};const d=newFrom(src,'RE');d.sub='GS';d.gsZu=src.id;d.gsRef={nr:src.nr,datum:src.datum};delete d.faellig;d.einl=`${t.gszu} ${src.nr} ${t.vom} ${fdate(src.datum,l)}.`;d.schluss='';
  if(mode==='voll'){d.ded=clone(src.ded||[])}
- else if(mode==='betrag'){const b=pn($('#gsB').value);if(!(b>0)){toast('Betrag eingeben');return}d.rabatt=0;d.pos=[{id:uid(),kind:'f',text:$('#gsT').value.trim()||t.GS,e:'psch',menge:1,ep:r2(b),lt:'',iva:$('#gsR').value===''?'':+$('#gsR').value}]}
- else{const q={};document.querySelectorAll('.gq').forEach(x=>{const v=pn(x.value);if(v>0)q[x.dataset.id]=v});if(!Object.keys(q).length){toast('Bitte Mengen eingeben');return}d.pos=src.pos.filter(p=>q[p.id]).map(p=>Object.assign(clone(p),{menge:q[p.id]}))}
- {const ps=payState(src),rest=r2(ps.brutto-ps.gut);if(totals(d).brutto>rest+0.01){uiAlert(`Die Gutschrift (${money(totals(d).brutto)}) wäre höher als der noch nicht gutgeschriebene Rechnungsbetrag (${money(rest)}).${ps.gut?'\nEs gibt bereits Gutschriften zu dieser Rechnung – bitte „Betrag“ oder „Positionen“ verwenden.':''}`);return}}
+ else if(mode==='betrag'){const b=pn($('#gsB').value);if(!(b>0)){zurueck();toast('Betrag eingeben');return}d.rabatt=0;d.pos=[{id:uid(),kind:'f',text:$('#gsT').value.trim()||t.GS,e:'psch',menge:1,ep:r2(b),lt:'',iva:$('#gsR').value===''?'':+$('#gsR').value}]}
+ else{const q={};document.querySelectorAll('.gq').forEach(x=>{const v=pn(x.value);if(v>0)q[x.dataset.id]=v});if(!Object.keys(q).length){zurueck();toast('Bitte Mengen eingeben');return}d.pos=src.pos.filter(p=>q[p.id]).map(p=>Object.assign(clone(p),{menge:q[p.id]}))}
+ {const ps=payState(src),rest=r2(ps.brutto-ps.gut);if(totals(d).brutto>rest+0.01){zurueck();uiAlert(`Die Gutschrift (${money(totals(d).brutto)}) wäre höher als der noch nicht gutgeschriebene Rechnungsbetrag (${money(rest)}).${ps.gut?'\nEs gibt bereits Gutschriften zu dieser Rechnung – bitte „Betrag“ oder „Positionen“ verwenden.':''}`);return}}
  logAdd(src,'Gutschrift',`${d.nr} über ${money(totals(d).brutto)}`);logAdd(d,'erstellt',`Gutschrift zu ${src.nr} · ${money(totals(d).brutto)}`);S.docs.push(d);save();closeModal();toast(`Gutschrift ${d.nr} über ${money(totals(d).brutto)} erstellt`);render()}
 /* --- Mahnung --- */
 const MT=l=>[null,T[l].ma1,T[l].ma2,T[l].ma3];
@@ -1289,7 +1301,18 @@ const ebText=z=>z.eb?`<div class="mut">Eingang ${money(r2(z.b-z.eb.b))} + ${mone
 // schon erfasste Zahlung, bei der genau der Einbehalt fehlt
 function ebRest(d){const o=payState(d).open;if(!(o>0.005))return null;for(let i=0;i<(d.zahl||[]).length;i++){const z=d.zahl[i];if(z.eb)continue;for(const a of ['bank11','kond4'])if(Math.abs(ebVon(d,a,r2(z.b+o))-o)<=.05)return{i,a,o}}return null}
 function ebRestBuchen(id){const d=S.docs.find(x=>x.id===id),r=ebRest(d);if(!r)return;const z=d.zahl[r.i];z.b=r2(z.b+r.o);z.eb={a:r.a,b:r.o};logAdd(d,'Steuereinbehalt gebucht',money(r.o)+' ('+EB[r.a].k+')');save();toast('Einbehalt gebucht');zahlModal(id);if(VIEW==='docs')render()}
-function zahlModal(id){const d=S.docs.find(x=>x.id===id),ps=payState(d);d.zahl=d.zahl||[];const er=ebRest(d);
+/* Rückzahlung an den Kunden: steht als Zahlung an der Gutschrift und zählt in Projekt, Liste und Jahresbilanz negativ */
+const rueckSumme=d=>r2((d.zahl||[]).reduce((a,z)=>a+z.b,0));
+function rueckOffen(d){const src=S.docs.find(x=>x.id===d.gsZu),max=r2(totals(d).brutto-rueckSumme(d));if(!src)return Math.max(0,max);const G=gsOf(src);
+ return Math.max(0,Math.min(max,r2(rueckSumme(src)-(totals(src).brutto-G.reduce((a,x)=>a+totals(x).brutto,0))-G.reduce((a,x)=>a+rueckSumme(x),0))))}
+function rueckModal(id){const d=S.docs.find(x=>x.id===id),o=rueckOffen(d),L=d.zahl||[];
+ openModal('Rückzahlung – Gutschrift '+d.nr,`<div class="grid4" style="margin-bottom:10px"><div><div class="mut">Gutschrift</div><b>${money(totals(d).brutto)}</b></div><div><div class="mut">zurückgezahlt</div><b>${money(rueckSumme(d))}</b></div><div><div class="mut">noch zurückzuzahlen</div><b>${money(o)}</b></div></div>
+ ${L.length?`<table><tr><th>Datum</th><th class="r">Betrag</th><th>Notiz</th><th></th></tr>${L.map((z,i)=>`<tr><td>${fdate(z.d)}</td><td class="r">${money(z.b)}</td><td>${esc(z.n||'')}</td><td class="r"><button class="btn del sm" onclick="rueckWeg('${id}',${i})">✕</button></td></tr>`).join('')}</table>`:''}
+ ${o>0?`<div class="row" style="margin-top:10px"><input type="date" id="rzD" value="${today()}" aria-label="Datum"><input id="rzB" style="width:120px" value="${String(o).replace('.',',')}" aria-label="Betrag"><input id="rzN" placeholder="Notiz (z. B. Überweisung)" style="flex:1;min-width:150px"></div>`:`<p class="mut">${L.length?'Alles zurückgezahlt.':'Zu dieser Rechnung wurde nicht zu viel bezahlt – es ist nichts zurückzuzahlen.'}</p>`}`,`<button class="btn sec sm" onclick="closeModal()">Schließen</button>${o>0?`<button class="btn sm" onclick="rueckAdd('${id}')">Rückzahlung erfassen</button>`:''}`)}
+function rueckAdd(id){const d=S.docs.find(x=>x.id===id),b=r2(pn($('#rzB').value)),o=rueckOffen(d);if(!(b>0)){toast('Betrag eingeben');return}if(b>o+.005){toast('Höchstens '+money(o));return}
+ d.zahl=d.zahl||[];d.zahl.push({d:$('#rzD').value||today(),b,n:$('#rzN').value});logAdd(d,'Rückzahlung erfasst',money(b));save();toast('Rückzahlung erfasst');rueckModal(id);if(VIEW==='docs'&&!R_AKT)render()}
+function rueckWeg(id,i){const d=S.docs.find(x=>x.id===id);logAdd(d,'Rückzahlung gelöscht',money(d.zahl[i].b)+' vom '+fdate(d.zahl[i].d));d.zahl.splice(i,1);save();rueckModal(id)}
+function zahlModal(id){{const g=S.docs.find(x=>x.id===id);if(g.sub==='GS')return rueckModal(id)}const d=S.docs.find(x=>x.id===id),ps=payState(d);d.zahl=d.zahl||[];const er=ebRest(d);
  openModal('Zahlungen – '+d.nr,`<div class="grid4" style="margin-bottom:10px"><div><div class="mut">Rechnungsbetrag</div><b>${money(ps.brutto)}</b></div><div><div class="mut">bezahlt</div><b>${money(ps.paid)}</b></div><div><div class="mut">offen</div><b>${money(ps.open)}</b></div><div><div class="mut">Status</div><span class="badge" style="color:${PSC[ps.st]}">${ps.st}</span></div></div>
  <div class="row"><div class="field"><label>Fällig am</label><input type="date" value="${faelligOf(d)}" onchange="const d=S.docs.find(x=>x.id==='${id}');logAdd(d,'Fälligkeit geändert',fdate(faelligOf(d))+' → '+fdate(this.value));d.faellig=this.value;save();zahlModal('${id}')"></div></div>
  ${gsOf(d).length?`<div class="mut" style="margin-top:8px">Gutschriften: ${gsOf(d).map(x=>esc(x.nr)+' ('+money(totals(x).brutto)+')').join(', ')} – im Status „bezahlt“ mitgerechnet.</div>`:''}<table style="margin-top:12px"><tr><th>Datum</th><th class="r">Betrag</th><th>Notiz</th><th></th></tr>${d.zahl.map((z,i)=>`<tr><td>${fdate(z.d)}</td><td class="r">${money(z.b)}</td><td>${esc(z.n||'')}${ebText(z)}</td><td class="r"><button class="btn del sm" onclick="const d=S.docs.find(x=>x.id==='${id}');logAdd(d,'Zahlung gelöscht',money(d.zahl[${i}].b)+' vom '+fdate(d.zahl[${i}].d));d.zahl.splice(${i},1);save();zahlModal('${id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Noch keine Zahlung erfasst.</td></tr>'}</table>
@@ -1325,19 +1348,24 @@ function wartNeu(kid,root){const ws=S.pausch.filter(p=>p.g==='wartung');openModa
 function setStatus(id,s){const d=S.docs.find(x=>x.id===id);const alt=d.status;d.status=s;d.statusDatum=today();if(alt!==s)logAdd(d,'Status',`${alt||'–'} → ${s}`);save();if(s==='abgelehnt'&&alt!=='abgelehnt')grundModal(id)}
 const GRUENDE=['Preis zu hoch','Termin / Lieferzeit','anderer Anbieter','kein Bedarf mehr','keine Rückmeldung','Sonstiges'];
 function grundModal(id){const d=S.docs.find(x=>x.id===id);openModal('Warum abgelehnt? – '+d.nr,`<p class="mut" style="margin-top:0">Freiwillig – hilft der Auswertung im Hintergrund (📈 in der Dokumentliste).</p><div class="row">${GRUENDE.map(g=>`<button class="btn sec sm" onclick="const d=S.docs.find(x=>x.id==='${id}');d.grund='${g}';d.grundNotiz=$('#grN').value;logAdd(d,'Ablehnungsgrund','${g}'+(d.grundNotiz?' – '+d.grundNotiz:''));save();closeModal();if(PV&&document.querySelector('.pkopf'))projView(PV);toast('Gespeichert')">${g}</button>`).join('')}</div><input id="grN" placeholder="Notiz (optional, z. B. Preis des Mitbewerbers)" style="width:100%;margin-top:10px">`,`<button class="btn sec sm" onclick="closeModal()">überspringen</button>`)}
+// Material-Buchungen eines gelöschten Belegs zurücknehmen (nicht, wenn danach schon Inventur war)
+const matVon=id=>{const inv=(S.inventuren||[]).map(i=>i.d).sort().at(-1)||'';return (S.bew||[]).filter(b=>b.ref===id&&b.d>inv)};
+function docWeg(id){const M=new Set(matVon(id));if(M.size)S.bew=S.bew.filter(b=>!M.has(b));S.docs=S.docs.filter(x=>x.id!==id);if(M.size)setTimeout(()=>toast('Beleg gelöscht, das Material ist wieder auf dem Stand vor der Ausbuchung'),50)}
 function delDoc(id){const d=S.docs.find(x=>x.id===id);
  if(d.typ==='RE'){if(d.xml){uiAlert(`${d.nr} wurde bereits als SDI-Datei erzeugt und kann nicht gelöscht werden.\nKorrektur in Italien nur über eine Gutschrift (↩ Gutschrift → Storno).`);return}
   const y=d.nr.split('-')[1],last=S.docs.filter(x=>x.typ==='RE'&&x.nr.split('-')[1]===y).map(x=>x.nr).sort().at(-1);
   const deps=S.docs.filter(x=>x.gsZu===id||(x.ded||[]).some(z=>z.nr===d.nr));
   if(deps.length){uiAlert(`${d.nr} wird von ${deps.map(x=>x.nr).join(', ')} verwendet (Abzug/Gutschrift) und kann nicht gelöscht werden.`);return}
-  if(last!==d.nr){uiConfirm(`Achtung: ${d.nr} ist nicht die letzte Rechnung (${last}). Beim Löschen entsteht eine Lücke in der Nummerierung – in Italien muss sie lückenlos sein.\n\nTrotzdem löschen?`,()=>{S.docs=S.docs.filter(x=>x.id!==id);save();render()});return}
-  uiConfirm(`Rechnung ${d.nr} löschen? Die Nummer wird für die nächste Rechnung wieder frei.`,()=>{S.docs=S.docs.filter(x=>x.id!==id);const k='RE'+y,n=+d.nr.split('-')[2];if(S.counters[k]===n)S.counters[k]=n-1;save();render()});return}
- const deps=S.docs.filter(x=>x.root===id&&x.id!==id);uiConfirm(deps.length?`${d.nr} löschen?\nFolgedokumente (${deps.map(x=>x.nr).join(', ')}) bleiben erhalten.`:'Dokument wirklich löschen?',()=>{S.docs=S.docs.filter(x=>x.id!==id);save();render()})}
-function newFrom(src,typ){const d=clone(src);d.id=uid();d.typ=typ;d.nr=nextNr(typ);d.datum=today();d.von=src.nr;d.root=rootOf(src);d.status=typ==='RE'?'offen':'';d.log=[];delete d.nk;delete d.ded;delete d.sub;delete d.akonto;delete d.zahl;delete d.xml;if(typ==='RE'){d.faellig=addDays(today(),S.settings.ziel||30);const k=kById(d.kundeId)||{};if(!d.radrId&&k.radrStd)d.radrId=k.radrStd}if(typ!=='AN')d.einl='';if(src.typ==='AN'&&src.status==='offen')src.status='angenommen';return d}
-const finalOf=root=>S.docs.find(x=>x.typ==='RE'&&rootOf(x)===root&&(!x.sub||x.sub==='SR'));
-const prevInv=root=>S.docs.filter(x=>x.typ==='RE'&&rootOf(x)===root&&(x.sub==='AK'||x.sub==='TR'));
+  if(last!==d.nr){uiConfirm(`Achtung: ${d.nr} ist nicht die letzte Rechnung (${last}). Beim Löschen entsteht eine Lücke in der Nummerierung – in Italien muss sie lückenlos sein.\n\nTrotzdem löschen?`,()=>{docWeg(id);save();render()});return}
+  uiConfirm(`Rechnung ${d.nr} löschen? Die Nummer wird für die nächste Rechnung wieder frei.`,()=>{docWeg(id);const k='RE'+y,n=+d.nr.split('-')[2];if(S.counters[k]===n)S.counters[k]=n-1;save();render()});return}
+ const deps=S.docs.filter(x=>x.root===id&&x.id!==id);uiConfirm(deps.length?`${d.nr} löschen?\nFolgedokumente (${deps.map(x=>x.nr).join(', ')}) bleiben erhalten.`:'Dokument wirklich löschen?',()=>{docWeg(id);save();render()})}
+function newFrom(src,typ){const d=clone(src);d.id=uid();d.typ=typ;d.nr=nextNr(typ);d.datum=today();d.von=src.nr;d.root=rootOf(src);d.status=typ==='RE'?'offen':'';d.log=[];delete d.nk;delete d.ded;delete d.sub;delete d.akonto;delete d.zahl;delete d.xml;['sdi','sdiXml','sdiPruef','mahn','matUeb','statusDatum','grund','grundNotiz','nachgefasst','lagerGebucht'].forEach(k=>delete d[k]);d.pos.forEach(p=>delete p.std);if(typ==='RE'){d.faellig=addDays(today(),S.settings.ziel||30);const k=kById(d.kundeId)||{};if(!d.radrId&&k.radrStd)d.radrId=k.radrStd}if(typ!=='AN')d.einl='';if(src.typ==='AN'&&src.status==='offen')src.status='angenommen';return d}
+// ganz gutgeschriebene (stornierte) Rechnungen zählen nicht mehr – der Auftrag kann neu verrechnet werden
+const storniert=d=>{const g=gsOf(d);return g.length>0&&r2(g.reduce((a,x)=>a+totals(x).brutto,0))>=totals(d).brutto-.005};
+const finalOf=root=>S.docs.find(x=>x.typ==='RE'&&rootOf(x)===root&&(!x.sub||x.sub==='SR')&&!storniert(x));
+const prevInv=root=>S.docs.filter(x=>x.typ==='RE'&&rootOf(x)===root&&(x.sub==='AK'||x.sub==='TR')&&!storniert(x));
 function convert(id,typ){const src=S.docs.find(d=>d.id===id);const d=newFrom(src,typ);if(typ==='LS')d.lieferdatum=today();
- const undoNr=()=>{const k='RE'+new Date().getFullYear(),n=+d.nr.split('-')[2];if(S.counters[k]===n)S.counters[k]=n-1};
+ const undoNr=()=>{const k='RE'+today().slice(0,4),n=+d.nr.split('-')[2];if(S.counters[k]===n)S.counters[k]=n-1};
  if(typ==='RE'){const fin=finalOf(rootOf(src));if(fin){undoNr();uiAlert(`Für diesen Auftrag gibt es bereits die ${fin.sub==='SR'?'Schlussrechnung':'Rechnung'} ${fin.nr} vom ${fdate(fin.datum)}.\nEine zweite Rechnung über den gesamten Auftrag ist nicht möglich. Korrekturen bitte über eine Gutschrift (↩ Gutschrift).`);return}const prev=prevInv(rootOf(src));if(prev.length){d.sub='SR';d.ded=prev.map(x=>{const tx=totals(x);return{nr:x.nr,datum:x.datum,sub:x.sub,netto:tx.basis,byRate:Object.fromEntries(tx.groups.map(g=>[g.rate,g.base]))}});
   const tt=totals(d),neg=tt.groups.filter(g=>g.base<-0.005);
   if(tt.basis<0.005){undoNr();uiAlert(`Keine Schlussrechnung nötig: Mit den bisherigen Rechnungen (${prev.map(x=>x.nr).join(', ')}) ist der Auftrag bereits ${tt.basis<-0.005?'um '+money(-tt.basis)+' netto ÜBER':'vollständig'} verrechnet.${tt.basis<-0.005?'\nFür den zu viel verrechneten Betrag bitte eine Gutschrift zur letzten Rechnung erstellen (↩ Gutschrift → Betrag).':''}`);return}
@@ -1358,15 +1386,15 @@ function wartFrage(d,wp){openModal('Wartungsplan anlegen?',`<p style="margin-top
 function copyDoc(id){const src=S.docs.find(d=>d.id===id);openModal('Angebot kopieren',`<p style="margin-top:0">Kopie von <b>${esc(src.nr)}</b> als neues Angebot – mit allen Positionen, Texten und Anzeige-Einstellungen.</p>
  <div class="grid"><div class="field"><label>Kunde für die Kopie</label><select id="cpK">${kundenOptions(src.kundeId)}</select></div><div class="field"><label>Betreff</label><input id="cpB" value="${esc(src.betreff||'')}"></div>
  <label class="chk"><input type="checkbox" id="cpP">Preise neu aus dem Katalog kalkulieren</label></div>`,`<button class="btn sm" onclick="doCopy('${id}')">Kopie erstellen und öffnen</button>`)}
-function doCopy(id){const src=S.docs.find(d=>d.id===id);const d=clone(src);d.id=uid();d.root=d.id;d.typ='AN';d.nr=nextNr('AN');d.datum=today();d.gueltig=addDays(today(),S.settings.tage);d.status='offen';d.von=null;delete d.nk;delete d.ded;delete d.sub;
+function doCopy(id){const src=S.docs.find(d=>d.id===id);const d=clone(src);d.id=uid();d.root=d.id;d.typ='AN';d.nr=nextNr('AN');d.datum=today();d.gueltig=addDays(today(),S.settings.tage);d.status='offen';d.von=null;['nk','ded','sub','statusDatum','grund','grundNotiz','nachgefasst','zahl','xml','sdi','sdiXml','mahn'].forEach(k=>delete d[k]);d.log=[];logAdd(d,'erstellt','Kopie von '+src.nr);
  d.kundeId=$('#cpK').value;d.betreff=$('#cpB').value;const k=kById(d.kundeId);if(k&&k.lang&&k.lang!==d.lang){d.lang=k.lang;d.einl='';d.schluss='';d._tx=0}
- d.pos.forEach(p=>{p.id=uid()});if($('#cpP').checked)d.pos.forEach(p=>{if(p.kind==='p'){const x=pById(p.ref);if(x)p.ep=pCalc(x).preis}if(p.kind==='i'){const x=itemById(p.ref);if(x)p.ep=r2(vk(x.ek))}if(p.kind==='l'){const x=lById(p.ref);if(x)p.ep=x.satz}});
+ d.pos.forEach(p=>{p.id=uid();delete p.std});if($('#cpP').checked)d.pos.forEach(p=>{if(p.kind==='p'){const x=pById(p.ref);if(x)p.ep=pCalc(x).preis}if(p.kind==='i'){const x=itemById(p.ref);if(x)p.ep=r2(vk(x.ek))}if(p.kind==='l'){const x=lById(p.ref);if(x)p.ep=x.satz}});
  S.docs.push(d);save();closeModal();toast(`Angebot ${d.nr} als Kopie erstellt`);editDoc(d.id)}
 /* --- Rechnung erstellen: Akonto / Teil / Schluss --- */
 let RM=null;
 function reModal(id){const src=S.docs.find(d=>d.id===id);const root=rootOf(src),prev=prevInv(root),base=totals(src).basis;const fin=finalOf(root);if(fin){uiAlert(`Dieser Auftrag ist mit der ${fin.sub==='SR'?'Schlussrechnung':'Rechnung'} ${fin.nr} bereits abgerechnet.\nWeitere Akonto-, Teil- oder Schlussrechnungen sind nicht möglich – Korrekturen über ↩ Gutschrift.`);return}RM={id,vorl:RM&&RM.id===id?RM.vorl:(()=>{const r=S.docs.find(d=>d.id===root);const v=(r&&r.akVorl)||src.akVorl;return v&&S.akonto.some(x=>x.id===v)?v:(S.akonto[0]||{}).id})()};
- const ak=prev.filter(x=>x.sub==='AK'),done=prev.reduce((a,x)=>a+totals(x).basis,0);const V=S.akonto.find(v=>v.id===RM.vorl);
- openModal('Rechnung erstellen – '+src.nr,`<div class="info" style="margin-top:0">Auftragssumme netto <b>${money(base)}</b> · bereits verrechnet <b>${money(done)}</b> (${base?num(done/base*100,'de',1):0} %) · offen <b>${money(base-done)}</b></div>
+ const stN=S.docs.filter(x=>x.typ==='RE'&&x.sub!=='GS'&&rootOf(x)===root&&storniert(x)).map(x=>x.nr);const ak=prev.filter(x=>x.sub==='AK'),done=prev.reduce((a,x)=>a+totals(x).basis,0);const V=S.akonto.find(v=>v.id===RM.vorl);
+ openModal('Rechnung erstellen – '+src.nr,`<div class="info" style="margin-top:0">Auftragssumme netto <b>${money(base)}</b> · bereits verrechnet <b>${money(done)}</b> (${base?num(done/base*100,'de',1):0} %) · offen <b>${money(base-done)}</b>${stN.length?`<br>Storniert und daher nicht mitgezählt: ${esc(stN.join(', '))}`:''}</div>
  ${prev.length?`<table style="margin-bottom:12px"><tr><th>Rechnung</th><th>Art</th><th>Datum</th><th class="r">netto</th></tr>${prev.map(x=>`<tr><td>${esc(x.nr)}</td><td>${SUBN[x.sub]}</td><td>${fdate(x.datum)}</td><td class="r">${money(totals(x).basis)}</td></tr>`).join('')}</table>`:''}
  <div class="card"><h3>💶 Akonto-Rechnung</h3><div class="row"><select onchange="RM.vorl=this.value;reModal('${id}')">${S.akonto.map(v=>`<option value="${v.id}" ${v.id===RM.vorl?'selected':''}>${esc(v.name)}</option>`).join('')}</select><span class="mut">Vorlagen bearbeitest du unter „Vorlagen &amp; Texte“.</span></div>
   ${V?`<table style="margin-top:8px">${V.st.map((st,i)=>{const made=ak.find(x=>x.akonto&&x.akonto.v===V.id&&x.akonto.i===i);return `<tr><td>${i+1}. ${esc(st.n.de)}</td><td class="r">${num(st.p)} % = ${money(r2(base*st.p/100))}</td><td class="r">${made?`✓ ${esc(made.nr)}`:`<button class="btn sm" onclick="mkAkonto('${id}','${V.id}',${i})">erstellen</button>`}</td></tr>`}).join('')}
@@ -1385,13 +1413,13 @@ function mkAkonto(id,vid,i){if(finalOf(rootOf(S.docs.find(d=>d.id===id)))){toast
  logAdd(d,'erstellt',`Akonto aus ${src.nr} · ${money(totals(d).brutto)} brutto`);S.docs.push(d);save();toast(`Akontorechnung ${d.nr} über ${money(amt)} netto erstellt`);reModal(id)}
 function teilModal(id){const src=S.docs.find(d=>d.id===id);const prev=prevInv(rootOf(src)).filter(x=>x.sub==='TR');const billed={};prev.forEach(x=>x.pos.forEach(p=>{if(p.kind!=='t')billed[p.id]=(billed[p.id]||0)+p.menge}));
  openModal('Teilrechnung – '+src.nr,`<table class="pe"><tr><th>Position</th><th class="r">Auftrag</th><th class="r">bereits</th><th class="r">jetzt abrechnen</th><th class="r">Betrag</th></tr>
- ${src.pos.map(p=>p.kind==='t'?`<tr class="tr-t"><td colspan="5">${esc(posName(p,'de'))}</td></tr>`:p.opt?'':`<tr><td>${esc(posName(p,'de'))}</td><td class="r">${num(p.menge,'de',3)} ${unitL(p.e,'de')}</td><td class="r">${num(billed[p.id]||0,'de',3)}</td><td class="r"><input class="m tq" data-id="${p.id}" data-ep="${p.ep}" value="0" oninput="tqSum()"> <a href="#" onclick="this.previousElementSibling.value='${String(Math.max(0,p.menge-(billed[p.id]||0))).replace('.',',')}';tqSum();return false" title="Rest übernehmen">Rest</a></td><td class="r tqv">–</td></tr>`).join('')}
+ ${src.pos.map(p=>p.kind==='t'?`<tr class="tr-t"><td colspan="5">${esc(posName(p,'de'))}</td></tr>`:p.opt?'':`<tr><td>${esc(posName(p,'de'))}</td><td class="r">${num(p.menge,'de',3)} ${unitL(p.e,'de')}</td><td class="r">${num(billed[p.id]||0,'de',3)}</td><td class="r"><input class="m tq" data-id="${p.id}" data-ep="${p.ep}" data-sk="${+p.sk||0}" value="0" oninput="tqSum()"> <a href="#" onclick="this.previousElementSibling.value='${String(Math.max(0,p.menge-(billed[p.id]||0))).replace('.',',')}';tqSum();return false" title="Rest übernehmen">Rest</a></td><td class="r tqv">–</td></tr>`).join('')}
  </table><div class="row" style="margin-top:10px"><button class="btn sec sm" onclick="document.querySelectorAll('.tq').forEach(x=>x.nextElementSibling.click())">Alle Restmengen</button><span class="sp"></span><b id="tqTot">0,00 €</b></div>`,`<button class="btn sm" onclick="mkTeil('${id}')">Teilrechnung erstellen</button>`,true)}
-function tqSum(){let s=0;document.querySelectorAll('.tq').forEach(x=>{const v=r2(pn(x.value)*+x.dataset.ep);s+=v;x.closest('tr').querySelector('.tqv').textContent=v?money(v):'–'});$('#tqTot').textContent=money(s)+' netto'}
+function tqSum(){let s=0;document.querySelectorAll('.tq').forEach(x=>{const v=lineT({menge:pn(x.value),ep:+x.dataset.ep,sk:+x.dataset.sk});s+=v;x.closest('tr').querySelector('.tqv').textContent=v?money(v):'–'});$('#tqTot').textContent=money(s)+' netto'}
 function mkTeil(id){const src=S.docs.find(d=>d.id===id);if(finalOf(rootOf(src))){toast('Auftrag ist bereits schlussgerechnet');return}const q={};document.querySelectorAll('.tq').forEach(x=>{const v=pn(x.value);if(v>0)q[x.dataset.id]=v});if(!Object.keys(q).length){toast('Bitte Mengen eingeben');return}
  const billed={};prevInv(rootOf(src)).filter(x=>x.sub==='TR').forEach(x=>x.pos.forEach(p=>{if(p.kind!=='t')billed[p.id]=(billed[p.id]||0)+p.menge}));const zuviel=src.pos.filter(p=>q[p.id]&&q[p.id]>r2(p.menge-(billed[p.id]||0))+1e-9);
  if(zuviel.length){toast('Mehr als die offene Menge: '+zuviel.map(p=>posName(p,'de')+' (offen '+num(Math.max(0,p.menge-(billed[p.id]||0)),'de',3)+')').join(', '));return}
- {const done=prevInv(rootOf(src)).reduce((a,x)=>a+totals(x).basis,0),neu=src.pos.filter(p=>q[p.id]).reduce((a,p)=>a+r2(q[p.id]*r2(p.ep)),0)*(1-(src.rabatt||0)/100);if(done+neu>totals(src).basis+0.01){toast(`Zusammen mit den bisherigen Rechnungen (${money(done)}) würde mehr als der Auftrag (${money(totals(src).basis)}) verrechnet`);return}}
+ {const done=prevInv(rootOf(src)).reduce((a,x)=>a+totals(x).basis,0),neu=src.pos.filter(p=>q[p.id]).reduce((a,p)=>a+lineT({...p,menge:q[p.id]}),0)*(1-(src.rabatt||0)/100);if(done+neu>totals(src).basis+0.01){toast(`Zusammen mit den bisherigen Rechnungen (${money(done)}) würde mehr als der Auftrag (${money(totals(src).basis)}) verrechnet`);return}}
  const d=newFrom(src,'RE');d.sub='TR';const pos=[];let lastT=null;src.pos.forEach(p=>{if(p.kind==='t'){lastT=p;return}if(q[p.id]){if(lastT){pos.push(clone(lastT));lastT=null}const c=clone(p);c.menge=q[p.id];pos.push(c)}});d.pos=pos;
  logAdd(src,'Teilrechnung',d.nr);logAdd(d,'erstellt',`Teilrechnung aus ${src.nr} · ${money(totals(d).brutto)} brutto`);S.docs.push(d);save();closeModal();toast(`Teilrechnung ${d.nr} erstellt`);render()}
 /* --- Nachkalkulation --- */
@@ -1415,7 +1443,8 @@ function nkZeit(){const d=S.docs.find(x=>x.id===NK);const ZT=S.zeiten.filter(z=>
 function nkWare(){const d=S.docs.find(x=>x.id===NK);const WE=S.waren.filter(w=>w.root===rootOf(d));d.pos.filter(inSum).forEach(p=>{const m=r2(WE.filter(w=>w.pos===p.id).reduce((a,w)=>a+w.b,0));if(m){d.nk.p[p.id]=d.nk.p[p.id]||{};d.nk.p[p.id].m=m}});save();toast('Material übernommen');nkView(NK)}
 function nkSet(pid,k,v){const d=S.docs.find(x=>x.id===NK);d.nk.p[pid]=d.nk.p[pid]||{};d.nk.p[pid][k]=v===''?'':pn(v);save();nkView(NK)}
 function nkFill(){const d=S.docs.find(x=>x.id===NK);d.pos.filter(inSum).forEach(p=>{const pl=planOf(p),is=d.nk.p[p.id]=d.nk.p[p.id]||{};if(is.h===undefined||is.h==='')is.h=r2(pl.h);if(is.m===undefined||is.m==='')is.m=r2(pl.m)});save();nkView(NK)}
-function editDoc(id){zurMerken('neu');W={step:4,edit:true,doc:clone(S.docs.find(d=>d.id===id)),open:{}};VIEW='neu';render()}
+function editDoc(id,sicher){const g=S.docs.find(d=>d.id===id),st=g&&g.typ==='RE'?sdiStand(g):'';if(!sicher&&(st==='hoch'||st==='zu')){uiConfirm(`${g.nr} ist beim SDI schon ${st==='zu'?'zugestellt':'hochgeladen'}. Änderungen hier ändern die amtliche Rechnung nicht – Korrekturen gehören in eine Gutschrift.\n\nTrotzdem bearbeiten?`,()=>{closeModal();editDoc(id,true)});return}
+ zurMerken('neu');W={step:4,edit:true,doc:clone(S.docs.find(d=>d.id===id)),open:{}};VIEW='neu';render()}
 
 /* ===================== Assistent ===================== */
 function newW(){const s=S.settings;return{step:1,edit:false,gewerke:[],ans:{},open:{},generated:false,doc:{id:null,typ:'AN',nr:'',datum:today(),gueltig:addDays(today(),s.tage),kundeId:'',lang:s.lang,betreff:'',pos:[],rabatt:0,iva:s.iva,einl:'',schluss:'',show:Object.assign({},DEF_SHOW,S.settings.show||{}),status:'offen',von:null,textIds:S.texte.filter(t=>t.def).map(t=>t.id)}}}
@@ -1708,8 +1737,8 @@ function nrAnDatum(d){const m=String(d.nr||'').match(/^([A-Z]+)-(\d{4})-(\d+)$/)
  if(d.xml||(d.zahl||[]).length||d.status==='bezahlt'||S.docs.some(x=>x.id!==d.id&&(x.von===d.nr||(x.ded||[]).some(z=>z.nr===d.nr)||(x.gsRef&&x.gsRef.nr===d.nr))))return null;
  const alt=d.nr,k=m[1]+m[2];if(S.counters[k]===+m[3])S.counters[k]--;d.nr=nextNr(m[1],d.datum);logAdd(d,'Nummer geändert',`${alt} → ${d.nr} (Jahr des Belegdatums)`);return alt}
 function saveDoc(){const d=W.doc;if(!d.einl&&!d.schluss&&d.typ==='AN'){const l=d.lang;const g=art=>S.texte.filter(x=>x.art===art&&d.textIds.includes(x.id)).map(x=>txFill(x.x[l]||x.x.de)).join('\n\n');d.einl=g('einl');d.schluss=g('schluss')}
- let nrAlt=null;if(d.id&&S.docs.some(x=>x.id===d.id)){const o=S.docs.find(x=>x.id===d.id),D=diffDoc(o,d);nrAlt=nrAnDatum(d);if(D.length)logAdd(d,'geändert',D.slice(0,15).join('\n')+(D.length>15?`\n… und ${D.length-15} weitere`:''));S.docs=S.docs.map(x=>x.id===d.id?clone(d):x)}else{d.id=uid();d.root=d.root||d.id;d.nr=nextNr(d.typ,d.datum);logAdd(d,'erstellt',`${d.pos.filter(inSum).length} Positionen · ${money(totals(d).brutto)} brutto`);S.docs.push(clone(d));if(d.typ==='RE'){const r0=d.root;setTimeout(()=>{if(bmRows(r0).some(r=>r.q>0))ausbModal(r0,S.docs.find(x=>x.id===d.id),()=>{})},50)}}
- save();toast(nrAlt?`${TYPN[d.typ]} gespeichert – neue Nummer ${d.nr} (Jahr des Belegdatums, vorher ${nrAlt})`:`${TYPN[d.typ]} ${d.nr} gespeichert`);W=null;VIEW='docs';render()}
+ let nrAlt=null,gead=0;if(d.id&&S.docs.some(x=>x.id===d.id)){const o=S.docs.find(x=>x.id===d.id),D=diffDoc(o,d);gead=D.length;nrAlt=nrAnDatum(d);if(D.length)logAdd(d,'geändert',D.slice(0,15).join('\n')+(D.length>15?`\n… und ${D.length-15} weitere`:''));S.docs=S.docs.map(x=>x.id===d.id?clone(d):x)}else{d.id=uid();d.root=d.root||d.id;d.nr=nextNr(d.typ,d.datum);logAdd(d,'erstellt',`${d.pos.filter(inSum).length} Positionen · ${money(totals(d).brutto)} brutto`);S.docs.push(clone(d));if(d.typ==='RE'){const r0=d.root;setTimeout(()=>{if(bmRows(r0).some(r=>r.q>0))ausbModal(r0,S.docs.find(x=>x.id===d.id),()=>{})},50)}}
+ stdMerken(d);save();toast(nrAlt?`${TYPN[d.typ]} gespeichert – neue Nummer ${d.nr} (Jahr des Belegdatums, vorher ${nrAlt})`:`${TYPN[d.typ]} ${d.nr} gespeichert${gead&&d.typ==='RE'&&sdiStand(d)==='xml'?' – bitte die SDI-XML neu erzeugen':''}`);W=null;VIEW='docs';render()}
 
 /* ===================== Dokument / Druck ===================== */
 function docHTML(d){PRINTDOC=d;const zw=istZwei(d),lt=zw?'deit':d.lang,l=zw?'de':d.lang,t=T[lt],f=S.settings,k=adrOf(d),nums=posNums(d.pos),tt=totals(d),br=s=>esc(s).replace(/\n/g,'<br>');
@@ -1756,7 +1785,7 @@ const SDI_PORTAL='https://ivaservizi.agenziaentrate.gov.it/portale/';
 const SDI_ST={xml:['XML erstellt','#fef3c7','#92400e'],hoch:['hochgeladen','#e0e7ff','#3730a3'],zu:['✓ zugestellt','#dcfce7','#166534'],ab:['abgelehnt','#fee4e2','#b42318']};
 function sdiStand(d){return d.sdi&&d.sdi.st?d.sdi.st:d.xml?'xml':''}
 function sdiBadge(d){const st=sdiStand(d);if(!st)return '';const L=SDI_ST[st];return `<div><span class="badge sdib" style="background:${L[1]};color:${L[2]}">SDI: ${L[0]}${d.sdi&&d.sdi.d&&st!=='xml'?' '+fdate(d.sdi.d).slice(0,6):''}${st==='ab'&&d.sdi.code?' ('+esc(d.sdi.code)+')':''}</span></div>`}
-function sdiKnoepfe(d){const st=sdiStand(d);if(!st||d.typ!=='RE')return '';
+function sdiKnoepfe(d){const st=sdiStand(d);if(d.sdiPruef&&!st)return `<button class="btn sec sm" onclick="sdiPortal()">🌐 Portal öffnen</button><button class="btn sec sm" onclick="sdiSetzen('${d.id}','hoch')">✓ ist hochgeladen</button>`;if(!st||d.typ!=='RE')return '';
  if(st==='xml')return `<button class="btn sec sm" onclick="sdiPortal()">🌐 Portal öffnen</button><button class="btn sec sm" onclick="sdiSetzen('${d.id}','hoch')">✓ hochgeladen</button>`;
  if(st==='hoch')return `<button class="btn sec sm" onclick="sdiSetzen('${d.id}','zu')">✓ zugestellt</button><button class="btn sec sm" onclick="sdiSetzen('${d.id}','ab')">✕ abgelehnt</button>`;
  if(st==='ab')return `<button class="btn sm" onclick="closeModal();editDoc('${d.id}')">korrigieren → neue XML</button>`;
@@ -1764,7 +1793,7 @@ function sdiKnoepfe(d){const st=sdiStand(d);if(!st||d.typ!=='RE')return '';
 async function sdiPortal(){try{if(TAU()){await inv('open_url',{url:SDI_PORTAL});return}}catch(e){}try{window.open(SDI_PORTAL,'_blank')}catch(e){}}
 function sdiSetzen(id,st,code){const d=S.docs.find(x=>x.id===id);if(!d)return;
  if(st==='ab'&&code===undefined){openModal('SDI: Rechnung '+d.nr+' abgelehnt',`<p style="margin-top:0">Fehlercode aus der Ablehnung (optional, z. B. 00423):</p><input id="sdiCode" placeholder="Fehlercode"><p class="mut">Die Rechnung gilt damit als nicht ausgestellt. Korrigiere sie und erzeuge eine neue XML-Datei.</p>`,`<button class="btn sec sm" onclick="closeModal()">Abbrechen</button><button class="btn sm" onclick="sdiSetzen('${id}','ab',$('#sdiCode').value.trim())">Als abgelehnt speichern</button>`);return}
- d.sdi=Object.assign({},d.sdi||{},{st,d:today()});if(st==='ab')d.sdi.code=code||'';else delete d.sdi.code;
+ delete d.sdiPruef;d.sdi=Object.assign({},d.sdi||{},{st,d:today()});if(st==='ab')d.sdi.code=code||'';else delete d.sdi.code;
  logAdd(d,'SDI-Status',SDI_ST[st][0]+(code?' · Fehlercode '+code:''));save();toast(d.nr+': SDI '+SDI_ST[st][0]);
  if(PREV&&PREV.id===id&&!$('#modal').classList.contains('hidden')&&/Vorschau/.test($('#mtitle').textContent))previewDoc(d);else{closeModal();render()}}
 /* SDI nimmt nur Zeichen aus Latin-1 an – typografische Zeichen umwandeln, Rest weglassen */
@@ -1799,7 +1828,7 @@ function xmlExport(id){const d=S.docs.find(x=>x.id===id),f=S.settings,k=adrOf(d)
 ${f.iban&&d.sub!=='GS'?`<DatiPagamento><CondizioniPagamento>TP02</CondizioniPagamento><DettaglioPagamento><ModalitaPagamento>MP05</ModalitaPagamento><DataScadenzaPagamento>${faelligOf(d)}</DataScadenzaPagamento><ImportoPagamento>${F(totale)}</ImportoPagamento><IBAN>${x(f.iban.replace(/\s/g,''))}</IBAN></DettaglioPagamento></DatiPagamento>`:''}
 </FatturaElettronicaBody>
 </p:FatturaElettronica>`;
- const fn=`${isDemo()?'DEMO_':''}IT${fpiva}_${prog}.xml`;d.xml=true;d.sdi={st:'xml',d:today(),fn};d.sdiXml=xml;logAdd(d,'SDI-Datei erzeugt',fn+' · '+money(totale));save();if(VIEW==='docs')render();XMLTXT=xml;XMLFN=fn;
+ const fn=`${isDemo()?'DEMO_':''}IT${fpiva}_${prog}.xml`;d.xml=true;delete d.sdiPruef;d.sdi={st:'xml',d:today(),fn};d.sdiXml=xml;logAdd(d,'SDI-Datei erzeugt',fn+' · '+money(totale));save();if(VIEW==='docs')render();XMLTXT=xml;XMLFN=fn;
  if(TAU()){exportFile(fn,xml,'application/xml').then(async p=>{if(p)await projKopie(rootOf(d),fn);if(p)openModal('SDI-Datei gespeichert',`<p style="margin-top:0">Auf dem Desktop gespeichert:<br><b>${esc(fn)}</b></p><p class="mut">Jetzt im Portal „Fatture e Corrispettivi“ hochladen und danach hier als hochgeladen markieren. Ohne Markierung erinnert dich „Heute“ nach 2 Tagen.</p>`,`<button class="btn sec sm" onclick="navigator.clipboard.writeText(XMLTXT).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))">XML kopieren</button><button class="btn sec sm" onclick="sdiPortal()">🌐 Portal öffnen</button><button class="btn sm" onclick="sdiSetzen('${d.id}','hoch')">✓ hochgeladen</button><button class="btn sec sm" onclick="closeModal()">später</button>`)});return}
  openModal('SDI-Datei '+fn,`<p class="mut" style="margin-top:0">In der fertigen App wird die Datei direkt auf dem Desktop gespeichert. Danach im SDI hochladen (z. B. Portal „Fatture e Corrispettivi“).</p><textarea readonly style="min-height:380px;font:12px monospace">${esc(xml)}</textarea>`,`<button class="btn sec sm" onclick="navigator.clipboard.writeText(XMLTXT).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))">Kopieren</button><button class="btn sm" onclick="download(XMLFN,XMLTXT,'application/xml')">Herunterladen</button>`)}
 let XMLTXT='',XMLFN='';
@@ -1814,7 +1843,7 @@ function stbZeitraeume(){const td=today(),y=+td.slice(0,4),m=+td.slice(5,7),q=Ma
 function stbDefault(){const L=stbZeitraeume(),td=today(),m=+td.slice(5,7);return (m%3===1&&+td.slice(8,10)<=20?L[1]:L[0]).k}
 let STB_Z='';
 function stbInhalt(z){const RE=S.docs.filter(d=>d.typ==='RE'&&d.nr&&d.datum>=z.von&&d.datum<=z.bis).sort((a,b)=>a.nr.localeCompare(b.nr)),WE=S.waren.filter(w=>w.d>=z.von&&w.d<=z.bis).sort((a,b)=>a.d.localeCompare(b.d));
- const ZA=[];S.docs.filter(d=>d.typ==='RE').forEach(d=>(d.zahl||[]).forEach(x=>{if(x.d>=z.von&&x.d<=z.bis)ZA.push({d,x})}));return{RE,WE,ZA}}
+ const ZA=[];S.docs.filter(d=>d.typ==='RE').forEach(d=>(d.zahl||[]).forEach(x=>{if(x.d>=z.von&&x.d<=z.bis)ZA.push({d,x:d.sub==='GS'?{...x,b:-x.b,n:['Rückzahlung',x.n].filter(Boolean).join(' · ')}:x})}));return{RE,WE,ZA}}
 function stbModal(){if(!STB_Z)STB_Z=stbDefault();const L=stbZeitraeume(),z=L.find(x=>x.k===STB_Z)||L[0],I=stbInhalt(z),ges=(S.stbPakete||[]).filter(p=>p.k===z.k).at(-1);
  openModal('📦 Paket für den Steuerberater',`<div class="field"><label>Zeitraum</label><select onchange="STB_Z=this.value;stbModal()">${L.map(x=>`<option value="${x.k}" ${x.k===z.k?'selected':''}>${esc(x.t)}</option>`).join('')}</select></div>
  <table style="margin:8px 0"><tr><td>📄 Ausgangsrechnungen (PDF + SDI-XML)</td><td class="r"><b>${I.RE.length}</b>${I.RE.some(d=>!d.sdiXml)?` <span class="mut">(${I.RE.filter(d=>!d.sdiXml).length} ohne gespeicherte XML)</span>`:''}</td></tr>
@@ -2068,11 +2097,11 @@ function elektroImport(){const E=elkOf(rootOf(W.doc));if(!E){uiAlert('Für diese
  const M=E.material||[],schon=W.doc.pos.some(p=>p.elk);
  openModal('💡 Materialliste aus Elektroplan',`<p style="margin-top:0">${esc(E.nr||'')} ${esc(E.name||'')} · Rev. ${E.rev||0} · gemeldet ${fdate((E.datum||'').slice(0,10))} · <b>${M.length} Positionen</b></p>
  ${schon?'<div class="info" style="background:#fff6e5;border-color:#f5c26b">Achtung: In diesem Dokument sind schon Positionen aus dem Elektroplan – sie werden ersetzt.</div>':''}
- <table>${M.map(r=>{const pa=r.p&&pById(r.p);return `<tr><td>${esc(pa?pa.n.de:r.n)}</td><td class="r">${num(r.menge,'de',0)} ${esc(r.e||'Stk')}</td><td class="mut">${pa?'Pauschale '+esc(r.p):'freie Position (Preis eintragen)'}</td></tr>`}).join('')}</table>`,
+ <table>${M.map(r=>{const pa=r.p&&pById(r.p);return `<tr><td>${esc(pa?pa.n.de:r.n)}</td><td class="r">${num(r.menge,'de',0)} ${esc(r.e||'Stk')}</td><td class="mut">${pa?'Pauschale '+esc(r.p)+(r.pruef?' – '+esc(r.pruef):''):'freie Position (Preis eintragen)'}</td></tr>`}).join('')}</table>`,
  `<button class="btn sec sm" onclick="closeModal()">Abbrechen</button><button class="btn sm" onclick="closeModal();elektroEinfuegen()">${M.length} Positionen übernehmen</button>`,true)}
 function elektroEinfuegen(){const E=elkOf(rootOf(W.doc));if(!E)return;W.doc.pos=W.doc.pos.filter(p=>!p.elk);const l=W.doc.lang;
  W.doc.pos.push({id:uid(),kind:'t',g:'',elk:1,text:l==='it'?'Impianto elettrico secondo schema planimetrico':l==='en'?'Electrical installation according to layout plan':'Elektroinstallation laut Elektroplan '+(E.nr||'')});let miss=0;
- (E.material||[]).forEach(r=>{const pa=r.p&&pById(r.p);if(pa){const p=mkP(pa.id,r.menge);p.elk=1;W.doc.pos.push(p)}else{miss++;W.doc.pos.push({id:uid(),kind:'f',text:r.n,e:UNITS[r.e]?r.e:'Stk',menge:r.menge||1,ep:0,warn:true,elk:1})}});
+ (E.material||[]).forEach(r=>{const pa=r.p&&pById(r.p);if(pa){const p=mkP(pa.id,r.menge);p.elk=1;if(r.pruef)p.warn=true;W.doc.pos.push(p)}else{miss++;W.doc.pos.push({id:uid(),kind:'f',text:r.n,e:UNITS[r.e]?r.e:'Stk',menge:r.menge||1,ep:0,warn:true,elk:1})}});
  W.doc.elkImp={rev:E.rev||0,datum:E.datum};toast(`${(E.material||[]).length} Positionen aus dem Elektroplan übernommen${miss?`, ${miss} ohne Preis`:''}`);render()}
 /* --- Hydraulikschema über den Datenkern --- */
 const hydOf=root=>{const n=pnrOf(root);return n?((S.kern&&S.kern.hyd)||{})[n]||null:null};
@@ -2565,7 +2594,7 @@ function vSettings(m){const s=S.settings;const fld=(k,l,t='text')=>`<div class="
 /* ===== HTT-Baustein v1 – gemeinsam für alle HTT-Apps: Datenkern-Ordner aus HTT Büro, Sperre, Status, Sicherung ===== */
 const HTT={fs:null,
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
- heute:()=>new Date().toISOString().slice(0,10),
+ heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
  async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
  async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
  async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
@@ -2891,7 +2920,7 @@ const KERN_TYP={kunden:{f:'kunden.json',pre:'K',arr:()=>S.kunden,set:a=>S.kunden
  personen:{f:'personen.json',pre:'M',arr:()=>S.personen,set:a=>S.personen=a,n:'Person',used:id=>id==='p0'||(S.zeiten||[]).some(z=>z.p===id)}};
 const FIRMA_F=['firma','marke','strasse','plz','ort','prov','piva','cf','tel','email','sdiEigen','iban','regime','logo'];
 let KSYNC=false,KTIMER=null;
-const kernAn=()=>!!(TAU()&&S.kern&&S.kern.an&&S.kern.pfad&&!isDemo());
+const kernAn=()=>!!(!GESPERRT&&TAU()&&S.kern&&S.kern.an&&S.kern.pfad&&!isDemo());
 const kNow=()=>new Date().toISOString();
 const kHash=o=>JSON.stringify(Object.keys(o).filter(k=>o[k]!==undefined&&!KERN_LOCAL.includes(k)&&!['geaendert','von','geloescht'].includes(k)).sort().map(k=>[k,o[k]]));
 const kOut=r=>{const o={};Object.keys(r).forEach(k=>{if(!KERN_LOCAL.includes(k))o[k]=clone(r[k])});return o};
@@ -3068,7 +3097,7 @@ async function kernSyncInner(manuell){
   projects().forEach(P=>{const id=pnrOf(P.root);if(!id)return;aktiv.add(id);const b=P.base,k=kById(b.kundeId),hasRE=P.docs.some(d=>d.typ==='RE');
    const gw=[...new Set(b.pos.map(p=>{const s=posSrc(p);return s&&s.g}).filter(Boolean))];
    const o={dicoGewerke:dicoBuch(P),dicoPlan:dicoPlanOf(P).gr.map(x=>({tech:x.tech,gewerke:x.gewerke})),dicoNein:dicoNeinOf(P),ordner:pjoin('Projekte',id),kunde:k?(k.kid||''):'',kundeName:k?k.name:'',titel:b.betreff||'',baustelle:b.baustelle||'',standort:b.standortId||'',gewerke:gw,
-    status:P.docs.some(d=>d.typ==='RE'&&d.sub!=='AK'&&d.sub!=='TR'&&d.sub!=='GS')?'abgerechnet':hasRE?'in Abrechnung':P.docs.some(d=>d.typ==='AB')?'Auftrag':b.status==='abgelehnt'?'abgelehnt':'Angebot',
+    status:finalOf(P.root)?'abgerechnet':hasRE?'in Abrechnung':P.docs.some(d=>d.typ==='AB')?'Auftrag':b.status==='abgelehnt'?'abgelehnt':'Angebot',
     dokumente:P.docs.filter(d=>d.nr).map(d=>({typ:d.typ+(d.sub?'-'+d.sub:''),nr:d.nr,datum:d.datum,brutto:r2(totals(d).brutto)})),
     positionen:b.pos.filter(inSum).map(p=>({ref:p.ref||'',n:posName(p,'de'),menge:p.menge,e:(posSrc(p)||{}).e||p.e||'',g:(posSrc(p)||{}).g||''}))};
    {const pa=projArtikel(P);o.artikelPlan=pa.plan;o.artikelBaustelle=pa.bau}
@@ -3100,9 +3129,9 @@ function navDot(){const b=document.querySelector('#nav [data-v="kunden"]');if(!b
 /* Zahlungseingänge (je MwSt-Satz anteilig) und Wareneingänge für die Jahresbilanz */
 function finanzDaten(){const E=[];
  S.docs.filter(d=>d.typ==='RE'&&d.nr&&(d.zahl||[]).length).forEach(d=>{const tt=totals(d),k=kById(d.kundeId)||{},B=tt.brutto;if(!B)return;
-  d.zahl.forEach((z,i)=>{if(!z.b)return;const f=z.b/B;let rest=r2(z.b);const gs=tt.groups.filter(g=>g.base||g.iva);
+  d.zahl.forEach((z,i)=>{if(!z.b)return;const vz=d.sub==='GS'?-1:1,f=vz*z.b/B;let rest=r2(vz*z.b);const gs=tt.groups.filter(g=>g.base||g.iva);
    gs.forEach((g,j)=>{let n=r2(g.base*f),v=g.rate==='RC'?0:r2(n*(+g.rate)/100);if(j===gs.length-1){n=g.rate==='RC'?rest:r2(rest/(1+(+g.rate)/100));v=r2(rest-n)}rest=r2(rest-n-v);
-    E.push({k:`Z|${d.id}|${i}|${g.rate}`,z:`Z|${d.id}|${i}`,d:z.d,t:'in',x:`${d.nr} ${k.name||''}`.trim(),n,r:g.rate==='RC'?'rc':String(g.rate),brutto:r2(z.b),projekt:pnrOf(rootOf(d))})})})});
+    E.push({k:`Z|${d.id}|${i}|${g.rate}`,z:`Z|${d.id}|${i}`,d:z.d,t:'in',x:`${vz<0?'Rückzahlung ':''}${d.nr} ${k.name||''}`.trim(),n,r:g.rate==='RC'?'rc':String(g.rate),brutto:r2(vz*z.b),projekt:pnrOf(rootOf(d))})})})});
  (S.waren||[]).forEach(w=>{if(!w.b)return;const x=[w.lief,w.beleg,w.t2].filter(Boolean).join(' · ')||'Wareneingang';
   if(w.byRate){const br=Object.entries(w.byRate),bt=r2(br.reduce((s,[r,n])=>s+n*(1+(+r)/100),0));br.forEach(([r,n])=>E.push({k:`W|${w.id}|${r}`,z:`W|${w.id}`,d:w.d,t:'out',x,n:r2(n),r:String(+r),brutto:bt,projekt:pnrOf(w.root)}));return}
   E.push({k:`W|${w.id}`,z:`W|${w.id}`,d:w.d,t:'out',x,n:r2(w.b),r:'22',brutto:r2(w.b*1.22),projekt:pnrOf(w.root)})});
@@ -3183,7 +3212,7 @@ function kernCard(){const K=S.kern,t=!!TAU();
  ${t?'':`<div class="mut" style="margin-top:8px">ℹ️ Der Datenkern funktioniert nur in der Windows-App (hier im Browser kein Zugriff auf Ordner).</div>`}
  <div class="mut" style="margin-top:6px">Vorerst lokal auf dem PC; später kann der Ordner in die Cloud (z. B. Google Drive) verschoben werden – dann hier neu verbinden.</div></div>`}
 let KV_VORSCHLAG='';
-async function kernStart(){if(!TAU())return;try{KV_VORSCHLAG=pjoin(await TAU().path.documentDir(),'HTT-Daten')}catch(e){}
+async function kernStart(){if(!TAU()||GESPERRT)return;try{KV_VORSCHLAG=pjoin(await TAU().path.documentDir(),'HTT-Daten')}catch(e){}
  const zp=await HTT.kernPfad();S.kern.zentrale=zp||'';if(zp&&!isDemo()&&(!S.kern.an||S.kern.pfad!==zp)){setTimeout(()=>{toast('Datenkern-Ordner aus HTT Büro – bitte Vorschau prüfen und verbinden');go('settings');kernVerbinden(zp)},1500);return}if(kernAn())kernSync(false);setInterval(()=>kernSync(false),300000)}
 
 /* ===================== Lager & Inventur ===================== */
@@ -3319,13 +3348,16 @@ function bmInRechnung(){const root=rootOf(W.doc),R=bmRows(root).filter(r=>r.q>0)
  <table><tr><th></th><th>Artikel</th><th class="r">auf der Baustelle</th><th class="r">verrechnen</th><th class="r">VK</th></tr>${BMR.map((r,i)=>`<tr><td><input type="checkbox" checked onchange="BMR[${i}].on=this.checked"></td><td>${esc(r.n)}</td><td class="r">${num(r.q,'de',2)} ${esc(r.e)}</td><td class="r"><input style="width:80px;text-align:right" value="${num(r.q,'de',2)}" oninput="BMR[${i}].m=pn(this.value)"></td><td class="r">${money(r2(vk(itemById(r.item)?itemById(r.item).ek||r.ek:r.ek)))}</td></tr>`).join('')}</table>`,
  `<button class="btn sec sm" onclick="closeModal()">Abbrechen</button><button class="btn sm" onclick="bmInRechnungOk()">Übernehmen</button>`,true)}
 /* Stunden eines Projekts, die noch auf keiner Rechnung stehen → als Lohn-Positionen in die Rechnung */
-const stdOffen=root=>S.zeiten.filter(z=>z.root===root&&(!z.re||!S.docs.some(d=>d.id===z.re))&&(!W||!W.doc||z.re!==W.doc.id));
+const stdIn=d=>new Set((d&&d.pos||[]).flatMap(p=>p.std||[]));
+const stdOffen=root=>{const drin=stdIn(W&&W.doc);return S.zeiten.filter(z=>z.root===root&&!drin.has(z.id)&&(!z.re||!S.docs.some(d=>d.id===z.re&&!storniert(d))))};
+// beim Speichern: Stunden der übernommenen Positionen gelten als verrechnet; Position wieder gelöscht = Stunden wieder offen
+function stdMerken(d){if(d.typ!=='RE'||d.sub==='GS')return;const drin=stdIn(d);S.zeiten.forEach(z=>{if(drin.has(z.id)){z.re=d.id;z.reP=1}else if(z.reP&&z.re===d.id){delete z.re;delete z.reP}})}
 let STDR=null;
 function stdInRechnung(){const Z=stdOffen(W.doc.root).sort((a,b)=>a.d.localeCompare(b.d));STDR=Z.map(z=>({z,on:true}));
  openModal('⏱ Regiestunden in die Rechnung',`<p class="mut" style="margin-top:0">Noch nicht verrechnete Stunden dieses Projekts. Sie werden je Lohnart zu einer Position zusammengefasst.</p><table>${STDR.map((r,i)=>`<tr><td><input type="checkbox" checked onchange="STDR[${i}].on=this.checked"></td><td>${fdate(r.z.d)}</td><td>${esc(persName(r.z.p))}</td><td>${esc(r.z.t||'')}</td><td>${esc(nm(lById(r.z.l),'de'))}</td><td class="r">${num(r.z.h,'de',2)} h</td></tr>`).join('')}</table>`,
  `<button class="btn sec sm" onclick="closeModal()">Abbrechen</button><button class="btn sm" onclick="stdInRechnungOk()">Übernehmen</button>`)}
 function stdInRechnungOk(){const sel=STDR.filter(r=>r.on).map(r=>r.z);if(!sel.length){closeModal();return}const by={};sel.forEach(z=>{(by[z.l]=by[z.l]||[]).push(z)});let n=0;
- Object.entries(by).forEach(([l,Z])=>{const h=r2(Z.reduce((a,z)=>a+z.h,0)),p=mkL(l,h);if(!p)return;const ds=Z.map(z=>z.d).sort();p.text=(W.doc.lang==='it'?'Ore in economia ':W.doc.lang==='en'?'Hours ':'Regiestunden ')+fdate(ds[0],W.doc.lang)+(ds.at(-1)!==ds[0]?' – '+fdate(ds.at(-1),W.doc.lang):'');W.doc.pos.push(p);Z.forEach(z=>z.re=W.doc.id);n++});
+ Object.entries(by).forEach(([l,Z])=>{const h=r2(Z.reduce((a,z)=>a+z.h,0)),p=mkL(l,h);if(!p)return;const ds=Z.map(z=>z.d).sort();p.text=(W.doc.lang==='it'?'Ore in economia ':W.doc.lang==='en'?'Hours ':'Regiestunden ')+fdate(ds[0],W.doc.lang)+(ds.at(-1)!==ds[0]?' – '+fdate(ds.at(-1),W.doc.lang):'');p.std=Z.map(z=>z.id);W.doc.pos.push(p);n++});
  closeModal();toast(`${sel.length} Stundeneinträge als ${n} Position${n>1?'en':''} übernommen`);render()}
 function bmInRechnungOk(){let n=0;W.doc.matUeb=W.doc.matUeb||[];BMR.forEach(r=>{if(!r.on||!(r.m>0))return;const ci=itemById(r.item);
  const p=ci&&!ci.aus?mkI(r.item,r.m):{id:uid(),kind:'f',text:r.n,e:r.e,menge:r.m,ep:r2(vk(r.ek)),lt:''};if(!ci)p.n={de:r.n,it:r.n,en:r.n};W.doc.pos.push(p);W.doc.matUeb.push(r.item);n++});
@@ -3340,7 +3372,7 @@ function restModal(){const L=lgRows('b').filter(r=>r.q>0&&bauVerrechnet(r.ort.sl
 function restOk(){let n=0;REST.forEach(r=>{if(!r.v)return;const ek=ekLast(r.item);if(r.v==='ab')bewAdd({d:today(),ort:r.ort,item:r.item,menge:-r.q,ek,art:'ab',text:'Restmaterial ausgebucht'});
  else{bewAdd({d:today(),ort:r.ort,item:r.item,menge:-r.q,ek,art:'um',text:'→ '+ortName(r.v)+' (Restmaterial)'});bewAdd({d:today(),ort:r.v,item:r.item,menge:r.q,ek,art:'um',text:'← '+ortName(r.ort)+' (Restmaterial)'})}n++});REST=null;save();closeModal();toast(n+' Artikel gebucht');render()}
 
-const bauVerrechnet=root=>S.docs.some(x=>x.typ==='RE'&&x.nr&&rootOf(x)===root&&(!x.sub||x.sub==='SR'));
+const bauVerrechnet=root=>S.docs.some(x=>x.typ==='RE'&&x.nr&&rootOf(x)===root&&(!x.sub||x.sub==='SR')&&!storniert(x));
 
 function lsLagerHTML(P){if(!(S.bew||[]).length&&!S.lagerAn)return '';const L=P.docs.filter(d=>d.typ==='LS'&&d.nr);if(!L.length)return '';
  return `<div class="row" style="margin:0 0 12px;gap:6px"><span class="mut">📦 Lager:</span>${L.map(d=>`<button class="btn ${d.lagerGebucht?'sec':''} sm" onclick="lsAbModal('${d.id}')">${d.lagerGebucht?'✓ ':''}${esc(d.nr)} ${d.lagerGebucht?'abgebucht':'Material abbuchen'}</button>`).join('')}</div>`}
@@ -3802,7 +3834,7 @@ function fpModal(alle){const L=S.pausch.filter(p=>p.fp!=null&&p.fp!==''&&pCalc(p
 
 /* ===================== Start ===================== */
 
-(async()=>{load();if(location.hash==='#handy'||/^#[hpei]=/.test(location.hash)){handyStart();return}if(window.__TAURI__){try{await dsStart()}catch(e){}}if(IMBUERO()&&VIEW==='home')VIEW='docs';render();window.HTT_BEREIT=true;setTimeout(()=>startHints(false),400);if(window.__TAURI__)setInterval(auftragPruefen,4000);if(window.__TAURI__){setTimeout(()=>handyAuto(false),1500);setInterval(()=>handyAuto(false),600000);setTimeout(kernStart,800)}})();
+(async()=>{load();if(location.hash==='#handy'||/^#[hpei]=/.test(location.hash)){handyStart();return}if(window.__TAURI__){try{await dsStart()}catch(e){}}if(GESPERRT){window.HTT_BEREIT=true;return}try{fix44()}catch(e){}if(IMBUERO()&&VIEW==='home')VIEW='docs';render();window.HTT_BEREIT=true;setTimeout(()=>startHints(false),400);if(window.__TAURI__)setInterval(auftragPruefen,4000);if(window.__TAURI__){setTimeout(()=>handyAuto(false),1500);setInterval(()=>handyAuto(false),600000);setTimeout(kernStart,800)}})();
 window.addEventListener('hashchange',()=>{if(/^#[hpei]=/.test(location.hash)||(location.hash==='#handy'&&!document.body.classList.contains('hmode')))handyStart()});
 </script>
 </body>
