@@ -89,6 +89,7 @@ tr.klick{cursor:pointer}tr.klick:hover td{background:#f8fafc}
 details.mehr{position:relative;display:inline-block}details.mehr summary{list-style:none;cursor:pointer;border:1px solid #d0d5dd;border-radius:7px;padding:3px 10px;background:#fff;font-weight:700;color:#475467}details.mehr summary::-webkit-details-marker{display:none}
 .mmenu{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #e3e7ee;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:40;min-width:200px;display:flex;flex-direction:column}.mmenu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:6px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap;color:#1d2433}.mmenu button:hover{background:#f2f4f7}.mmenu button.rot{color:#b42318}
 .leer{text-align:center;padding:46px 20px;color:#667085}.leer .li{font-size:40px}.leer b{display:block;color:#1d2433;font-size:16px;margin:8px 0 4px}
+.laz{display:flex;gap:8px;align-items:center;margin-top:4px;padding:5px 8px;background:#f6f8fb;border-radius:6px;font-size:12.5px}.laz .nam{flex:1;min-width:0}.laz>b{min-width:74px;text-align:right;white-space:nowrap}#mbox.breit{width:min(1080px,94vw);max-width:none}
 </style>
 
 </head>
@@ -237,7 +238,7 @@ function migr(p){p.oeff=p.oeff||[];p.ans=p.ans||[];p.obj=p.obj||[];p.mat=p.mat||
 
 /* ---------------- Rückgängig ---------------- */
 let UNDO=[];
-function merk(){UNDO.push(JSON.stringify({pts:P.pts,oeff:P.oeff,ans:P.ans,obj:P.obj,raum:P.raum,unter:P.unter}));if(UNDO.length>80)UNDO.shift()}
+function merk(){UNDO.push(JSON.stringify({pts:P.pts,oeff:P.oeff,ans:P.ans,obj:P.obj,raum:P.raum,unter:P.unter,la:P.la||[],laStd:P.laStd||{}}));if(UNDO.length>80)UNDO.shift()}
 function zurueck(){const s=UNDO.pop();if(!s){toast('Nichts rückgängig zu machen');return}Object.assign(P,JSON.parse(s));SEL=null;planSichern();render()}
 
 
@@ -298,6 +299,8 @@ function material(p,alle){p=p||P;const R=[];const add=(k,ref,n,menge,e='Stk',inf
  if(p.fl.mit){const F=fliesen(p);add('fboden','',`Bodenfliesen ${p.fl.boden.f} ${farbName(p.fl.boden.farbe)} liefern und verlegen`,F.bodenV,'m²',`inkl. ${p.fl.verschnitt||0} % Verschnitt`);
   add('fwand','',`Wandfliesen ${p.fl.wand.f} ${farbName(p.fl.wand.farbe)} liefern und verlegen`,F.wandV,'m²',`inkl. ${p.fl.verschnitt||0} % Verschnitt`);if(F.sockel)add('sockel','','Fliesensockel',F.sockel,'m')}
  ((p.imp&&p.imp.pos)||[]).filter(x=>x.typ==='mat').forEach((x,i)=>add('imp'+i,'',x.txt,x.menge||1,x.e||'Stk','aus fremder Planung'));
+ // Artikel aus Lieferantenangeboten: gelten nur für dieses Bad und ersetzen den Standardartikel der Pauschale
+ if(p.la&&p.la.length){laGruppen(p,R).forEach(([k,L])=>{const A=L.filter(a=>a.on);if(!A.length)return;if(!R.some(x=>x.k===k))add(k,'',LA_NAME[k]||'Badartikel',1);const x=R.find(x=>x.k===k);if(!x)return;x.art=A.map(a=>({t:a.t,nr:a.nr,q:a.q,ek:a.ek,lief:a.lief,ang:a.ang,bis:a.bis}));if(!x.p)x.std=laStd(p,k)})}
  return alle?R:R.filter(x=>x.an)}
 
 /* ---------------- 2D-Zeichnung ---------------- */
@@ -619,10 +622,65 @@ function s4(){const pr=pruefung();const fl=P.fl;
   <div style="padding:0 10px 10px"><span class="chip">Boden: ${esc(farbName(fl.boden.farbe))} ${esc(fl.boden.f)}</span><span class="chip">Wand: ${esc(farbName(fl.wand.farbe))} ${esc(fl.wand.f)}, h ${f1(Math.min(fl.wand.hoehe,P.raum.H)/100,2)} m${fl.wand.dusche?' / Dusche raumhoch':''}</span></div></div>
  <div class="side" id="seite" style="width:250px">${seiteHtml()}</div></div>`}
 
+/* ---------------- Artikel aus Lieferantenangeboten (nur für dieses Bad) ---------------- */
+const LA_NAME={wc:'WC',bidet:'Bidet',wt:'Waschtisch',us:'Waschtisch-Unterschrank montiert',dusche:'Dusche',duschtasse:'Duschtasse komplett montiert',dwand:'Duschabtrennung',wanne:'Badewanne',hk:'Handtuchheizkörper',spiegel:'Spiegel / Spiegelschrank montiert',leuchte:'Spiegelleuchte montiert und angeschlossen',schrank:'Hochschrank montiert',zub:'Badzubehör montiert',sonst:'Weitere Badartikel'};
+const LA_ERS={wc:'Wand-WC mit Vorwandelement',wt:'Waschtisch mit Armatur',dusche:'Duschsystem und Duschrinne',dwand:'Duschtrennwand Glas',wanne:'Badewanne komplett',hk:'Heizkörper'};
+const LA_STD={us:1,bidet:2,duschtasse:4,spiegel:.5,leuchte:.5,schrank:1,zub:.5,sonst:0,dwand:2,wc:4,wt:3,dusche:8,wanne:5,hk:2};
+const laStd=(p,k)=>{const v=(p.laStd||{})[k];return v!=null?v:LA_STD[k]||0};
+const eur=n=>(Math.round(n*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true})+' €';
+/* Dusche: im Plan steht entweder „bodeneben“ oder „Duschtasse“ – die Artikel gehen zu der Zeile, die es gibt */
+function laGruppen(p,R){const da=k=>R.some(x=>x.k===k),M=new Map();(p.la||[]).forEach(a=>{let k=a.k||'sonst';if(k==='dusche'&&!da('dusche')&&da('duschtasse'))k='duschtasse';if(!M.has(k))M.set(k,[]);M.get(k).push(a)});return[...M]}
+const laLib=()=>new Promise((res,rej)=>{if(window.HTT_ANG)return res(HTT_ANG);const e=document.createElement('script');e.src='../_angebot.js';e.onload=()=>res(window.HTT_ANG);e.onerror=()=>rej('Leser konnte nicht geladen werden');document.head.appendChild(e)});
+/* Preislisten: dieselben Dateien wie im Katalog (HTT-Daten\preislisten) */
+let PLB=null;const PLT={};
+async function plb(){if(!PLB){const d=await lies(J(K.pfad,'angebote','daten.json'));PLB={L:(d&&d.preisl)||[],items:(d&&d.items)||[]}}return PLB}
+async function plbLaden(l){if(!PLT[l.id]){const Z=(await inv('read_text',{path:J(K.pfad,'preislisten',l.datei)})).split('\n').filter(Boolean);PLT[l.id]={Z,k:null}}return PLT[l.id]}
+const plbObj=(z,l)=>{const r=z.split('\t');return{nr:r[0],t:r[2],e:r[4],her:r[5],lp:+r[6],ek:+r[7],lief:l.name}};
+const kleinB=x=>String(x).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+let LAB=null;
+async function laWaehlen(){if(!TAU||!K.pfad){toast('Nur in HTT Büro mit Datenordner');return}let pf=null;try{pf=await TAU.dialog.open({multiple:false,filters:[{name:'Lieferantenangebot (PDF)',extensions:['pdf']}]})}catch(e){}if(!pf)return;pf=String(pf.path||pf);
+ try{toast('Angebot wird gelesen …');await laLesen(await inv('read_b64',{path:pf}),pf.split(/[\\/]/).pop())}catch(e){toast('Angebot konnte nicht gelesen werden: '+(e&&e.message||e))}}
+async function laLesen(b64,name){const A=await laLib(),D=await A.lesen(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer);if(!D.pos.length){await frage('Keine Positionen erkannt',D.leer?'Das PDF enthält keinen Text (Scan).':'In diesem PDF wurden keine Positionen mit Preis gefunden.','OK','Schließen');return}
+ const k=x=>kleinB(x).replace(/\b(gmbh|ag|srl|spa)\b/g,'').replace(/[^a-z0-9]/g,''),l=(await plb()).L.find(x=>k(x.name)&&(k(D.lief).startsWith(k(x.name))||k(x.name).startsWith(k(D.lief))));let M=null;
+ if(l){M=new Map();const W=new Set(D.pos.map(p=>A.nrK(p.nr)));for(const z of (await plbLaden(l)).Z){const n=A.nrK(z.slice(0,z.indexOf('\t')));if(W.has(n)&&!M.has(n))M.set(n,plbObj(z,l))}}
+ A.preise(D,M);D.liste=!!l;D.file=name;D.pos.forEach(p=>{p.n=A.kurz(p.t);p.k=p.bad||'sonst';p.on=!p.var&&p.art==='m';p.nehmen=p.art==='m'});D.ersetzen=!!(P.la||[]).length;LAB=D;laZeigen()}
+function laRab(v){LAB.offenRab=Math.max(0,Math.min(90,zahl(v)));LAB.pos.filter(p=>p.src==='offen').forEach(p=>p.ek=Math.round(p.lp*(1-LAB.offenRab/100)*100)/100);laZeigen()}
+function laZeigen(){const D=LAB,o=$('#laS'),y=o?o.scrollTop:0,offen=D.pos.filter(p=>p.src==='offen'&&p.nehmen).length,alt=D.bis&&D.bis<heute(),opt=[...Object.keys(LA_NAME).filter(k=>k!=='duschtasse')];$('#mbox').classList.add('breit');
+ modal(`<div class="row"><h2 style="margin:0">📄 Artikel für dieses Bad</h2><span class="sp"></span><button class="btn sec" onclick="LAB=null;laZu()">Abbrechen</button><button class="btn" onclick="laNehmen()">Übernehmen (${D.pos.filter(p=>p.nehmen).length})</button></div>
+ <div class="row" style="gap:16px;margin-top:8px"><b>${esc(D.lief)}</b><span>Angebot ${esc(D.nr)} vom ${datDE(D.d)}</span><span>${D.summeOk?`<span style="color:#166534">✓ Summe ${eur(D.summe)} stimmt</span>`:`<b style="color:#b42318">Summe nicht im PDF gefunden, bitte prüfen</b>`}</span></div>
+ ${alt?`<div class="note"><b>Abgelaufen am ${datDE(D.bis)}.</b> Die Preise gelten vielleicht nicht mehr, bitte beim Lieferanten nachfragen.</div>`:''}
+ ${!D.rabatt?`<div class="note">${D.liste?`Das Angebot nennt nur <b>Listenpreise</b>. Dein Einkaufspreis kommt aus der Preisliste.${offen?` ${offen} Artikel stehen dort nicht:`:''}`:'Das Angebot nennt <b>keinen Rabatt</b>:'}${offen?` Rabatt <input class="n" style="width:52px" value="${f1(D.offenRab)}" onchange="laRab(this.value)"> %${D.liste&&D.offenRab===D.schaetz?' (üblich bei diesem Lieferanten)':''}`:''}</div>`:''}
+ <div id="laS" style="max-height:58vh;overflow:auto;margin-top:8px"><table><tr><th></th><th>Artikel</th><th style="text-align:right">Menge</th><th style="text-align:right">Liste</th><th style="text-align:right">Dein EK</th><th>gehört zu</th></tr>${D.pos.map((p,i)=>`<tr style="${p.nehmen?'':'opacity:.5'}"><td><input type="checkbox" ${p.nehmen?'checked':''} onchange="LAB.pos[${i}].nehmen=this.checked;laZeigen()"></td><td title="${esc(p.t)}">${esc(p.n)}<div class="mut">${esc(p.nr)}${p.var?' · <b>Variante</b>, zum Tauschen vorgemerkt':p.art==='d'?' · Leistung':''}</div></td><td style="text-align:right">${f1(p.q,2)} ${esc(p.e)}</td><td style="text-align:right" class="mut">${eur(p.lp)}</td><td style="text-align:right;white-space:nowrap"><b>${eur(p.ek)}</b><div class="mut" style="${p.src==='offen'?'color:#9a4b00;font-weight:600':''}">${HTT_ANG.QU[p.src]}</div></td><td><select style="max-width:170px" onchange="LAB.pos[${i}].k=this.value">${opt.map(k=>`<option value="${k}" ${p.k===k?'selected':''}>${esc(LA_NAME[k].replace(/ (komplett )?montiert.*$/,''))}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
+ ${(P.la||[]).length?`<label style="display:block;margin-top:10px"><input type="checkbox" ${D.ersetzen?'checked':''} onchange="LAB.ersetzen=this.checked"> die ${P.la.length} bisherigen Artikel dieses Bades ersetzen</label>`:''}
+ <div class="mut" style="margin-top:8px">Diese Preise gelten nur für dieses Bad. Katalog und Pauschalen bleiben unverändert.</div>`);const n=$('#laS');if(n)n.scrollTop=y}
+function laZu(){$('#mbox').classList.remove('breit');modalZu()}
+function laNehmen(){const D=LAB;merk();const N=D.pos.filter(p=>p.nehmen).map(p=>({id:uid(),nr:p.nr,t:p.n,q:p.q,e:p.e,lp:p.lp,ek:p.ek,lief:D.lief,ang:D.nr,bis:D.bis,k:p.k,on:p.on}));P.la=[...(D.ersetzen?[]:P.la||[]),...N];LAB=null;laZu();planSichern();render();toast(`${N.length} Artikel für dieses Bad übernommen`)}
+function laAn(id,v){merk();P.la.find(a=>a.id===id).on=v;planSichern();render()}
+function laMenge(id,v){merk();P.la.find(a=>a.id===id).q=Math.max(0,zahl(v));planSichern();render()}
+function laWeg(id){merk();P.la=P.la.filter(a=>a.id!==id);planSichern();render()}
+function laStdSet(k,v){merk();P.laStd=P.laStd||{};P.laStd[k]=Math.max(0,zahl(v));planSichern();render()}
+/* Tauschen: anderer Artikel aus Angebot (Variante), Preisliste oder Katalog */
+let LT=null;
+async function laTausch(k,id){LT={k,id:id||'',q:'',R:[],n:0};await plb();$('#mbox').classList.add('breit');laTDraw();setTimeout(()=>{const e=$('#ltQ');if(e)e.focus()},30)}
+function laTDraw(){const a=LT.id&&P.la.find(x=>x.id===LT.id),V=(P.la||[]).filter(x=>!x.on&&(x.k===LT.k||LT.k==='duschtasse'&&x.k==='dusche'));
+ modal(`<div class="row"><h2 style="margin:0">${a?'⇄ Artikel tauschen':'＋ Artikel hinzufügen'}</h2><span class="sp"></span><button class="btn sec" onclick="LT=null;laZu()">Schließen</button></div>${a?`<div class="mut" style="margin-top:6px">Bisher: ${esc(a.t)} · EK ${eur(a.ek)}</div>`:''}
+ ${V.length?`<h3 style="margin-top:12px">Varianten aus dem Angebot</h3><table>${V.map(x=>`<tr><td>${esc(x.t)}<div class="mut">${esc(x.lief)} ${esc(x.ang)} · ${esc(x.nr)}</div></td><td style="text-align:right"><b>${eur(x.ek)}</b></td><td style="text-align:right"><button class="btn sm" onclick="laTVar('${x.id}')">Nehmen</button></td></tr>`).join('')}</table>`:''}
+ <h3 style="margin-top:12px">Preislisten und Katalog</h3><input id="ltQ" style="width:100%" placeholder="z. B. Duschtasse 90x90 oder Artikelnummer" value="${esc(LT.q)}" oninput="LT.q=this.value;clearTimeout(LT.z);LT.z=setTimeout(laTFind,200)"><div id="ltE" style="margin-top:8px;max-height:44vh;overflow:auto">${laTListe()}</div>`)}
+const laTListe=()=>LT.R.length?`<div class="mut">${LT.n.toLocaleString('de-DE')} Treffer${LT.n>LT.R.length?`, die ersten ${LT.R.length}`:''}</div><table>${LT.R.map((x,i)=>`<tr><td>${esc(x.t)}<div class="mut">${esc([x.lief,x.nr,x.her].filter(Boolean).join(' · '))}</div></td><td style="text-align:right"><b>${eur(x.ek)}</b></td><td style="text-align:right"><button class="btn sm" onclick="laTNeu(${i})">Nehmen</button></td></tr>`).join('')}</table>`:LT.q.length>1?'<p class="mut">Nichts gefunden.</p>':PLB.L.length?'<p class="mut">Suchbegriff eingeben. Mehrere Wörter grenzen die Suche ein.</p>':'<p class="mut">Noch keine Preisliste eingelesen (Einstellungen → Katalog & Vorlagen → ⋯).</p>';
+async function laTFind(){if(!LT)return;const q=LT.q,W=kleinB(q).split(/\s+/).filter(Boolean);LT.R=[];LT.n=0;if(W.join('').length>1){const T=[];const nimm=(k,f)=>{if(W.every(w=>k.includes(w))){LT.n++;if(T.length<3000)T.push([k.length+(k.startsWith(W[0])?0:1000),f])}};
+  PLB.items.filter(i=>!i.aus&&i.ek>0).forEach(i=>nimm(kleinB(i.id+' '+i.n.de),()=>({nr:i.id,t:i.n.de,e:i.e,ek:i.ek,lp:0,lief:'Katalog'})));
+  for(const l of PLB.L){let C;try{C=await plbLaden(l)}catch(e){continue}if(!C.k)C.k=C.Z.map(z=>kleinB(z.split('\t',6).join(' ')));for(let i=0;i<C.k.length;i++)nimm(C.k[i],()=>plbObj(C.Z[i],l))}
+  if(!LT||LT.q!==q)return;T.sort((a,b)=>a[0]-b[0]);LT.R=T.slice(0,60).map(x=>x[1]())}const E=$('#ltE');if(E)E.innerHTML=laTListe()}
+function laTVar(id){merk();const n=P.la.find(x=>x.id===id),a=LT.id&&P.la.find(x=>x.id===LT.id);n.on=true;if(a)a.on=false;LT=null;laZu();planSichern();render()}
+function laTNeu(i){merk();const x=LT.R[i],a=LT.id&&P.la.find(y=>y.id===LT.id);P.la=P.la||[];P.la.push({id:uid(),nr:x.nr,t:x.t,q:a?a.q:1,e:x.e||'Stk',lp:x.lp||0,ek:x.ek,lief:x.lief,ang:'',bis:'',k:a?a.k:LT.k,on:true});if(a)a.on=false;LT=null;laZu();planSichern();render()}
+/* Zeilen unter der Position in Schritt 5 */
+function laZeilen(k){const G=(laGruppen(P,material(P,true)).find(x=>x[0]===k)||[])[1]||[],A=G.filter(a=>a.on),V=G.length-A.length;
+ return `${A.map(a=>`<div class="laz"><div class="nam">${esc(a.t)}<div class="mut" style="font-size:11.5px">${esc([a.lief,a.ang].filter(Boolean).join(' '))}${a.bis&&a.bis<heute()?` · <span style="color:#b42318">abgelaufen ${datDE(a.bis)}</span>`:''}</div></div><input class="n" style="width:42px" value="${f1(a.q,2)}" onchange="laMenge('${a.id}',this.value)"><b>${eur(a.ek*a.q)}</b><button class="btn sec sm" onclick="laTausch('${k}','${a.id}')" title="anderen Artikel wählen">⇄</button><button class="btn del sm" onclick="laWeg('${a.id}')" title="entfernen">✕</button></div>`).join('')}<div class="row" style="gap:10px;margin-top:3px"><a href="#" style="font-size:12px" onclick="laTausch('${k}');return false">＋ Artikel${V?` · ${V} Variante${V===1?'':'n'} zur Auswahl`:''}</a>${A.length&&LA_ERS[k]?`<span class="mut">ersetzt im Preis: ${LA_ERS[k]}</span>`:''}${A.length&&!LA_ERS[k]?`<span class="mut">Montage <input class="n" style="width:42px" value="${f1(laStd(P,k),2)}" onchange="laStdSet('${k}',this.value)"> Std je Stück</span>`:''}</div>`}
+
 /* ---------------- Schritt 5: Material & Angebot ---------------- */
 function s5(){const M=material(P,true);const F=fliesen();const pr=pruefung().filter(x=>x.a==='err'||x.a==='warn');
- return `<div class="g2" style="grid-template-columns:1.4fr 1fr"><div class="card"><h2>Materialliste fürs Angebot</h2><div class="mut">Angehakte Positionen gehen ins Angebot. Positionen mit Katalognummer übernehmen deine Pauschalen und Preise; die anderen kommen ohne Preis.</div>
-  <table style="margin-top:8px"><tr><th></th><th>Position</th><th style="text-align:right">Menge</th><th>Katalog</th></tr>${M.map(r=>`<tr><td><input type="checkbox" ${r.an?'checked':''} onchange="matAus('${r.k}',!this.checked)"></td><td>${esc(r.n)}${r.info?`<div class="mut">${esc(r.info)}</div>`:''}</td><td style="text-align:right;white-space:nowrap">${f1(r.menge,r.e==='Stk'?0:2)} ${esc(r.e)}</td><td>${r.p?`<span class="chip g">${esc(r.p)}</span>`:'<span class="chip">eigener Preis</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Noch keine Objekte im Bad.</td></tr>'}</table>
+ return `<div class="g2" style="grid-template-columns:2.1fr 1fr"><div class="card"><h2>Materialliste fürs Angebot</h2><div class="mut">Angehakte Positionen gehen ins Angebot. Positionen mit Katalognummer übernehmen deine Pauschalen und Preise. Gewählte Artikel ersetzen darin den Standardartikel, Montage und Kleinmaterial bleiben.</div>${TAU&&K.pfad?`<div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="laWaehlen()">📄 Lieferantenangebot einlesen</button>${(P.la||[]).some(a=>a.on)?`<span class="mut">Gewählte Artikel: <b>${eur(P.la.filter(a=>a.on).reduce((s,a)=>s+a.ek*a.q,0))}</b> Einkauf</span>`:''}</div>`:''}
+  <table style="margin-top:8px"><tr><th></th><th>Position</th><th style="text-align:right">Menge</th><th>Katalog</th></tr>${M.map(r=>`<tr><td><input type="checkbox" ${r.an?'checked':''} onchange="matAus('${r.k}',!this.checked)"></td><td>${esc(r.n)}${r.info?`<div class="mut">${esc(r.info)}</div>`:''}${TAU&&K.pfad&&LA_NAME[r.k]?laZeilen(r.k):''}</td><td style="text-align:right;white-space:nowrap;vertical-align:top">${f1(r.menge,r.e==='Stk'?0:2)} ${esc(r.e)}</td><td style="vertical-align:top">${r.p?`<span class="chip g">${esc(r.p)}</span>`:r.art?'<span class="chip g">Artikel</span>':'<span class="chip">eigener Preis</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Noch keine Objekte im Bad.</td></tr>'}</table>
   ${P.fl.mit?'':`<div class="mut" style="margin-top:8px">Fliesen sind nicht in der Liste (Schritt 3: „Fliesen in die Materialliste übernehmen“).</div>`}
   <div class="row" style="margin-top:12px;gap:8px"><span class="sp"></span>${P.projekt?`<button class="btn" onclick="angebotUebergeben()">→ Materialliste ins Angebot</button>`:`<span class="mut">Für die Übergabe ans Angebot in Schritt 1 ein Projekt wählen.</span>`}</div>
   ${P.uebergeben?`<div class="note" style="background:#ecfdf3;border-color:#a6e3bf;color:#166534">Zuletzt gemeldet am ${datDE(P.uebergeben.slice(0,10))} (Rev. ${P.rev}). Im Angebot: „📥 Materialliste aus Badplaner“.</div>`:''}</div>

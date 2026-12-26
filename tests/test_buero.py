@@ -165,6 +165,34 @@ async def smarthome(b, U):
     R('Materialliste: Abzug, Stunden und neue Pauschale übernommen', t[:4] == ['ZZ01', 40, 270, 75] and t[4] == [{'k': 'TA2', 'q': 3}] and t[5] == 'Compresi', t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def lieferangebote(b, U):
+    """Lieferantenangebote lesen (erfundene Seiten in drei Bauarten), in Katalog/Pauschale und Badplaner übernehmen."""
+    print('Lieferantenangebote')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900); await f.evaluate("laLib()")
+    bau = """const Z=(y,...t)=>({y,t:t.map(([x,s,h])=>({x,y,w:s.length*4,h:h||9,s}))}),K=y=>Z(y,[45,'Art. Nr.'],[140,'Beschreibung'],[325,'Menge'],[385,'Einzelpreis'],[498,'Betrag']);
+      const A=HTT_ANG.auswerten([[Z(720,[40,'Muster GmbH']),Z(710,[40,'Nr. 7/2026 vom 01.02.2026']),K(630),
+        Z(605,[140,'Wärmepumpe Muster']),Z(600,[45,'WP-1000'],[329,'1,00'],[353,'Stk.'],[387,'1.000,00'],[442,'30'],[469,'5'],[498,'665,00'],[546,'22']),Z(595,[140,'10-12 kW']),Z(584,[140,'Gewicht 50 kg',7]),
+        Z(560,[45,'SP-200'],[140,'Speicher'],[329,'2,00'],[353,'Stk.'],[387,'100,00'],[442,'30'],[469,'5'],[498,'133,00'],[546,'22']),Z(540,[45,'IBN'],[140,'Inbetriebnahme'],[329,'1,00'],[353,'Stk.'],[387,'50,00'],[498,'50,00'],[546,'22']),
+        Z(520,[325,'Grundlage'],[498,'848,00 €']),Z(500,[45,'Gültigkeit: 30 Tage'])]]);
+      const B=HTT_ANG.auswerten([[Z(700,[40,'Datum'],[90,'05.03.2026']),Z(690,[40,'02/2026/123-1']),Z(630,[28,'Pos.'],[65,'Kodex'],[116,'Beschreibung'],[420,'Menge'],[462,'Einzelpreis'],[519,'Gesamtpreis']),
+        Z(600,[28,'1.1'],[65,'000111222'],[116,'WC Muster, Farbe weiß,'],[434,'1'],[466,'200,00'],[529,'200,00']),Z(590,[116,'Material Keramik']),Z(570,[28,'1.2'],[65,'000111333'],[116,'Waschtischmischer X, mit Ablaufgarnitur'],[434,'2'],[466,'50,00'],[529,'100,00']),
+        Z(550,[28,'1.3'],[116,'ALTERNATIVE']),Z(530,[28,'1.4'],[65,'000111444'],[116,'WC Luxus'],[434,'1'],[466,'900,00']),Z(500,[116,'Gesamtbetrag ohne MwSt.'],[519,'300,00']),Z(480,[40,'Beispiel AG'])]]);"""
+    t = await f.evaluate("()=>{" + bau + "return [A.lief,A.nr,A.bis,A.summe,A.summeOk,A.pos.map(p=>[p.nr,p.t,p.q,p.ek,p.art]),B.nr,B.summe,B.summeOk,B.pos.map(p=>[p.t,p.var,p.bad])]}")
+    R('Angebot mit Rabattspalten gelesen, Summe stimmt', t[:5] == ['Muster GmbH', '7/2026', '2026-03-03', 848, True] and t[5] == [['WP-1000', 'Wärmepumpe Muster 10-12 kW', 1, 665, 'm'], ['SP-200', 'Speicher', 2, 66.5, 'm'], ['IBN', 'Inbetriebnahme', 1, 50, 'd']], t[:6])
+    R('Angebot mit Listenpreisen: Varianten und Badteile erkannt', t[6:9] == ['02/2026/123-1', 300, True] and t[9] == [['WC Muster, Farbe weiß, Material Keramik', False, 'wc'], ['Waschtischmischer X, mit Ablaufgarnitur', False, 'wt'], ['WC Luxus', True, 'wc']], t[6:])
+    t = await f.evaluate("()=>{" + bau + "HTT_ANG.preise(B,new Map([['111222',{lp:200,ek:150}]]));return [B.pos.map(p=>[p.src,p.ek]),B.schaetz]}"); R('Ohne Rabatt gilt die Preisliste, sonst wird nach dem Rabatt gefragt', t == [[['liste', 150], ['offen', 37.5], ['offen', 675]], 25], t)
+    t = await f.evaluate("async()=>{" + bau + "S.settings.aufschlag=10;const p=pById('PH08');p.fp=500;await laVor(A,'a.pdf');const st=[LA.pausch,LA.pos.filter(x=>x.on).length,laBis(LA.bis)];laDraw();const rot=/unter Einkauf/.test($('#modal').textContent)&&/Abgelaufen/.test($('#modal').textContent);laUeb();const n=S.items.length,ek=pCalc(p).matEk;await laVor(HTT_ANG.auswerten([]).pos.length?A:A,'a.pdf');const wieder=LA.pos.filter(x=>x.ziel).length;laUeb();return [st,rot,r2(ek),p.fp,p.cInt,wieder,S.items.length===n,!!laAbgelaufen([{kind:'p',ref:'PH08'}])]}")
+    R('Wärmepumpe in Katalog und Pauschale, Festpreis geprüft, nichts doppelt', t == [['PH08', 2, True], True, 798, 500, True, 2, True, True], t)
+    t = await f.evaluate("""()=>{S.lohn.forEach(l=>l.satz=40);itemById('S01').ek=100;const pa=pById('PS01');delete pa.fp;const std=pCalc(pa).preis,a=(ek)=>({nr:'1',t:'WC Muster',q:1,ek,lief:'B',ang:'1',bis:'2020-01-01'});
+      const mat=ek=>({nr:'BP-1',rev:1,datum:'2026-01-01',material:[{k:'wc',p:'PS01',n:'WC',menge:1,e:'Stk',art:[a(ek)]},{k:'spiegel',p:'',n:'Spiegel',menge:1,e:'Stk',art:[a(50)],std:.5},{k:'wm',p:'',n:'Anschluss',menge:1,e:'Stk'}]});
+      S.pnr=S.pnr||{};S.pnr.x1='P-1';S.kern.bad={'P-1':mat(300)};W={open:{},doc:{id:'x1',typ:'AN',lang:'de',pos:[]}};const R0=render;render=()=>{};badEinfuegen();const g=()=>W.doc.pos.filter(p=>p.kind!=='t').map(p=>p.ep),e1=g();W.doc.pos.find(p=>p.text==='Anschluss').ep=77;W.doc.pos.find(p=>p.ref==='PS01').ep=999;badEinfuegen();const e2=g();S.kern.bad={'P-1':mat(400)};badEinfuegen();const e3=g();render=R0;W=null;return [r2(e1[0]-std),e1[1],e1[2],e2,r2(e3[0]-std),e3[2]]}""")
+    R('Bad: gewählter Artikel ersetzt den Standard, eigene Preise bleiben', t[0] == 220 and t[1] == 75 and t[2] == 0 and t[3] == [999, 75, 77] and t[4] == 330 and t[5] == 77, t)
+    await g.evaluate("seiteKlick('bp')"); await warte(g, "IFR.badplaner&&IFR.badplaner.contentWindow.eval('typeof D')==='object'"); await g.wait_for_timeout(600); q = next(x for x in g.frames if '/badplaner/' in x.url)
+    t = await q.evaluate("""()=>{P=neuerPlan('');const o=objNeu('dusche');o.eben=false;P.obj.push(o,objNeu('wc'));P.la=[{id:'a',t:'Tasse',nr:'1',q:1,ek:100,k:'dusche',on:true},{id:'b',t:'Tasse 2',nr:'2',q:1,ek:120,k:'dusche',on:false},{id:'c',t:'Halter',nr:'3',q:2,ek:5,k:'zub',on:true}];const m=()=>material(P).map(r=>[r.k,(r.art||[]).map(a=>a.t).join()]);const v=m();LT={k:'duschtasse',id:'a',q:'',R:[]};laTVar('b');return [v,m()]}""")
+    R('Badplaner: Artikel beim richtigen Objekt, Tauschen klappt', t == [[['wc', ''], ['duschtasse', 'Tasse'], ['zub', 'Halter']], [['wc', ''], ['duschtasse', 'Tasse 2'], ['zub', 'Halter']]], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def handy(b, U):
     print('Handy-Seite')
     c = await b.new_context(viewport={'width': 390, 'height': 844}); g = await c.new_page(); F = []; g.on('pageerror', lambda e: F.append(str(e)[:200]))
@@ -178,7 +206,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
         await module(b, U)
-        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await handy(b, U)
+        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await lieferangebote(b, U); await handy(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)
