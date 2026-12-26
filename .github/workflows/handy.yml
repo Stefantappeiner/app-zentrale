@@ -1,0 +1,35 @@
+name: Handy-Seite veröffentlichen
+
+# Stellt das Angebots-Modul als Handy-Seite bereit: https://stefantappeiner.github.io/app-zentrale/handy.html
+# Läuft nach jedem erfolgreichen Release oder manuell über "Actions" → "Run workflow".
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: handy-seite
+
+jobs:
+  handy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir _seite
+          grep -v '_shim.js"></script>' src/module/angebote/index.html > _seite/handy.html
+          cp src/module/angebote/qrcode.min.js _seite/
+          cp docs/index.html _seite/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _seite
+      - id: pages
+        uses: actions/deploy-pages@v4

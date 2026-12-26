@@ -1,0 +1,18 @@
+{
+  "stand": "2026-12-12",
+  "hinweis": "Liste der Standardnormen je Gewerk für die Konformitätserklärung (D.M. 37/2008). Wird von der App beim Start abgerufen.",
+  "normen": {
+    "a": "CEI 64-8:2024; CEI 0-21:2026; CEI EN 61439-3",
+    "b": "CEI 100-7; CEI 64-100/2",
+    "c": "UNI EN 12828:2014; UNI 10412-1; UNI 10339",
+    "d": "UNI 9182:2014; UNI EN 806-1÷5; UNI EN 12056",
+    "e": "UNI 7129-1÷5:2015; UNI 11137:2019",
+    "f": "UNI EN 81-20; UNI EN 81-50",
+    "g": "UNI 10779; UNI 9795; UNI EN 12845"
+  },
+  "aenderungen": {
+    "a": "CEI 64-8 9. Ausgabe (gültig ab 01.11.2024); CEI 0-21 konsolidierte Ausgabe 2026-07 (inkl. Varianten V1–V3)",
+    "d": "UNI 9182 Ausgabe 2014",
+    "e": "UNI 7129 Ausgabe 2015 (Teile 1–5); UNI 11137 Ausgabe 2019"
+  }
+}

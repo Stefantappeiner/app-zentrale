@@ -1,0 +1,11 @@
+{
+  "name": "app-zentrale",
+  "version": "2.39.0",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

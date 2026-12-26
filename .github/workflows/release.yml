@@ -1,0 +1,59 @@
+name: Windows-Release bauen
+
+# Startet, wenn die Version in src-tauri/tauri.conf.json geändert und auf main hochgeladen wird,
+# wenn ein Versions-Tag wie v1.0.1 hochgeladen wird, oder manuell über "Actions" → "Run workflow".
+# Den Tag und das Release legt der Build selbst an (v + Version aus tauri.conf.json).
+on:
+  push:
+    branches: [main]
+    paths: ['src-tauri/tauri.conf.json']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # Ohne grüne Tests wird keine neue Version gebaut
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: npm install
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'HTT Büro v__VERSION__'
+          releaseBody: 'Neue Version – wird beim nächsten Start automatisch angeboten.'
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+
+  # Handy-Seite passend zur neuen Version
+  handy:
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/handy.yml

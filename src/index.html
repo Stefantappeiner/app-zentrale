@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTT Büro</title>
+<link rel="icon" href="logo-htt.png">
+<style>
+:root{
+  --bg:#f3f5f8;--panel:#fff;--panel2:#f8fafc;--line:#e2e7ee;--text:#16202c;--muted:#64748b;
+  --accent:#1e3a5f;--accent2:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--r:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141b;--panel:#171e28;--panel2:#1c2531;--line:#2a3544;--text:#e6edf5;--muted:#93a1b3;
+  --accent:#9cc3f5;--accent2:#60a5fa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--shadow:none;}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:row}
+#seite{width:246px;transition:width .15s;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+#seite .marke{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-weight:700;font-size:16px}
+#seite button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;color:var(--text);font-weight:500;font-size:14px}
+#seite button:hover{background:var(--panel2)}
+#seite button.on{background:color-mix(in srgb,var(--accent2) 14%,var(--panel));color:var(--text);font-weight:700}
+#seite button .si{width:20px;text-align:center;flex:none}#seite button .sl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seite .schmal-knopf{margin-top:auto;color:var(--muted);font-size:13px}
+body.schmal #seite{width:60px;padding:12px 6px}
+body.schmal #seite .unter{display:none;position:fixed;left:54px;z-index:40;margin:0;padding:6px;min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+body.schmal #seite .unter.zeigen,body.schmal #seite .unter:hover{display:flex}
+body.schmal #seite .unter .sl{display:inline}
+body.schmal #seite .unter button{justify-content:flex-start;padding:6px 10px}
+#seite button.on .sp2{display:none}
+body.schmal #seite .kb,body.schmal #seite .sl,body.schmal #seite .pf,body.schmal #seite .marke .mt,body.schmal #seite .sp2{display:none}
+body.schmal #seite .grp{font-size:0;margin:8px 6px;border-top:1px solid var(--line)}
+body.schmal #seite button,body.schmal #seite button.kind,body.schmal #seite button.plabel{justify-content:center;padding:8px 0;position:relative}
+body.schmal #seite .marke{justify-content:center;padding:4px 0 12px}
+body.schmal #seite button .sb{position:absolute;top:1px;right:2px;min-width:16px;padding:0 4px;font-size:10.5px}
+body.schmal #seite button.kind .si{font-size:12px}
+#seite button .sb{min-width:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
+#seite button .sp2{width:7px;height:7px;border-radius:50%;background:#16a34a}
+#seite hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+.hprj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.hprj h3{margin:0 0 6px;font-size:15px}
+.hpz{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid var(--line);cursor:pointer;flex-wrap:wrap}.hpz:first-of-type{border-top:0}.hpz:hover{background:var(--panel2)}.hpz button{padding:4px 10px;font-size:12.5px}
+.hdot{width:9px;height:9px;border-radius:50%;flex:none;background:#94a3b8}.hd-rot{background:#dc2626}.hd-orange{background:#f59e0b}.hd-gelb{background:#eab308}
+#seite .grp{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 10px 3px}
+#seite .plabel{display:flex;align-items:center;gap:9px;padding:8px 10px 3px;font-weight:500;font-size:14px;color:var(--text)}#seite .plabel .si{width:20px;text-align:center}
+#seite button.kind{padding:6px 10px 6px 26px;font-size:13.5px}
+#seite .pf{font-size:10px;color:var(--muted);width:12px;text-align:center}
+#seite button.plabel{padding:8px 10px}
+#seite .unter.kind{margin-left:38px}
+#suche{position:fixed;inset:0;background:rgba(10,15,25,.35);z-index:50;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#suche .sbox{background:var(--panel);width:min(640px,92vw);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
+#suche input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;outline:none;background:var(--panel);color:var(--text)}
+#suche .sl{max-height:55vh;overflow:auto;padding:6px}
+#suche .si{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;cursor:pointer}
+#suche .si.on,#suche .si:hover{background:var(--panel2)}
+#suche .si .st{flex:1;min-width:0}#suche .si .st div{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#suche .si .sa{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#suche .leer{padding:18px;color:var(--muted);font-size:13.5px}
+#seite .unter{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 20px;padding-left:8px;border-left:1px solid var(--line)}
+#seite .unter button{padding:5px 8px;font-size:13px;font-weight:400;color:var(--muted)}
+#seite .unter button.on{background:none;color:var(--accent2);font-weight:600}
+#rechts{flex:1;min-width:0;display:flex;flex-direction:column}
+#zentrale{flex:1;min-height:0;display:flex;flex-direction:column}
+#module{flex:1;min-height:0;position:relative}
+#module iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+button,input,select,textarea{font:inherit;color:inherit}
+.kern{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px;background:var(--panel)}
+.kern .kr{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px}
+button.link{border:none;background:none;padding:0 0 0 6px;color:var(--acc,#2563eb);text-decoration:underline;font-size:12px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--accent2)}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(1.07)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+button.danger{color:var(--bad)}
+button.danger.solid{background:var(--bad);border-color:var(--bad);color:#fff}
+button.ghost{border-color:transparent;background:transparent}
+button.ghost:hover{background:var(--panel2)}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent2) 40%,transparent);border-color:var(--accent2)}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.hidden{display:none!important}
+
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo-htt{height:26px;width:auto;display:block}
+#seite .marke .logo-htt{height:30px}
+.logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:28px;height:28px;padding:4px;background:#1e3a5f;border-radius:7px}
+.logo i{border-radius:2px}
+.logo i:nth-child(1){background:#38bdf8}.logo i:nth-child(2){background:#34d399}.logo i:nth-child(3){background:#fbbf24}.logo i:nth-child(4){background:#f87171}
+header h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
+header .search{flex:1;max-width:420px;margin-left:12px;position:relative}
+header .search input{padding-left:32px}
+header .search span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+header .sp{flex:1}
+nav{display:flex;gap:4px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 12px;color:var(--muted);font-weight:600}
+nav button.on{color:var(--text);border-bottom-color:var(--accent2)}
+nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:11.5px;font-weight:600}
+nav .n.up{background:var(--warn);border-color:var(--warn);color:#fff}
+main{flex:1;overflow:auto;padding:18px 20px 40px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border-radius:20px;padding:4px 12px;font-size:13px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.group h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card .top{display:flex;gap:12px;align-items:flex-start}
+.ico{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff;overflow:hidden}
+.ico img{width:28px;height:28px}
+.card .ttl{font-weight:700;font-size:15px;line-height:1.25;word-break:break-word}
+.card .sub{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--muted);margin-right:4px;vertical-align:1px}
+.badge.gh{color:#7c3aed;border-color:#7c3aed55}.badge.web{color:#0891b2;border-color:#0891b255}.badge.prg{color:#b45309;border-color:#b4530955}
+.status{font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.ok{background:var(--ok)}.dot.up{background:var(--warn)}.dot.no{background:var(--line)}.dot.err{background:var(--bad)}
+.notes{font-size:12.5px;color:var(--muted);white-space:pre-wrap;max-height:3.9em;overflow:hidden}
+.actions{display:flex;gap:6px;margin-top:auto}
+.actions .primary,.actions .ok{flex:1}
+.fav{position:absolute;top:10px;right:44px;font-size:15px;color:var(--warn)}
+.menu-btn{position:absolute;top:8px;right:8px;padding:2px 8px;font-size:18px;line-height:1.2}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--accent2);width:0;transition:width .2s}
+.bar.ind i{width:35%;animation:ind 1.1s infinite ease-in-out}
+@keyframes ind{0%{margin-left:-35%}100%{margin-left:100%}}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+
+.popmenu{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:5px;min-width:210px}
+.popmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px}
+.popmenu button:hover{background:var(--panel2)}
+.popmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.v{color:var(--muted);font-size:12.5px;white-space:nowrap}
+td.a{white-space:nowrap;text-align:right}
+td.a button{padding:4px 9px;font-size:12.5px}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{max-width:320px}
+.muted{color:var(--muted)}
+
+.settings{max-width:680px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:15px}
+.check{display:flex;gap:8px;align-items:center;color:var(--text);font-size:14px;margin:6px 0}
+.check input{width:auto}
+
+.modal-bg{position:fixed;inset:0;background:rgba(10,15,25,.45);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal{background:var(--panel);border-radius:14px;width:100%;max-width:560px;max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal .hd{padding:16px 20px 0;font-size:17px;font-weight:700}
+.modal .bd{padding:6px 20px 4px}
+.modal .ft{display:flex;gap:8px;justify-content:flex-end;padding:16px 20px;border-top:1px solid var(--line);margin-top:14px;position:sticky;bottom:0;background:var(--panel)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+.seg button{flex:1;border:0;border-radius:0;background:var(--panel);padding:9px 6px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent2);color:#fff;font-weight:600}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row>div{flex:1}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.relinfo{font-size:12.5px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.colors{display:flex;gap:6px;flex-wrap:wrap}
+.colors button{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}
+.colors button.on{border-color:var(--text)}
+
+.banner{display:flex;gap:10px;align-items:center;padding:9px 20px;background:color-mix(in srgb,var(--accent2) 12%,var(--panel));border-bottom:1px solid var(--line);font-size:13.5px}
+.banner .sp{flex:1}
+#seite .seite-unten{margin-top:auto;display:flex;flex-direction:column;gap:2px}#seite .dbg-knopf{margin-top:0}
+#seite button.suchfeld{border:1px solid var(--line);border-radius:8px;color:var(--muted);margin:0 2px 6px;width:auto;font-size:13px;padding:6px 10px}#seite button.suchfeld .kb{font-size:11px;color:var(--muted)}#seite button.suchfeld .sl{flex:1}
+#seite button.neu-knopf{background:var(--accent);color:#fff;font-weight:700;justify-content:center;margin:0 2px 10px;width:auto}#seite button.neu-knopf:hover{background:var(--accent);filter:brightness(1.15)}
+@media (prefers-color-scheme:dark){#seite button.neu-knopf{background:#2563eb}}
+body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.suchfeld,body.schmal #seite button.neu-knopf{margin:0 0 6px}
+.eintabs{display:flex;gap:4px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}.eintabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:11px 12px;color:var(--muted);font-weight:600}.eintabs button.on{color:var(--text);border-bottom-color:var(--accent2)}
+.seitenkopf{display:flex;align-items:baseline;gap:10px;margin:2px 0 16px}.seitenkopf h1{font-size:22px;margin:0;font-weight:650}
+.karte{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}.karte h3{margin:0 0 8px;font-size:15px}
+.hkz{display:flex;gap:10px;padding:10px}.hk1{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left}.hk1:hover{background:var(--panel2)}.hk1 b{font-size:22px}.hk1 b.rot{color:var(--bad)}.hk1 span{font-size:12.5px;color:var(--muted)}
+.hspalten{display:flex;gap:14px;align-items:flex-start}.hspalten>.karte{min-width:0}
+.hz{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);cursor:pointer}.hz:first-of-type{border-top:0}.hz:hover{background:var(--panel2)}.hz .hzt{flex:1;min-width:0}.hz .hzt .muted{font-size:12.5px}.hz button{white-space:nowrap}
+.hd-info{background:#60a5fa}.hd-gruen{background:#16a34a}.hd-grau{background:#94a3b8}
+.wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.wztile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer}.wztile:hover{border-color:var(--accent2)}.wztile .wzic{font-size:28px}.wztile b{font-size:16px;margin-top:4px}.wztile .muted{font-size:12.5px}
+.wzcap{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:22px 0 6px}.wzz{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 4px;border-top:1px solid var(--line)}.wzz:first-child{border-top:0}.wzz:hover{background:var(--panel2)}
+#dbgToast{position:fixed;right:16px;bottom:16px;width:400px;max-width:92vw;background:var(--panel);color:var(--text);border:1px solid #fecaca;border-left:5px solid var(--bad);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 12px;z-index:70;font-size:13.5px}
+#dbgToast b{color:var(--bad)}#dbgToast .dm{margin:3px 0 7px;word-break:break-word}#dbgToast .dk{display:flex;gap:6px;align-items:center}#dbgToast .dk .muted{flex:1;text-align:right;font-size:12px}#dbgToast button{padding:3px 9px;font-size:12.5px}
+#seite .dbg-knopf{margin-top:auto;color:#92400e;background:#fef3c7}#seite .dbg-knopf:hover{background:#fde68a}#seite .dbg-knopf+.schmal-knopf{margin-top:0}
+.dbgbild{display:block;max-width:100%;max-height:300px;border:1px solid var(--line);border-radius:8px;margin:0 auto}#dbgNotiz .modal{max-width:760px}
+.dbgweit .modal{max-width:980px}.dbgtab{width:100%;border-collapse:collapse;font-size:12.5px}.dbgtab td,.dbgtab th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.dbgtab th{color:var(--muted);font-size:12px}
+.dbgrot{color:var(--bad)}.dbgb{display:inline-block;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:700}.dbgf{background:#fee2e2;color:#b91c1c}.dbgn{background:#e0ecff;color:#1d4ed8}
+#toasts{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:380px}
+.toast{background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13.5px}
+.toast.err{background:var(--bad);color:#fff}
+.toast.ok{background:var(--ok);color:#fff}
+@media (max-width:640px){header{flex-wrap:wrap}header .search{order:5;max-width:none;flex-basis:100%;margin:0}}
+.heute{display:flex;flex-direction:column;gap:8px;max-width:900px}
+.hp{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--card,#fff);cursor:pointer;font-size:14.5px}
+.hp:hover{background:var(--hover,#f6f7f9)}.hp .ht{flex:1}.hp .hq{color:var(--muted,#6b7280);font-size:12.5px;white-space:nowrap}.hp .hic{font-size:16px}.hp .hk{background:#b42318;color:#fff;border-radius:6px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
+.hp-rot{border-left-color:#dc2626}.hp-orange{border-left-color:#ea580c}.hp-gelb{border-left-color:#ca8a04}.hp-gruen{border-left-color:#16a34a}.hp-info{border-left-color:#64748b}
+</style>
+<link rel="stylesheet" href="planung.css">
+</head>
+<body>
+<aside id="seite"></aside>
+<div id="rechts">
+<div id="selfUpd" class="banner hidden"><span id="selfUpdT"></span><span class="sp"></span><button id="selfUpdLater" class="ghost">Später</button><button id="selfUpdGo" class="primary">Jetzt aktualisieren</button></div>
+<div id="zentrale">
+<header>
+  <img class="logo-htt" src="logo-htt.png" alt="">
+  <h1 id="kopfTitel">HTT Büro</h1>
+  <div class="search"><span>⌕</span><input id="q" placeholder="Suchen …" autocomplete="off"></div>
+  <div class="sp"></div>
+</header>
+<div id="einTabs" class="eintabs hidden"></div>
+<main>
+  <section id="tab-heute" class="hidden"></section>
+  <section id="tab-stamm" class="hidden"></section>
+  <section id="tab-settings" class="hidden"></section>
+  <section id="tab-jahr" class="hidden"></section>
+  <section id="tab-werkzeuge" class="hidden"></section>
+  <section id="tab-katalog" class="hidden"></section>
+</main>
+</div>
+<div id="einKopf" class="hidden"><header><img class="logo-htt" src="logo-htt.png" alt=""><h1>Einstellungen</h1></header><div class="eintabs"></div></div>
+<div id="module" class="hidden"></div>
+</div>
+<div id="toasts"></div>
+
+<script src="planung.js"></script>
+<script src="pruefhandy.js"></script>
+<script>
+'use strict';
+const T = window.__TAURI__;
+async function desk(n) { try { const d = await T.path.desktopDir(); return n ? await T.path.join(d, n) : d; } catch (e) { return n || undefined; } }
+const DEMO = !T;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// ------------------------------------------------------------------ Backend-Anbindung (mit Demo-Modus für die Vorschau im Browser)
+async function call(cmd, args = {}) {
+  if (!DEMO) return T.core.invoke(cmd, args);
+  await new Promise(r => setTimeout(r, 120));
+  switch (cmd) {
+    case 'load_config': return localStorage.getItem('az-demo');
+    case 'save_config': localStorage.setItem('az-demo', args.data); return;
+    case 'path_exists': return true;
+    default: throw 'Nur in der Windows-App verfügbar';
+  }
+}
+
+// ------------------------------------------------------------------ Zustand
+let cfg = {version:1, settings:{}};
+let tab = 'heute', query = '';
+
+let saveT = null;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => call('save_config', {data: JSON.stringify(cfg, null, 2)}).catch(e => toast('Speichern fehlgeschlagen: ' + e, 'err')), 250);
+}
+
+// ------------------------------------------------------------------ Hilfsfunktionen
+function toast(msg, kind = '') {
+  const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg;
+  $('#toasts').appendChild(d); setTimeout(() => d.remove(), kind === 'err' ? 7000 : 4000);
+}
+const fmtSize = b => b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+// ohne Neustart aktuell bleiben: beim Zurückkommen höchstens alle 30 Minuten nach einer neuen Version sehen
+function onBack() { if (!DEMO && Date.now() - selfLetzt > 30 * 60 * 1000) selfUpdate(false); }
+addEventListener('focus', onBack);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) onBack(); });
+
+// ------------------------------------------------------------------ Darstellung
+const EIN_TABS = [['firma', 'Firma'], ['angebote', 'Angebote & Rechnungen'], ['katalog', 'Katalog & Vorlagen'], ['stamm', 'Stammdaten'], ['sicherung', 'Datensicherung'], ['handy', 'Handys'], ['programm', 'Programm']];
+const EIN_GRP = ['settings', 'stamm', 'katalog'];
+const EIN_SEITE = {einstellungen: 'angebote', katalog: 'katalog', vorlagen: 'katalog', vassist: 'katalog'};   // Seiten des Angebots-Moduls, die zu den Einstellungen gehören
+let einTab = 'firma';
+const einLeiste = an => EIN_TABS.map(([k, l]) => `<button data-ein="${k}" class="${an === k ? 'on' : ''}">${esc(l)}</button>`).join('');
+function einGehe(k) {
+  if (!EIN_TABS.some(x => x[0] === k)) k = 'firma';
+  einTab = cfg.settings.einTab = k; save();
+  if (k === 'angebote') { seiteWahl = 'einst'; tab = 'settings'; return modulZeigen('angebote', {ziel: 'einstellungen'}); }
+  seiteWahl = null; zeigeZentrale();
+  if (k === 'firma') { tab = 'stamm'; stTab = 'firma'; } else if (k === 'stamm') { tab = 'stamm'; if (stTab === 'firma') stTab = 'kunden'; }
+  else tab = k === 'katalog' ? 'katalog' : 'settings';
+  render(); if (k === 'sicherung') loadKern(false); }   // Zahlen zum Datenkern frisch lesen
+function render() {
+  if (tab === 'einst') return einGehe(cfg.settings.einTab || 'firma');
+  if (tab === 'stamm') einTab = stTab === 'firma' ? 'firma' : 'stamm'; else if (tab === 'katalog') einTab = 'katalog'; else if (tab === 'settings' && !['sicherung', 'handy', 'programm'].includes(einTab)) einTab = 'sicherung';
+  const ein = EIN_GRP.includes(tab);
+  ['heute', 'stamm', 'settings', 'jahr', 'werkzeuge', 'katalog'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  $('#einTabs').classList.toggle('hidden', !ein);
+  if (ein) $('#einTabs').innerHTML = einLeiste(einTab);
+  $('#q').parentElement.style.display = (tab === 'stamm' && stTab !== 'firma') ? '' : 'none';
+  $('#zentrale > header').style.display = tab === 'heute' || tab === 'werkzeuge' ? 'none' : '';
+  if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else if (tab === 'jahr') renderJahr(); else if (tab === 'werkzeuge') renderWerkzeuge(); else if (tab === 'katalog') renderKatalog(); else renderSettings();
+  $('#kopfTitel').textContent = ein ? 'Einstellungen' : {jahr: 'Jahresabschluss'}[tab] || '';
+  seiteRender();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ein]'); if (b && b.closest('.eintabs')) einGehe(b.dataset.ein); });
+// ------------------------------------------------------------------ Werkzeuge: alle Plan- und Prüf-Apps als Kacheln (für Arbeiten ohne Projekt)
+function renderWerkzeuge() {
+  const W = SEITE.filter(e => istEintrag(e) && e[3].von === 'werkzeuge');
+  const zuletzt = W.map(e => { let t = 0; try { t = +localStorage.getItem('buero-offen-' + e[3].modul) || 0; } catch {} return {e, t}; }).filter(x => x.t).sort((a, b) => b.t - a.t).slice(0, 4);
+  const wann = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? 'heute' : d < 2 ? 'gestern' : 'vor ' + d + ' Tagen'; };
+  $('#tab-werkzeuge').innerHTML = `<div class="seitenkopf"><h1>Werkzeuge</h1><span class="muted">für Arbeiten ohne Projekt – im Projekt findest du sie als Reiter</span></div>
+  <div class="wzgrid">${W.map(e => `<button class="wztile" data-seite="${e[0]}"><span class="wzic">${e[1]}</span><b>${esc(e[2])}</b><span class="muted">${esc(e[3].info || '')}</span></button>`).join('')}</div>
+  ${zuletzt.length ? `<div class="wzcap">Zuletzt geöffnet</div><div class="karte">${zuletzt.map(x => `<button class="wzz" data-seite="${x.e[0]}"><span>${x.e[1]}</span><span style="flex:1">${esc(x.e[2])}</span><span class="muted">${wann(x.t)}</span></button>`).join('')}</div>` : ''}`;
+}
+// ------------------------------------------------------------------ Einstellungen → Katalog & Vorlagen (öffnet die Seiten im Angebots-Modul)
+const KAT_LINKS = [['katalog', '📦', 'Katalog & Pauschalen', 'Material, Arbeitsleistungen, Pauschalen und Preise'], ['vorlagen', '🧩', 'Vorlagen & Texte', 'Textbausteine, Akonto-Vorlagen, E-Mail-Texte, Werkverträge'], ['vassist', '🪄', 'Vorlagen-Assistent', 'Angebotsvorlagen je Gewerk bearbeiten']];
+function renderKatalog() {
+  $('#tab-katalog').innerHTML = `<div class="wzgrid">${KAT_LINKS.map(([z, ic, t, d]) => `<button class="wztile" data-katz="${z}"><span class="wzic">${ic}</span><b>${esc(t)}</b><span class="muted">${esc(d)}</span></button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-katz]'); if (!b) return; seiteWahl = 'einst'; modulZeigen('angebote', {ziel: b.dataset.katz}); });
+
+async function renderSettings() {
+  let ver = '1.0.0';
+  try { if (!DEMO) ver = await T.app.getVersion(); } catch {}
+  $('#tab-settings').innerHTML = `<div class="settings">
+    <div class="box" data-sec="programm"><h3>HTT Büro</h3>
+      <p style="margin:0 0 10px">Version <b>${esc(ver)}</b> · Stefan Tappeiner</p>
+      <button id="sSelf" class="primary">Nach Updates suchen</button>
+      <div class="hint" style="margin-top:8px">HTT Büro sucht auch von selbst: bei jedem Start und während es offen ist. Alle Module sind im Update enthalten.</div></div>
+    <div class="box" data-sec="programm"><h3>🐞 Debug-Modus</h3>
+      <label class="check"><input type="checkbox" id="sDebug" ${dbgAn() ? 'checked' : ''}> Debug-Modus einschalten – Programmfehler aus allen Modulen werden mitgeschrieben und sofort angezeigt</label>
+      <div class="hint">Notiz mit Bildschirmfoto: <b>Strg + Umschalt + D</b> oder „🐞 Debug-Notiz“ unten in der Seitenleiste. Protokoll und Bilder liegen auf dem Desktop im Ordner <b>HTT Debug</b> – einfach in den Chat ziehen.</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="sDbgProt" class="primary">📋 Protokoll anzeigen (<span id="dbgAnz">${DBG.log.length}</span>)</button><button id="sDbgOrd">📂 Ordner HTT Debug öffnen</button><button id="sDbgWeg">🗑 Protokoll leeren</button></div></div>
+    <div class="box" data-sec="sicherung"><h3>🔗 Datenkern „HTT-Daten“</h3>
+      <p class="muted" style="margin:0 0 10px">In diesem Ordner liegen die Daten aller Module und die täglichen Sicherungen.</p>
+      <div style="display:flex;gap:8px"><input id="sKern" style="flex:1" value="${esc(cfg.settings.kernPfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"><button id="sKernPick">Ordner wählen …</button></div>${kernPanel()}</div>
+    <div class="box" data-sec="sicherung"><h3>💾 Datensicherung</h3>
+      <p class="muted" style="margin:0 0 10px">HTT Büro sichert den <b>ganzen Datenkern</b> einmal am Tag nach <code>HTT-Daten\\sicherung\\taeglich</code> (die letzten 7 Tage, dazu eine Sicherung pro Monat für 12 Monate). Auf Wunsch zusätzlich an einen zweiten Ort, z. B. Google Drive oder USB-Stick.</p>
+      <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}</div>
+      <div style="display:flex;gap:8px;align-items:center"><input id="sZweit" style="flex:1" value="${esc(cfg.settings.sichZweit || '')}" placeholder="Zweiter Ort (optional)" readonly><button id="sZweitPick">Ordner wählen …</button>${cfg.settings.sichZweit ? '<button id="sZweitWeg">entfernen</button>' : ''}</div>
+      <div style="margin-top:10px;display:flex;gap:8px"><button id="sSichJetzt" class="primary">Jetzt sichern</button><button id="sSichZurueck">Sicherung zurückholen …</button></div></div>
+    <div class="box" data-sec="handy"><h3>📱 Handys</h3><p class="muted" style="margin:0 0 10px">Handys, die Stunden, Material, Lieferscheine, Aufgaben und Prüflisten ins Büro schicken.</p><div id="hyListe"></div></div>
+    <div class="box" data-sec="handy"><h3>📂 Handy-Ordner</h3>
+      <p class="muted" style="margin:0 0 10px">Am Handy „An Büro senden“ → Teilen → Google Drive → diesen Ordner wählen. HTT Büro schaut dort nach und meldet neue Dateien unter „Heute“. Übernommene Dateien wandern in den Unterordner „übernommen“ – gelöscht wird nichts.</p>
+      <div style="display:flex;gap:8px;align-items:center"><input id="sHandy" style="flex:1" value="${esc(cfg.settings.handyOrdner || '')}" placeholder="z. B. G:\\Meine Ablage\\HTT-Handy" readonly><button id="sHandyPick">Ordner wählen …</button>${cfg.settings.handyOrdner ? '<button id="sHandyWeg">entfernen</button>' : ''}</div></div>
+  </div>`;
+  $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); };
+  $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
+  $('#sZweitPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { cfg.settings.sichZweit = String(p); delete cfg.settings.sichZweitSeit; heute.loaded = false; save(); render(); } } catch (e) { toast(String(e), 'err'); } };
+  if ($('#sZweitWeg')) $('#sZweitWeg').onclick = () => { delete cfg.settings.sichZweit; delete cfg.settings.sichZweitSeit; heute.loaded = false; save(); render(); };
+  $('#sHandyPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false, defaultPath: await desk()}); if (p) { cfg.settings.handyOrdner = String(p); save(); heute.loaded = false; render(); toast('Handy-Ordner gespeichert', 'ok'); } } catch (e) { toast('Ordner wählen nicht möglich: ' + e, 'err'); } };
+  if ($('#sHandyWeg')) $('#sHandyWeg').onclick = () => { delete cfg.settings.handyOrdner; save(); render(); };
+  $('#sSichJetzt').onclick = () => sicherungMachen(true);
+  $('#sSichZurueck').onclick = () => sicherungZurueck();
+  $('#sSelf').onclick = () => selfUpdate(true);
+  $('#sDebug').onchange = e => { cfg.settings.debug = e.target.checked; save(); if (e.target.checked) { dbgStart(); toast('Debug-Modus an – Notiz mit Strg + Umschalt + D', 'ok'); } seiteRender(); };
+  $('#sDbgProt').onclick = dbgProtokoll; $('#sDbgOrd').onclick = dbgOrdner; $('#sDbgWeg').onclick = dbgLeeren;
+  if (einTab === 'handy') handysZeigen();
+  document.querySelectorAll('#tab-settings .box[data-sec]').forEach(b => { b.style.display = b.dataset.sec === einTab ? '' : 'none'; });
+}
+
+// ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
+const KERN_APPS = [['angebote', 'Angebots-Assistent'], ['dico-manager', 'DiCo Manager'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS'], ['elektroplan', 'Elektroplan'], ['badplaner', 'Badplaner']];   // Statusdateien in HTT-Daten\_status
+let kern = {loaded: false, err: '', st: {}, n: {}};
+const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
+async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
+async function htCfgDatei() { return kj(await T.path.homeDir(), '.htt', 'einstellungen.json'); }
+async function htCfgSchreiben() { if (DEMO) return; try { await call('write_json_file', {path: await htCfgDatei(), data: JSON.stringify({kernPfad: cfg.settings.kernPfad || '', updatesNurZentrale: true, zentraleExe: await call('self_exe').catch(() => ''), apps: {}, geaendert: new Date().toISOString(), von: 'app-zentrale'}, null, 1)}); } catch (e) { toast('Einstellung für die Apps nicht gespeichert: ' + e, 'err'); } }
+async function loadKern(manual) {
+  const pf = cfg.settings.kernPfad; if (!pf) { kern = {loaded: true, err: '', st: {}, n: {}}; return; }
+  const k = {loaded: true, err: '', st: {}, n: {}};
+  try {
+    if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
+    for (const [id] of KERN_APPS) { try { const s = await readJ(kj(pf, '_status', id + '.json')); if (s) k.st[id] = s; } catch {} }
+    for (const f of ['kunden', 'projekte', 'lieferanten', 'standorte']) { try { const j = await readJ(kj(pf, f + '.json')); if (j) k.n[f] = (j.eintraege || []).filter(x => !x.geloescht).length; } catch {} }
+  } catch (e) { k.err = String(e.message || e); }
+  kern = k; stamm.loaded = false; heute.loaded = false; render(); if (manual) toast(k.err ? k.err : 'Datenkern-Status aktualisiert', k.err ? 'err' : 'ok');
+}
+function kernPanel() {
+  if (!cfg.settings.kernPfad) return '<div class="hint">Noch kein Ordner eingestellt.</div>';
+  if (!kern.loaded) return '<div class="hint">Wird gelesen …</div>';
+  if (kern.err) return `<div class="hint" style="color:var(--bad)">⚠ ${esc(kern.err)} <button class="link" data-kern="reload">erneut prüfen</button></div>`;
+  const F = KERN_APPS.filter(([id]) => kern.st[id] && (kern.st[id].an === false || kern.st[id].fehler)), z = (n, e, m) => `${n || 0} ${n === 1 ? e : m}`;
+  return `<div class="hint">${z(kern.n.kunden, 'Kunde', 'Kunden')} · ${z(kern.n.projekte, 'Projekt', 'Projekte')} · ${z(kern.n.lieferanten, 'Lieferant', 'Lieferanten')} · ${z(kern.n.standorte, 'Standort', 'Standorte')} <button class="link" data-kern="backup">📂 Sicherungen öffnen</button></div>`
+    + F.map(([id, name]) => `<div class="hint" style="color:var(--bad)">⚠ ${esc(name)}: ${esc(kern.st[id].fehler || 'nicht verbunden')}</div>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-kern]'); if (!b) return;
+  if (b.dataset.kern === 'reload') loadKern(true); else call('reveal_path', {path: kj(cfg.settings.kernPfad, 'sicherung')}).catch(er => toast(String(er), 'err')); });
+
+// ------------------------------------------------------------------ Stammdaten (Datenkern): Firma, Kunden, Standorte
+const FIRMA_FELDER = [['firma', 'Firmenname'], ['marke', 'Marke / Zusatz'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Provinz'], ['piva', 'MwSt.-Nr. (Partita IVA)'], ['cf', 'Steuernummer (Codice Fiscale)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdiEigen', 'Eigener SDI-Empfängerkodex'], ['iban', 'IBAN']];
+const KUNDE_FELDER = [['name', 'Name / Firma'], ['strasse', 'Straße'], ['plz', 'PLZ'], ['ort', 'Ort'], ['prov', 'Prov.'], ['piva', 'MwSt.-Nr.'], ['cf', 'Steuernummer'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['pec', 'PEC'], ['sdi', 'SDI-Kodex']];
+const STO_FELDER = [['label', 'Bezeichnung (z. B. Wohnhaus, Halle)'], ['street', 'Straße'], ['nr', 'Nr.'], ['scala', 'Stiege'], ['piano', 'Stock'], ['interno', 'Wohnung / Top'], ['plz', 'PLZ'], ['comune', 'Gemeinde'], ['prov', 'Prov.'], ['kataster', 'Katasterdaten (Bp./Gp., Sub)'], ['owner', 'Eigentümer']];
+let stamm = {loaded: false, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false, personen: [], sig: {}};
+let stTab = 'firma', stNurDoppelt = false;
+const nowI = () => new Date().toISOString();
+const nrm = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+const stoAdr = s => [[s.street, s.nr].filter(Boolean).join(' '), [s.scala && 'Stiege ' + s.scala, s.piano && 'Stock ' + s.piano, s.interno && 'Top ' + s.interno].filter(Boolean).join(', '), [s.plz, s.comune].filter(Boolean).join(' ') + (s.prov ? ' (' + s.prov + ')' : '')].filter(x => x && x.trim()).join(', ');
+const strN = s => nrm(String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/(strasse|str\.|weg|gasse|platz|via|piazza)/g, m => ({'strasse': 'str', 'str.': 'str'})[m] || m));
+const stoKey = s => strN(s.street) + '|' + nrm(s.nr) + '|' + nrm(s.comune) + '|' + nrm(s.interno);
+const leer = typ => ({app: 'htt-daten', v: 1, typ, eintraege: []});
+function nextId(pre, list) { let mx = 0; list.forEach(c => { const m = String(c.id || '').match(/-(\d+)$/); if (m && String(c.id).startsWith(pre + '-')) mx = Math.max(mx, +m[1]); }); return `${pre}-${String(mx + 1).padStart(4, '0')}`; }
+// Sperre wie im HTT-Baustein: nur eine App schreibt gleichzeitig in den Datenkern
+async function kernSperre(fn) {
+  const pf = cfg.settings.kernPfad, lk = kj(pf, '_lock', 'kern.lock');
+  for (let i = 0; i < 30; i++) { let frei = true; try { if (await call('path_exists', {path: lk})) { const t = +(await call('read_lock', {path: lk})) || 0; if (Date.now() - t < 15000) frei = false; } } catch {} if (frei) break; await new Promise(r => setTimeout(r, 100)); }
+  try { await call('write_lock', {path: lk, data: String(Date.now())}); } catch {}
+  try { return await fn(); } finally { try { await call('remove_lock', {path: lk}); } catch {} }
+}
+const kRd = async (n, typ) => (await readJ(kj(cfg.settings.kernPfad, n))) || (typ ? leer(typ) : null);
+const kWr = async (n, o) => { const r = await call('write_json_file', {path: kj(cfg.settings.kernPfad, n), data: JSON.stringify(o, null, 1)}); try { if (typeof kernMelden === 'function') kernMelden('zentrale'); } catch {} return r; };
+// Vor jeder Änderung: Sicherung der betroffenen Datei (einmal pro Tag) in HTT-Daten\sicherung\app-zentrale
+async function kSich(n) { try { const p = kj(cfg.settings.kernPfad, 'sicherung', 'app-zentrale', n.replace('.json', '') + '_' + new Date().toISOString().slice(0, 10) + '.json'); if (await call('path_exists', {path: p})) return; const alt = await readJ(kj(cfg.settings.kernPfad, n)); if (alt) await call('write_json_file', {path: p, data: JSON.stringify(alt)}); } catch {} }
+async function loadStamm() {
+  const pf = cfg.settings.kernPfad; const s = {loaded: true, err: '', firma: null, kunden: [], standorte: [], projekte: [], imp: null, artikel: [], lief: [], artikelDa: false, personen: [], sig: {}};
+  if (!pf) { stamm = s; return; }
+  try {
+    if (!(await call('path_exists', {path: pf}))) throw new Error('Ordner nicht erreichbar: ' + pf);
+    const f = await kRd('firma.json'); s.firma = f && f.daten ? f.daten : null;
+    s.kunden = ((await kRd('kunden.json', 'kunden')).eintraege || []);
+    s.standorte = ((await kRd('standorte.json', 'standorte')).eintraege || []);
+    s.projekte = ((await kRd('projekte.json', 'projekte')).eintraege || []).filter(p => !p.geloescht);
+    s.imp = await readJ(kj(pf, '_import', 'dico-standorte.json'));
+    const af = await kRd('artikel.json'); s.artikelDa = !!(af && Array.isArray(af.eintraege)); s.artikel = s.artikelDa ? af.eintraege : [];
+    s.lief = ((await kRd('lieferanten.json', 'lieferanten')).eintraege || []);
+    s.personen = ((await kRd('personen.json', 'personen')).eintraege || []); s.sig = ((await kRd('unterschriften.json')) || {}).eintraege || {};
+  } catch (e) { s.err = String(e.message || e); }
+  stamm = s;
+}
+const kAktiv = () => stamm.kunden.filter(k => !k.geloescht);
+const sAktiv = () => stamm.standorte.filter(s => !s.geloescht);
+const kName = id => (stamm.kunden.find(k => k.id === id) || {}).name || id;
+function doppelKunden() {
+  const by = {}, d = {};
+  kAktiv().forEach(k => { [nrm(k.name) && 'n:' + nrm(k.name), k.piva && 'p:' + nrm(k.piva), k.cf && 'c:' + nrm(k.cf)].filter(Boolean).forEach(x => (by[x] = by[x] || []).push(k.id)); });
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { d[id] = d[id] || new Set(); ids.forEach(o => o !== id && d[id].add(o)); }); });
+  return d;
+}
+function doppelStandorte() {
+  const by = {}, d = {};
+  sAktiv().forEach(s => { const k = s.kunde + '#' + stoKey(s); if (nrm(s.street)) (by[k] = by[k] || []).push(s.id); });
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { d[id] = new Set(ids.filter(o => o !== id)); }); });
+  return d;
+}
+
+async function renderStamm() {
+  const el = $('#tab-stamm'); const pf = cfg.settings.kernPfad;
+  if (!pf) { el.innerHTML = `<div class="empty"><b>Kein Datenkern eingestellt</b>Lege in den Einstellungen den Ordner „HTT-Daten“ fest.<br><br><button data-st="set">Zu den Einstellungen</button></div>`; return; }
+  if (!stamm.loaded) { el.innerHTML = '<div class="empty">Stammdaten werden gelesen …</div>'; await loadStamm(); if (tab !== 'stamm') return; }
+  if (stamm.err) { el.innerHTML = `<div class="empty"><b>Datenkern nicht erreichbar</b>${esc(stamm.err)}<br><br><button data-st="reload">Erneut versuchen</button></div>`; return; }
+  const nImp = impOffen().length;
+  const seg = `<div class="toolbar"><div class="seg" style="margin:0;min-width:680px">${[['firma', '🏢 Firma'], ['kunden', '🔀 Doppelte Kunden' + (Object.keys(doppelKunden()).length ? ' (' + Object.keys(doppelKunden()).length + ')' : '')], ['standorte', '📍 Standorte (' + sAktiv().length + ')'], ['artikel', '📦 Artikel (' + aAktiv().length + ')'], ['personen', '👷 Mitarbeiter (' + pAktiv().length + ')']].map(([k, l]) => `<button data-stt="${k}" class="${stTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span style="flex:1"></span><button data-st="reload">↻ Neu lesen</button></div>`;
+  const ban = nImp ? `<div class="kern" style="border-color:var(--warn)">📥 <b>${nImp} Anlagenstandort${nImp > 1 ? 'e' : ''} aus DiCo</b> noch nicht im Datenkern. <button class="link" data-st="imp">Vorschau &amp; übernehmen …</button></div>` : '';
+  el.innerHTML = seg + ban + (stTab === 'firma' ? htmlFirma() : stTab === 'kunden' ? htmlKunden() : stTab === 'artikel' ? htmlArtikel() : stTab === 'personen' ? htmlPersonen() : htmlStandorte());
+  if (stTab === 'firma') bindFirma();
+  const sg = el.querySelector('.toolbar'); if (sg) { if (stTab === 'firma') sg.style.display = 'none'; else { const fb = sg.querySelector('[data-stt=firma]'); if (fb) fb.style.display = 'none'; } }
+}
+
+function htmlFirma() {
+  const f = stamm.firma || {};
+  return `<div class="settings" style="max-width:760px"><div class="box"><h3>Firmendaten – gelten für alle Apps</h3>
+    <div class="hint" style="margin-bottom:6px">Briefkopf im Angebots-Assistenten, Ausdrucke in DiCo, Schriftfelder in Hydraulikschema und Stromlaufplan, Jahresbilanz. Stempel und Messgeräte bleiben in DiCo; Techniker und ihre Unterschriften unter „👷 Mitarbeiter“.${stamm.firma ? '' : '<br><b style="color:var(--warn)">Im Datenkern sind noch keine Firmendaten.</b> Hier eintragen – oder den Angebots-Assistenten einmal abgleichen lassen.'}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 12px">${FIRMA_FELDER.map(([k, l]) => `<div><label>${esc(l)}</label><input data-ff="${k}" value="${esc(f[k] || '')}"></div>`).join('')}
+    <div><label>Steuerregime (SDI)</label><select data-ff="regime">${[['RF01', 'RF01 – Ordinario'], ['RF19', 'RF19 – Forfettario']].map(([v, l]) => `<option value="${v}" ${(f.regime || 'RF01') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <label>Logo</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="ffLogo" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;min-width:160px;min-height:56px;display:grid;place-items:center">${f.logo ? `<img src="${esc(f.logo)}" style="max-height:56px;max-width:240px">` : '<span class="muted">kein Logo</span>'}</div>
+    <button data-st="logoUp">Logo hochladen …</button><button data-st="logoDel" class="danger">Logo entfernen</button><input type="file" id="ffFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><span id="ffInfo" class="muted" style="margin-right:auto;font-size:12.5px">${f && stamm.firma ? '' : ''}</span><button data-st="firmaSave" class="primary">Speichern</button></div></div></div>`;
+}
+let ffLogo;
+function bindFirma() { ffLogo = (stamm.firma || {}).logo || ''; }
+async function firmaSpeichern() {
+  const d = {}; document.querySelectorAll('[data-ff]').forEach(i => d[i.dataset.ff] = i.value.trim()); d.logo = ffLogo || '';
+  if (!d.firma) return toast('Bitte den Firmennamen eintragen', 'err');
+  try {
+    await kernSperre(async () => { await kSich('firma.json'); const f = (await kRd('firma.json')) || {app: 'htt-daten', v: 1, typ: 'firma', daten: null};
+      f.daten = Object.assign(f.daten || {}, d); f.geaendert = nowI(); f.von = 'app-zentrale'; await kWr('firma.json', f); stamm.firma = f.daten; });
+    toast('Firmendaten gespeichert – die Apps übernehmen sie beim nächsten Abgleich', 'ok'); render();
+  } catch (e) { toast('Speichern fehlgeschlagen: ' + e, 'err'); }
+}
+
+// ---- Mitarbeiter & technische Verantwortliche (personen.json; Unterschriften in unterschriften.json)
+const BUCHST = [['a', 'Elektro'], ['b', 'Elektronik/TV'], ['c', 'Heizung/Klima'], ['d', 'Sanitär'], ['e', 'Gas'], ['f', 'Aufzüge'], ['g', 'Brandschutz']];
+const pAktiv = () => stamm.personen.filter(x => !x.geloescht);
+const heuteI = () => new Date().toISOString().slice(0, 10);
+function htmlPersonen() {
+  const L = pAktiv().slice().sort((x, y) => (!!y.tv - !!x.tv) || String(x.name).localeCompare(String(y.name), 'de'));
+  return `<div class="hint" style="margin:-4px 0 10px">Alle Mitarbeiter – gilt für Stunden (Angebots-Assistent), POS und DiCo. Wer im Handelskammerauszug als <b>technischer Verantwortlicher</b> eingetragen ist, bekommt hier seine Buchstaben nach D.M. 37/08 und seine Unterschrift. DiCo und das Projekt ordnen die Techniker danach automatisch zu.</div>
+  <div class="toolbar"><span style="flex:1"></span><button data-pnew="1" class="primary">+ Mitarbeiter</button></div>
+  ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Techn. Verantwortlicher</th><th>Befähigt für</th><th>gültig bis</th><th>Unterschrift</th><th></th></tr>${L.map(x => { const ab = x.tv && x.bis && x.bis < heuteI();
+    return `<tr><td class="v">${esc(x.id)}</td><td><b>${esc(x.name)}</b>${x.aktiv === false ? ' <span class="muted">(inaktiv)</span>' : ''}</td><td>${x.tv ? '✓ ja' : '<span class="muted">–</span>'}</td><td>${x.tv ? (x.abil || []).map(g => `<span class="badge" title="${esc((BUCHST.find(b => b[0] === g) || [, ''])[1])}">${g})</span>`).join(' ') || '<span style="color:var(--warn)">⚠ keine</span>' : ''}</td><td>${x.tv && x.bis ? `<span ${ab ? 'style="color:var(--err)"' : ''}>${x.bis.split('-').reverse().join('.')}${ab ? ' ⚠ abgelaufen' : ''}</span>` : ''}</td><td>${x.tv ? (stamm.sig[x.id] ? `<img src="${esc(stamm.sig[x.id])}" style="max-height:26px;max-width:110px;background:#fff">` : '<span style="color:var(--warn)">fehlt</span>') : ''}</td>
+     <td class="a"><button data-pedit="${esc(x.id)}">Bearbeiten</button></td></tr>`; }).join('')}</table>` : '<div class="empty">Noch keine Mitarbeiter im Datenkern.</div>'}`;
+}
+let pSig = null;
+async function personBearbeiten(id) {
+  const neu = !id; const x = neu ? {aktiv: true, lohn: 'L2'} : stamm.personen.find(y => y.id === id); if (!x) return;
+  pSig = neu ? '' : (stamm.sig[id] || '');
+  const inhalt = `<div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Name</label><input data-f="name" value="${esc(x.name || '')}"></div><div><label>&nbsp;</label><label class="check"><input type="checkbox" data-f="aktiv" ${x.aktiv !== false ? 'checked' : ''}> aktiv</label></div></div>
+   <label class="check" style="margin-top:10px"><input type="checkbox" data-f="tv" ${x.tv ? 'checked' : ''} onchange="document.getElementById('pTv').style.display=this.checked?'':'none'"> <b>technischer Verantwortlicher</b> (Handelskammerauszug)</label>
+   <div id="pTv" style="${x.tv ? '' : 'display:none'};margin-top:8px"><label>Befähigt für (D.M. 37/08, Art. 1)</label><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px">${BUCHST.map(([g, l]) => `<label class="check" style="margin:0"><input type="checkbox" data-chk="${g}" ${(x.abil || []).includes(g) ? 'checked' : ''}> ${g}) ${l}</label>`).join('')}</div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Befähigung gültig bis (optional)</label><input type="date" data-f="bis" value="${esc(x.bis || '')}"></div>
+   <div><label>Unterschrift (Bild)</label><div style="display:flex;gap:8px;align-items:center"><span id="pSigV">${pSig ? `<img src="${esc(pSig)}" style="max-height:34px;max-width:140px;background:#fff;border:1px solid var(--line)">` : '<span class="muted">keine</span>'}</span><button type="button" onclick="document.getElementById('pSigF').click()">Bild wählen …</button><button type="button" class="danger" onclick="pSig='';document.getElementById('pSigV').innerHTML='<span class=muted>keine</span>'">✕</button><input type="file" id="pSigF" accept="image/*" class="hidden" onchange="pSigLaden(this)"></div></div></div></div>
+   <div class="hint" style="margin-top:10px">Stundensatz und Lohngruppe stellst du im Angebots-Assistenten (Stundenübersicht → Mitarbeiter) ein.</div>`;
+  const v = await formDialog(neu ? 'Neuer Mitarbeiter' : `${x.name} bearbeiten`, inhalt); if (!v) return;
+  if (!v.name) return toast('Name fehlt', 'err');
+  const abil = (v._chk || []).slice().sort();
+  if (v.tv && !abil.length) return toast('Bitte mindestens einen Buchstaben ankreuzen', 'err');
+  try {
+    await kernSperre(async () => { await kSich('personen.json'); const f = await kRd('personen.json', 'personen'); let r;
+      if (neu) { r = {id: nextId('M', f.eintraege), lohn: 'L2'}; f.eintraege.push(r); } else { r = f.eintraege.find(y => y.id === id); if (!r) throw new Error('Mitarbeiter nicht mehr vorhanden'); }
+      r.name = v.name; r.aktiv = !!v.aktiv; if (v.tv) { r.tv = true; r.abil = abil; r.bis = v.bis || ''; } else { delete r.tv; delete r.abil; delete r.bis; }
+      r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('personen.json', f);
+      const sf = (await kRd('unterschriften.json')) || {app: 'htt-daten', v: 1, typ: 'unterschriften', eintraege: {}}; sf.eintraege = sf.eintraege || {};
+      const alt = sf.eintraege[r.id] || ''; const neuS = v.tv ? (pSig || '') : alt;
+      if (neuS !== alt) { await kSich('unterschriften.json'); if (neuS) sf.eintraege[r.id] = neuS; else delete sf.eintraege[r.id]; sf.geaendert = nowI(); await kWr('unterschriften.json', sf); } });
+    stamm.loaded = false; toast('Gespeichert – DiCo und Angebots-Assistent übernehmen es beim nächsten Abgleich', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+window.pSigLaden = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 600 / im.width, 200 / im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); pSig = c.toDataURL('image/png'); document.getElementById('pSigV').innerHTML = `<img src="${pSig}" style="max-height:34px;max-width:140px;background:#fff;border:1px solid var(--line)">`; }; im.src = r.result; }; r.readAsDataURL(f); };
+
+function htmlKunden() {
+  const dop = doppelKunden(), q = nrm(query);
+  let L = kAktiv().filter(k => !q || nrm([k.name, k.ort, k.strasse, k.piva, k.cf, k.id].join(' ')).includes(q));
+  L = L.filter(k => dop[k.id]); // nur noch Doppelte – Kunden selbst bearbeitest du unter „Kunden“
+  L.sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+  const nD = Object.keys(dop).length;
+  const sto = {}, prj = {}; sAktiv().forEach(s => sto[s.kunde] = (sto[s.kunde] || 0) + 1); stamm.projekte.forEach(p => prj[p.kunde] = (prj[p.kunde] || 0) + 1);
+  return `<div class="hint" style="margin:-4px 0 10px">Kunden siehst und bearbeitest du unter <button class="link" data-st="zuKunden">👥 Kunden</button>. Hier führst du Kunden zusammen, die doppelt angelegt sind – in allen Apps auf einmal.</div>
+  ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
+   <td class="a"><button data-kseite="${k.id}">Kundenseite</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">✓ Keine doppelten Kunden gefunden.</div>'}`;
+}
+const appName = id => ({'angebote': 'Angebots-Assistent', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan', 'elektroplan': 'Elektroplan', 'badplaner': 'Badplaner', 'pos': 'POS'})[id] || id;
+
+function feldForm(felder, o, attr) { return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">${felder.map(([k, l]) => `<div><label>${esc(l)}</label><input ${attr}="${k}" value="${esc(o[k] || '')}"></div>`).join('')}</div>`; }
+function formDialog(titel, inhalt, ok = 'Speichern') {
+  return new Promise(res => {
+    const bg = modal(`<div class="hd">${esc(titel)}</div><div class="bd">${inhalt}</div><div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="primary">${esc(ok)}</button></div>`);
+    bg.querySelector('.modal').style.maxWidth = '720px';
+    bg.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === '1') { const v = {}; bg.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim()); bg.querySelectorAll('[data-chk]:checked').forEach(i => (v._chk = v._chk || []).push(i.dataset.chk)); v._lnr = [...bg.querySelectorAll('[data-lnr]')].map(r => ({lief: r.querySelector('[data-l=lief]').value, nr: r.querySelector('[data-l=nr]').value.trim()})); bg.remove(); res(v); } else { bg.remove(); res(null); } };
+  });
+}
+async function kundeBearbeiten(id) {
+  const k = stamm.kunden.find(x => x.id === id); if (!k) return;
+  const v = await formDialog(`Kunde ${k.id} bearbeiten`, feldForm(KUNDE_FELDER, k, 'data-f') + '<div class="hint" style="margin-top:10px">Die Änderung gilt für alle Apps (Übernahme beim nächsten Abgleich).</div>'); if (!v) return;
+  if (!v.name) return toast('Name fehlt', 'err');
+  try {
+    await kernSperre(async () => { await kSich('kunden.json'); const f = await kRd('kunden.json', 'kunden'); const r = f.eintraege.find(x => x.id === id); if (!r) throw new Error('Kunde nicht mehr vorhanden');
+      KUNDE_FELDER.forEach(([kk]) => { if ((r[kk] || '') !== v[kk]) r[kk] = v[kk]; }); r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('kunden.json', f); });
+    stamm.loaded = false; toast('Kunde gespeichert', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function kundeZusammen(id) {
+  const k = stamm.kunden.find(x => x.id === id); if (!k) return; const dop = doppelKunden()[id] || new Set();
+  const andere = kAktiv().filter(x => x.id !== id).sort((a, b) => (dop.has(b.id) - dop.has(a.id)) || String(a.name).localeCompare(String(b.name), 'de'));
+  if (!andere.length) return toast('Kein anderer Kunde vorhanden');
+  const nS = sAktiv().filter(s => s.kunde === id).length, nP = stamm.projekte.filter(p => p.kunde === id).length;
+  const v = await formDialog('Kunden zusammenführen', `<p><b>${esc(k.name)}</b> <span class="muted">(${esc(k.id)})</span> wird zusammengeführt in:</p>
+    <select data-f="ziel">${andere.map(x => `<option value="${x.id}">${dop.has(x.id) ? '★ ' : ''}${esc(x.name)} · ${esc(x.id)}${x.ort ? ' · ' + esc(x.ort) : ''}</option>`).join('')}</select>
+    <div class="relinfo" style="margin-top:12px">• ${nS} Standort(e) und ${nP} Projekt(e) gehen auf den Ziel-Kunden über.<br>• Leere Felder beim Ziel werden mit den Daten von „${esc(k.name)}“ ergänzt.<br>• ${esc(k.id)} wird als gelöscht markiert („ersetzt durch“ Ziel). Angebots-Assistent und DiCo stellen ihre Dokumente beim nächsten Abgleich auf den Ziel-Kunden um.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
+  const ziel = v.ziel;
+  try {
+    await kernSperre(async () => {
+      for (const n of ['kunden.json', 'standorte.json', 'projekte.json']) await kSich(n);
+      const kf = await kRd('kunden.json', 'kunden'), q = kf.eintraege.find(x => x.id === id), z = kf.eintraege.find(x => x.id === ziel); if (!q || !z) throw new Error('Kunde nicht gefunden');
+      KUNDE_FELDER.forEach(([f]) => { if (!z[f] && q[f]) z[f] = q[f]; }); z.geaendert = nowI(); z.von = 'app-zentrale';
+      q.geloescht = true; q.ersetzt = ziel; q.geaendert = nowI(); q.von = 'app-zentrale'; kf.geaendert = nowI(); await kWr('kunden.json', kf);
+      const sf = await kRd('standorte.json', 'standorte'); let d = false; sf.eintraege.forEach(s => { if (s.kunde === id) { s.kunde = ziel; s.geaendert = nowI(); s.von = 'app-zentrale'; d = true; } }); if (d) { sf.geaendert = nowI(); await kWr('standorte.json', sf); }
+      const pf = await kRd('projekte.json', 'projekte'); d = false; pf.eintraege.forEach(p => { if (p.kunde === id) { p.kunde = ziel; p.kundeName = z.name; d = true; } }); if (d) { pf.geaendert = nowI(); await kWr('projekte.json', pf); }
+    });
+    stamm.loaded = false; toast('Kunden zusammengeführt', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+function htmlStandorte() {
+  const dop = doppelStandorte(), q = nrm(query), prj = {};
+  stamm.projekte.forEach(p => { if (p.standort) (prj[p.standort] = prj[p.standort] || []).push(p.id); });
+  let L = sAktiv().filter(s => !q || nrm([s.label, stoAdr(s), s.kataster, s.owner, kName(s.kunde), s.id].join(' ')).includes(q));
+  if (stNurDoppelt) L = L.filter(s => dop[s.id]);
+  const by = {}; L.forEach(s => (by[s.kunde] = by[s.kunde] || []).push(s));
+  const kunden = Object.keys(by).sort((a, b) => String(kName(a)).localeCompare(String(kName(b)), 'de'));
+  const nD = Object.keys(dop).length;
+  return `<div class="hint" style="margin:-4px 0 10px">Anlagenstandorte (Baustellen) je Kunde. Im Angebots-Assistenten und in DiCo kannst du neue anlegen – ändern, zusammenführen und löschen geht hier.</div>
+  <div class="toolbar"><label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label><span style="flex:1"></span><button data-snew="" class="primary">+ Standort</button></div>
+  ${kunden.length ? kunden.map(kid => `<div class="group"><h2>${esc(kName(kid))} <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">${esc(kid)}</span> <button class="link" data-snew="${esc(kid)}">+ Standort</button></h2>
+   <table><tr><th>Nr.</th><th>Bezeichnung</th><th>Adresse</th><th>Kataster</th><th>Eigentümer</th><th>Projekte</th><th></th></tr>${by[kid].map(s => `<tr><td class="v">${esc(s.id)}</td><td><b>${esc(s.label || '–')}</b>${dop[s.id] ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">mögl. Doppel</span>' : ''}</td><td>${esc(stoAdr(s))}</td><td class="v">${esc(s.kataster || '')}</td><td class="v">${esc(s.owner || '')}</td><td class="v">${esc((prj[s.id] || []).join(', '))}</td>
+   <td class="a"><button data-sedit="${s.id}">Bearbeiten</button> <button data-smerge="${s.id}">Zusammenführen …</button> <button data-sdel="${s.id}" class="danger" title="löschen">✕</button></td></tr>`).join('')}</table></div>`).join('') : '<div class="empty">Noch keine Standorte im Datenkern.</div>'}`;
+}
+async function standortBearbeiten(id, kunde) {
+  const neu = !id; const s = neu ? {kunde: kunde || '', prov: 'BZ'} : stamm.standorte.find(x => x.id === id); if (!s) return;
+  const ks = kAktiv().slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+  const v = await formDialog(neu ? 'Neuer Anlagenstandort' : `Standort ${s.id} bearbeiten`, `<label>Kunde</label><select data-f="kunde">${neu && !kunde ? '<option value="">– Kunde wählen –</option>' : ''}${ks.map(k => `<option value="${k.id}" ${k.id === s.kunde ? 'selected' : ''}>${esc(k.name)} · ${esc(k.id)}</option>`).join('')}</select>` + feldForm(STO_FELDER, s, 'data-f')); if (!v) return;
+  if (!v.kunde) return toast('Bitte einen Kunden wählen', 'err'); if (!v.street && !v.label) return toast('Bitte Straße oder Bezeichnung angeben', 'err');
+  try {
+    await kernSperre(async () => { await kSich('standorte.json'); const f = await kRd('standorte.json', 'standorte'); let r;
+      if (neu) { r = {id: nextId('S', f.eintraege)}; f.eintraege.push(r); } else { r = f.eintraege.find(x => x.id === id); if (!r) throw new Error('Standort nicht mehr vorhanden'); }
+      r.kunde = v.kunde; STO_FELDER.forEach(([k]) => r[k] = v[k] || ''); r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('standorte.json', f); });
+    stamm.loaded = false; toast(neu ? 'Standort angelegt' : 'Standort gespeichert', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function standortZusammen(id) {
+  const s = stamm.standorte.find(x => x.id === id); if (!s) return; const dop = doppelStandorte()[id] || new Set();
+  const andere = sAktiv().filter(x => x.id !== id && x.kunde === s.kunde).sort((a, b) => dop.has(b.id) - dop.has(a.id));
+  if (!andere.length) return toast('Dieser Kunde hat keinen weiteren Standort');
+  const nP = stamm.projekte.filter(p => p.standort === id).length;
+  const v = await formDialog('Standorte zusammenführen', `<p><b>${esc(s.label || stoAdr(s))}</b> <span class="muted">(${esc(s.id)})</span> wird zusammengeführt in:</p>
+    <select data-f="ziel">${andere.map(x => `<option value="${x.id}">${dop.has(x.id) ? '★ ' : ''}${esc(x.id)} · ${esc(x.label ? x.label + ' – ' : '')}${esc(stoAdr(x))}</option>`).join('')}</select>
+    <div class="relinfo" style="margin-top:12px">• ${nP} Projekt(e) zeigen danach auf den Ziel-Standort.<br>• Leere Felder beim Ziel werden ergänzt.<br>• DiCo verknüpft seine Objekte beim nächsten Abgleich neu.</div>`, 'Zusammenführen'); if (!v) return;
+  try {
+    await kernSperre(async () => { await kSich('standorte.json'); await kSich('projekte.json');
+      const f = await kRd('standorte.json', 'standorte'), q = f.eintraege.find(x => x.id === id), z = f.eintraege.find(x => x.id === v.ziel); if (!q || !z) throw new Error('Standort nicht gefunden');
+      STO_FELDER.forEach(([k]) => { if (!z[k] && q[k]) z[k] = q[k]; }); z.dicoIds = [...new Set([...(z.dicoIds || []), ...(q.dicoIds || [])])]; z.geaendert = nowI(); z.von = 'app-zentrale';
+      q.geloescht = true; q.ersetzt = z.id; q.geaendert = nowI(); q.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('standorte.json', f);
+      const pf = await kRd('projekte.json', 'projekte'); let d = false; pf.eintraege.forEach(p => { if (p.standort === id) { p.standort = z.id; d = true; } }); if (d) { pf.geaendert = nowI(); await kWr('projekte.json', pf); } });
+    stamm.loaded = false; toast('Standorte zusammengeführt', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function standortLoeschen(id) {
+  const s = stamm.standorte.find(x => x.id === id); if (!s) return; const P = stamm.projekte.filter(p => p.standort === id);
+  if (P.length) return toast(`Wird in Projekt ${P.map(p => p.id).join(', ')} verwendet – stattdessen zusammenführen.`, 'err');
+  if (!await confirmBox('Standort löschen', `„${esc(s.label || stoAdr(s))}“ (${esc(s.id)}) aus dem Datenkern löschen? In DiCo bleibt das Objekt erhalten, ist dann aber nicht mehr verknüpft.`, 'Löschen', true)) return;
+  try { await kernSperre(async () => { await kSich('standorte.json'); const f = await kRd('standorte.json', 'standorte'); const r = f.eintraege.find(x => x.id === id); if (r) { r.geloescht = true; r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('standorte.json', f); } });
+    stamm.loaded = false; toast('Standort gelöscht', 'ok'); render(); } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+// Einmalige (und spätere) Übernahme der DiCo-Objekte: DiCo legt sie in _import\dico-standorte.json ab
+function impOffen() {
+  if (!stamm.imp) return []; const schon = new Set(); stamm.standorte.forEach(s => (s.dicoIds || []).forEach(d => schon.add(d)));
+  const ign = new Set(cfg.settings.impIgnor || []);
+  return (stamm.imp.eintraege || []).filter(o => !schon.has(o.dicoId) && !ign.has(o.dicoId) && stamm.kunden.some(k => k.id === o.kunde && !k.geloescht));
+}
+async function impDialog() {
+  const L = impOffen(); if (!L.length) return toast('Nichts zu übernehmen');
+  const vorh = o => sAktiv().find(s => s.kunde === o.kunde && nrm(s.street) && stoKey(s) === stoKey(o));
+  const seen = {}; L.forEach(o => { const k = o.kunde + '#' + stoKey(o); o._dup = seen[k] ? seen[k] : null; if (!seen[k]) seen[k] = o.dicoId; });
+  const by = {}; L.forEach(o => (by[o.kunde] = by[o.kunde] || []).push(o));
+  const v = await formDialog('Standorte aus DiCo übernehmen', `<div class="hint" style="margin:0 0 8px">Vorschau: ${L.length} Objekt(e) aus DiCo. Angehakte werden in den Datenkern übernommen. Ist der gleiche Standort schon im Datenkern, wird nur verknüpft. Vorher wird automatisch gesichert.</div>
+    ${Object.keys(by).map(kid => `<div style="margin-top:10px"><b>${esc(kName(kid))}</b> <span class="muted">${esc(kid)}</span>${by[kid].map(o => { const e = vorh(o); return `<label class="check" style="margin:4px 0 0 4px"><input type="checkbox" data-chk="${esc(o.dicoId)}" ${o._dup ? '' : 'checked'}> <span>${esc(o.label ? o.label + ' – ' : '')}${esc(stoAdr(o)) || '<i class="muted">ohne Adresse</i>'}${o.kataster ? ' · ' + esc(o.kataster) : ''} ${e ? `<span class="badge">verknüpfen mit ${esc(e.id)}</span>` : '<span class="badge" style="color:var(--ok);border-color:var(--ok)">neu</span>'}${o._dup ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">doppelt in DiCo</span>' : ''}</span></label>`; }).join('')}</div>`).join('')}
+    <label class="check" style="margin-top:14px"><input type="checkbox" data-f="ign"> Nicht angehakte künftig nicht mehr anzeigen</label>`, 'Übernehmen'); if (!v) return;
+  const sel = new Set(v._chk || []);
+  try {
+    let n = 0, l = 0;
+    await kernSperre(async () => { await kSich('standorte.json'); const f = await kRd('standorte.json', 'standorte');
+      for (const o of L) { if (!sel.has(o.dicoId)) continue;
+        let r = f.eintraege.find(s => !s.geloescht && s.kunde === o.kunde && nrm(s.street) && stoKey(s) === stoKey(o));
+        if (r) { l++; STO_FELDER.forEach(([k]) => { if (!r[k] && o[k]) r[k] = o[k]; }); }
+        else { r = {id: nextId('S', f.eintraege), kunde: o.kunde}; STO_FELDER.forEach(([k]) => r[k] = o[k] || ''); f.eintraege.push(r); n++; }
+        r.dicoIds = [...new Set([...(r.dicoIds || []), o.dicoId])]; r.geaendert = nowI(); r.von = 'app-zentrale'; }
+      f.geaendert = nowI(); await kWr('standorte.json', f); });
+    if (v.ign) { cfg.settings.impIgnor = [...new Set([...(cfg.settings.impIgnor || []), ...L.filter(o => !sel.has(o.dicoId)).map(o => o.dicoId)])]; save(); }
+    stamm.loaded = false; toast(`${n} Standort(e) neu angelegt, ${l} verknüpft – DiCo verknüpft beim nächsten Abgleich`, 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+document.addEventListener('click', async e => {
+  if (tab !== 'stamm') return; const t = e.target;
+  const ks = t.closest('[data-kseite]'); if (ks && ks.closest('#tab-stamm')) { HTT_BUERO.zeige('angebote', {ziel: 'kunde', kid: ks.dataset.kseite}); return; }
+  const b = t.closest('[data-stt],[data-st],[data-kedit],[data-kmerge],[data-snew],[data-sedit],[data-smerge],[data-sdel],[data-anew],[data-aedit],[data-amerge],[data-adel],[data-pnew],[data-pedit]'); if (!b || !b.closest('#tab-stamm')) return;
+  if (b.dataset.pnew) return personBearbeiten(null);
+  if (b.dataset.pedit) return personBearbeiten(b.dataset.pedit);
+  if (b.dataset.stt) { stTab = b.dataset.stt; stNurDoppelt = false; return render(); }
+  const a = b.dataset.st;
+  if (a === 'reload') { stamm.loaded = false; return render(); }
+  if (a === 'set') { tab = 'settings'; return render(); }
+  if (a === 'nurD') { stNurDoppelt = b.checked; return render(); }
+  if (a === 'zuKunden') { seiteKlick('kunden'); return; }
+  if (a === 'nurV') { artNurVorgabe = b.checked; return render(); }
+  if (a === 'artGr') return;
+  if (b.dataset.anew) return artikelBearbeiten(null);
+  if (b.dataset.aedit) return artikelBearbeiten(b.dataset.aedit);
+  if (b.dataset.amerge) return artikelZusammen(b.dataset.amerge);
+  if (b.dataset.adel) return artikelLoeschen(b.dataset.adel);
+  if (a === 'firmaSave') return firmaSpeichern();
+  if (a === 'logoUp') return $('#ffFile').click();
+  if (a === 'logoDel') { ffLogo = ''; $('#ffLogo').innerHTML = '<span class="muted">kein Logo</span>'; return; }
+  if (a === 'imp') return impDialog();
+  if (b.dataset.kedit) return kundeBearbeiten(b.dataset.kedit);
+  if (b.dataset.kmerge) return kundeZusammen(b.dataset.kmerge);
+  if (b.dataset.snew !== undefined) return standortBearbeiten(null, b.dataset.snew);
+  if (b.dataset.sedit) return standortBearbeiten(b.dataset.sedit);
+  if (b.dataset.smerge) return standortZusammen(b.dataset.smerge);
+  if (b.dataset.sdel) return standortLoeschen(b.dataset.sdel);
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.st === 'artGr') { artGr = e.target.value; return render(); }
+  if (e.target.id !== 'ffFile') return; const f = e.target.files[0]; if (!f) return;
+  if (f.size > 1.5e6) return toast('Logo zu groß (max. 1,5 MB)', 'err');
+  const r = new FileReader(); r.onload = () => { ffLogo = r.result; $('#ffLogo').innerHTML = `<img src="${ffLogo}" style="max-height:56px;max-width:240px">`; }; r.readAsDataURL(f);
+});
+
+/* Vorgaben Kennzeichnung/Norm und „in DiCo-Materialliste“ – bitte prüfen (werden als Vorgabe markiert) */
+const NORM_REGELN=[
+ [/schraub|dübel|tassell|vite|kabelbinder|fascett|klebeband|nastro|silikon|silicone|befestig|fissagg|kleinmaterial|minuteria/i,'',0],
+ [/duschrinne|canalina doccia|bodenablauf|piletta|pozzetto/i,'UNI EN 1253'],
+ [/montagesystem|struttura di montaggio|staffaggio|unterkonstruktion/i,'CE · UNI EN 1090-1'],
+ [/solarkabel|cavo solare|h1z2z2/i,'CPR (UE 305/2011) · CEI EN 50618'],
+ [/schutzkasten|quadro di campo|string ?box|generatoranschlusskasten/i,'CE · CEI EN 61439-2'],
+ [/kabeltrasse|kabelkanal|passerella|canalina|cable tray/i,'CE · CEI EN 61537 / CEI EN 50085'],
+ [/wellrohr|corrugato|isolierrohr|tubo protettivo|conduit|tubo rigido/i,'CE · CEI EN 61386'],
+ [/netzwerk|cat\s?6|cat\s?7|presa di rete|rj45/i,'CE · EN 50173'],
+ [/cee/i,'CE · CEI EN 60309-1/-2'],
+ [/unterputzdose|scatola|abzweigdose|verbindungsdose|hohlwanddose/i,'CE · CEI 23-48'],
+ [/kabel|cavo|aderleitung|FG1[678]|FS1[78]|N07V|H07|NYM|cable|wire/i,'CPR (UE 305/2011) · CEI UNEL 35016 · CEI 20-13'],
+ [/erdungsleiter|conduttore di terra|potentialausgleich|equipotenzial/i,'CEI 64-8 · CPR (UE 305/2011)'],
+ [/fi\/ls|rcbo|magnetotermico differenziale/i,'CE · CEI EN 61009-1'],
+ [/\bfi\b|fi-schalter|differenziale|rcd/i,'CE · CEI EN 61008-1'],
+ [/\bls\b|ls-schalter|magnetotermico|mcb|leitungsschutz/i,'CE · CEI EN 60898-1'],
+ [/verteiler\s*\d|verteilerkasten|unterverteil|quadro elettrico|centralino|distribution board/i,'CE · CEI EN 61439-3'],
+ [/steckdose|presa|schalter|interruttore|taster|pulsante|socket|switch/i,'CE · CEI 23-50 · CEI EN 60669-1'],
+ [/leuchte|lampada|plafoniera|faretto|luminaire|led/i,'CE · CEI EN 60598-1'],
+ [/modul|pannello fotovolt|pv-modul/i,'CE · CEI EN 61215 · CEI EN 61730'],
+ [/wechselrichter|inverter/i,'CE · CEI 0-21 · CEI EN 62109'],
+ [/batterie|batteria|accumulo elettr/i,'CE · CEI EN 62619'],
+ [/wallbox|ladestation|colonnina/i,'CE · CEI EN 61851-1'],
+ [/wärmepumpe|pompa di calore|heat pump/i,'CE · UNI EN 14511 · Reg. UE 813/2013'],
+ [/kessel|therme|caldaia|boiler a gas/i,'CE · Reg. UE 2016/426 · UNI EN 15502'],
+ [/umwälzpumpe|heizungspumpe|circolatore|pumpe/i,'CE · UNI EN 16297 · Reg. CE 641/2009'],
+ [/heizkörper|radiator|radiatore|termoarredo/i,'CE · UNI EN 442'],
+ [/fußboden|fussboden|fbh|pannello radiante|flächenheiz/i,'CE · UNI EN 1264'],
+ [/speicher|puffer|bollitore|accumulo|boiler/i,'CE · UNI EN 12897 · Reg. UE 812/2013'],
+ [/ausdehnung|vaso d.espansione|expansion/i,'CE · UNI EN 13831'],
+ [/sicherheitsventil|valvola di sicurezza/i,'CE · UNI EN ISO 4126-1'],
+ [/druckminder|riduttore di pressione/i,'UNI EN 1567'],
+ [/filter|filtro/i,'UNI EN 13443-1'],
+ [/enthärt|addolcitore/i,'UNI EN 14743'],
+ [/gas/i,'UNI 7129 · UNI EN 331'],
+ [/kupfer|rame/i,'UNI EN 1057'],
+ [/verbundrohr|mehrschicht|multistrato|alu-?verbund/i,'UNI EN ISO 21003'],
+ [/pe-?x|pex/i,'UNI EN ISO 15875'],
+ [/pe-?hd|polietilene|pe-rohr/i,'UNI EN 12201'],
+ [/abfluss|scarico|ht-rohr|pp-?ht|kg-rohr/i,'UNI EN 1451 · UNI EN 1329'],
+ [/dämm|isolier|isolante|kautschuk|armaflex/i,'CE · UNI EN 14304'],
+ [/wc|waschtisch|lavabo|bidet|dusche|doccia|wanne|vasca|urinal/i,'CE · UNI EN 997 / EN 14688 / EN 14527'],
+ [/armatur|mischbatterie|rubinett|miscelatore/i,'UNI EN 817 · UNI EN 200'],
+ [/ventil|valvola|mischer|hahn|kugelhahn/i,'CE · UNI EN 1213 / EN 13828'],
+ [/verteiler|collettore|manifold/i,'CE']];
+function artVorgabe(a){const s=[(a.n||{}).de,(a.n||{}).it,(a.n||{}).en,a.typ].filter(Boolean).join(' ');
+ if(['bau','allgemein','wartung'].includes(a.g))return{norm:'',dico:false};
+ for(const r of NORM_REGELN)if(r[0].test(s))return{norm:r[1],dico:r[2]!==0};
+ return{norm:'CE',dico:true}}
+
+// ------------------------------------------------------------------ Artikelstamm (artikel.json)
+const ART_GRUPPEN = {elektro: 'Elektro', heizung: 'Heizung', sanitaer: 'Sanitär', pv: 'Photovoltaik', industrie: 'Industrie', bau: 'Bau / Umbau', wartung: 'Wartung', allgemein: 'Allgemein'};
+const ART_EINH = ['Stk', 'm', 'm²', 'kWh', 'psch', 'h', 'kg', 'l', 'Pkg'];
+let artGr = '', artNurVorgabe = false;
+const aAktiv = () => stamm.artikel.filter(a => !a.geloescht);
+const liefName = id => (stamm.lief.find(l => l.id === id) || {}).name || id;
+function doppelArtikel() {
+  const by = {}, d = {};
+  aAktiv().forEach(a => { [nrm(a.hersteller) && nrm(a.typ) && 'h:' + nrm(a.hersteller) + '|' + nrm(a.typ), nrm((a.n || {}).de) && 'n:' + nrm((a.n || {}).de)].filter(Boolean).forEach(k => (by[k] = by[k] || []).push(a.id)); });
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { d[id] = d[id] || new Set(); ids.forEach(o => o !== id && d[id].add(o)); }); });
+  return d;
+}
+function htmlArtikel() {
+  if (!stamm.artikelDa) return `<div class="empty"><b>Noch kein Artikelstamm im Datenkern</b>Der Angebots-Assistent übernimmt seinen Katalog beim nächsten Abgleich automatisch (ab Version 1.3.0). Danach erscheinen die Artikel hier.</div>`;
+  const dop = doppelArtikel(), q = nrm(query);
+  let L = aAktiv().filter(a => (!artGr || a.g === artGr) && (!q || nrm([a.id, (a.n || {}).de, (a.n || {}).it, a.hersteller, a.typ, a.norm, ...(a.lnr || []).map(x => x.nr)].join(' ')).includes(q)));
+  if (stNurDoppelt) L = L.filter(a => dop[a.id]); if (artNurVorgabe) L = L.filter(a => a.normVorgabe);
+  L.sort((a, b) => String(a.id).localeCompare(String(b.id), 'de', {numeric: true}));
+  const nV = aAktiv().filter(a => a.normVorgabe).length, nD = Object.keys(dop).length;
+  return `<div class="hint" style="margin:-4px 0 10px">Gemeinsamer Artikelstamm für Angebot, Lager, Hydraulikschema und DiCo-Materialliste. Einkaufspreise, Pauschalen und Beschreibungstexte bleiben im Angebots-Assistenten.</div>
+  <div class="toolbar"><select data-st="artGr" style="max-width:200px"><option value="">Alle Gruppen</option>${Object.entries(ART_GRUPPEN).map(([k, v]) => `<option value="${k}" ${artGr === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+   <label class="check" style="margin:0"><input type="checkbox" data-st="nurV" ${artNurVorgabe ? 'checked' : ''}> Norm noch prüfen${nV ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nV}</span>` : ''}</label>
+   <label class="check" style="margin:0"><input type="checkbox" data-st="nurD" ${stNurDoppelt ? 'checked' : ''}> nur mögliche Doppelte${nD ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)">${nD}</span>` : ''}</label><span style="flex:1"></span><button data-anew="1" class="primary">+ Artikel</button></div>
+  ${L.length ? `<table><tr><th>Nr.</th><th>Bezeichnung</th><th>Gruppe</th><th>Einh.</th><th>Hersteller / Typ</th><th>Kennzeichnung / Norm</th><th>DiCo</th><th>Lief.-Nr.</th><th></th></tr>${L.map(a => `<tr><td class="v">${esc(a.id)}</td><td><b>${esc((a.n || {}).de || '')}</b>${dop[a.id] ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)">mögl. Doppel</span>' : ''}<div class="muted" style="font-size:11.5px">${esc((a.n || {}).it || '')}</div></td><td class="v">${esc(ART_GRUPPEN[a.g] || a.g || '')}</td><td class="v">${esc(a.e || '')}</td><td>${esc([a.hersteller, a.typ].filter(Boolean).join(' ') || '–')}</td>
+   <td style="font-size:12.5px">${esc(a.norm || '–')}${a.normVorgabe ? ' <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="automatische Vorgabe – bitte prüfen">Vorgabe</span>' : ''}</td><td class="v">${a.dico === false ? '–' : '✓'}</td><td class="v" title="${esc((a.lnr || []).map(x => liefName(x.lief) + ': ' + x.nr).join('\n'))}">${(a.lnr || []).length || ''}</td>
+   <td class="a"><button data-aedit="${esc(a.id)}">Bearbeiten</button> <button data-amerge="${esc(a.id)}">Zusammenführen …</button> <button data-adel="${esc(a.id)}" class="danger" title="löschen">✕</button></td></tr>`).join('')}</table>` : '<div class="empty">Keine Artikel gefunden.</div>'}`;
+}
+const lnrZeile = (x = {}) => `<div class="row" data-lnr style="margin-top:6px"><div><select data-l="lief"><option value="">– Lieferant –</option>${stamm.lief.filter(l => !l.geloescht).map(l => `<option value="${esc(l.id)}" ${l.id === x.lief ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div><div><input data-l="nr" value="${esc(x.nr || '')}" placeholder="Art.-Nr. des Lieferanten"></div><button type="button" onclick="this.parentElement.remove()" class="danger" style="flex:none">✕</button></div>`;
+window.artVorgabeEin = btn => { const m = btn.closest('.modal'), g = k => m.querySelector(`[data-f="${k}"]`); const v = artVorgabe({g: g('g').value, n: {de: g('de').value, it: g('it').value, en: g('en').value}, typ: g('typ').value}); g('norm').value = v.norm; g('dico').checked = v.dico; g('normOk').checked = false; };
+window.lnrNeu = btn => btn.insertAdjacentHTML('beforebegin', lnrZeile());
+async function artikelBearbeiten(id) {
+  const neu = !id; const a = neu ? {id: nextId('A', stamm.artikel), g: artGr || 'elektro', e: 'Stk', n: {}, dico: true, lnr: []} : stamm.artikel.find(x => x.id === id); if (!a) return;
+  const n = a.n || {};
+  const v = await formDialog(neu ? 'Neuer Artikel' : `Artikel ${a.id} bearbeiten`, `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">
+    <div><label>Artikel-Nr.</label><input data-f="id" value="${esc(a.id)}" ${neu ? '' : 'readonly'}></div>
+    <div><label>Gruppe</label><select data-f="g">${Object.entries(ART_GRUPPEN).map(([k, l]) => `<option value="${k}" ${a.g === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div><label>Einheit</label><select data-f="e">${[...new Set([...ART_EINH, a.e || 'Stk'])].map(x => `<option ${x === a.e ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <label>Bezeichnung Deutsch</label><input data-f="de" value="${esc(n.de || '')}"><label>Bezeichnung Italienisch</label><input data-f="it" value="${esc(n.it || '')}"><label>Bezeichnung Englisch</label><input data-f="en" value="${esc(n.en || '')}">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label>Hersteller</label><input data-f="hersteller" value="${esc(a.hersteller || '')}"></div><div><label>Typ / Artikel</label><input data-f="typ" value="${esc(a.typ || '')}"></div></div>
+    <label>Kennzeichnung / Norm (für die DiCo-Materialliste)</label><div class="row"><div><input data-f="norm" value="${esc(a.norm || '')}"></div><button type="button" style="flex:none" onclick="artVorgabeEin(this)">Vorgabe einsetzen</button></div>
+    <label class="check"><input type="checkbox" data-f="normOk" ${a.normVorgabe ? '' : 'checked'}> Norm geprüft</label>
+    <label class="check"><input type="checkbox" data-f="dico" ${a.dico === false ? '' : 'checked'}> in der DiCo-Materialliste aufführen (nicht bei Kleinmaterial)</label>
+    <label>Lieferanten-Artikelnummern</label>${(a.lnr || []).map(lnrZeile).join('')}<button type="button" style="margin-top:6px" onclick="lnrNeu(this)">+ Lieferanten-Nr.</button>`); if (!v) return;
+  if (!v.de) return toast('Bezeichnung fehlt', 'err'); const nid = (v.id || '').trim(); if (!nid) return toast('Artikel-Nr. fehlt', 'err');
+  try {
+    await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'); let r;
+      if (neu) { if (f.eintraege.some(x => x.id === nid)) throw new Error('Artikel-Nr. ' + nid + ' gibt es schon'); r = {id: nid}; f.eintraege.push(r); } else { r = f.eintraege.find(x => x.id === id); if (!r) throw new Error('Artikel nicht mehr vorhanden'); }
+      r.g = v.g; r.e = v.e; r.n = {...(r.n || {}), de: v.de, it: v.it, en: v.en}; r.hersteller = v.hersteller; r.typ = v.typ;
+      if (neu && !v.norm) { const vg = artVorgabe(r); r.norm = vg.norm; r.normVorgabe = !!vg.norm; } else { r.norm = v.norm; r.normVorgabe = !v.normOk && !!v.norm; }
+      r.dico = !!v.dico; r.lnr = (v._lnr || []).filter(x => x.lief && x.nr); r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); });
+    stamm.loaded = false; toast(neu ? 'Artikel angelegt' : 'Artikel gespeichert', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function artikelZusammen(id) {
+  const a = stamm.artikel.find(x => x.id === id); if (!a) return; const dop = doppelArtikel()[id] || new Set();
+  const andere = aAktiv().filter(x => x.id !== id).sort((x, y) => (dop.has(y.id) - dop.has(x.id)) || String(x.id).localeCompare(String(y.id), 'de', {numeric: true}));
+  const v = await formDialog('Artikel zusammenführen', `<p><b>${esc((a.n || {}).de || '')}</b> <span class="muted">(${esc(a.id)})</span> wird zusammengeführt in:</p>
+    <select data-f="ziel">${andere.map(x => `<option value="${esc(x.id)}">${dop.has(x.id) ? '★ ' : ''}${esc(x.id)} · ${esc((x.n || {}).de || '')}${x.hersteller ? ' · ' + esc(x.hersteller + ' ' + (x.typ || '')) : ''}</option>`).join('')}</select>
+    <div class="relinfo" style="margin-top:12px">• Lieferanten-Nummern werden übernommen, leere Felder beim Ziel ergänzt.<br>• Der Angebots-Assistent stellt Pauschalen, Lagerbuchungen und Dokumente beim nächsten Abgleich auf den Ziel-Artikel um. Einkaufspreise bleiben dort.<br>• Vorher wird automatisch gesichert.</div>`, 'Zusammenführen'); if (!v) return;
+  try {
+    await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'), q = f.eintraege.find(x => x.id === id), z = f.eintraege.find(x => x.id === v.ziel); if (!q || !z) throw new Error('Artikel nicht gefunden');
+      ['hersteller', 'typ', 'norm', 'e', 'g'].forEach(k => { if (!z[k] && q[k]) z[k] = q[k]; }); z.n = z.n || {}; ['de', 'it', 'en'].forEach(l => { if (!z.n[l] && (q.n || {})[l]) z.n[l] = q.n[l]; });
+      z.lnr = [...(z.lnr || [])]; (q.lnr || []).forEach(x => { if (!z.lnr.some(y => y.lief === x.lief && nrm(y.nr) === nrm(x.nr))) z.lnr.push(x); }); z.geaendert = nowI(); z.von = 'app-zentrale';
+      q.geloescht = true; q.ersetzt = z.id; q.geaendert = nowI(); q.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); });
+    stamm.loaded = false; toast('Artikel zusammengeführt', 'ok'); render();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+}
+async function artikelLoeschen(id) {
+  const a = stamm.artikel.find(x => x.id === id); if (!a) return;
+  if (!await confirmBox('Artikel löschen', `„${esc((a.n || {}).de || '')}“ (${esc(a.id)}) aus dem Artikelstamm löschen? Im Angebots-Assistenten wird er ausgeblendet; bestehende Dokumente und Lagerbuchungen bleiben unverändert. Wird er noch gebraucht, besser zusammenführen.`, 'Löschen', true)) return;
+  try { await kernSperre(async () => { await kSich('artikel.json'); const f = await kRd('artikel.json', 'artikel'); const r = f.eintraege.find(x => x.id === id); if (r) { r.geloescht = true; r.geaendert = nowI(); r.von = 'app-zentrale'; f.geaendert = nowI(); await kWr('artikel.json', f); } });
+    stamm.loaded = false; toast('Artikel gelöscht', 'ok'); render(); } catch (e) { toast(String(e.message || e), 'err'); }
+}
+
+// ------------------------------------------------------------------ Heute: wichtige Punkte aus allen Apps
+let heute = {loaded: false, punkte: [], lebt: {}};
+
+
+
+
+/* ================= Suche über alles (Strg+K) ================= */
+let SUCHE = {idx: null, zeit: 0, wahl: 0, treffer: []};
+const sNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const sDat = d => d ? String(d).slice(0, 10).split('-').reverse().join('.') : '';
+async function sucheIndex() {
+  if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
+  const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
+  const rd = async n => { try { return await readJ(kj(pf, ...n.split('/'))); } catch { return null; } };
+  const [ku, pr, so, dc, li, ar, sl, po, ep, bp, hy, an, pn] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json'), rd('elektroplan/plaene.json'), rd('badplaner/plaene.json'), rd('hydraulikschema/plaene.json'), rd('angebote/daten.json'), rd('planung.json')]);
+  const eur = v => (+v || 0).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const kn = {}; ((ku && ku.eintraege) || []).filter(k => !k.geloescht).forEach(k => { kn[k.id] = k.name;
+    I.push({ic: '👥', t: k.name, d: [k.strasse, [k.plz, k.ort].filter(Boolean).join(' '), k.piva || k.cf].filter(Boolean).join(' · '), art: 'Kunde', such: [k.name, k.ort, k.piva, k.cf, k.id, k.tel, k.email].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: k.id}}); });
+  ((pr && pr.eintraege) || []).filter(p => !p.geloescht).forEach(p => {
+    I.push({ic: '📁', t: p.id + ' · ' + (p.titel || ''), d: [p.kundeName, p.baustelle, p.status].filter(Boolean).join(' · '), art: 'Projekt', such: [p.id, p.titel, p.kundeName, p.baustelle].join(' '), app: 'angebote', z: {ziel: 'projekt', projekt: p.id}});
+    (p.dokumente || []).forEach(d => I.push({ic: '📄', t: d.nr, d: [d.brutto != null ? eur(d.brutto) + ' €' : '', p.kundeName, p.titel, d.datum ? new Date(d.datum).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: {AN: 'Angebot', AB: 'Auftrag', LS: 'Lieferschein'}[String(d.typ).slice(0, 2)] || 'Rechnung', such: [d.nr, p.kundeName, p.titel, d.brutto != null ? eur(d.brutto) + ' ' + String(d.brutto) + ' ' + eur(d.brutto).replace(/\./g, '') : ''].join(' '), app: 'angebote', z: {ziel: 'dok', nr: d.nr}}));
+    if (p.hydraulik && p.hydraulik.datei && !((hy && hy.eintraege) || []).some(x => x.pnr === p.id)) I.push({ic: '💧', t: String(p.hydraulik.datei).split(/[\\/]/).pop(), d: p.id + ' · ' + (p.kundeName || ''), art: 'Hydraulikschema', such: [p.hydraulik.datei, p.id, p.kundeName].join(' '), app: 'hydraulikschema', z: {ziel: 'projekt', projekt: p.id}});
+  });
+  ((so && so.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '📍', t: [x.label, [x.street, x.nr].filter(Boolean).join(' ')].filter(Boolean).join(' · '), d: [x.comune, kn[x.kunde], x.kataster].filter(Boolean).join(' · '), art: 'Anlage', such: [x.label, x.street, x.comune, x.kataster, kn[x.kunde]].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: x.kunde}}));
+  const dD = (dc && dc.stores && dc.stores.decls) || {}, dC = (dc && dc.stores && dc.stores.customers) || {};
+  Object.values(dD).forEach(d => { const c = dC[d.customerId] || {}; I.push({ic: '✅', t: 'DiCo ' + (d.nr || 'Entwurf'), d: [c.name, d.projekt, d.status, d.date ? new Date(d.date).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: 'Erklärung', such: ['dico', d.nr, c.name, d.projekt, d.desc].join(' '), app: 'dico-manager', z: {ziel: 'erklaerung', id: d.id}}); });
+  ((li && li.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '🚚', t: x.name, d: [x.ort, x.tel, x.kdnr ? 'Kd.-Nr. ' + x.kdnr : ''].filter(Boolean).join(' · '), art: 'Lieferant', such: [x.name, x.ort, x.piva, x.kdnr, x.email].join(' '), app: 'angebote', z: {ziel: 'lieferanten'}}));
+  ((ar && ar.eintraege) || []).filter(x => !x.geloescht).forEach(x => I.push({ic: '📦', t: (x.n && (x.n.de || x.n.it)) || x.name || x.id, d: [x.id, x.hersteller, x.typ, x.e].filter(Boolean).join(' · '), art: 'Artikel', such: [x.id, x.n && x.n.de, x.n && x.n.it, x.name, x.hersteller, x.typ].join(' '), app: 'angebote', z: {ziel: 'katalog'}}));
+  ((sl && sl.eintraege) || []).forEach(x => I.push({ic: '⚡', t: 'Stromlaufplan ' + ([x.anlage, x.planNr].filter(Boolean).join(' · ') || String(x.pfad).split(/[\\/]/).pop()), d: [x.pnr, x.kunde, x.datum ? new Date(x.datum).toLocaleDateString('de-DE') : ''].filter(Boolean).join(' · '), art: 'Stromlaufplan', such: ['stromlaufplan', x.kunde, x.anlage, x.planNr, x.pnr, x.pfad].join(' '), app: 'stromlaufplan', z: {ziel: 'datei', pfad: x.pfad}}));
+  ((po && po.liste) || []).forEach(x => I.push({ic: '🦺', t: 'POS ' + x.nr, d: [x.projekt, x.baustelle && x.baustelle.name, x.status === 'fertig' ? 'fertig' : 'Entwurf'].filter(Boolean).join(' · '), art: 'Sicherheitsplan', such: ['pos sicherheitsplan', x.nr, x.projekt, x.baustelle && x.baustelle.name, x.bauherr && x.bauherr.name].join(' '), app: 'pos', z: {ziel: 'pos', id: x.id}}));
+  ((ep && ep.liste) || []).forEach(x => I.push({ic: '💡', t: 'Elektroplan ' + x.nr + (x.name ? ' · ' + x.name : ''), d: [x.projekt, x.kunde, x.baustelle].filter(Boolean).join(' · '), art: 'Elektroplan', such: ['elektroplan installationsplan', x.nr, x.name, x.projekt, x.kunde, x.baustelle].join(' '), app: 'elektroplan', z: {ziel: 'plan', id2: x.id}}));
+  ((bp && bp.liste) || []).forEach(x => I.push({ic: '🛁', t: 'Badplanung ' + x.nr + (x.name ? ' · ' + x.name : ''), d: [x.projekt, x.kunde, x.baustelle].filter(Boolean).join(' · '), art: 'Badplaner', such: ['badplaner badplanung bad', x.nr, x.name, x.projekt, x.kunde, x.baustelle].join(' '), app: 'badplaner', z: {ziel: 'plan', id2: x.id}}));
+  ((hy && hy.eintraege) || []).forEach(x => I.push({ic: '🔥', t: x.titel || String(x.pfad).split(/[\\/]/).pop(), d: [x.pnr, x.kunde, x.projekt, (x.blaetter || []).join(', '), sDat(x.datum)].filter(Boolean).join(' · '), art: 'Hydraulikschema', such: ['hydraulikschema heizungsschema', x.titel, x.kunde, x.pnr, x.projekt, x.pfad].join(' '), app: 'hydraulikschema', z: {ziel: 'datei', pfad: x.pfad}}));
+  if (an) { // Notizen, Wartungen und Werkverträge liegen beim Angebots-Modul
+    const PN = an.pnr || {}, PR = Object.fromEntries(((pr && pr.eintraege) || []).map(p => [p.id, p])), AK = Object.fromEntries((an.kunden || []).map(k => [k.id, k])), PA = Object.fromEntries((an.pausch || []).map(p => [p.id, (p.n || {}).de || p.id]));
+    const pj = root => { const nr = PN[root] || '', p = PR[nr] || {}; return {nr, titel: p.titel || '', kunde: p.kundeName || ''}; };
+    (an.notizen || []).forEach(n => { const p = pj(n.root), z = String(n.text || '').trim().split('\n')[0]; if (z) I.push({ic: '📝', t: z.length > 90 ? z.slice(0, 90) + ' …' : z, d: [p.nr, p.kunde, p.titel, sDat(n.d), n.erledigt ? 'erledigt' : ''].filter(Boolean).join(' · '), art: 'Notiz', such: ['notiz', n.text, p.nr, p.kunde, p.titel].join(' '), app: 'angebote', z: {ziel: 'projekt', projekt: p.nr, root: n.root, tab: 'notiz'}}); });
+    (an.wart || []).forEach(w => { const k = AK[w.kundeId] || {}, n = PA[w.ref] || 'Wartung'; I.push({ic: '🔧', t: n, d: [k.name, w.baust, w.aktiv ? 'nächste am ' + sDat(w.next) : 'nicht aktiv'].filter(Boolean).join(' · '), art: 'Wartung', such: ['wartung', n, k.name, k.ort, w.baust].join(' '), app: 'angebote', z: AK[w.kundeId] ? {ziel: 'kunde', id: w.kundeId, tab: 'wart'} : {ziel: 'wartungen'}}); });
+    (an.wv || []).forEach(w => { const p = pj(w.root); I.push({ic: '📜', t: 'Werkvertrag ' + (w.nr || ''), d: [p.nr, p.kunde, p.titel, sDat(w.datum)].filter(Boolean).join(' · '), art: 'Werkvertrag', such: ['werkvertrag vertrag', w.nr, p.nr, p.kunde, p.titel].join(' '), app: 'angebote', z: {ziel: 'projekt', projekt: p.nr, root: w.root, tab: 'dok'}}); });
+  }
+  if (pn) { // Planung: Termine, Aufgaben, Prüflisten
+    const PE = Object.fromEntries((stamm.personen || []).map(p => [p.id, p.name])), P2 = Object.fromEntries(((pr && pr.eintraege) || []).map(p => [p.id, p]));
+    const wo = x => { const p = P2[x.pnr] || {}; return {p: x.pnr || '', t: p.titel || x.titel || '', k: p.kundeName || x.kunde || ''}; };
+    (pn.termine || []).forEach(x => { const w = wo(x), n = [].concat(x.wer || []).map(i => PE[i]).concat(x.fremd).filter(Boolean).join(', '); I.push({ic: '📅', t: w.t || x.titel || 'Termin', d: [sDat(x.von) + (x.bis && x.bis !== x.von ? '–' + sDat(x.bis) : ''), w.p, w.k, n].filter(Boolean).join(' · '), art: 'Termin', such: ['termin', w.p, w.t, w.k, x.ort, n, x.notiz, sDat(x.von)].join(' '), app: 'planung', z: {ziel: 'termin', id: x.id}, alt: (x.bis || x.von) < heuteISO()}); });
+    (pn.aufgaben || []).forEach(x => { const w = wo(x); I.push({ic: x.erledigt ? '☑️' : '⬜', t: x.text || 'Aufgabe', d: [w.p, w.t, w.k, PE[x.wer], sDat(x.datum), x.erledigt ? 'erledigt' : ''].filter(Boolean).join(' · '), art: 'Aufgabe', such: ['aufgabe', x.text, x.notiz, w.p, w.t, w.k, PE[x.wer]].join(' '), app: 'planung', z: {ziel: 'aufgabe', id: x.id}, alt: !!x.erledigt}); });
+    (pn.pruef || []).forEach(x => { const w = wo(x), f = pfFertig(x); I.push({ic: '📋', t: x.name || 'Prüfliste', d: [w.p, w.t, w.k, PE[x.wer], sDat(x.datum), f ? 'fertig' : 'offen'].filter(Boolean).join(' · '), art: 'Prüfliste', such: ['pruefliste prüfliste', x.name, x.notiz, w.p, w.t, w.k].join(' '), app: 'planung', z: {ziel: 'pruef', id: x.id}, alt: f}); });
+  }
+  SUCHE.zeit = Date.now(); return (SUCHE.idx = I);
+}
+// Treffer aus der Planung öffnen: passende Ansicht auf „Heute“, dann der Eintrag selbst
+async function planungOeffnen(z) {
+  await planLaden(); if (!stamm.loaded) await loadStamm();
+  const x = (z.ziel === 'termin' ? PL.termine : z.ziel === 'aufgabe' ? PL.aufgaben : PL.pruef).find(y => y.id === z.id); if (!x) return toast('Nicht mehr vorhanden', 'err');
+  seiteWahl = null; zeigeZentrale(); tab = 'heute'; planWer = ''; if (z.ziel === 'termin') { planSeg = 't'; planTag = x.von; } else planSeg = 'a'; render();
+  if (z.ziel === 'termin') terminDialog(x); else if (z.ziel === 'aufgabe') aufgabeDialog(x); else pfOeffnen(x.id);
+}
+function sucheTreffer(q) {
+  const w = sNorm(q).split(/\s+/).filter(Boolean); if (!w.length) return [];
+  return (SUCHE.idx || []).map(x => { const h = sNorm(x.t + ' ' + x.such); if (!w.every(t => h.includes(t))) return null; let sc = 0; const tn = sNorm(x.t); w.forEach(t => { if (tn.startsWith(t)) sc += 3; else if (tn.includes(t)) sc += 2; }); if (x.alt) sc -= 1; return {...x, sc}; })
+    .filter(Boolean).sort((a, b) => b.sc - a.sc || a.t.localeCompare(b.t)).slice(0, 40);
+}
+async function sucheOeffnen() {
+  if ($('#suche')) { $('#suche input').focus(); return; }
+  const bg = document.createElement('div'); bg.id = 'suche';
+  bg.innerHTML = `<div class="sbox"><input placeholder="Kunde, Projekt, Rechnung, DiCo, Plan, Notiz, Termin, Aufgabe …" autocomplete="off"><div class="sl"><div class="leer">Wird gelesen …</div></div></div>`;
+  document.body.appendChild(bg); const inp = bg.querySelector('input'), sl = bg.querySelector('.sl'); inp.focus();
+  const zu = () => { bg.remove(); };
+  const zeigen = () => { SUCHE.treffer = sucheTreffer(inp.value); SUCHE.wahl = Math.min(SUCHE.wahl, Math.max(0, SUCHE.treffer.length - 1));
+    sl.innerHTML = !inp.value.trim() ? '<div class="leer">Tippe einen Namen, eine Nummer (z. B. RE-2026-012, P-2026-004, 2026/015) oder einen Ort.</div>' : SUCHE.treffer.length ? SUCHE.treffer.map((x, i) => `<div class="si ${i === SUCHE.wahl ? 'on' : ''}" data-i="${i}"><span>${x.ic}</span><div class="st">${esc(x.t)}<div>${esc(x.d || '')}</div></div><span class="sa">${esc(x.art)}</span></div>`).join('') : '<div class="leer">Nichts gefunden.</div>'; };
+  const los = i => { const x = SUCHE.treffer[i]; if (!x) return; zu(); if (x.app === 'planung') return planungOeffnen(x.z); seiteWahl = seiteFuer(x.app, x.z); modulZeigen(x.app, x.z); };
+  inp.addEventListener('input', () => { SUCHE.wahl = 0; zeigen(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); else if (e.key === 'ArrowDown') { SUCHE.wahl = Math.min(SUCHE.wahl + 1, SUCHE.treffer.length - 1); zeigen(); e.preventDefault(); } else if (e.key === 'ArrowUp') { SUCHE.wahl = Math.max(SUCHE.wahl - 1, 0); zeigen(); e.preventDefault(); } else if (e.key === 'Enter') los(SUCHE.wahl); });
+  bg.addEventListener('click', e => { if (e.target === bg) return zu(); const r = e.target.closest('[data-i]'); if (r) los(+r.dataset.i); });
+  await sucheIndex(); if (document.body.contains(bg)) zeigen();
+}
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); sucheOeffnen(); } });
+
+/* ================= Zentrale Datensicherung: ganzer Datenkern, täglich, 7 Tage, optional zweiter Ort ================= */
+let SICH_LAEUFT = false, RUECKHOLT = false;
+const heuteISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// Behalten: die letzten 7 Tage und dazu die erste Sicherung jedes Monats, 12 Monate lang
+const sichDatum = n => n.slice(-10);
+function sichAlt(L) { L = L.slice().sort((x, y) => sichDatum(x).localeCompare(sichDatum(y))); const M = {}; L.forEach(n => { const m = sichDatum(n).slice(0, 7); if (!M[m]) M[m] = n; });
+  const bleibt = new Set([...L.slice(-7), ...Object.keys(M).sort().slice(-12).map(m => M[m])]); return L.filter(n => !bleibt.has(n)); }
+// Tagessicherung an den zweiten Ort kopieren; klappt es nicht, steht es unter „Heute“, und alle 3 Stunden wird es neu versucht
+async function sichZweitKopie(ziel, tag) {
+  const ort = cfg.settings.sichZweit;
+  try { await call('copy_dir', {from: ziel, to: kj(ort, 'HTT-Sicherung ' + tag), ohne: [], ganz: true}); }
+  catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
+  delete cfg.settings.sichZweitSeit;
+  try { const L = (await call('list_subdirs', {dir: ort})).filter(x => /^HTT-Sicherung \d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(ort, alt)}); } catch {}
+  return '';
+}
+const sichHeute = () => loadHeute().then(() => { if (tab === 'heute' && !aktivModul) renderHeute(); }).catch(() => {});
+async function sichZweitNochmal() {
+  if (SICH_LAEUFT) return; SICH_LAEUFT = true;
+  try { const tag = cfg.settings.sichTag, f = await sichZweitKopie(kj(cfg.settings.kernPfad, 'sicherung', 'taeglich', tag), tag);
+    if (!f) { cfg.settings.sichInfo = String(cfg.settings.sichInfo || '').replace(/ · zweiter Ort nicht erreichbar/, '') + ' · auch am zweiten Ort'; save(); sichHeute(); } }
+  finally { SICH_LAEUFT = false; }
+}
+async function sicherungMachen(manuell) {
+  const pf = cfg.settings.kernPfad; if (DEMO || !pf || SICH_LAEUFT) return; SICH_LAEUFT = true;
+  try {
+    const tag = heuteISO(), basis = kj(pf, 'sicherung', 'taeglich'), ziel = kj(basis, tag);
+    if (manuell) toast('Datensicherung läuft …');
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung'];
+    try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
+    const n = await call('copy_dir', {from: pf, to: ziel, ohne, ganz: true});
+    try { const L = (await call('list_subdirs', {dir: basis})).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(basis, alt)}); } catch {}
+    let info = n + ' Dateien';
+    if (cfg.settings.sichZweit) {
+      const f = await sichZweitKopie(ziel, tag);
+      if (f) { info += ' · zweiter Ort nicht erreichbar'; if (manuell) toast('Zweiter Ort nicht erreichbar: ' + f, 'err'); } else info += ' · auch am zweiten Ort';
+    }
+    cfg.settings.sichLetzt = Date.now(); cfg.settings.sichTag = tag; cfg.settings.sichInfo = info; save(); sichHeute();
+    if (manuell) { toast('Datensicherung erstellt: ' + info, 'ok'); render(); }
+  } catch (e) { if (manuell) toast('Datensicherung fehlgeschlagen: ' + e, 'err'); }
+  finally { SICH_LAEUFT = false; }
+}
+/* Sicherung zurückholen: jetziger Stand wird vorher nach sicherung\vor-rueckholung gesichert, danach startet HTT Büro neu */
+let neuStart = () => location.reload();
+const datumDE = iso => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+async function sicherungZurueck() {
+  const pf = cfg.settings.kernPfad; if (DEMO) return toast('Nur in der Windows-App'); if (!pf) return toast('Zuerst den Datenkern-Ordner einstellen', 'err');
+  if (SICH_LAEUFT) return toast('Es läuft gerade eine Datensicherung – bitte kurz warten');
+  const L = []; const liste = async d => { try { return await call('list_subdirs', {dir: d}); } catch { return []; } };
+  for (const n of (await liste(kj(pf, 'sicherung', 'taeglich'))).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x))) L.push({t: n, l: 'Tagessicherung vom ' + datumDE(n), p: kj(pf, 'sicherung', 'taeglich', n)});
+  if (cfg.settings.sichZweit) for (const n of (await liste(cfg.settings.sichZweit)).filter(x => /^HTT-Sicherung \d{4}-\d{2}-\d{2}$/.test(x))) L.push({t: n.slice(14), l: 'Sicherung vom ' + datumDE(n.slice(14)) + ' (zweiter Ort)', p: kj(cfg.settings.sichZweit, n)});
+  for (const n of (await liste(kj(pf, 'sicherung', 'vor-rueckholung'))).filter(x => /^\d{4}-\d{2}-\d{2} \d{4}$/.test(x))) L.push({t: n, l: 'Stand vor dem Zurückholen am ' + datumDE(n) + ', ' + n.slice(11, 13) + ':' + n.slice(13) + ' Uhr', p: kj(pf, 'sicherung', 'vor-rueckholung', n)});
+  if (!L.length) return toast('Noch keine Sicherung vorhanden', 'err');
+  L.sort((a, b) => b.t.localeCompare(a.t));
+  const bg = modal(`<div class="hd">Sicherung zurückholen</div><div class="bd">
+    <p style="margin-top:0">Alle Daten (Angebote, DiCo, Kunden, Projekte, Jahresbilanz …) werden auf den Stand der gewählten Sicherung zurückgesetzt.</p>
+    <select id="zurWahl" style="width:100%;padding:7px">${L.map((x, i) => `<option value="${i}">${esc(x.l)}</option>`).join('')}</select>
+    <p class="muted" style="margin-bottom:0">Der jetzige Stand wird vorher gesichert – du kannst das Zurückholen also wieder rückgängig machen. HTT Büro startet danach neu.</p></div>
+    <div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="danger solid">Zurückholen</button></div>`);
+  const wahl = await new Promise(res => { bg.onclick = e => { if (e.target === bg) res(null); const r = e.target.dataset.r; if (r) res(r === '1' ? L[+bg.querySelector('#zurWahl').value] : null); }; });
+  bg.remove(); if (!wahl) return;
+  if (!await confirmBox('Wirklich zurückholen?', `Daten auf <b>${esc(wahl.l)}</b> zurücksetzen? Was du seither eingegeben hast, ist dann nur noch in der Sicherung „vor dem Zurückholen“.`, 'Ja, zurückholen', true)) return;
+  SICH_LAEUFT = RUECKHOLT = true;
+  const wart = modal('<div class="hd">Sicherung wird zurückgeholt …</div><div class="bd"><p style="margin:0">Bitte HTT Büro nicht schließen. Es startet danach von selbst neu.</p></div>');
+  // Module schließen, damit keines alte Daten zurückschreibt
+  Object.keys(IFR).forEach(a => { try { IFR[a].remove(); } catch {} delete IFR[a]; }); zeigeZentrale(); await schlafe(800);
+  const d = new Date(), stempel = heuteISO() + ' ' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  const vorher = kj(pf, 'sicherung', 'vor-rueckholung', stempel);
+  try {
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung'];
+    try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
+    await call('copy_dir', {from: pf, to: vorher, ohne, ganz: true});
+  } catch (e) { SICH_LAEUFT = RUECKHOLT = false; wart.remove(); await confirmBox('Nicht zurückgeholt', 'Der jetzige Stand konnte nicht gesichert werden – deshalb wurde nichts verändert.<br><br>' + esc(String(e)), 'OK'); return neuStart(); }
+  try {
+    await call('copy_dir', {from: wahl.p, to: pf, ohne: ['_lock']});
+    try { const V = (await call('list_subdirs', {dir: kj(pf, 'sicherung', 'vor-rueckholung')})).filter(x => /^\d{4}-\d{2}-\d{2} \d{4}$/.test(x)).sort(); for (const alt of V.slice(0, Math.max(0, V.length - 5))) await call('remove_sicherung_dir', {path: kj(pf, 'sicherung', 'vor-rueckholung', alt)}); } catch {}
+    wart.remove(); cfg.settings.rueckInfo = wahl.l + ' am ' + new Date().toLocaleString('de-DE'); save();
+    await confirmBox('Sicherung zurückgeholt', `Die Daten sind jetzt auf dem Stand: <b>${esc(wahl.l)}</b>.<br>HTT Büro startet neu.`, 'OK');
+  } catch (e) { wart.remove(); await confirmBox('Fehler beim Zurückholen', 'Ein Teil der Dateien konnte nicht kopiert werden: ' + esc(String(e)) + '<br><br>Der Stand von vorher liegt in <code>' + esc(vorher) + '</code> – einfach dort noch einmal „zurückholen“ wählen.', 'OK'); }
+  SICH_LAEUFT = RUECKHOLT = false; neuStart();
+}
+function sicherungPruefen() { if (cfg.settings.kernPfad && cfg.settings.sichTag !== heuteISO()) sicherungMachen(false); else if (cfg.settings.kernPfad && cfg.settings.sichZweit && cfg.settings.sichZweitSeit) sichZweitNochmal(); }
+setTimeout(sicherungPruefen, 20000); setInterval(sicherungPruefen, 3 * 3600 * 1000);
+
+/* ================= Jahresabschluss-Assistent ================= */
+// Ab 15. Dezember (und im Januar für das Vorjahr) unter „Heute“; Fortschritt in HTT-Daten\_jahresabschluss\<Jahr>.json
+function jaJahr(d = new Date()) { const m = d.getMonth() + 1; if (m === 12 && d.getDate() >= 15) return d.getFullYear(); if (m === 1) return d.getFullYear() - 1; return null; }
+let ja = {jahr: null, stand: {}, info: {}, geladen: false, prom: null};
+const JA_SCHRITTE = [
+  {id: 're', t: 'Offene Rechnungen und Mahnungen prüfen', d: 'Was ist noch offen, was überfällig? Zahlungen erfassen oder mahnen.', b: [['Offene Posten', 'angebote', {ziel: 'liste', filter: 'OP'}]]},
+  {id: 'ls', t: 'Lieferscheine und Lieferantenrechnungen abgleichen', d: 'Eigene Lieferscheine ohne Rechnung verrechnen; Lieferanten-Lieferscheine ohne Rechnung klären.', b: [['Lieferscheine', 'angebote', {ziel: 'liste', filter: 'LS'}], ['Lager-Bewegungen', 'angebote', {ziel: 'lager', ort: 'bew'}]]},
+  {id: 'bau', t: 'Baustellen-Material prüfen', d: 'Was liegt noch auf welcher Baustelle? Zurückbuchen oder ausbuchen.', b: [['Lager → Baustellen', 'angebote', {ziel: 'lager', ort: 'b'}]]},
+  {id: 'inv', t: 'Inventur zum 31.12. (Magazin und Fahrzeug)', d: 'Bestand zählen und als Inventur zum Stichtag buchen.', b: [['Inventur', 'angebote', {ziel: 'inventur'}]]},
+  {id: 'pr', t: 'Fertige Projekte abschließen, offene DiCo-Erklärungen', d: 'Projekte mit Schlussrechnung abschließen; Entwürfe in DiCo prüfen und abschließen.', b: [['Projekte', 'angebote', {ziel: 'liste', filter: 'PR'}], ['DiCo', 'dico-manager', null]]},
+  {id: 'jb', t: 'Jahresbilanz: Kontoauszug einlesen, MwSt prüfen', d: 'Letzten Kontoauszug des Jahres einlesen, Zuordnungen und MwSt-Abschluss kontrollieren.', b: [['Jahresbilanz', 'jahresbilanz', null]]},
+  {id: 'stb', t: 'Steuerberater-Paket für das Jahr', d: 'Alle Rechnungen (PDF und SDI-XML), Eingangsbelege und die Liste fürs Jahr als ZIP auf den Desktop – danach Mail-Entwurf an den Steuerberater.', b: [['Paket erstellen', 'angebote', {ziel: 'steuerberater'}]]},
+  {id: 'sich', t: 'Jahres-Sicherung aller Daten', d: 'Kopie des ganzen Datenkerns in einen eigenen Ordner „Abschluss <Jahr>“.', b: [['Sicherung erstellen', '@sich', null]]},
+  {id: 'nr', t: 'Neues Jahr: Nummernkreise', d: 'Rechnungen (RE-<Jahr+1>-001) und DiCo-Nummern beginnen im neuen Jahr automatisch neu – kurz prüfen.', b: [['Angebote & Rechnungen', 'angebote', {ziel: 'einstellungen'}], ['DiCo', 'dico-manager', null]]}
+];
+// Nur ein Lesevorgang gleichzeitig – alle Aufrufer warten auf denselben (sonst endlose Neuzeichen-Schleife)
+function jaLaden(jahr) {
+  if (ja.prom) return ja.prom;
+  ja.prom = jaLadenInner(jahr).finally(() => { ja.prom = null; });
+  return ja.prom;
+}
+async function jaLadenInner(jahr) {
+  const pf = cfg.settings.kernPfad; if (!pf) { ja.jahr = jahr; ja.geladen = true; return; }
+  try {
+    ja.jahr = jahr; ja.stand = (await readJ(kj(pf, '_jahresabschluss', jahr + '.json')).catch(() => null)) || {};
+    const I = {}, J = String(jahr);
+    try { const f = await readJ(kj(pf, 'finanzen.json')); const re = (f && f.offeneRechnungen) || [], lr = (f && f.lieferantenRechnungen) || [];
+      const sum = re.reduce((a, x) => a + (+x.offen || 0), 0); I.re = re.length ? `${re.length} offen · ${sum.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'})}` : '✓ keine offenen Rechnungen';
+      const lo = lr.filter(x => (+x.offen || 0) > 0.005); I.ls2 = lo.length ? `${lo.length} Lieferantenrechnung${lo.length > 1 ? 'en' : ''} offen` : ''; } catch {}
+    try { const h = await readJ(kj(pf, '_heute', 'angebote.json')); const p = ((h && h.punkte) || []).find(x => /Lieferschein.*nicht verrechnet/.test(x.text)); I.ls = [p ? p.text : '✓ keine alten Lieferscheine ohne Rechnung', I.ls2].filter(Boolean).join(' · '); } catch {}
+    try { const pr = ((await readJ(kj(pf, 'projekte.json'))) || {}).eintraege || []; const aktiv = pr.filter(p => !p.geloescht);
+      const bau = aktiv.filter(p => (p.artikelBaustelle || []).some(a => (+a.menge || +a.q || 0) > 0)); I.bau = bau.length ? `Material auf ${bau.length} Baustelle${bau.length > 1 ? 'n' : ''}: ${bau.slice(0, 4).map(p => p.id).join(', ')}${bau.length > 4 ? ' …' : ''}` : '✓ keine Baustelle mit Material';
+      const offen = aktiv.filter(p => !p.abgeschlossen && p.status === 'abgerechnet'), dic = aktiv.filter(p => (p.dico || []).some(d => d.status !== 'abgeschlossen'));
+      I.pr = [offen.length ? `${offen.length} abgerechnet, aber nicht abgeschlossen` : '✓ alle abgerechneten Projekte abgeschlossen', dic.length ? `${dic.length} DiCo-Entw${dic.length > 1 ? 'ürfe' : 'urf'} offen` : ''].filter(Boolean).join(' · '); } catch {}
+    try { const a = await readJ(kj(pf, 'angebote', 'daten.json')); const inv = ((a && a.inventuren) || []).find(i => i.d === J + '-12-31'); I.inv = inv ? '✓ Inventur zum 31.12.' + J + ' gebucht' : 'noch keine Inventur zum 31.12.' + J; } catch {}
+    try { const b = await readJ(kj(pf, 'jahresbilanz', 'daten.json')); const e = ((b && b.entries) || []).filter(x => String(x.d || '').startsWith(J)).map(x => x.d).sort(); I.jb = e.length ? `${e.length} Buchungen ${J} · letzte am ${new Date(e.at(-1)).toLocaleDateString('de-DE')}` : 'noch keine Buchungen für ' + J; } catch {}
+    if (ja.stand.sich) I.sich = '✓ ' + ja.stand.sich;
+    ja.info = I;
+  } catch {} finally { ja.jahr = jahr; ja.geladen = true; }
+}
+async function jaSpeichern() { const pf = cfg.settings.kernPfad; if (!pf) return; try { await call('write_json_file', {path: kj(pf, '_jahresabschluss', ja.jahr + '.json'), data: JSON.stringify(ja.stand, null, 1)}); } catch (e) { toast('Nicht gespeichert: ' + e, 'err'); } }
+function jaKarte() {
+  const j = jaJahr(); if (!j || !cfg.settings.kernPfad) return '';
+  if (!ja.geladen || ja.jahr !== j) { if (!ja.prom) jaLaden(j).then(() => { if (ja.geladen && ja.jahr === j && tab === 'heute' && !aktivModul) renderHeute(); }); return ''; }
+  const n = JA_SCHRITTE.filter(x => ja.stand[x.id]).length; if (n === JA_SCHRITTE.length && ja.stand.fertigGesehen) return '';
+  return `<div class="box" style="display:flex;gap:14px;align-items:center;max-width:900px;border-left:5px solid #2563eb"><div style="font-size:26px">📅</div><div style="flex:1"><b>Jahresabschluss ${j}</b><div class="hint">${n === JA_SCHRITTE.length ? 'Alles erledigt ✓' : `${n} von ${JA_SCHRITTE.length} Schritten erledigt`}</div>
+    <div style="height:6px;background:var(--panel2);border-radius:3px;margin-top:6px"><div style="height:6px;width:${Math.round(n / JA_SCHRITTE.length * 100)}%;background:#2563eb;border-radius:3px"></div></div></div><button class="primary" data-ja="auf">${n ? 'Weiter' : 'Starten'}</button></div>`;
+}
+async function renderJahr() {
+  const el = $('#tab-jahr'); const j = ja.jahr || jaJahr() || new Date().getFullYear();
+  if (!ja.geladen || ja.jahr !== j) { el.innerHTML = '<div class="empty">Wird gelesen …</div>'; await jaLaden(j); if (tab !== 'jahr') return; }
+  const n = JA_SCHRITTE.filter(x => ja.stand[x.id]).length;
+  el.innerHTML = `<div class="toolbar"><button data-ja="zu">← Heute</button><h2 style="margin:0 0 0 8px;font-size:20px">Jahresabschluss ${j}</h2><span style="flex:1"></span><span class="muted">${n} von ${JA_SCHRITTE.length} erledigt</span><button data-ja="neu" title="Angaben neu lesen">↻</button></div>
+  <div class="heute">${JA_SCHRITTE.map((x, i) => { const ok = !!ja.stand[x.id]; return `<div class="hp" style="cursor:default;border-left-color:${ok ? '#16a34a' : '#94a3b8'};align-items:flex-start">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:2px"><input type="checkbox" data-jak="${x.id}" ${ok ? 'checked' : ''} style="width:18px;height:18px"></label>
+    <div style="flex:1"><b>${i + 1}. ${esc(x.t)}</b><div class="hint">${esc(x.d.replace('<Jahr>', j).replace('<Jahr+1>', j + 1))}</div>${ja.info[x.id] ? `<div style="font-size:13px;margin-top:4px">${esc(ja.info[x.id])}</div>` : ''}${ok && typeof ja.stand[x.id] === 'string' ? `<div class="hint">erledigt am ${esc(ja.stand[x.id])}</div>` : ''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${x.b.map((b, k) => `<button data-jab="${i}:${k}">${esc(b[0])}</button>`).join('')}</div></div>`; }).join('')}</div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px">Haken setzt du selbst, wenn ein Schritt erledigt ist. Der Stand wird im Datenkern gespeichert – du kannst jederzeit aufhören und später weitermachen.</p>`;
+}
+async function jaSicherung() {
+  const pf = cfg.settings.kernPfad, ziel = kj(pf, 'Abschluss ' + ja.jahr);
+  if (await call('path_exists', {path: ziel}) && !(await confirmBox('Sicherung vorhanden', `Den Ordner „Abschluss ${ja.jahr}“ gibt es schon. Neu erstellen (Inhalt wird überschrieben)?`, 'Neu erstellen'))) return;
+  toast('Jahres-Sicherung wird erstellt …');
+  try { const n = await call('copy_dir', {from: pf, to: ziel, ohne: ['_lock', '_status', '_auftrag', '_heute', 'sicherung'].concat([...Array(30)].map((_, i) => 'Abschluss ' + (ja.jahr - 15 + i)))});
+    ja.stand.sich = `${new Date().toLocaleDateString('de-DE')} · ${n} Dateien in „Abschluss ${ja.jahr}“`; ja.stand.sich_ok = true; await jaSpeichern(); ja.info.sich = '✓ ' + ja.stand.sich; toast(`Jahres-Sicherung erstellt: ${n} Dateien`, 'ok'); renderJahr();
+  } catch (e) { toast('Sicherung fehlgeschlagen: ' + e, 'err'); }
+}
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-ja]'); if (a) { const v = a.dataset.ja;
+    if (v === 'auf') { seiteWahl = 'heute'; tab = 'jahr'; render(); } else if (v === 'zu') { tab = 'heute'; render(); } else if (v === 'neu') { ja.geladen = false; renderJahr(); } return; }
+  const b = e.target.closest('[data-jab]'); if (b) { const [i, k] = b.dataset.jab.split(':').map(Number); const [, app, auftrag] = JA_SCHRITTE[i].b[k];
+    if (app === '@sich') return jaSicherung();
+    const a2 = auftrag && auftrag.ziel === 'steuerberater' ? {...auftrag, jahr: ja.jahr} : auftrag;
+    seiteWahl = seiteFuer(app, a2); return modulZeigen(app, a2 || undefined); }
+});
+document.addEventListener('change', async e => {
+  const c = e.target.closest('[data-jak]'); if (!c) return; const id = c.dataset.jak;
+  if (c.checked) ja.stand[id] = new Date().toLocaleDateString('de-DE'); else delete ja.stand[id];
+  if (JA_SCHRITTE.every(x => ja.stand[x.id])) { ja.stand.fertigGesehen = true; toast(`Jahresabschluss ${ja.jahr} erledigt ✓`, 'ok'); }
+  await jaSpeichern(); renderJahr();
+});
+
+// Nach jedem Update: Desktop-Verknüpfung und Logo auffrischen
+async function verknuepfungPruefen() {
+  if (DEMO) return;
+  let exe = ''; try { exe = (await call('self_exe')) || ''; } catch {}
+  if (!/htt-buero\.exe$/i.test(exe)) return;
+  if (!cfg.settings.lnkOk) { try { await call('desktop_verknuepfung', {name: 'HTT Büro'}); cfg.settings.lnkOk = true; save(); } catch {} }
+  // neues Programm-Symbol (2.5): Verknüpfung einmal neu anlegen + Windows-Symbolspeicher auffrischen
+  // nach jedem Update: Logo als neue Datei an die Verknüpfungen hängen (Windows-Symbolspeicher hält sonst das alte Bild)
+  try { const v = await T.app.getVersion(); if (cfg.settings.lnkOk && cfg.settings.symbolV !== v) { await call('desktop_verknuepfung', {name: 'HTT Büro', auffrischen: true}); cfg.settings.symbolV = v; save(); } } catch {}
+}
+
+/* ================= HTT Büro: Seitenleiste und eingebaute Module ================= */
+const MODULE = {
+  'angebote': {name: 'Angebots-Assistent', poll: 'auftragPruefen', direkt: 'auftragAusfuehren'},
+  'dico-manager': {name: 'DiCo Manager', poll: 'dicoAuftrag'},
+  'hydraulikschema': {name: 'Hydraulikschema', poll: 'hsAuftrag'},
+  'stromlaufplan': {name: 'Stromlaufplan', poll: 'slpAuftrag'},
+  'jahresbilanz': {name: 'Jahresbilanz'},
+  'pos': {name: 'POS', direkt: 'posAuftrag'},
+  'elektroplan': {name: 'Elektroplan', poll: 'epAuftrag'},
+  'badplaner': {name: 'Badplaner', poll: 'bpAuftrag'}
+};
+const SEITE = [
+  ['suche', '🔍', 'Suchen …', {suche: true}],
+  ['neu', '＋', 'Neues Angebot', {modul: 'angebote', auftrag: {ziel: 'neu'}, neu: true}],
+  ['heute', '📋', 'Heute', {tab: 'heute'}],
+  ['projekte', '📁', 'Projekte', {modul: 'angebote', auftrag: {ziel: 'projekte'}}],
+  ['kunden', '👥', 'Kunden', {modul: 'angebote', auftrag: {ziel: 'kunden'}}],
+  ['angebote', '💶', 'Rechnungen', {modul: 'angebote', haupt: true, auftrag: {ziel: 'dokumente'}}],
+  ['werkzeuge', '🧰', 'Werkzeuge', {tab: 'werkzeuge'}],
+  ['dico', '✅', 'DiCo', {modul: 'dico-manager', haupt: true, von: 'werkzeuge', info: 'Konformitätserklärungen nach M.D. 37/2008'}],
+  ['hs', '🔥', 'Hydraulikschema', {modul: 'hydraulikschema', haupt: true, von: 'werkzeuge', info: 'Schema, Verteilungspläne und Materialliste'}],
+  ['slp', '⚡', 'Stromlaufplan', {modul: 'stromlaufplan', haupt: true, von: 'werkzeuge', info: 'Stromlaufpläne nach CEI 64-8, Heizraum-Vorlage'}],
+  ['bp', '🛁', 'Badplaner', {modul: 'badplaner', haupt: true, von: 'werkzeuge', info: 'Grundriss, 3D-Ansicht und Fliesen'}],
+  ['ep', '💡', 'Elektroplan', {modul: 'elektroplan', haupt: true, von: 'werkzeuge', info: 'Installationspläne mit Symbolen nach EN 60617'}],
+  ['pos', '🦺', 'POS', {modul: 'pos', haupt: true, von: 'werkzeuge', info: 'Operative Sicherheitspläne, Mitarbeiter und Kurse'}],
+  ['lager', '🏬', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
+  ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz', haupt: true}],
+  ['einst', '⚙', 'Einstellungen', {tab: 'einst', unten: true}]
+];
+// Einträge ohne Gruppen-/Zwischenzeilen
+const istEintrag = x => Array.isArray(x);
+const IFR = {}; let seiteWahl = null, aktivModul = null;
+// Welcher Eintrag der Seitenleiste gehört zu einem Sprungziel? (Angebots-Modul hat drei Einträge: Projekte, Kunden, Angebote)
+const ZIEL_SEITE = {neu: 'projekte', stunden: 'projekte', projekte: 'projekte', projekt: 'projekte', kunden: 'kunden', kunde: 'kunden', wartungen: 'kunden', lieferanten: 'lager', lager: 'lager', inventur: 'lager', einstellungen: 'einst', settings: 'einst', katalog: 'einst', vorlagen: 'einst', vassist: 'einst'};
+let modSeite = null; // Seite, die das Angebots-Modul zuletzt gemeldet hat
+let schmal = false; try { schmal = localStorage.getItem('buero-schmal') === '1'; } catch {}
+function seiteFuer(app, a) { const z = a && (a.ziel === 'liste' && a.filter === 'PR' ? 'projekte' : a.ziel); const id = app === 'angebote' && ZIEL_SEITE[z]; if (id) return id; const e = SEITE.find(x => istEintrag(x) && x[3].modul === app && x[3].haupt); return e ? e[0] : null; }
+// nach jedem Sprung fragen, wo das Modul wirklich steht, und die Leiste danach markieren
+function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w.seiteJetzt === 'function') { const s = w.seiteJetzt(); modSeite = s; seiteWahl = ZIEL_SEITE[s] || seiteFuer(app); seiteRender(); } } catch {} }
+const schlafe = ms => new Promise(r => setTimeout(r, ms));
+function seiteRender() {
+  const el = $('#seite'); if (!el) return;
+  const TABSEITE = {heute: 'heute', jahr: 'heute', werkzeuge: 'werkzeuge', settings: 'einst', stamm: 'einst', einst: 'einst', katalog: 'einst'};
+  const wahl = seiteWahl || (aktivModul ? null : (TABSEITE[tab] || 'heute'));
+  const wahlE = SEITE.find(e => istEintrag(e) && e[0] === wahl), elternWahl = wahlE && wahlE[3].von;
+  // solange neu gelesen wird, bleibt die letzte Zahl stehen (sonst zeichnet sich die Leiste mitten im Klick neu)
+  if (heute.loaded) seiteRender.zahl = heuteZeilen().filter(z => z.farbe === 'rot' || z.farbe === 'orange').length;
+  const nHeute = seiteRender.zahl || 0;
+  const knopf = e => `<button data-seite="${e[0]}" class="${wahl === e[0] || elternWahl === e[0] ? 'on' : ''}${e[3].von ? ' kind' : ''}" title="${esc(e[2])}"><span class="si">${e[1]}</span><span class="sl">${esc(e[2])}</span>${e[0] === 'heute' && nHeute ? `<span class="sb">${nHeute}</span>` : ''}</button>`;
+  // Einträge mit „von“ (Werkzeuge) erscheinen nur, solange sie offen sind – eingerückt unter ihrem Eltern-Eintrag
+  const zeile = e => { if (e[3].suche) return `<button class="suchfeld" data-seite="suche" title="Suchen (Strg+K)"><span class="si">🔍</span><span class="sl">Suchen …</span><span class="kb">Strg+K</span></button>`;
+    if (e[3].neu) return `<button class="neu-knopf" data-seite="neu" title="Neues Angebot"><span class="si">＋</span><span class="sl">Neues Angebot</span></button>`;
+    if (e[3].von) return '';
+    const kinder = SEITE.filter(k => istEintrag(k) && k[3].von === e[0] && k[0] === wahl);
+    return knopf(e) + kinder.map(knopf).join(''); };
+  const oben = SEITE.filter(e => istEintrag(e) && !e[3].unten), unten = SEITE.filter(e => istEintrag(e) && e[3].unten);
+  const html = `<div class="marke"><img class="logo-htt" src="logo-htt.png" alt=""><span class="mt">HTT Büro</span></div>` + oben.map(zeile).join('')
+    + `<div class="seite-unten">` + (dbgAn() ? `<button class="dbg-knopf" data-dbgnotiz="1" title="Notiz mit Bildschirmfoto (Strg + Umschalt + D)"><span class="si">🐞</span><span class="sl">Debug-Notiz</span></button>` : '') + unten.map(zeile).join('')
+    + `<button class="schmal-knopf" data-schmal="1" title="${schmal ? 'Leiste breit machen' : 'Leiste schmal machen (nur Symbole)'}"><span class="si">${schmal ? '»' : '«'}</span><span class="sl">Leiste schmal</span></button></div>`;
+  document.body.classList.toggle('schmal', schmal);
+  // Einstellungs-Seiten im Angebots-Modul: dieselben Reiter bleiben oben stehen
+  const eS = aktivModul === 'angebote' && EIN_SEITE[modSeite], ek = $('#einKopf'); ek.classList.toggle('hidden', !eS);
+  if (eS) { const h = einLeiste(eS), z = ek.lastElementChild; if (z.dataset.h !== h) { z.innerHTML = h; z.dataset.h = h; } }
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+}
+function zeigeZentrale() { aktivModul = null; $('#einKopf').classList.add('hidden'); $('#zentrale').classList.remove('hidden'); $('#module').classList.add('hidden'); }
+async function seiteKlick(id) {
+  const e = SEITE.find(x => istEintrag(x) && x[0] === id); if (!e) return; const z = e[3];
+  if (z.suche) return sucheOeffnen();
+  if (id === 'heute' && tab === 'heute' && !aktivModul) planSeg = 'u';   // zweiter Klick auf „Heute“: zurück zur Übersicht
+  if (z.tab) { seiteWahl = null; zeigeZentrale(); tab = z.tab; render(); return; }
+  seiteWahl = id; await modulZeigen(z.modul, z.auftrag);
+  // „Angebote“ nach „Kunden“/„Projekte“ (gleiches Modul): zurück zur Übersicht statt die alte Seite stehen zu lassen
+}
+// Module melden mit HTT_BEREIT = true, dass ihre Daten geladen sind – erst dann den Sprung ausführen (höchstens 8 Sekunden warten)
+const AUFTRAG_NR = {};
+async function modulBereit(app) { const bis = Date.now() + 8000; while (Date.now() < bis) { try { if (!IFR[app] || IFR[app].contentWindow.HTT_BEREIT) return; } catch {} await schlafe(30); } }
+async function modulZeigen(app, auftrag) {
+  if (!MODULE[app] || RUECKHOLT) return;
+  const nr = AUFTRAG_NR[app] = (AUFTRAG_NR[app] || 0) + 1;   // bei schnellen Klicks zählt nur der letzte
+  if (!IFR[app]) {
+    const f = document.createElement('iframe'); f.dataset.app = app; f.src = 'module/' + app + '/index.html';
+    $('#module').appendChild(f); IFR[app] = f;
+    zeigeModulRahmen(app);
+    await new Promise(r => { f.onload = r; setTimeout(r, 8000); });
+    if (auftrag || MODULE[app].poll) await modulBereit(app); try { localStorage.setItem('buero-offen-' + app, String(Date.now())); } catch {} seiteRender();
+  } else { zeigeModulRahmen(app); if (auftrag) await modulBereit(app); }
+  if (auftrag && nr === AUFTRAG_NR[app]) await modulAuftrag(app, auftrag);
+}
+function zeigeModulRahmen(app) {
+  aktivModul = app; $('#zentrale').classList.add('hidden'); $('#module').classList.remove('hidden');
+  Object.entries(IFR).forEach(([a, f]) => { f.style.visibility = a === app ? 'visible' : 'hidden'; f.style.zIndex = a === app ? '2' : '1'; });
+  try { IFR[app].contentWindow.dispatchEvent(new Event('resize')); IFR[app].contentWindow.focus(); } catch {}
+  seiteRender();
+}
+async function modulAuftrag(app, a) {
+  const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow;
+  try { if (m.direkt && w && typeof w[m.direkt] === 'function') { w[m.direkt](a); setTimeout(() => seiteSync(app), 60); return; } } catch {}
+  const pf = cfg.settings.kernPfad; if (!pf || !m.poll) return;
+  try { await call('write_json_file', {path: kj(pf, '_auftrag', app + '.json'), data: JSON.stringify({id: uid(), ...a, zeit: Date.now(), von: 'htt-buero'})}); } catch (e) { return toast('Auftrag nicht geschrieben: ' + e, 'err'); }
+  try { if (w && typeof w[m.poll] === 'function') w[m.poll](); } catch {}
+}
+// Gemeinsame Daten geändert → die anderen geöffneten Module gleich abgleichen lassen (statt alle 5 Minuten)
+const SYNC_FN = {'angebote': 'kernSync', 'dico-manager': 'kernSyncD'};
+const syncT = {}, syncLetzt = {};
+function kernMelden(von) {
+  for (const [app, fn] of Object.entries(SYNC_FN)) {
+    if (app === von || !IFR[app]) continue;
+    clearTimeout(syncT[app]);
+    const warte = Math.max(700, 2500 - (Date.now() - (syncLetzt[app] || 0)));
+    syncT[app] = setTimeout(() => { syncLetzt[app] = Date.now(); try { const w = IFR[app].contentWindow; if (typeof w[fn] === 'function') w[fn](false); } catch {} }, warte);
+  }
+  if (von !== 'zentrale') { stamm.loaded = false; if (tab === 'stamm' && !aktivModul) setTimeout(() => render(), 900); }
+}
+// ------------------------------------------------------------------ Debug-Modus: Fehler mitschreiben, sofort zeigen, Notiz mit Bildschirmfoto
+const DBG = {log: [], ver: '', toastT: null, schreibT: null};
+try { DBG.log = JSON.parse(localStorage.getItem('htt-debug-log') || '[]'); } catch {}
+const dbgAn = () => !!(cfg.settings && cfg.settings.debug);
+const dbgModName = m => !m || m === 'zentrale' ? 'HTT Büro' : (MODULE[m] && MODULE[m].name) || m;
+function dbgSeite(doc) { try { const vis = el => el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && el.textContent.trim(); const t = [];
+  const h = [...doc.querySelectorAll('h1,h2')].find(vis); if (h) t.push(h.textContent.trim());
+  const m = [...doc.querySelectorAll('#mtitle,.modal .hd,.modal-bg .hd,[role=dialog] h3')].find(vis); if (m && (!h || m.textContent.trim() !== h.textContent.trim())) t.push(m.textContent.trim());
+  return t.join(' → ').replace(/\s+/g, ' ').slice(0, 160); } catch { return ''; } }
+function dbgInfo(ev) { let msg = '', st = '';
+  if (ev.type === 'unhandledrejection') { const r = ev.reason; msg = 'Unbehandelter Fehler (Promise): ' + (r && r.message ? r.message : String(r)); st = (r && r.stack) || ''; }
+  else { msg = ev.message || (ev.error && ev.error.message) || 'Fehler'; st = (ev.error && ev.error.stack) || ''; }
+  const fr = String(st).split('\n').map(s => s.trim()).find(s => /^at /.test(s));
+  const stelle = fr ? fr.replace(/^at /, '').replace(/(?:https?|file|tauri|asset):\/\/\S*\/([^\/\s)]+:\d+):\d+/, '$1') : (ev.filename ? String(ev.filename).split('/').pop() + ':' + ev.lineno : '');
+  return {msg, stelle}; }
+async function dbgDir() { return kj(await desk(), 'HTT Debug'); }
+function dbgZeit(t) { const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; }
+function dbgText() { const A = {fehler: 'FEHLER', notiz: 'NOTIZ', start: 'START'};
+  return `=== HTT Büro ${DBG.ver} · Debug-Protokoll ===\r\n` + DBG.log.map(e => `${dbgZeit(e.t)}  ${(A[e.art] || e.art).padEnd(7)}  ${dbgModName(e.modul).padEnd(20)}  ${e.msg}${e.bild ? '  [' + e.bild + ']' : ''}` + (e.seite || e.stelle ? `\r\n${' '.repeat(53)}${[e.seite ? 'Seite: ' + e.seite : '', e.stelle ? 'bei ' + e.stelle : ''].filter(Boolean).join(' · ')}` : '')).join('\r\n') + '\r\n'; }
+function dbgMerken(e) { DBG.log.push(e); if (DBG.log.length > 500) DBG.log = DBG.log.slice(-500); try { localStorage.setItem('htt-debug-log', JSON.stringify(DBG.log)); } catch {}
+  clearTimeout(DBG.schreibT); DBG.schreibT = setTimeout(dbgSchreiben, 400); const a = document.getElementById('dbgAnz'); if (a) a.textContent = DBG.log.length; }
+async function dbgSchreiben() { if (DEMO) return; try { await call('write_text', {path: kj(await dbgDir(), 'protokoll.txt'), data: dbgText()}); } catch (e) {} }
+async function dbgStart() { try { DBG.ver = DEMO ? 'Demo' : await T.app.getVersion(); } catch {} dbgMerken({t: Date.now(), art: 'start', modul: 'zentrale', msg: `Version ${DBG.ver} · Debug-Modus an · ${(navigator.userAgent.match(/Windows NT [\d.]+/) || [''])[0]}`.replace(/ · $/, '')}); }
+function dbgFehler(modul, info, doc) { if (!dbgAn()) return; info = info || {}; const msg = String(info.msg || 'Unbekannter Fehler').slice(0, 500);
+  if (/ResizeObserver loop/i.test(msg)) return;
+  const L = DBG.log[DBG.log.length - 1]; if (L && L.art === 'fehler' && L.msg === msg && Date.now() - L.t < 3000) return;   // gleiche Meldung nicht im Sekundentakt
+  dbgMerken({t: Date.now(), art: 'fehler', modul, msg, stelle: String(info.stelle || '').slice(0, 300), seite: doc ? dbgSeite(doc) : ''});
+  dbgToast(modul, msg); }
+function dbgToast(modul, msg) { let d = document.getElementById('dbgToast'); if (!d) { d = document.createElement('div'); d.id = 'dbgToast'; document.body.appendChild(d); }
+  d.innerHTML = `<b>⚠ Programmfehler in ${esc(dbgModName(modul))}</b><div class="dm">${esc(msg)}</div><div class="dk"><button data-dbg="prot">Protokoll</button><button data-dbg="notiz">🐞 Notiz dazu</button><span class="muted">verschwindet nach 10 s</span><button data-dbg="zu" title="schließen">✕</button></div>`;
+  d.classList.remove('hidden'); clearTimeout(DBG.toastT); DBG.toastT = setTimeout(() => d.classList.add('hidden'), 10000); }
+function dbgLade(win) { return new Promise((res, rej) => { if (win.html2canvas) return res(win.html2canvas); const s = win.document.createElement('script'); s.src = (win === window ? 'module/' : '../') + '_html2canvas.min.js'; s.onload = () => res(win.html2canvas); s.onerror = () => rej(new Error('Bildschirmfoto-Baustein fehlt')); win.document.head.appendChild(s); }); }
+async function dbgFoto(f) { const win = f ? f.contentWindow : window, h2c = await dbgLade(win);
+  const c = await Promise.race([h2c(win.document.body, {x: win.scrollX, y: win.scrollY, width: win.innerWidth, height: win.innerHeight, windowWidth: win.innerWidth, windowHeight: win.innerHeight, scale: 1, logging: false, ignoreElements: el => el.id === 'dbgToast' || el.id === 'dbgNotiz'}), new Promise((_, r) => setTimeout(() => r(new Error('Zeit überschritten')), 8000))]);
+  return c.toDataURL('image/png'); }
+async function dbgNotiz() { if (!dbgAn()) { toast('Der Debug-Modus ist aus – einschalten unter Einstellungen'); return; } if (document.getElementById('dbgNotiz')) return;
+  const t0 = document.getElementById('dbgToast'); if (t0) t0.classList.add('hidden');
+  const modul = aktivModul || 'zentrale', f = aktivModul && IFR[aktivModul], doc = f ? f.contentDocument : document, seite = dbgSeite(doc), zeit = Date.now();
+  let bild = null; try { bild = await dbgFoto(f); } catch (e) { bild = null; }
+  const bg = modal(`<div class="hd">🐞 Notiz zum Test</div><div class="bd"><div class="muted" style="margin-bottom:8px">Modul: ${esc(dbgModName(modul))}${seite ? ' · Seite: ' + esc(seite) : ''} · ${esc(new Date(zeit).toLocaleString('de-DE'))}</div>
+    ${bild ? `<img src="${bild}" class="dbgbild" alt="Bildschirmfoto">` : '<div class="muted">(Bildschirmfoto war nicht möglich)</div>'}
+    <textarea id="dbgTxt" rows="4" style="width:100%;margin-top:8px" placeholder="Was ist dir aufgefallen?"></textarea>
+    ${bild ? '<label class="check"><input type="checkbox" id="dbgMitBild" checked> Bildschirmfoto mitspeichern</label>' : ''}</div>
+    <div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="primary">Speichern (Strg + Enter)</button></div>`);
+  bg.id = 'dbgNotiz'; const ta = bg.querySelector('#dbgTxt'); setTimeout(() => ta.focus(), 30);
+  const zu = () => { bg.remove(); document.removeEventListener('keydown', key, true); };
+  const ok = async () => { const txt = ta.value.trim(), mit = bild && bg.querySelector('#dbgMitBild') && bg.querySelector('#dbgMitBild').checked; if (!txt && !mit) return zu(); let name = '';
+    if (mit && !DEMO) { const d = new Date(zeit), z = n => String(n).padStart(2, '0'); name = `notiz-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`;
+      try { await call('write_b64', {path: kj(await dbgDir(), name), data: bild.split(',')[1]}); } catch (e) { name = ''; toast('Bildschirmfoto nicht gespeichert: ' + e, 'err'); } }
+    zu(); dbgMerken({t: zeit, art: 'notiz', modul, msg: txt || '(ohne Text)', seite, bild: name}); toast(DEMO ? 'Notiz gespeichert' : 'Notiz gespeichert – Desktop\\HTT Debug', 'ok'); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); zu(); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ok(); } };
+  document.addEventListener('keydown', key, true);
+  bg.onclick = e => { const r = e.target.dataset && e.target.dataset.r; if (r === '0') zu(); else if (r === '1') ok(); }; }
+function dbgProtokoll() { const L = DBG.log.slice().reverse(), A = {fehler: '<span class="dbgb dbgf">Fehler</span>', notiz: '<span class="dbgb dbgn">Notiz</span>', start: '<span class="muted">Start</span>'};
+  const bg = modal(`<div class="hd">📋 Debug-Protokoll (${DBG.log.length})</div><div class="bd">${L.length ? `<table class="dbgtab"><tr><th>Zeit</th><th>Art</th><th>Modul</th><th>Meldung</th></tr>${L.map(e => `<tr><td style="white-space:nowrap">${esc(dbgZeit(e.t).slice(5))}</td><td>${A[e.art] || esc(e.art)}</td><td>${esc(dbgModName(e.modul))}</td><td${e.art === 'fehler' ? ' class="dbgrot"' : ''}>${esc(e.msg)}${e.bild ? ` <a href="#" data-bild="${esc(e.bild)}">📷 ${esc(e.bild)}</a>` : ''}${e.seite || e.stelle ? `<div class="muted">${esc([e.seite ? 'Seite: ' + e.seite : '', e.stelle ? 'bei ' + e.stelle : ''].filter(Boolean).join(' · '))}</div>` : ''}</td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Einträge.</p>'}</div>
+    <div class="ft"><button data-r="ord">📂 Ordner HTT Debug öffnen</button><button data-r="0" class="primary">Schließen</button></div>`);
+  bg.classList.add('dbgweit');
+  bg.onclick = async e => { if (e.target === bg || e.target.dataset.r === '0') return bg.remove(); if (e.target.dataset.r === 'ord') return dbgOrdner();
+    const b = e.target.closest('[data-bild]'); if (b) { e.preventDefault(); if (DEMO) return; try { await call('open_path', {path: kj(await dbgDir(), b.dataset.bild)}); } catch (x) { toast(String(x), 'err'); } } }; }
+async function dbgOrdner() { if (DEMO) return toast('Nur in der Windows-App'); try { const d = await dbgDir(); await call('make_dir', {path: d}); await dbgSchreiben(); await call('open_path', {path: d}); } catch (e) { toast(String(e), 'err'); } }
+async function dbgLeeren() { if (!(await confirmBox('Protokoll leeren', 'Alle Einträge im Debug-Protokoll löschen? Gespeicherte Bildschirmfotos im Ordner „HTT Debug“ bleiben erhalten.', 'Leeren', true))) return;
+  DBG.log = []; try { localStorage.setItem('htt-debug-log', '[]'); } catch {} await dbgSchreiben(); render(); toast('Protokoll geleert', 'ok'); }
+window.addEventListener('error', e => { if (e.message || e.error) dbgFehler('zentrale', dbgInfo(e), document); });
+window.addEventListener('unhandledrejection', e => dbgFehler('zentrale', dbgInfo(e), document));
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) { e.preventDefault(); dbgNotiz(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-dbg]'); if (b) { const a = b.dataset.dbg, d = document.getElementById('dbgToast'); if (d) d.classList.add('hidden'); if (a === 'prot') dbgProtokoll(); else if (a === 'notiz') dbgNotiz(); return; }
+  if (e.target.closest('[data-dbgnotiz]')) dbgNotiz(); });
+// ------------------------------------------------------------------ E-Mail-Entwurf mit Anhang (für alle Module)
+// „programm“: .eml-Datei als ungesendeter Entwurf im Mailprogramm; „gmail“: Verfassen-Fenster im Browser + Ordner mit dem Anhang
+const zuB64 = s => { const u = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < u.length; i += 0x8000) r += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(r); };
+const zeilen76 = b => (b.match(/.{1,76}/g) || []).join('\r\n');
+// Kopfzeilen mit Umlauten: in Stücke von höchstens 45 Byte (RFC 2047)
+function mailKopf(s) { s = String(s || '').replace(/[\r\n]+/g, ' '); if (/^[\x20-\x7e]*$/.test(s) && s.length < 60) return s; const T_ = []; let a = ''; for (const z of s) { if (new TextEncoder().encode(a + z).length > 42) { T_.push(a); a = ''; } a += z; } if (a) T_.push(a); return T_.map(x => '=?UTF-8?B?' + zuB64(x) + '?=').join('\r\n '); }
+function mailEml({an, betreff, text, dateien}) {
+  const g = '----=_HTT_' + uid() + uid(), typ = n => /\.pdf$/i.test(n) ? 'application/pdf' : /\.zip$/i.test(n) ? 'application/zip' : 'application/octet-stream';
+  const K = ['X-Unsent: 1', 'To: ' + String(an || '').replace(/[\r\n]+/g, ' '), 'Subject: ' + mailKopf(betreff), 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${g}"`, ''];
+  const teil = ['--' + g, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', zeilen76(zuB64(String(text || '').replace(/\r?\n/g, '\r\n')))];
+  const anh = dateien.flatMap(d => { const ascii = d.name.replace(/ß/g, 'ss').normalize('NFD').replace(/[^\x20-\x7e]/g, '').replace(/["\\]/g, ''), voll = encodeURIComponent(d.name).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+    return ['--' + g, `Content-Type: ${typ(d.name)}; name="${ascii}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="${ascii}"; filename*=UTF-8''${voll}`, '', zeilen76(d.b64)]; });
+  return [...K, ...teil, ...anh, '--' + g + '--', ''].join('\r\n');
+}
+async function mailEntwurf({an, betreff, text, anhang = []}) {
+  if (cfg.settings.mailArt === 'gmail') {
+    const basis = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(an || '') + '&su=' + encodeURIComponent(betreff || ''); let u = basis + '&body=' + encodeURIComponent(text || '');
+    if (u.length > 2000) { u = basis; await navigator.clipboard.writeText(text || ''); toast('Text ist kopiert – in Gmail mit Strg + V einfügen'); }
+    if (anhang[0]) await call('reveal_path', {path: anhang[0]});
+    await call('open_url', {url: u}); return;
+  }
+  const dateien = []; for (const p of anhang) dateien.push({name: String(p).split(/[\\/]/).pop(), b64: await call('read_b64', {path: p})});
+  const pf = kj(await call('mappe_tmpdir'), 'E-Mail ' + uid() + '.eml');
+  await call('write_text', {path: pf, data: mailEml({an, betreff, text, dateien})});
+  await call('launch_path', {path: pf});
+}
+// Schnittstelle für die Module (z. B. „DiCo öffnen“ im Angebots-Assistenten)
+window.HTT_BUERO = {
+  zeige: async (app, auftrag) => { seiteWahl = seiteFuer(app, auftrag); await modulZeigen(app, auftrag || null); const m = MODULE[app], w = IFR[app] && IFR[app].contentWindow; try { if (m && m.poll && w && typeof w[m.poll] === 'function') w[m.poll](); } catch {} },
+  kernGeaendert: (von, pfad) => kernMelden(von),
+  seite: (app, s) => { if (aktivModul !== app) return; const neuS = s !== modSeite; modSeite = s; const id = app === 'angebote' ? (ZIEL_SEITE[s] || (s === 'dokumente' || s === 'home' ? 'angebote' : null)) : null; if (id && (neuS || id !== seiteWahl)) { seiteWahl = id; seiteRender(); } },
+  debugFehler: (app, info, doc) => dbgFehler(app, info, doc),
+  debugNotiz: () => dbgNotiz(),
+  debugAn: () => dbgAn(),
+  mail: m => mailEntwurf(m),
+  mailArt: v => { if (v === 'gmail' || v === 'programm') { cfg.settings.mailArt = v; save(); } return cfg.settings.mailArt || 'programm'; },
+  rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
+  einstellungen: async (tab) => { await einGehe(tab || cfg.settings.einTab); },
+  pruefInfo: (root, pnr) => { const L = PL.pruef.filter(p => plGleich(p, {root, pnr})); return {n: L.length, fertig: L.filter(pfFertig).length, nok: L.reduce((a, p) => a + pfZahl(p).nok, 0), namen: L.map(p => p.name).join(', ')}; },
+  pruefOeffnen: (root, pnr, fertig) => pfProjekt(root, pnr, fertig),
+  planVomHandy: (j, von) => planVomHandy(j, von),
+  handyWeg: id => hyWegName(id), handyGesehen: (id, t) => hyGesehen(id, t),
+  name: 'HTT Büro'
+};
+document.addEventListener('click', e => { const sm = e.target.closest('[data-schmal]'); if (sm) { schmal = !schmal; try { localStorage.setItem('buero-schmal', schmal ? '1' : '0'); } catch {} seiteRender(); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
+
+const H_ORD = {rot: 0, orange: 1, gelb: 2, gruen: 3, info: 4}, H_IC = {rot: '🔴', orange: '🟠', gelb: '🟡', gruen: '🟢', info: 'ℹ️'};
+// Handy-Ordner: neue Dateien der Handy-Seite (Handy_*.json) zählen
+async function handyDateien() { const d = cfg.settings.handyOrdner, R = {n: 0, z: 0, r: 0, m: 0, b: 0, von: []}; if (!d) return R;
+  const L = (await call('list_dir', {dir: d})).filter(n => /^Handy_.*\.json$/i.test(n));
+  for (const n of L) { try { const j = JSON.parse(await call('read_text', {path: kj(d, n)})); if (j.app !== 'angebot-handy' || hyWegName(j.geraet)) continue; R.n++; if (j.inv) R.i = (R.i || 0) + (j.inv.R || []).length + (j.inv.neu || []).length; if (j.plan) R.p = (R.p || 0) + (j.plan.aufg || []).length + (j.plan.neu || []).length + (j.plan.pruef || []).length; R.z += (j.zeiten || []).length; R.r += (j.regie || []).length; R.m += (j.material || []).length; R.b += (j.belege || []).length; if (j.von && !R.von.includes(j.von)) R.von.push(j.von); } catch {} }
+  return R; }
+async function loadHeute() {
+  const pf = cfg.settings.kernPfad, P = []; const h = {loaded: true, punkte: P, projekte: [], lebt: {}};
+  if (!pf) { heute = h; return; }
+  await planLaden(); await handysLaden();
+  for (const [id, name] of KERN_APPS) {
+    const d = await readJ(kj(pf, '_heute', id + '.json')); if (d && Array.isArray(d.punkte)) d.punkte.forEach(p => P.push({...p, quelle: name})); if (d && Array.isArray(d.projekte)) h.projekte.push(...d.projekte); if (d && d.kennzahlen && id === 'angebote') h.kz = d.kennzahlen; if (d && d.plan && id === 'angebote') h.plan = d.plan;
+    const s = await readJ(kj(pf, '_status', id + '.json')); if (s) h.lebt[id] = s;
+  }
+  try { const af = await readJ(kj(pf, 'artikel.json')); const n = ((af && af.eintraege) || []).filter(a => !a.geloescht && a.normVorgabe).length; if (n) P.push({farbe: 'gelb', text: `${n} Artikel: Kennzeichnung/Norm noch prüfen`, ziel: {app: 'zentrale', tab: 'artikel'}, quelle: 'Stammdaten'}); } catch {}
+  try { if (!stamm.loaded) await loadStamm(); const n = impOffen().length; if (n) P.push({farbe: 'gelb', text: `${n} Anlagenstandort${n > 1 ? 'e' : ''} aus DiCo noch nicht im Datenkern`, ziel: {app: 'zentrale', tab: 'standorte'}, quelle: 'Stammdaten'}); } catch {}
+  try { if (!stamm.loaded) await loadStamm(); const hz = heuteI(), g60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), dm = s => s.split('-').reverse().join('.');
+    const T = pAktiv().filter(x => x.tv && x.aktiv !== false), ab = T.filter(x => x.bis && x.bis <= g60), ns = T.filter(x => !stamm.sig[x.id]);
+    if (ab.length || ns.length) P.push({farbe: ab.some(x => x.bis < hz) ? 'orange' : 'gelb', text: 'Techniker: ' + [...ab.map(x => `${x.name} – Befähigung ${x.bis < hz ? 'abgelaufen' : 'bis ' + dm(x.bis)}`), ns.length ? 'Unterschrift fehlt bei ' + ns.map(x => x.name).join(', ') : ''].filter(Boolean).join(' · '), ziel: {app: 'zentrale', tab: 'personen'}, quelle: 'Stammdaten'}); } catch {}
+  if (cfg.settings.handyOrdner && !DEMO) { try { const H = await handyDateien(); if (H.n) P.push({farbe: 'orange', text: `Vom Handy: ${H.n} Datei${H.n > 1 ? 'en' : ''}${H.von.length ? ' von ' + H.von.join(', ') : ''} – ${[H.z ? H.z + ' Stundeneinträge' : '', H.r ? H.r + ' Regiebericht' + (H.r > 1 ? 'e' : '') : '', H.m ? H.m + ' Material' : '', H.b ? H.b + ' Lieferschein' + (H.b > 1 ? 'e' : '') : '', H.p ? H.p + ' aus dem Plan' : '', H.i ? H.i + ' Artikel der Inventur' : ''].filter(Boolean).join(', ') || 'keine neuen Einträge'}`, ziel: {app: 'angebote', ziel: 'handy', ordner: cfg.settings.handyOrdner}, knopf: 'Ansehen & übernehmen', quelle: 'Handy'}); } catch {} }
+  if (!DEMO && (!cfg.settings.sichLetzt || Date.now() - cfg.settings.sichLetzt > 2 * 864e5)) P.push({farbe: 'gelb', text: cfg.settings.sichLetzt ? 'Letzte Datensicherung ist älter als 2 Tage' : 'Noch keine Datensicherung von HTT Büro', ziel: {app: 'zentrale', tab: 'settings'}, quelle: 'HTT Büro'});
+  if (!DEMO && cfg.settings.sichZweit && cfg.settings.sichZweitSeit) P.push({farbe: 'orange', text: `Sicherung am zweiten Ort klappt seit ${datumDE(cfg.settings.sichZweitSeit)} nicht – Laufwerk oder Ordner prüfen (${cfg.settings.sichZweit})`, ziel: {app: 'zentrale', tab: 'settings', ein: 'sicherung'}, knopf: 'Prüfen', quelle: 'Datensicherung'});
+  P.sort((a, b) => (H_ORD[a.farbe] ?? 9) - (H_ORD[b.farbe] ?? 9));
+  heute = h; seiteRender();
+}
+// Zahl bei „Heute“ regelmäßig auffrischen (auch wenn gerade ein Modul offen ist)
+setInterval(async () => { if (!cfg.settings.kernPfad) return; try { await loadHeute(); if (tab === 'heute' && !aktivModul) renderHeute(); } catch {} }, 60000);
+// Eine Liste nach Dringlichkeit, je Projekt nur eine Zeile: der dringendste Schritt zählt, weitere Punkte stehen klein darunter
+function heuteZeilen() {
+  const Z = [], by = {}, o = f => H_ORD[f] ?? 9;
+  (heute.projekte || []).forEach((p, i) => { const z = {p, i, farbe: p.farbe || 'grau', punkte: []}; Z.push(z); by[p.nr] = z; });
+  heute.punkte.forEach((q, i) => { const nr = q.pnr || (q.ziel && q.ziel.projekt), z = nr && by[nr]; if (z) z.punkte.push({q, i}); else Z.push({q, i, farbe: q.farbe || 'info', punkte: []}); });
+  Z.forEach(z => { if (!z.p) return; z.punkte.sort((x, y) => o(x.q.farbe) - o(y.q.farbe)); const e = z.punkte[0]; if (e && o(e.q.farbe) < o(z.farbe)) { z.vorn = e; z.farbe = e.q.farbe; } });
+  return Z.map((z, n) => ({z, n})).sort((x, y) => o(x.z.farbe) - o(y.z.farbe) || x.n - y.n).map(x => x.z);
+}
+async function renderHeute() {
+  const el = $('#tab-heute'); const pf = cfg.settings.kernPfad;
+  if (!pf) { el.innerHTML = `<div class="empty"><b>Kein Datenkern eingestellt</b>Die Seite „Heute“ sammelt die wichtigen Punkte aus allen Apps über den Datenkern „HTT-Daten“.<br><br><button data-he="set">Zu den Einstellungen</button></div>`; return; }
+  if (!heute.loaded) { el.innerHTML = '<div class="empty">Wird gelesen …</div>'; await loadHeute(); if (tab !== 'heute') return; }
+  if (planSeg !== 'u') return planRender(el);
+  const d = new Date(), h = d.getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend', tag = PL_WT[d.getDay()] + ', ' + plTM(heuteISO());
+  const eur = v => new Intl.NumberFormat('de-DE', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0}).format(v || 0);
+  const kz = heute.kz, vj = kz && kz.vorjahr ? Math.round((kz.umsatz - kz.vorjahr) / kz.vorjahr * 100) : null;
+  const kpis = kz ? `<div class="karte hkz">
+    <button class="hk1" data-hz="AN"><b>${kz.anOffN}</b><span>offene Angebote${kz.anOffN ? ' · ' + eur(kz.anOffSum) : ''}</span></button>
+    <button class="hk1" data-hz="PR"><b>${kz.laufN}</b><span>laufende Projekte</span></button>
+    <button class="hk1" data-hz="OP"><b${kz.ueN ? ' class="rot"' : ''}>${eur(kz.opSum)}</b><span>offene Posten${kz.ueN ? ' · ' + kz.ueN + ' überfällig' : kz.opN ? ' · ' + kz.opN + ' Rechnung' + (kz.opN > 1 ? 'en' : '') : ''}</span></button>
+    <button class="hk1" data-hz="UM"><b>${eur(kz.umsatz)}</b><span>Umsatz ${kz.jahr}${vj !== null ? ' · ' + (vj >= 0 ? '+' : '') + vj + ' % zum Vorjahr' : ''}</span></button></div>` : '';
+  const kurz = (t, p) => { t = String(t); if (p.kunde) t = t.replace(' · ' + p.kunde, ''); return t.startsWith(p.nr) ? t.slice(p.nr.length).replace(/^[:\s–·]+/, '') : t; };
+  const zeilen = heuteZeilen().map(({p, q, i, farbe, vorn, punkte}) => { const dot = `<span class="hdot hd-${esc(farbe)}"></span>`;
+    if (!p) return `<div class="hz" data-hp="${i}">${dot}<div class="hzt">${esc(q.text)}${q.quelle && q.quelle !== 'Angebots-Assistent' ? `<div class="muted">${esc(q.quelle)}</div>` : ''}</div><button data-hp="${i}">${esc(q.knopf || 'Öffnen')}</button></div>`;
+    const mehr = punkte.filter(x => x !== vorn);
+    return `<div class="hz" data-hpj="${i}">${dot}<div class="hzt"><b>${esc(p.nr)}</b> ${esc(p.titel)}${p.kunde ? ' · ' + esc(p.kunde) : ''}<div class="muted">${esc(vorn ? kurz(vorn.q.text, p) : p.grund || '')}</div>${mehr.map(x => `<div class="muted"><a class="link" data-hp="${x.i}">${esc(kurz(x.q.text, p))}</a></div>`).join('')}</div>`
+      + (vorn ? `<button data-hp="${vorn.i}">${esc(vorn.q.knopf || 'Öffnen')}</button>` : (p.mahnen ? `<button data-hpm="${i}">Mahnen</button>` : '') + `<button data-hpk="${i}">${esc(p.knopf || 'Öffnen')}</button>`) + '</div>'; });
+  const ZU = (kz && kz.zuletzt) || [];
+  el.innerHTML = `<div class="plk"><h1>${gruss}</h1><span class="muted">· ${esc(tag)}</span><span style="flex:1"></span>${plSegHtml()}<button class="ghost" data-he="reload" title="Neu lesen">↻</button></div>
+  ${kpis}${jaKarte()}${planHeuteKarte()}
+  <div class="hspalten"><div class="karte" style="flex:1.5"><h3>Zu erledigen${zeilen.length ? ' (' + zeilen.length + ')' : ''}</h3>${zeilen.length ? zeilen.join('') : '<div class="muted" style="padding:6px 0">✓ Alles erledigt – keine offenen Punkte.</div>'}</div>
+  ${ZU.length ? `<div class="karte" style="flex:1"><h3>Zuletzt bearbeitet</h3>${ZU.map((z, i) => `<div class="hz hzl" data-hzu="${i}"><span>📁</span><div class="hzt">${z.pnr ? esc(z.pnr) + ' ' : ''}${esc(z.titel)}<div class="muted">${esc([z.kunde, z.was].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  if (tab !== 'heute') return; const b = e.target.closest('[data-hz],[data-hzu]'); if (!b || !b.closest('#tab-heute')) return;
+  if (b.dataset.hzu != null) { const z = ((heute.kz || {}).zuletzt || [])[+b.dataset.hzu]; if (z) { seiteWahl = 'projekte'; modulZeigen('angebote', {ziel: 'projekt', root: z.root, projekt: z.pnr}); } return; }
+  const k = b.dataset.hz; if (k === 'PR') { seiteWahl = 'projekte'; return modulZeigen('angebote', {ziel: 'projekte', stand: 'lauf'}); }
+  seiteWahl = 'angebote'; modulZeigen('angebote', k === 'UM' ? {ziel: 'start'} : {ziel: 'dokumente', filter: k});
+});
+async function heuteOeffnen(p) {
+  const z = p.ziel || {};
+  if (z.app === 'zentrale') { if (['artikel', 'standorte', 'kunden', 'firma', 'personen'].includes(z.tab)) { tab = 'stamm'; stTab = z.tab; if (z.tab === 'artikel') artNurVorgabe = /Norm/.test(p.text); } else { tab = z.tab || 'settings'; if (tab === 'settings') einTab = 'sicherung'; } return render(); }
+  if (MODULE[z.app]) { const {app: _a, ...rest} = z; seiteWahl = seiteFuer(z.app, rest); return modulZeigen(z.app, rest); }
+}
+document.addEventListener('click', e => {
+  if (tab !== 'heute') return; const b = e.target.closest('[data-hp],[data-he]'); if (!b || !b.closest('#tab-heute')) return;
+  if (b.dataset.he === 'reload') { heute.loaded = false; return render(); }
+  if (b.dataset.he === 'set') { tab = 'settings'; return render(); }
+  const p = heute.punkte[+b.dataset.hp]; if (p) heuteOeffnen(p);
+});
+// Block „Nächste Schritte in Projekten“: Knopf = Schritt ausführen, Zeile = Projekt öffnen, Mahnen = Mahnung
+document.addEventListener('click', e => {
+  if (tab !== 'heute' || e.target.closest('[data-hp]')) return; const b = e.target.closest('[data-hpk],[data-hpm],[data-hpj]'); if (!b || !b.closest('#tab-heute')) return;
+  const L = heute.projekte || [];
+  if (b.dataset.hpm != null) { const p = L[+b.dataset.hpm]; if (p && p.mahnen) heuteOeffnen({ziel: p.mahnen}); return; }
+  if (b.dataset.hpk != null) { const p = L[+b.dataset.hpk]; if (p) heuteOeffnen({ziel: p.ziel}); return; }
+  const p = L[+b.dataset.hpj]; if (p) heuteOeffnen({ziel: {app: 'angebote', ziel: 'projekt', projekt: p.nr}});
+});
+
+// ------------------------------------------------------------------ Kontextmenü (⋯)
+function closeMenu() { $('#popmenu')?.remove(); }
+document.addEventListener('click', e => { if (!e.target.closest('#popmenu') && !e.target.closest('[data-act="menu"]')) closeMenu(); });
+window.addEventListener('resize', closeMenu);
+$('main').addEventListener('scroll', closeMenu);
+
+// ------------------------------------------------------------------ Dialoge
+function modal(html) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(bg);
+  return bg;
+}
+function confirmBox(title, html, okLabel = 'OK', danger = false) {
+  return new Promise(res => {
+    const bg = modal(`<div class="hd">${esc(title)}</div><div class="bd"><p>${html}</p></div>
+      <div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="${danger ? 'danger solid' : 'primary'}">${esc(okLabel)}</button></div>`);
+    const done = v => { bg.remove(); document.removeEventListener('keydown', key); res(v); };
+    const key = e => { if (e.key === 'Escape') done(false); if (e.key === 'Enter') done(true); };
+    document.addEventListener('keydown', key);
+    bg.onclick = e => { if (e.target === bg) done(false); const r = e.target.dataset.r; if (r) done(r === '1'); };
+    bg.querySelector('[data-r="1"]').focus();
+  });
+}
+
+// ------------------------------------------------------------------ Ereignisse
+$('#q').oninput = e => { query = e.target.value; render(); };
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); if (tab === 'stamm' && stTab !== 'firma' && !aktivModul) $('#q').focus(); else sucheOeffnen(); }
+  if (e.key === 'F5') { e.preventDefault(); loadKern(false); }
+});
+
+// ------------------------------------------------------------------ Selbst-Update HTT Büro
+let selfLetzt = 0, selfLaeuft = false;
+async function selfUpdate(manual) {
+  if (DEMO || !T.updater) { if (manual) toast('Nur in der Windows-App verfügbar'); return; }
+  if (selfLaeuft) { if (manual) { $('#selfUpd').classList.remove('hidden'); } return; }
+  selfLetzt = Date.now();
+  try {
+    if (manual) toast('Suche nach neuer Version von HTT Büro …');
+    const up = await T.updater.check();
+    if (!up) { if (manual) toast('HTT Büro ist aktuell.', 'ok'); return; }
+    $('#selfUpdT').textContent = `Neue Version HTT Büro: ${up.version} (installiert: ${up.currentVersion})`;
+    $('#selfUpd').classList.remove('hidden');
+    $('#selfUpdLater').onclick = () => $('#selfUpd').classList.add('hidden');
+    $('#selfUpdGo').onclick = async () => {
+      selfLaeuft = true; $('#selfUpdGo').disabled = true; $('#selfUpdLater').classList.add('hidden');
+      let got = 0, len = 0;
+      try {
+        await up.downloadAndInstall(ev => {
+          if (ev.event === 'Started') len = ev.data.contentLength || 0;
+          else if (ev.event === 'Progress') { got += ev.data.chunkLength; $('#selfUpdT').textContent = 'Lade Update … ' + (len ? Math.round(got / len * 100) + ' %' : fmtSize(got)); }
+          else if (ev.event === 'Finished') $('#selfUpdT').textContent = 'Installiere Update …';
+        });
+        await T.process.relaunch();
+      } catch (e) { selfLaeuft = false; $('#selfUpdT').textContent = 'Update fehlgeschlagen: ' + e; $('#selfUpdGo').disabled = false; $('#selfUpdLater').classList.remove('hidden'); }
+    };
+  } catch (e) { if (manual) toast('Update-Prüfung fehlgeschlagen: ' + e, 'err'); }
+}
+
+// ------------------------------------------------------------------ Start
+(async () => {
+  try {
+    const raw = await call('load_config');
+    if (raw) {
+      const c = JSON.parse(raw); cfg = {...cfg, ...c, settings: {...cfg.settings, ...(c.settings || {})}};
+      save();
+
+    }
+  } catch (e) { toast('Einstellungen konnten nicht geladen werden: ' + e, 'err'); }
+  tab = 'heute';   // immer mit „Heute“ beginnen
+  if (dbgAn()) dbgStart();
+  render();
+  verknuepfungPruefen().catch(() => {});
+  if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
+  if (cfg.settings.kernPfad) htCfgSchreiben();
+  loadKern(false);
+  if (cfg.settings.kernPfad) loadHeute().catch(() => {});
+  selfUpdate(false);
+})();
+</script>
+</body>
+</html>

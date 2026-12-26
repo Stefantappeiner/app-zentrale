@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="../_shim.js"></script>
+<meta charset="utf-8">
+<title>Elektroplan</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--line:#e3e7ee;--ink:#1d2433;--mut:#667085;--acc:#2563eb;--acc2:#e8effd;--ok:#166534;--okb:#dcf3e6;--wa:#92400e;--wab:#fdecc8;--er:#991b1b;--erb:#fde2e2}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;min-height:100vh}
+#nav{width:200px;background:#fff;border-right:1px solid var(--line);padding:14px 8px;flex:none}
+#nav b{display:block;padding:4px 10px 12px;font-size:16px}
+#nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
+#nav button.on{background:var(--acc2);font-weight:700}
+.in-buero #nav{display:none}
+#main{flex:1;min-width:0;padding:20px 24px 60px;max-width:1400px}
+#main.voll{padding:0;max-width:none;height:100vh;display:flex;flex-direction:column}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px}
+.mut{color:var(--mut);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:3px}.field label{font-size:12px;color:var(--mut)}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cfd5df;border-radius:7px;background:#fff;color:inherit;min-width:0}
+input.n{width:64px;text-align:right}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:7px 13px;font-weight:600}
+.btn.sec{background:#fff;color:var(--ink);border-color:#cfd5df;font-weight:500}
+.btn.sm{padding:4px 9px;font-size:12.5px}.btn.del{background:#fff;color:var(--er);border-color:#f1c4c4}
+.btn.on{background:var(--acc2);border-color:var(--acc);color:#1e40af}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid #eef1f5;text-align:left;vertical-align:middle}th{color:var(--mut);font-weight:600;font-size:12px}
+tr.klick{cursor:pointer}tr.klick:hover td{background:#f8fafc}
+.chip{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11.5px;background:#eef2f7;margin:2px 3px 2px 0;white-space:nowrap}
+.chip.g{background:var(--okb);color:var(--ok)}.chip.o{background:var(--wab);color:var(--wa)}.chip.r{background:var(--erb);color:var(--er)}.chip.b{background:var(--acc2);color:#1e40af}
+.steps{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.steps button{border:0;padding:6px 12px;border-radius:20px;background:#e8ecf2;font-size:12.5px;color:#4b5563}
+.steps button.ok{background:var(--okb);color:var(--ok)}.steps button.on{background:var(--acc);color:#fff;font-weight:600}
+.opt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.opt.on{border:2px solid var(--acc);background:#f5f8ff}
+.note{background:#fff8e6;border:1px solid #f3d98b;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#7a5b00;margin-top:10px}
+.err{background:var(--erb);border:1px solid #f1c4c4;border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--er);margin-top:10px}
+#toast{pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;display:none;z-index:60}
+#modal{position:fixed;inset:0;background:rgba(15,20,30,.35);display:none;align-items:center;justify-content:center;z-index:50}
+#modal .box{background:#fff;border-radius:12px;padding:16px 18px;width:min(560px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+/* Editor */
+.ed-top{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ed-top h1{font-size:16px;margin:0 8px 0 0}
+.ed{flex:1;display:flex;min-height:0}
+.pal{width:196px;flex:none;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:6px 8px}
+.pal .gr{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.04em;margin:8px 2px 2px;text-transform:uppercase}
+.pal button{display:flex;gap:6px;align-items:center;width:100%;border:1px solid transparent;background:none;border-radius:7px;padding:2px 4px;font-size:12.5px;text-align:left}
+.pal button:hover{background:#f3f5f9}.pal button.on{background:var(--acc2);border-color:var(--acc)}
+.cv{flex:1;position:relative;min-width:0;background:#fbfcfd;overflow:hidden}
+.cv>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;touch-action:none}
+.cv .hint{pointer-events:none;position:absolute;left:10px;bottom:8px;font-size:12px;background:rgba(255,255,255,.9);padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+.fl{position:absolute;display:none;gap:2px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.16);padding:4px 6px;z-index:5;flex-wrap:wrap;max-width:640px}
+.fl button{border:1px solid transparent;background:none;border-radius:6px;padding:2px 6px;font-size:12.5px;display:inline-flex;align-items:center;min-height:28px;cursor:pointer}.fl button:hover{background:#f3f5f9}.fl button.on{background:var(--acc2);border-color:var(--acc)}
+.fl i{width:1px;height:22px;background:var(--line);margin:0 3px}.fl .lt{font-size:12.5px;padding:0 6px;color:#1e40af}
+.side{width:280px;flex:none;background:#fff;border-left:1px solid var(--line);overflow:auto;padding:10px 12px}
+.side h3{margin:6px 0}
+.gtabs button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12.5px}
+.gtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sk{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+#druck{display:none}
+@media print{#app,#toast,#modal{display:none!important}#druck{display:block!important}body{background:#fff}}
+#druck{font-family:Arial,Helvetica,sans-serif;color:#111}
+#druck .seite{position:relative;overflow:hidden;page-break-after:always;break-after:page}
+#druck .seite:last-child{page-break-after:auto;break-after:auto}
+#druck table{font-size:8.5pt;border-collapse:collapse;width:100%}
+#druck td,#druck th{border:1px solid #c8cfda;padding:2px 4px;vertical-align:middle}
+#druck th{background:#f4f6f9;font-size:8pt}
+#druck .it{font-style:italic;color:#444}
+.seg{display:inline-flex;border:1px solid #d0d5dd;border-radius:9px;overflow:hidden;background:#fff;vertical-align:middle}.seg button{border:0;background:none;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;color:#667085;cursor:pointer}.seg button+button{border-left:1px solid #e3e7ee}.seg button.on{background:#1d2433;color:#fff}
+details.mehr{position:relative;display:inline-block}details.mehr summary{list-style:none;cursor:pointer;border:1px solid #d0d5dd;border-radius:7px;padding:3px 10px;background:#fff;font-weight:700;color:#475467}details.mehr summary::-webkit-details-marker{display:none}
+.mmenu{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #e3e7ee;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:40;min-width:200px;display:flex;flex-direction:column}.mmenu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:6px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap;color:#1d2433}.mmenu button:hover{background:#f2f4f7}.mmenu button.rot{color:#b42318}
+.leer{text-align:center;padding:46px 20px;color:#667085}.leer .li{font-size:40px}.leer b{display:block;color:#1d2433;font-size:16px;margin:8px 0 4px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="nav"><b>💡 Elektroplan</b>
+  <button data-v="liste">Übersicht</button>
+  <button data-v="neu">Neuer Plan</button>
+  <button data-v="regeln">Ausstattung &amp; Regeln</button>
+ </div>
+ <div id="main"></div>
+</div>
+<div id="druck"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =====================================================================
+   Elektroplan – Installationsplan mit Symbolen nach EN 60617-11
+   Daten: HTT-Daten\elektroplan\plaene.json, Unterlagen in HTT-Daten\elektroplan\unterlagen\
+   Ausgabe: PDF (A3/A4 quer), Materialliste → Angebot (projekte.json „elektro“), Vorgaben → Stromlaufplan-Assistent
+   ===================================================================== */
+const TAU=window.__TAURI__||null;
+const inv=(c,a)=>TAU.core.invoke(c,a);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J=(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\');
+const heute=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const datDE=d=>{if(!d)return '';const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}.${m[2]}.${m[1]}`:d};
+const zahl=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0};
+const f1=(n,d=1)=>(Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toLocaleString('de-DE');
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').style.display='flex'}
+function modalZu(){$('#modal').style.display='none'}
+function frage(titel,text,ja='Ja',nein='Abbrechen'){return new Promise(res=>{modal(`<h2>${esc(titel)}</h2><p style="margin:6px 0 14px;white-space:pre-line">${esc(text)}</p><div class="row"><span class="sp"></span><button class="btn sec" id="qN">${esc(nein)}</button><button class="btn" id="qJ">${esc(ja)}</button></div>`);$('#qN').onclick=()=>{modalZu();res(false)};$('#qJ').onclick=()=>{modalZu();res(true)}})}
+function eingabe(titel,text,wert=''){return new Promise(res=>{modal(`<h2>${esc(titel)}</h2><p style="margin:6px 0 8px">${esc(text)}</p><input id="qI" style="width:100%" value="${esc(wert)}"><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn sec" id="qN">Abbrechen</button><button class="btn" id="qJ">OK</button></div>`);const i=$('#qI');i.focus();i.select();const ok=()=>{modalZu();res(i.value)};$('#qJ').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};$('#qN').onclick=()=>{modalZu();res(null)}})}
+
+/* ---------------- Symbole nach EN 60617-11 (Zeichnung: Mitte = Ursprung, Anschlussstrich nach oben = zur Wand) ---------------- */
+function sdSym(n,pe,txt){let s='<path d="M-8 8 A8 8 0 0 1 8 8"/><line x1="0" y1="0" x2="0" y2="-9"/>';if(pe)s+='<line x1="-8" y1="0" x2="8" y2="0"/>';if(n>1)s+=`<text x="11" y="9" font-size="8" stroke="none" fill="currentColor">${n}</text>`;if(txt)s+=`<text x="0" y="18" font-size="7" stroke="none" fill="currentColor" text-anchor="middle">${txt}</text>`;return s}
+function schSym(a){let s='<circle cx="0" cy="4" r="3.2"/>';const h1='<path d="M2.3 1.7 L9 -6 L12 -3"/>',h2='<path d="M-2.3 6.3 L-9 14 L-12 11"/>';
+ if(a==='aus')s+=h1;if(a==='serie')s+=h1+'<path d="M6 -2.5 L9 0.5"/>';if(a==='wechsel')s+=h1+h2;if(a==='kreuz')s+=h1+h2+'<path d="M-2.3 1.7 L-9 -6 L-12 -3"/><path d="M2.3 6.3 L9 14 L12 11"/>';
+ if(a==='taster')s='<circle cx="0" cy="4" r="5"/><circle cx="0" cy="4" r="1.6" fill="currentColor"/>';if(a==='dimmer')s+=h1+'<path d="M-6 9 L6 -3"/><path d="M3 -3 L6 -3 L6 0"/>';return s}
+const kasten=(t,w,h,sch)=>`${sch?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="url(#epSch)"/>`:''}<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>${t?`<text x="0" y="3" font-size="${t.length>2?6.5:8}" stroke="none" fill="currentColor" text-anchor="middle" font-weight="700">${t}</text>`:''}`;
+const leuchte=w=>'<circle cx="0" cy="0" r="7"/><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="-5" y1="5" x2="5" y2="-5"/>'+(w?'<line x1="0" y1="-7" x2="0" y2="-13"/>':'');
+// k: Kürzel · de/it: Legende · gr: Gruppe · wand: am Wand ausrichten · h: Montagehöhe (cm) · ang: Angebotszeile
+const SYM={
+ S:{de:'Ausschalter',it:'Interruttore',gr:'Schalter',wand:1,h:110,z:()=>schSym('aus')},
+ SS:{de:'Serienschalter',it:'Interruttore doppio (serie)',gr:'Schalter',wand:1,h:110,z:()=>schSym('serie')},
+ W:{de:'Wechselschalter',it:'Deviatore',gr:'Schalter',wand:1,h:110,z:()=>schSym('wechsel')},
+ K:{de:'Kreuzschalter',it:'Invertitore',gr:'Schalter',wand:1,h:110,z:()=>schSym('kreuz')},
+ T:{de:'Taster',it:'Pulsante',gr:'Schalter',wand:1,h:110,z:()=>schSym('taster')},
+ D:{de:'Dimmer',it:'Variatore (dimmer)',gr:'Schalter',wand:1,h:110,z:()=>schSym('dimmer')},
+ SD:{de:'Steckdose mit Schutzkontakt',it:'Presa con contatto di terra',gr:'Steckdosen',wand:1,h:30,z:()=>sdSym(1,1)},
+ SD2:{de:'Doppelsteckdose',it:'Presa doppia',gr:'Steckdosen',wand:1,h:30,z:()=>sdSym(2,1)},
+ SD3:{de:'Dreifachsteckdose',it:'Presa tripla',gr:'Steckdosen',wand:1,h:30,z:()=>sdSym(3,1)},
+ CEE:{de:'Drehstrom-Steckdose (CEE)',it:'Presa trifase (CEE)',gr:'Steckdosen',wand:1,h:110,z:()=>sdSym(1,1,'3~')},
+ H:{de:'Herdanschluss',it:'Allacciamento piano cottura',gr:'Geräte',wand:1,h:20,z:()=>kasten('H',20,14)},
+ G:{de:'Geräteanschluss',it:'Allacciamento apparecchio',gr:'Geräte',wand:1,h:30,z:o=>kasten((o&&o.code)||'G',22,14)},
+ L:{de:'Leuchte / Lichtauslass (Decke)',it:'Punto luce a soffitto',gr:'Licht',wand:0,h:0,z:()=>leuchte(0)},
+ LW:{de:'Wandleuchte',it:'Punto luce a parete',gr:'Licht',wand:1,h:200,z:()=>leuchte(1)},
+ SP:{de:'Einbauleuchte / Spot',it:'Faretto da incasso',gr:'Licht',wand:0,h:0,z:()=>'<circle cx="0" cy="0" r="4.5"/><line x1="-3.2" y1="-3.2" x2="3.2" y2="3.2"/><line x1="-3.2" y1="3.2" x2="3.2" y2="-3.2"/><circle cx="0" cy="0" r="1.3" fill="currentColor"/>'},
+ LED:{de:'LED-Band / Lichtleiste',it:'Striscia LED',gr:'Licht',wand:0,h:0,z:()=>'<line x1="-13" y1="0" x2="13" y2="0" stroke-width="3"/><line x1="-13" y1="-4" x2="-13" y2="4"/><line x1="13" y1="-4" x2="13" y2="4"/>'},
+ BM:{de:'Bewegungsmelder',it:'Rilevatore di movimento',gr:'Melder',wand:0,h:0,z:()=>'<rect x="-8" y="-8" width="16" height="16"/><path d="M-5 4 A6 6 0 0 1 5 4"/><path d="M-3 1 A3 3 0 0 1 3 1"/>'},
+ RM:{de:'Rauchmelder',it:'Rilevatore di fumo',gr:'Melder',wand:0,h:0,z:()=>'<rect x="-8" y="-8" width="16" height="16"/><text x="0" y="3" font-size="7.5" stroke="none" fill="currentColor" text-anchor="middle" font-weight="700">RM</text>'},
+ TP:{de:'Datendose (RJ45)',it:'Presa dati (RJ45)',gr:'Kommunikation',wand:1,h:30,z:()=>sdSym(1,0,'TP')},
+ TV:{de:'Antennendose TV/SAT',it:'Presa TV/SAT',gr:'Kommunikation',wand:1,h:30,z:()=>sdSym(1,0,'TV')},
+ KG:{de:'Klingel / Sprechanlage',it:'Campanello / citofono',gr:'Kommunikation',wand:1,h:150,z:()=>'<path d="M-7 4 A7 7 0 0 1 7 4 Z"/><line x1="0" y1="-3" x2="0" y2="-9"/>'},
+ UV:{de:'Verteiler',it:'Quadro elettrico',gr:'Verteilung',wand:1,h:160,z:()=>kasten('',26,14,1)},
+ EV:{de:'Ladestation E-Auto',it:'Stazione di ricarica',gr:'Verteilung',wand:1,h:120,z:()=>kasten('EV',24,16)},
+ AD:{de:'Abzweigdose',it:'Scatola di derivazione',gr:'Verteilung',wand:0,h:0,z:()=>'<circle cx="0" cy="0" r="4"/>'}
+};
+const GCODE={WM:['Waschmaschine','Lavatrice'],GS:['Geschirrspüler','Lavastoviglie'],TR:['Trockner','Asciugatrice'],KS:['Kühlschrank','Frigorifero'],BO:['Boiler','Boiler'],KL:['Klimagerät','Climatizzatore'],WP:['Wärmepumpe','Pompa di calore'],RO:['Rollladen','Tapparella'],PU:['Pumpe','Pompa'],DA:['Dunstabzug','Cappa'],BO2:['Backofen','Forno']};
+const SYM_SC=1.6;      // Zeichnungseinheit → cm im Plan (Symbol ca. 40 cm groß)
+const SK_FARBEN=['#d92d20','#2563eb','#079455','#7a5af8','#f79009','#0e9384','#c11574','#4e5ba6','#b54708','#344054'];
+function symSvg(s,farbe,opt){const d=SYM[s.t];if(!d)return '';const c=farbe||'#1d2433';
+ return `<g transform="translate(${s.x},${s.y}) rotate(${s.rot||0}) scale(${SYM_SC})" stroke="${c}" fill="none" stroke-width="1.6" stroke-linecap="round" style="color:${c}">${d.z(s).replace(/fill="currentColor"/g,`fill="${c}"`)}</g>`+
+  (opt&&opt.hoehe&&s.h&&d.wand?`<text x="${s.x+22}" y="${s.y+26}" font-size="13" fill="${c}">${s.h}</text>`:'')}
+const DEFS='<defs><pattern id="epSch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1d2433" stroke-width="1"/></pattern><marker id="epPf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475467"/></marker></defs>';
+function symIcon(t,o){return `<svg width="32" height="32" viewBox="-17 -15 34 34" style="flex:none">${DEFS}<g stroke="#1d2433" fill="none" stroke-width="1.6" stroke-linecap="round">${SYM[t].z(o||{}).replace(/fill="currentColor"/g,'fill="#1d2433"')}</g></svg>`}
+const symName=(s,lang)=>{const d=SYM[s.t];if(!d)return s.t;if(s.t==='G'&&s.code&&GCODE[s.code])return (lang==='it'?d.it:d.de)+' – '+GCODE[s.code][lang==='it'?1:0];return lang==='it'?d.it:d.de};
+
+/* ---------------- Raumarten und Ausstattung (Richtwerte nach CEI 64-8 Teil 3, Kap. 37 – unter „Ausstattung & Regeln“ änderbar) ---------------- */
+const RT={
+ wohnen:['Wohnen / Essen','Soggiorno / pranzo'],schlafen:['Schlafen','Camera da letto'],kinder:['Kinderzimmer','Cameretta'],buero:['Arbeitszimmer','Studio'],
+ kueche:['Küche','Cucina'],kochnische:['Kochnische','Angolo cottura'],bad:['Bad','Bagno'],wc:['WC / Gästebad','Bagno di servizio'],
+ flur:['Flur / Gang','Corridoio'],eingang:['Eingang / Diele','Ingresso'],wasch:['Waschraum','Lavanderia'],abstell:['Abstellraum','Ripostiglio'],
+ keller:['Keller / Dachboden','Cantina / soffitta'],garage:['Garage / Carport','Box auto / posto auto'],balkon:['Balkon / Terrasse','Balcone / terrazzo'],aussen:['Garten / Außen','Giardino / esterno'],technik:['Technikraum','Locale tecnico']};
+const RAUM_ART=new Set(['wohnen','schlafen','kinder','buero']);
+// je Stufe: [Steckdosen, Lichtpunkte]; Wohnräume nach Fläche (bis m²)
+const REGELN_STD={
+ raum:[[8,{1:[2,1],2:[3,1],3:[4,1]}],[12,{1:[4,1],2:[5,1],3:[6,2]}],[20,{1:[5,2],2:[6,2],3:[8,2]}],[999,{1:[6,2],2:[8,3],3:[10,3]}]],
+ typ:{kueche:{1:[5,1],2:[6,2],3:[7,2]},kochnische:{1:[2,1],2:[3,1],3:[4,1]},bad:{1:[2,2],2:[2,2],3:[3,2]},wc:{1:[1,1],2:[1,1],3:[2,1]},flur:{1:[1,1],2:[1,2],3:[2,2]},eingang:{1:[1,1],2:[1,1],3:[2,1]},
+  wasch:{1:[3,1],2:[3,1],3:[4,1]},abstell:{1:[0,1],2:[1,1],3:[1,1]},keller:{1:[1,1],2:[1,1],3:[2,1]},garage:{1:[1,1],2:[1,1],3:[2,2]},balkon:{1:[1,1],2:[1,1],3:[2,2]},aussen:{1:[1,1],2:[1,2],3:[2,3]},technik:{1:[1,1],2:[2,1],3:[2,1]}}};
+let REG=REGELN_STD;
+function vorschlag(r,stufe){const A=flaeche(r)/1e4,lang=Math.max(...bbox(r).wh)/100;stufe=stufe||1;
+ let sd,l;if(RAUM_ART.has(r.typ)){const z=REG.raum.find(x=>A<=x[0])||REG.raum[REG.raum.length-1];[sd,l]=z[1][stufe]}else{const t=(REG.typ[r.typ]||REG.typ.abstell)[stufe];[sd,l]=t;if(r.typ==='flur'&&lang>5){sd=Math.max(sd,2);l=Math.max(l,2)}if(r.typ==='balkon'&&A<10&&stufe===1){sd=0}}
+ const v={SD:sd,L:l,schalter:'S',TP:0,TV:0,RM:0,G:[],H:0,LW:0,KG:0,BM:0};
+ if(r.typ==='wohnen'){v.TV=1;v.TP=1;if(A>20||stufe>1)v.schalter='W'}
+ if(r.typ==='schlafen'){if(stufe>1){v.TV=1;v.TP=1;v.schalter='W'}}
+ if(r.typ==='kinder'&&stufe>1)v.TP=1;
+ if(r.typ==='buero'){v.TP=stufe>1?2:1}
+ if(r.typ==='kueche'||r.typ==='kochnische'){v.H=1;v.G=['GS','KS'];if(stufe>1)v.G.push('DA')}
+ if(r.typ==='wasch'){v.G=stufe>1?['WM','TR']:['WM']}
+ if(r.typ==='bad'&&stufe>1)v.LW=1;
+ if(r.typ==='flur'){if(lang>5||stufe>1)v.schalter=lang>8?'K':'W';if(stufe>1)v.RM=1}
+ if(r.typ==='eingang'){v.KG=1;if(stufe>1)v.RM=1}
+ if(r.typ==='schlafen'&&stufe>2)v.RM=1;
+ if(r.typ==='aussen'||r.typ==='balkon'){v.schalter='S';if(stufe>2)v.BM=1}
+ return v}
+
+/* ---------------- Geometrie (alles in cm) ---------------- */
+function flaeche(r){const p=r.pts;let a=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a/2)}
+function bbox(r){const xs=r.pts.map(p=>p[0]),ys=r.pts.map(p=>p[1]);const x=Math.min(...xs),y=Math.min(...ys),X=Math.max(...xs),Y=Math.max(...ys);return {x,y,X,Y,wh:[X-x,Y-y]}}
+function mitte(r){const p=r.pts;let a=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];const f=x1*y2-x2*y1;a+=f;cx+=(x1+x2)*f;cy+=(y1+y2)*f}if(Math.abs(a)<1e-6){const b=bbox(r);return [(b.x+b.X)/2,(b.y+b.Y)/2]}a/=2;return [cx/(6*a),cy/(6*a)]}
+function innen(r,x,y){const p=r.pts;let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function kanten(r){const p=r.pts,m=mitte(r),E=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1)continue;let nx=-dy/L,ny=dx/L;
+  const tx=(a[0]+b[0])/2+nx*5,ty=(a[1]+b[1])/2+ny*5;if(!innen(r,tx,ty)){nx=-nx;ny=-ny}E.push({i,a,b,L,dx:dx/L,dy:dy/L,nx,ny})}return E} // n = nach innen
+const rotAus=(nx,ny)=>Math.round(Math.atan2(-nx,ny)*180/Math.PI); // Anschlussstrich (−y) zeigt zur Wand (= −n)
+function punktAnKante(e,t,ab){return [e.a[0]+e.dx*e.L*t+e.nx*ab,e.a[1]+e.dy*e.L*t+e.ny*ab]}
+function naechsteKante(x,y,raeume,max){let best=null;raeume.forEach(r=>kanten(r).forEach(e=>{const px=x-e.a[0],py=y-e.a[1];let t=(px*e.dx+py*e.dy)/e.L;t=Math.max(0,Math.min(1,t));const qx=e.a[0]+e.dx*e.L*t,qy=e.a[1]+e.dy*e.L*t,d=Math.hypot(x-qx,y-qy);if(d<=max&&(!best||d<best.d))best={d,e,t,r}}));return best}
+
+/* ---------------- Öffnungen (Türen, Fenster, Durchgänge, offene Wände) und Wände ---------------- */
+const OEFF={tuer:['Tür','Porta',85],eingang:['Eingangstür','Porta d’ingresso',100],schiebe:['Schiebetür','Porta scorrevole',90],balkon:['Balkontür (1-flg.)','Portafinestra (1 anta)',90],balkon2:['Balkontür (2-flg.)','Portafinestra (2 ante)',140],fenster:['Fenster','Finestra',100],durchgang:['Durchgang','Passaggio',90],offen:['offene Wand','Parete aperta',200]};
+const TUERART=new Set(['tuer','eingang','schiebe','balkon','balkon2','durchgang']);
+const parallel=(d1,d2)=>Math.abs(d1[0]*d2[1]-d1[1]*d2[0])<0.03;
+// Projektion eines Punkts auf eine Kante: t in cm entlang der Kante und Abstand zur Kantenlinie
+function proj(e,p){const px=p[0]-e.a[0],py=p[1]-e.a[1];return {t:px*e.dx+py*e.dy,d:Math.abs(px*e.nx+py*e.ny)}}
+function ivMinus(iv,a,b){if(b<a)[a,b]=[b,a];const R=[];iv.forEach(([x,y])=>{if(b<=x||a>=y){R.push([x,y]);return}if(a>x)R.push([x,a]);if(b<y)R.push([b,y])});return R.filter(([x,y])=>y-x>0.5)}
+function oeffMigr(p){(p.geschosse||[]).forEach(g=>{g.oeff=g.oeff||[];g.raeume.forEach(r=>{if(r.tuer){const E=kanten(r)[r.tuer.e];if(E)g.oeff.push({id:uid(),raum:r.id,e:r.tuer.e,t:Math.min(0.95,r.tuer.t+42/E.L),b:85,art:'tuer',anschlag:'l',innen:true,auto:true});delete r.tuer}})})}
+// Weltlage einer Öffnung: Kante, Mitte, Endpunkte
+function oeffLage(g,o){const r=g.raeume.find(x=>x.id===o.raum);if(!r)return null;const E=kanten(r);const e=E.find(x=>x.i===o.e)||E[o.e];if(!e)return null;
+ const c=punktAnKante(e,o.t,0),h=o.b/2;return {r,e,c,p0:[c[0]-e.dx*h,c[1]-e.dy*h],p1:[c[0]+e.dx*h,c[1]+e.dy*h]}}
+// Öffnungen, die auf einer Kante des Raums liegen (auch die des Nachbarraums an der gemeinsamen Wand)
+function oeffFuer(g,r){const R=[];const E=kanten(r);(g.oeff||[]).forEach(o=>{const L=oeffLage(g,o);if(!L)return;E.forEach(e=>{if(!parallel([e.dx,e.dy],[L.e.dx,L.e.dy]))return;const a=proj(e,L.p0),b=proj(e,L.p1);if(a.d>20||b.d>20)return;const t0=Math.max(0,Math.min(a.t,b.t)),t1=Math.min(e.L,Math.max(a.t,b.t));if(t1-t0<5)return;R.push({o,e,t0,t1,L})})});return R}
+function wandSvg(g,o){const segs=[];g.raeume.forEach(r=>kanten(r).forEach(e=>{let iv=[[0,e.L]];segs.forEach(s=>{if(!parallel([s.e.dx,s.e.dy],[e.dx,e.dy]))return;const a=proj(e,s.e.a),b=proj(e,s.e.b);if(a.d<15&&b.d<15)s.iv.forEach(([x,y])=>{const p=proj(e,[s.e.a[0]+s.e.dx*x,s.e.a[1]+s.e.dy*x]),q=proj(e,[s.e.a[0]+s.e.dx*y,s.e.a[1]+s.e.dy*y]);iv=ivMinus(iv,p.t,q.t)})});segs.push({e,iv})}));
+ (g.oeff||[]).forEach(op=>{const L=oeffLage(g,op);if(!L)return;segs.forEach(s=>{if(!parallel([s.e.dx,s.e.dy],[L.e.dx,L.e.dy]))return;const a=proj(s.e,L.p0),b=proj(s.e,L.p1);if(a.d<20&&b.d<20)s.iv=ivMinus(s.iv,a.t,b.t)})});
+ let w='';segs.forEach(s=>s.iv.forEach(([x,y])=>{const p=[s.e.a[0]+s.e.dx*x,s.e.a[1]+s.e.dy*x],q=[s.e.a[0]+s.e.dx*y,s.e.a[1]+s.e.dy*y];w+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`}));
+ const ecken=new Set();segs.forEach(s=>s.iv.forEach(([x,y])=>{if(x<1)ecken.add(s.e.a.join(','));if(y>s.e.L-1)ecken.add(s.e.b.join(','))}));
+ return `<g stroke="#667085" stroke-width="12" stroke-linecap="butt">${w}</g><g fill="#667085">${[...ecken].map(k=>{const [x,y]=k.split(',').map(Number);return `<rect x="${x-6}" y="${y-6}" width="12" height="12"/>`}).join('')}</g>`}
+function oeffSvg(g,op,o){const L=oeffLage(g,op);if(!L)return '';const {e,p0,p1,c}=L,w=op.b,mitU=!!(g.unter&&g.unter.an!==false),col=mitU?'#2563eb':'#475467',sel=o&&o.sel&&o.sel.o===op.id;let s='';
+ const ln=(a,b,sw,extra)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${sw}" ${extra||''}/>`;
+ const sn=(op.innen===false?-1:1);const nx=e.nx*sn,ny=e.ny*sn;
+ const fluegel=(hinge,latch,br,dick)=>{const leaf=[hinge[0]+nx*br,hinge[1]+ny*br];const ux=leaf[0]-hinge[0],uy=leaf[1]-hinge[1],vx=latch[0]-hinge[0],vy=latch[1]-hinge[1];const sw=(ux*vy-uy*vx)>0?1:0;
+  return ln(hinge,leaf,dick)+`<path d="M${leaf[0]} ${leaf[1]} A${br} ${br} 0 0 ${sw} ${latch[0]} ${latch[1]}" fill="none" stroke="${col}" stroke-width="1.5"/>`};
+ const glas=()=>ln([p0[0]+e.nx*5,p0[1]+e.ny*5],[p1[0]+e.nx*5,p1[1]+e.ny*5],1.5)+ln([p0[0]-e.nx*5,p0[1]-e.ny*5],[p1[0]-e.nx*5,p1[1]-e.ny*5],1.5)+ln(p0,p1,1.2);
+ const [h,l]=op.anschlag==='r'?[p1,p0]:[p0,p1];
+ if(op.art==='tuer')s+=fluegel(h,l,w,2.5);
+ if(op.art==='eingang'){s+=fluegel(h,l,w,5);s+=`<text x="${c[0]-e.nx*45}" y="${c[1]-e.ny*45+6}" font-size="18" fill="${col}" text-anchor="middle" font-family="Arial" font-weight="700">Eingang</text>`}
+ if(op.art==='balkon'){s+=glas()+fluegel(h,l,w,2)}
+ if(op.art==='balkon2'){s+=glas()+fluegel(p0,c,w/2,2)+fluegel(p1,c,w/2,2)}
+ if(op.art==='fenster'){s+=glas()+ln([p0[0]+e.nx*6,p0[1]+e.ny*6],[p0[0]-e.nx*6,p0[1]-e.ny*6],1.5)+ln([p1[0]+e.nx*6,p1[1]+e.ny*6],[p1[0]-e.nx*6,p1[1]-e.ny*6],1.5)}
+ if(op.art==='schiebe'){const off=[e.nx*8*sn,e.ny*8*sn];s+=ln([p0[0]+off[0],p0[1]+off[1]],[p1[0]+off[0]+e.dx*w*0.3,p1[1]+off[1]+e.dy*w*0.3],3)+ln([c[0]+off[0]*2.2,c[1]+off[1]*2.2],[c[0]+off[0]*2.2+e.dx*30,c[1]+off[1]*2.2+e.dy*30],1.2,'marker-end="url(#epPf)"')}
+ if(op.art==='durchgang'){s+=ln([p0[0]+e.nx*7,p0[1]+e.ny*7],[p0[0]-e.nx*7,p0[1]-e.ny*7],1.5)+ln([p1[0]+e.nx*7,p1[1]+e.ny*7],[p1[0]-e.nx*7,p1[1]-e.ny*7],1.5)}
+ if(op.art==='offen')s+=ln(p0,p1,1.5,'stroke-dasharray="10 8" opacity=".6"');
+ if(sel)s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${Math.max(20,w/2+8)}" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="6 4"/>`;
+ return `<g data-oeff="${op.id}">${s}</g>`}
+function oeffBei(g,x,y){let best=null;(g.oeff||[]).forEach(o=>{const L=oeffLage(g,o);if(!L)return;const p=proj(L.e,[x,y]);const tc=o.t*L.e.L;if(p.d<Math.max(35,14/VW.s)&&Math.abs(p.t-tc)<o.b/2+8){const d=p.d+Math.abs(p.t-tc)*0.2;if(!best||d<best.d)best={o,d}}});return best&&best.o}
+function oeffNeu(g,art,k,t,b){const o={id:uid(),raum:k.r.id,e:k.e.i,t,b:b||OEFF[art][2],art,anschlag:'l',innen:art!=='eingang'||true,auto:false};if(art==='fenster')o.br=90;
+ const half=o.b/2/k.e.L;o.t=Math.max(half,Math.min(1-half,o.t));g.oeff.push(o);return o}
+// gemeinsame Wand zweier Räume (für „offen zu …“)
+function gemeinsam(r,q){let best=null;kanten(r).forEach(e=>kanten(q).forEach(f=>{if(!parallel([e.dx,e.dy],[f.dx,f.dy]))return;const a=proj(e,f.a),b=proj(e,f.b);if(a.d>15||b.d>15)return;const t0=Math.max(0,Math.min(a.t,b.t)),t1=Math.min(e.L,Math.max(a.t,b.t));if(t1-t0>30&&(!best||t1-t0>best.t1-best.t0))best={e,t0,t1}}));return best}
+function aussenKante(g,r){const E=kanten(r).slice().sort((x,y)=>y.L-x.L);return E.find(e=>!g.raeume.some(q=>q!==r&&gemeinsamKante(e,q)))||E[0]}
+const gemeinsamKante=(e,q)=>kanten(q).some(f=>{if(!parallel([e.dx,e.dy],[f.dx,f.dy]))return false;const a=proj(e,f.a),b=proj(e,f.b);return a.d<15&&b.d<15&&Math.min(e.L,Math.max(a.t,b.t))-Math.max(0,Math.min(a.t,b.t))>30});
+function raumDrehen(g,r,w){const [cx,cy]=mitte(r),a=w*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);const rot=([x,y])=>[Math.round(cx+(x-cx)*cs-(y-cy)*sn),Math.round(cy+(x-cx)*sn+(y-cy)*cs)];
+ r.pts=r.pts.map(rot);g.sym.filter(s=>s.raum===r.id).forEach(s=>{[s.x,s.y]=rot([s.x,s.y]);s.rot=((s.rot||0)+w+360)%360});r.lay=false}
+
+/* ---------------- Daten ---------------- */
+let D=null;   // plaene.json
+let K={pfad:'',firma:null,kunden:[],projekte:[]};
+let V='liste',P=null,ST=1,GI=0;   // Ansicht, offener Plan, Assistent-Schritt, Geschoss
+const UNT={};                      // geladene Unterlagen (dataURL) je Geschoss-ID
+const leer=()=>({app:'elektroplan',v:1,seq:{},liste:[],regeln:null,einst:{format:'A3',hoehen:true}});
+async function kernPfad(){
+ try{if(window.parent!==window&&window.parent.cfg&&window.parent.cfg.settings)return window.parent.cfg.settings.kernPfad||''}catch(e){}
+ if(!TAU)return '';
+ try{const h=await TAU.path.homeDir();const c=JSON.parse(await inv('read_text',{path:J(h,'.htt','einstellungen.json')}));return c.kernPfad||''}catch(e){return ''}}
+async function lies(p){try{return JSON.parse(await inv('read_text',{path:p}))}catch(e){return null}}
+async function kernLaden(){K.pfad=await kernPfad();if(!K.pfad||!TAU)return;
+ const [f,ku,pr]=await Promise.all(['firma.json','kunden.json','projekte.json'].map(n=>lies(J(K.pfad,n))));
+ K.firma=(f&&f.daten)||null;const E=x=>((x&&x.eintraege)||[]).filter(e=>!e.geloescht);K.kunden=E(ku);K.projekte=E(pr)}
+let GESPERRT=false;   // Datei nicht lesbar → nichts speichern
+async function laden(){await kernLaden();let d=null;
+ if(K.pfad&&TAU){if(window.HTT_SCHUTZ){try{d=await HTT_SCHUTZ({kern:K.pfad,rel:'elektroplan\\plaene.json',titel:'Elektroplan',reserve:'ep-daten'})}catch(e){GESPERRT=true;d={}}}else d=await lies(J(K.pfad,'elektroplan','plaene.json'))}
+ if(!d){try{d=JSON.parse(localStorage.getItem('ep-daten')||'null')}catch(e){}}
+ D=Object.assign(leer(),d||{});D.einst=Object.assign(leer().einst,D.einst||{});REG=D.regeln||REGELN_STD}
+let SPT=null;
+function speichernBald(){clearTimeout(SPT);SPT=setTimeout(speichern,600)}
+async function speichern(){clearTimeout(SPT);if(GESPERRT)return;const s=JSON.stringify(D);
+ try{localStorage.setItem('ep-daten',s)}catch(e){}
+ if(K.pfad&&TAU){try{await inv('make_dir',{path:J(K.pfad,'elektroplan')}).catch(()=>{});await inv('write_text',{path:J(K.pfad,'elektroplan','plaene.json'),data:s})}catch(e){toast('Speichern im Datenordner fehlgeschlagen: '+e)}}}
+async function sperre(fn){if(!K.pfad||!TAU)return fn();const d=J(K.pfad,'_lock'),lk=J(d,'kern.lock');
+ for(let i=0;i<30;i++){let frei=true;try{if(await inv('path_exists',{path:lk})){const t=+(await inv('read_text',{path:lk}))||0;if(Date.now()-t<15000)frei=false}}catch(e){}if(frei)break;await new Promise(r=>setTimeout(r,100))}
+ try{await inv('make_dir',{path:d});await inv('write_text',{path:lk,data:String(Date.now())})}catch(e){}
+ try{return await fn()}finally{try{await inv('write_text',{path:lk,data:'0'})}catch(e){}}}
+function naechsteNr(){const j=new Date().getFullYear();D.seq[j]=(D.seq[j]||0)+1;return `EP-${j}-${String(D.seq[j]).padStart(3,'0')}`}
+function neuerPlan(pnr){const p={id:uid(),nr:'',name:'',projekt:'',kunde:'',baustelle:'',datum:heute(),stufe:1,ev:'',quelle:'mass',
+  geschosse:[{id:uid(),name:'EG',unter:null,raeume:[],sym:[],oeff:[]}],kreise:[],rev:0};
+ if(pnr)projektSetzen(p,pnr);return p}
+function projektSetzen(p,pnr){const x=K.projekte.find(y=>y.id===pnr);p.projekt=pnr||'';if(!x)return;p.kunde=x.kundeName||'';p.baustelle=x.baustelle||'';if(!p.name)p.name=x.titel||''}
+const G=()=>P.geschosse[GI]||P.geschosse[0];
+const alleSym=p=>(p||P).geschosse.flatMap(g=>g.sym);
+const alleRaeume=p=>(p||P).geschosse.flatMap(g=>g.raeume);
+async function planSichern(){if(!P)return;if(!D.liste.includes(P)){P.nr=naechsteNr();D.liste.push(P)}P.geaendert=new Date().toISOString();await speichern()}
+
+/* ---------------- Rückgängig ---------------- */
+let UNDO=[];
+function merk(){UNDO.push(JSON.stringify(P.geschosse));if(UNDO.length>60)UNDO.shift()}
+function zurueck(){const s=UNDO.pop();if(!s){toast('Nichts rückgängig zu machen');return}P.geschosse=JSON.parse(s);SEL=null;planSichern();render()}
+
+/* ---------------- Navigation ---------------- */
+function zeige(v,o){o=o||{};V=v;SEL=null;TOOL='sel';
+ if(v==='neu'){P=neuerPlan(o.projekt);ST=1;GI=0;UNDO=[];V='plan'}
+ else if((v==='plan'||v==='editor')&&o.id){P=D.liste.find(x=>x.id===o.id)||null;GI=0;UNDO=[];if(!P)V='liste';else{ST=o.schritt||ST||1;oeffMigr(P)}}
+ render();window.scrollTo(0,0);if(V==='editor')setTimeout(()=>{ansichtEinpassen();zeichne()},30)}
+window.seiteJetzt=()=>V;
+let EPAUF=localStorage.getItem('ep-auftrag')||'';
+window.epAuftrag=async()=>{await STARTP;if(!K.pfad||!TAU)return;try{const p=J(K.pfad,'_auftrag','elektroplan.json');if(!(await inv('path_exists',{path:p})))return;const a=JSON.parse(await inv('read_text',{path:p}));
+  if(!a||!a.id||a.id===EPAUF||Date.now()-(a.zeit||0)>600000)return;EPAUF=a.id;localStorage.setItem('ep-auftrag',a.id);await kernLaden();
+  if(a.ziel==='projekt'&&a.projekt){const L=D.liste.filter(x=>x.projekt===a.projekt).sort((x,y)=>String(y.datum).localeCompare(x.datum));if(L.length)zeige('plan',{id:L[0].id,schritt:5});else zeige('neu',{projekt:a.projekt})}
+  else if(a.ziel==='plan'&&a.id2)zeige('plan',{id:a.id2,schritt:5})}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('#nav [data-v]');if(b)zeige(b.dataset.v)});
+
+/* Einheitliche Bedienung (HTT Büro 2.28): Umschalter, ⋯-Menü, leerer Zustand */
+const SEG=(items,cur)=>`<div class="seg">${items.map(([v,t])=>`<button class="${v===cur?'on':''}" onclick="zeige('${v}')">${t}</button>`).join('')}</div>`;
+const MEHR=I=>`<details class="mehr" onclick="event.stopPropagation()"><summary title="Weitere Aktionen">⋯</summary><div class="mmenu">${I.filter(Boolean).map(([t,on,c])=>`<button class="${c||''}" onclick="${on}">${t}</button>`).join('')}</div></details>`;
+const LEER=(ic,t,txt,btn)=>`<div class="leer"><div class="li">${ic}</div><b>${t}</b><div>${txt}</div>${btn?`<div style="margin-top:14px">${btn}</div>`:''}</div>`;
+document.addEventListener('click',e=>{document.querySelectorAll('details.mehr[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.mmenu button'))d.removeAttribute('open')})});
+function render(){
+ document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||((V==='plan'||V==='editor')&&b.dataset.v==='liste'&&P&&D.liste.includes(P))||(V==='plan'&&b.dataset.v==='neu'&&P&&!D.liste.includes(P))));
+ const m=$('#main');m.classList.toggle('voll',V==='editor');
+ if(V==='plan'&&P)m.innerHTML=vPlan();else if(V==='editor'&&P){m.innerHTML=vEditor();zeichne()}else if(V==='regeln')m.innerHTML=vRegeln();else m.innerHTML=vListe()}
+
+/* ---------------- Übersicht ---------------- */
+function vListe(){const L=D.liste.slice().sort((a,b)=>String(b.datum).localeCompare(a.datum));
+ return `<div class="row"><h1>Elektroplan</h1><span class="sp"></span>${SEG([['liste','Pläne'],['regeln','Ausstattung &amp; Regeln']],'liste')}<button class="btn" onclick="zeige('neu')">＋ Neuer Plan</button></div>
+ <div class="card" style="padding:0">${L.length?`<table><tr><th>Nr.</th><th>Plan</th><th>Projekt</th><th>Kunde</th><th>Räume</th><th>Symbole</th><th>Datum</th><th></th></tr>${L.map(p=>`<tr class="klick" onclick="zeige('plan',{id:'${p.id}',schritt:5})"><td>${esc(p.nr)}</td><td><b>${esc(p.name||'–')}</b></td><td>${esc(p.projekt||'–')}</td><td>${esc(p.kunde||'')}</td><td>${alleRaeume(p).length}</td><td>${alleSym(p).length}</td><td>${datDE(p.datum)}</td>
+  <td style="text-align:right" onclick="event.stopPropagation()">${MEHR([['🗺 Plan öffnen',`zeige('editor',{id:'${p.id}'})`],['🧭 Assistent',`zeige('plan',{id:'${p.id}',schritt:5})`],['⧉ Kopie',`planKopie('${p.id}')`],['🗑 Löschen',`planLoeschen('${p.id}')`,'rot']])}</td></tr>`).join('')}</table>`:LEER('💡','Noch keine Pläne','Grundriss laden, Räume festlegen – Schalter, Steckdosen und Lichtpunkte setzt der Assistent nach CEI 64-8.')}</div>`}
+async function planLoeschen(id){const x=D.liste.find(y=>y.id===id);if(!x||!(await frage('Plan löschen',`${x.nr} „${x.name}“ wirklich löschen?`,'Löschen')))return;D.liste=D.liste.filter(y=>y!==x);await speichern();render()}
+async function planKopie(id){const x=D.liste.find(y=>y.id===id);if(!x)return;const n=clone(x);n.id=uid();n.nr=naechsteNr();n.datum=heute();n.name=(x.name||'')+' (Kopie)';n.rev=0;D.liste.push(n);
+ for(const g of n.geschosse){const alt=g.id;g.id=uid();if(g.unter&&g.unter.datei&&K.pfad&&TAU){const neu=J('elektroplan','unterlagen',n.id+'-'+g.id+'.png');try{await inv('copy_file',{from:J(K.pfad,g.unter.datei),to:J(K.pfad,neu)});g.unter.datei=neu}catch(e){}}else if(g.unter&&UNT[alt])UNT[g.id]=UNT[alt]}
+ await speichern();render();toast('Kopie '+n.nr+' angelegt')}
+
+/* ---------------- Assistent ---------------- */
+const SCHRITTE=['Grundriss','Räume','Ausstattung je Raum','Stromkreise','Plan, PDF & Angebot'];
+function schrittOk(i){if(i===1)return !!(P.name&&(G().raeume.length||G().unter));if(i===2)return alleRaeume().length>0;if(i===3)return alleSym().length>0;if(i===4)return P.kreise.length>0;return false}
+function vPlan(){const st=SCHRITTE.map((t,i)=>`<button class="${ST===i+1?'on':schrittOk(i+1)?'ok':''}" onclick="ST=${i+1};render()">${i+1} ${t}${schrittOk(i+1)&&ST!==i+1?' ✓':''}</button>`).join('');
+ const body=[s1,s2,s3,s4,s5][ST-1]();
+ return `<div class="row"><h1>💡 ${esc(P.name||'Neuer Elektroplan')}</h1>${P.nr?`<span class="chip">${esc(P.nr)}</span>`:''}${P.projekt?`<span class="chip b">📁 ${esc(P.projekt)}</span>`:''}<span class="sp"></span>${D.liste.includes(P)?`<button class="btn sec" onclick="zeige('editor',{id:'${P.id}'})">✏️ Plan bearbeiten</button>`:''}</div>
+ <div class="steps">${st}</div>${body}
+ <div class="row" style="margin-top:14px">${ST>1?`<button class="btn sec" onclick="ST--;render()">← Zurück</button>`:''}<span class="sp"></span>${ST<5?`<button class="btn" onclick="weiter()">Weiter: ${SCHRITTE[ST]} →</button>`:''}</div>`}
+async function weiter(){if(ST===1&&!P.name){toast('Bitte einen Namen für den Plan eingeben');return}
+ if(ST===1&&P.quelle==='plan'&&!G().unter){toast('Bitte zuerst eine Plandatei wählen – oder „Räume mit Maßen“');return}
+ if(ST===2&&!alleRaeume().length){toast('Bitte mindestens einen Raum anlegen');return}
+ if(ST===3&&!alleSym().length){if(!(await frage('Noch keine Symbole','Es sind noch keine Symbole gesetzt. Mit „Symbole in allen Räumen setzen“ werden sie nach den Vorgaben platziert.\n\nTrotzdem weiter?','Weiter')))return}
+ if(ST===4&&!P.kreise.length)kreiseVorschlag();
+ await planSichern();ST++;render();window.scrollTo(0,0)}
+function s1(){const pr=K.projekte.slice().sort((a,b)=>String(b.id).localeCompare(a.id));const g=G();
+ return `<div class="g2"><div class="card"><h2>Plan</h2>
+  <div class="grid"><div class="field"><label>Name des Plans</label><input value="${esc(P.name)}" oninput="P.name=this.value" placeholder="z. B. Wohnung Huber EG"></div>
+  <div class="field"><label>Projekt (übernimmt Kunde und Baustelle)</label><select onchange="projektSetzen(P,this.value);render()"><option value="">– ohne Projekt –</option>${pr.map(x=>`<option value="${esc(x.id)}" ${P.projekt===x.id?'selected':''}>${esc(x.id)} · ${esc(x.kundeName||'')} · ${esc(x.titel||'')}</option>`).join('')}</select></div>
+  <div class="field"><label>Kunde</label><input value="${esc(P.kunde)}" oninput="P.kunde=this.value"></div><div class="field"><label>Baustelle</label><input value="${esc(P.baustelle)}" oninput="P.baustelle=this.value"></div>
+  <div class="field"><label>Geschoss</label><input value="${esc(g.name)}" oninput="G().name=this.value"></div></div></div>
+ <div class="card"><h2>Woher kommt der Grundriss?</h2>
+  <div class="g2"><div class="opt ${P.quelle==='mass'?'on':''}" onclick="P.quelle='mass';render()"><b>📐 Räume mit Maßen</b><div class="mut">Raum für Raum mit Länge × Breite – die Räume werden nebeneinander gelegt und lassen sich im Plan verschieben.</div></div>
+  <div class="opt ${P.quelle==='plan'?'on':''}" onclick="P.quelle='plan';render()"><b>📄 Plan unterlegen</b><div class="mut">PDF, PNG/JPG, Scan, SVG oder DXF. DWG bitte als DXF exportieren.</div></div></div>
+  ${P.quelle==='plan'?`<div style="margin-top:12px">${g.unter?`<div class="row"><span class="chip g">✓ ${esc(g.unter.name||'Unterlage')}</span>${g.unter.cmpx?`<span class="chip ${g.unter.kal?'g':'o'}">${g.unter.kal?'Maßstab festgelegt':'Maßstab noch festlegen'}</span>`:''}<button class="btn sec sm" onclick="unterlageWaehlen()">Andere Datei …</button><button class="btn sm" onclick="zeige('editor',{id:'${P.id}'});setTimeout(()=>werkzeug('kal'),80)" ${D.liste.includes(P)?'':'disabled title="Plan wird beim Weiter-Klick angelegt"'}>📏 Maßstab festlegen</button></div>`:`<button class="btn" onclick="unterlageWaehlen()">📄 Plandatei wählen …</button>`}
+  <div class="mut" style="margin-top:6px">Beim Maßstab klickst du zwei Punkte an (z. B. Anfang und Ende einer bemaßten Wand) und gibst die echte Länge ein. DXF-Dateien bringen ihren Maßstab mit.</div></div>`:''}</div></div>`}
+function s2(){const g=G();const mit=!!g.unter;
+ return `<div class="card"><div class="row"><h2 style="margin:0">Räume ${P.geschosse.length>1?'· '+esc(g.name):''}</h2><span class="sp"></span>${mit?`<button class="btn" onclick="(async()=>{await planSichern();zeige('editor',{id:'${P.id}'});setTimeout(()=>werkzeug('rect'),80)})()">✏️ Räume im Plan einzeichnen</button>`:''}<button class="btn sec" onclick="raumNeu()">+ Raum</button></div>
+ ${mit?'<div class="mut" style="margin-top:4px">Räume auf der Unterlage als Rechteck (ziehen) oder Vieleck (Punkte klicken, Doppelklick beendet) einzeichnen. Hier dann Name und Art festlegen.</div>':'<div class="mut" style="margin-top:4px">Länge und Breite in Metern. Die Räume werden nebeneinander angeordnet – Lage und Form kannst du im Plan noch ändern.</div>'}
+ <div class="row" style="margin-top:8px"><span class="mut">Eingangstür in:</span><select onchange="eingangSetzen(this.value)"><option value="">– keine / im Plan setzen –</option>${g.raeume.map(r=>`<option value="${r.id}" ${(g.oeff||[]).some(o=>o.art==='eingang'&&o.raum===r.id)?'selected':''}>${esc(r.name)}</option>`).join('')}</select><span class="mut">Türen, Fenster und Balkontüren setzt du im Plan mit „🚪 Öffnung“.</span></div>
+ <table style="margin-top:8px"><tr><th>Raum</th><th>Art</th>${mit?'':'<th>Länge m</th><th>Breite m</th>'}<th>Fläche</th><th>offen zu</th><th></th></tr>
+ ${g.raeume.map((r,i)=>{const b=bbox(r);return `<tr><td><input value="${esc(r.name)}" oninput="G().raeume[${i}].name=this.value;speichernBald()"></td><td><select onchange="G().raeume[${i}].typ=this.value;speichernBald()">${Object.entries(RT).map(([k,v])=>`<option value="${k}" ${r.typ===k?'selected':''}>${v[0]}</option>`).join('')}</select></td>
+  ${mit?'':`<td><input class="n" value="${f1(b.wh[0]/100,2)}" onchange="raumMass(${i},0,this.value)"></td><td><input class="n" value="${f1(b.wh[1]/100,2)}" onchange="raumMass(${i},1,this.value)"></td>`}<td>${f1(flaeche(r)/1e4)} m²</td><td><select onchange="offenZu('${r.id}',this.value)"><option value="">–</option>${g.raeume.filter(q=>q!==r).map(q=>`<option value="${q.id}" ${(g.oeff||[]).some(o=>o.art==='offen'&&o.raum===r.id&&o.zu===q.id)?'selected':''}>${esc(q.name)}</option>`).join('')}</select></td><td><button class="btn del sm" onclick="raumWeg(${i})">✕</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mut" style="text-align:center;padding:14px">Noch keine Räume.</td></tr>`}</table>
+ <div class="row" style="margin-top:8px"><span class="mut">Geschosse:</span>${P.geschosse.map((x,i)=>`<button class="btn ${i===GI?'':'sec'} sm" onclick="GI=${i};render()">${esc(x.name||'Geschoss')}</button>`).join('')}<button class="btn sec sm" onclick="geschossNeu()">+ Geschoss</button></div></div>`}
+function eingangSetzen(id){const g=G();merk();g.oeff=(g.oeff||[]).filter(o=>o.art!=='eingang');if(id){const r=g.raeume.find(x=>x.id===id);if(r){const e=aussenKante(g,r);oeffNeu(g,'eingang',{r,e},0.3)}}speichernBald();render()}
+function offenZu(rid,qid){const g=G();merk();g.oeff=(g.oeff||[]).filter(o=>!(o.art==='offen'&&o.raum===rid&&o.zu));if(qid){const r=g.raeume.find(x=>x.id===rid),q=g.raeume.find(x=>x.id===qid);const gm=r&&q&&gemeinsam(r,q);
+  if(!gm){toast('Die Räume liegen nicht aneinander – im Plan zusammenschieben und dort „🧱 Wand öffnen“ benutzen');render();return}g.oeff.push({id:uid(),raum:rid,e:gm.e.i,t:(gm.t0+gm.t1)/2/gm.e.L,b:Math.round(gm.t1-gm.t0),art:'offen',zu:qid})}speichernBald();render()}
+function raumNeu(){const g=G();merk();const n=g.raeume.length;g.raeume.push({id:uid(),name:'Raum '+(n+1),typ:n?'schlafen':'wohnen',pts:[[0,0],[400,0],[400,350],[0,350]],lay:!g.unter});if(!g.unter)anordnen(g);else{const r=g.raeume[g.raeume.length-1];const b=g.unter;r.pts=r.pts.map(([x,y])=>[x+50,y+50]);r.lay=false}speichernBald();render()}
+function raumMass(i,ach,v){const g=G(),r=g.raeume[i],b=bbox(r),m=Math.max(0.5,zahl(v))*100;merk();
+ const sx=ach===0?m/(b.wh[0]||1):1,sy=ach===1?m/(b.wh[1]||1):1;const alt=r.pts.map(p=>p.slice());r.pts=r.pts.map(([x,y])=>[b.x+(x-b.x)*sx,b.y+(y-b.y)*sy]);
+ g.sym.filter(s=>s.raum===r.id).forEach(s=>{s.x=b.x+(s.x-b.x)*sx;s.y=b.y+(s.y-b.y)*sy});if(r.lay)anordnen(g);speichernBald();render()}
+function raumWeg(i){const g=G(),r=g.raeume[i];merk();g.raeume.splice(i,1);g.sym=g.sym.filter(s=>s.raum!==r.id);g.oeff=(g.oeff||[]).filter(o=>o.raum!==r.id&&o.zu!==r.id);if(!g.unter)anordnen(g);speichernBald();render()}
+function geschossNeu(){P.geschosse.push({id:uid(),name:['EG','OG','DG','KG','UG'][P.geschosse.length]||'Geschoss '+(P.geschosse.length+1),unter:null,raeume:[],sym:[],oeff:[]});GI=P.geschosse.length-1;speichernBald();render()}
+// Räume mit „lay“ werden in Reihen angeordnet (Wände stoßen aneinander), Symbole wandern mit
+function anordnen(g){let x=0,y=0,zh=0;const MAXW=1400;g.raeume.filter(r=>r.lay).forEach(r=>{const b=bbox(r);if(x>0&&x+b.wh[0]>MAXW){x=0;y+=zh;zh=0}const dx=x-b.x,dy=y-b.y;r.pts=r.pts.map(([px,py])=>[px+dx,py+dy]);
+  g.sym.filter(s=>s.raum===r.id).forEach(s=>{s.x+=dx;s.y+=dy});x+=b.wh[0];zh=Math.max(zh,b.wh[1])})}
+function s3(){const R=alleRaeume();
+ return `<div class="card"><div class="row"><h2 style="margin:0">Ausstattung je Raum</h2><span class="sp"></span><span class="mut">Ausstattungsstufe nach CEI 64-8 Kap. 37:</span>${[1,2,3].map(s=>`<button class="btn ${P.stufe===s?'':'sec'} sm" onclick="P.stufe=${s};R_AUS=null;render()">${s} ${['Basis','Standard','Domotik'][s-1]}</button>`).join('')}</div>
+ <div class="mut" style="margin-top:4px">Vorschlag aus Raumart, Fläche und Stufe – die Mengen kannst du ändern. „Symbole setzen“ verteilt sie an den Wänden (Schalter neben der Tür, Leuchten in der Mitte); danach im Plan frei verschiebbar.</div>
+ <div class="row" style="margin-top:10px"><span class="mut">Ladestation (E-Auto):</span><select onchange="P.ev=this.value;speichernBald()"><option value="">keine</option>${R.map(r=>`<option value="${r.id}" ${P.ev===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
+  <span class="mut" style="margin-left:12px">Verteiler (UV) in:</span><select onchange="P.uv=this.value;speichernBald()"><option value="">– später im Plan setzen –</option>${R.map(r=>`<option value="${r.id}" ${P.uv===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+ <table style="margin-top:10px"><tr><th>Raum</th><th>Fläche</th><th title="Steckdosen (Anschlüsse)">Steckd.</th><th>Lichtp.</th><th>Schaltung</th><th>Daten</th><th>TV</th><th>Rauchm.</th><th>Geräte</th><th>Gesetzt</th></tr>
+ ${R.map(r=>{const a=ausstattung(r);const n=alleSym().filter(s=>s.raum===r.id).length;const inp=(k)=>`<input class="n" style="width:52px" value="${a[k]}" onchange="ausSet('${r.id}','${k}',this.value)">`;
+  return `<tr><td><b>${esc(r.name)}</b><div class="mut">${esc((RT[r.typ]||[''])[0])}</div></td><td>${f1(flaeche(r)/1e4)} m²</td><td>${inp('SD')}</td><td>${inp('L')}</td>
+  <td><select onchange="ausSet('${r.id}','schalter',this.value)">${[['S','Aus'],['W','Wechsel'],['K','Kreuz'],['T','Taster']].map(([k,t])=>`<option value="${k}" ${a.schalter===k?'selected':''}>${t}</option>`).join('')}</select></td><td>${inp('TP')}</td><td>${inp('TV')}</td><td>${inp('RM')}</td>
+  <td style="font-size:12px">${a.H?'Herd ':''}${a.G.map(c=>c).join(' ')}${a.KG?' Klingel':''}</td><td>${n?`<span class="chip g">${n}</span>`:'<span class="chip">–</span>'}</td></tr>`}).join('')}</table>
+ <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" onclick="alleSetzen()">⚡ Symbole in allen Räumen setzen</button></div></div>`}
+let R_AUS=null;
+function ausstattung(r){r.aus=r.aus&&r.aus.stufe===P.stufe?r.aus:Object.assign(vorschlag(r,P.stufe),{stufe:P.stufe});return r.aus}
+function ausSet(id,k,v){const r=alleRaeume().find(x=>x.id===id);const a=ausstattung(r);a[k]=k==='schalter'?v:Math.max(0,Math.round(zahl(v)));speichernBald()}
+async function alleSetzen(){const n=alleSym().filter(s=>!s.auto).length;merk();
+ P.geschosse.forEach(g=>{g.sym=g.sym.filter(s=>!s.auto);g.raeume.forEach(r=>raumSetzen(g,r))});
+ P.geschosse.forEach(g=>schaltTypen(g));const auto=!P.kreise.length||P.kreise.every(k=>k.auto);if(auto)kreiseVorschlag();await planSichern();render();toast(`${alleSym().filter(s=>s.auto).length} Symbole gesetzt${n?` – ${n} selbst gesetzte bleiben`:''}${P.kreise.length&&!auto?' – Stromkreise bitte in Schritt 4 neu zuordnen':''}`)}
+// Platzierung: Steckdosen gleichmäßig an den Wänden, Schalter neben der Tür, Leuchten in der Mitte
+function raumSetzen(g,r){const a=ausstattung(r),E=kanten(r);if(!E.length)return;const lang=E.slice().sort((x,y)=>y.L-x.L);g.oeff=g.oeff||[];
+ let O=oeffFuer(g,r);const ZUGANG=new Set(['tuer','eingang','schiebe','durchgang','offen']);const sortT=L=>L.sort((x,y)=>(y.o.art==='eingang')-(x.o.art==='eingang')||(x.o.art==='offen')-(y.o.art==='offen'));let T=sortT(O.filter(x=>ZUGANG.has(x.o.art)));
+ // ohne Tür: Tür zum Flur/Eingang (gemeinsame Wand), sonst auf die dritte Wand
+ const hatTuer=T.some(x=>x.o.art!=='offen');const fl=['flur','eingang'].includes(r.typ)?null:g.raeume.find(q=>q!==r&&['flur','eingang'].includes(q.typ)&&gemeinsam(r,q));
+ const offenKu=['kueche','kochnische'].includes(r.typ)&&T.some(x=>x.o.art==='offen');
+ if(!hatTuer&&!g.unter&&!offenKu&&(fl||!T.length)){let e,t;if(fl){const gm=gemeinsam(r,fl);e=gm.e;t=(gm.t0+Math.min(gm.t1,gm.t0+130))/2/e.L}else{e=E[E.length>2?2:0];t=0.25}
+  oeffNeu(g,'tuer',{r,e},t).auto=true;O=oeffFuer(g,r);T=sortT(O.filter(x=>ZUGANG.has(x.o.art)))}
+ const tu=T[0];const et=tu?tu.e:E[E.length>2?2:0];
+ // Bänder- und Griffseite der Tür auf dieser Wand (cm entlang der Kante); Schalter auf die Griffseite, nicht hinter das Türblatt
+ let th=et.L*0.2,tl=et.L*0.2+85;if(tu){const hw=tu.o.anschlag==='r'?tu.L.p1:tu.L.p0,lw=tu.o.anschlag==='r'?tu.L.p0:tu.L.p1;th=proj(et,hw).t;tl=proj(et,lw).t;if(['durchgang','schiebe','offen'].includes(tu.o.art)){th=tu.t0;tl=tu.t1}}
+ const neben=(ab)=>Math.max(0.03,Math.min(0.97,(tl+(tl>=th?ab:-ab))/et.L));
+ // freie Wandstelle? (nicht in Türen/Fenstern)
+ const frei=(e,t)=>!O.some(x=>x.e.i===e.i&&t*e.L>x.t0-25&&t*e.L<x.t1+25&&x.o.art!=='fenster');const wandFrei=e=>!O.some(x=>x.e.i===e.i&&x.o.art==='offen'&&x.t1-x.t0>e.L*0.8);
+ const LG='lg'+uid();const add=(t,x,y,rot,o)=>{const s=Object.assign({id:uid(),t,x:Math.round(x),y:Math.round(y),rot,raum:r.id,auto:true,h:hStd(t,r.typ),sk:''},o||{});if(istLicht(t)&&t!=='LED')s.lg=LG;if(istSchalter(t))s.lgs=[LG];g.sym.push(s);return s};
+ const anWand=(t,e,tt,o)=>{let k=0;while(!frei(e,tt)&&k++<12)tt=Math.min(0.97,tt+0.06);const [x,y]=punktAnKante(e,tt,18);return add(t,x,y,rotAus(e.nx,e.ny),o)};const bind=(o2,ab)=>tu&&!['offen'].includes(tu.o.art)?Object.assign(o2||{},{tuer:tu.o.id,tab:ab}):o2;
+ // Schalter neben der Tür (Griffseite), bei Wechsel/Kreuz zweiter an der zweiten Tür oder gegenüber
+ if(a.L>0||a.LW>0){if(a.schalter==='W'||a.schalter==='K'){anWand('W',et,neben(25),bind({},25));const t2=T[1];
+   if(t2){const hw=t2.o.anschlag==='r'?t2.L.p1:t2.L.p0,lw=t2.o.anschlag==='r'?t2.L.p0:t2.L.p1,h2=proj(t2.e,hw).t,l2=proj(t2.e,lw).t;anWand(a.schalter==='K'?'K':'W',t2.e,Math.max(0.03,Math.min(0.97,(l2+(l2>=h2?25:-25))/t2.e.L)))}
+   else{const geg=lang.find(e=>e.i!==et.i&&Math.abs(e.dx*et.dx+e.dy*et.dy)>0.9)||lang.find(e=>e.i!==et.i)||et;anWand(a.schalter==='K'?'K':'W',geg,0.85)}
+   if(a.schalter==='K')anWand('W',lang.find(e=>e.i!==et.i)||et,0.5)}else anWand(a.schalter,et,neben(25),bind({},25))}
+ // Steckdosen: Punkte entlang des Umfangs (nicht in Türen), Küche: 2 auf 110 cm
+ const U=E.reduce((s,e)=>s+e.L,0);const n=a.SD;const pos=[];for(let i=0;i<n;i++){let d=(i+0.5)*U/n+U*0.07;for(let k=0;k<E.length*3;k++){let rest=d%U,ei=0;while(rest>E[ei].L){rest-=E[ei].L;ei=(ei+1)%E.length}const e=E[ei],t=rest/e.L;
+   if(!frei(e,t)||!wandFrei(e)||(e.i===et.i&&Math.abs(t*e.L-tl)<45)){d+=U*0.05;continue}if(t<0.08||t>0.92){d+=U*0.04;continue}pos.push([e,t]);break}}
+ const kue=r.typ==='kueche'||r.typ==='kochnische';pos.forEach(([e,t],i)=>anWand('SD',e,t,kue&&i<2?{h:HOEHEN().kueche}:{}));
+ // Daten/TV direkt neben einer Steckdose (bevorzugt auf der längsten Wand)
+ const lw=lang[0];const nb=(i)=>{const P2=pos.filter(([e])=>e===lw).concat(pos.filter(([e])=>e!==lw));const q=P2[i%Math.max(1,P2.length)];return q||[lw,0.5]};
+ let ni=0;const dazu=(t)=>{const [e,tt]=nb(ni);const off=(45+Math.floor(ni/Math.max(1,pos.length))*40)/e.L;const t2=tt+off<0.95?tt+off:tt-off;anWand(t,e,Math.max(0.03,t2));ni++};for(let i=0;i<a.TV;i++)dazu('TV');for(let i=0;i<a.TP;i++)dazu('TP');
+ // Geräte und Herd auf der längsten Wand (Küche: neben den Arbeitssteckdosen)
+ const gw=kue?lw:(lang[1]||lw);let gt=0.15;if(a.H){anWand('H',gw,gt);gt+=0.16}a.G.forEach(c=>{anWand('G',gw,Math.min(0.9,gt),{code:c});gt+=0.14});
+ // Klingel/Sprechanlage an der Eingangstür (Griffseite), sonst neben der Tür
+ const ein=T.find(x=>x.o.art==='eingang');if(a.KG||ein)anWand('KG',et,neben(70),bind({},70));
+ for(let i=0;i<a.LW;i++)anWand('LW',lang[1]||lw,0.5);
+ // Leuchten in der Mitte, mehrere entlang der langen Seite
+ const [cx,cy]=mitte(r);const ld=lw?[lw.dx,lw.dy]:[1,0],b=bbox(r),ll=Math.max(...b.wh);
+ for(let i=0;i<a.L;i++){const o=(i-(a.L-1)/2)*Math.min(ll/(a.L+1),260);add('L',cx+ld[0]*o,cy+ld[1]*o,0)}
+ // Rauchmelder: im Eingang/Flur nahe der Eingangstür, sonst Raummitte versetzt
+ for(let i=0;i<a.RM;i++){if(ein){const [x,y]=punktAnKante(et,Math.max(0.1,Math.min(0.9,tl/et.L)),110);add('RM',x,y,0)}else add('RM',cx+70,cy+60,0)}
+ for(let i=0;i<(a.BM||0);i++)add('BM',cx-60,cy-60,0);
+ if(P.ev===r.id)anWand('EV',lang[1]||lw,0.5);if(P.uv===r.id)anWand('UV',lang[lang.length>2?2:0],0.5)}
+
+/* ---------------- Stromkreise ---------------- */
+const KREIS_ART={licht:['Licht','1,5','B10',''],steck:['Steckdosen','2,5','B16',''],kueche:['Küche Steckdosen','2,5','B16',''],herd:['Herd','6','B32',''],geraet:['Gerät','2,5','B16',''],
+ bad:['Bad','2,5','B16','FI 30 mA'],aussen:['Außen','2,5','B16','FI 30 mA'],ev:['Ladestation','6','B32','FI Typ A-EV'],klima:['Klima / Wärmepumpe','2,5','B16',''],daten:['Daten / TV','–','–',''],sonst:['Sonstiges','2,5','B16','']};
+function kreiseVorschlag(){const K2=[],farbe=()=>SK_FARBEN[K2.length%SK_FARBEN.length];const neu=(art,name,o)=>{const k=Object.assign({id:uid(),art,name,qs:KREIS_ART[art][1],ls:KREIS_ART[art][2],fi:KREIS_ART[art][3],farbe:farbe(),auto:true},o||{});K2.push(k);return k};
+ const R=alleRaeume(),rt=id=>(R.find(r=>r.id===id)||{}).typ,S=alleSym();S.forEach(s=>s.sk='');
+ const nass=s=>['bad','wc','wasch'].includes(rt(s.raum)),aus=s=>['aussen','balkon','garage'].includes(rt(s.raum)),kue=s=>['kueche','kochnische'].includes(rt(s.raum));
+ // Licht: ein Kreis je ~12 Lichtpunkte
+ const LT=['L','LW','LED','SP','S','SS','W','K','T','D','BM'];const LR=R.filter(r=>!['aussen','balkon','garage'].includes(r.typ));const nL=r=>S.filter(s=>s.raum===r.id&&['L','LW','LED','SP'].includes(s.t)).length;const total=LR.reduce((a,r)=>a+nL(r),0);let lk=null,lz=0,ln=0;
+ LR.forEach(r=>{if(!S.some(s=>s.raum===r.id&&LT.includes(s.t)))return;if(!lk||lz+nL(r)>10){ln++;lk=neu('licht','Licht'+(total>10?' '+ln:''));lz=0}lz+=nL(r);S.filter(s=>s.raum===r.id&&LT.includes(s.t)).forEach(s=>s.sk=lk.id)});
+ S.filter(s=>LT.includes(s.t)&&!s.sk&&!aus(s)).forEach(s=>{if(!lk)lk=neu('licht','Licht');s.sk=lk.id});
+ const ST=S.filter(s=>['SD','SD2','SD3'].includes(s.t)&&!nass(s)&&!aus(s)&&!kue(s));for(let i=0;i<ST.length;i+=10){const k=neu('steck','Steckdosen'+(ST.length>10?' '+(i/10+1):''));ST.slice(i,i+10).forEach(s=>s.sk=k.id)}
+ const KU=S.filter(s=>['SD','SD2','SD3'].includes(s.t)&&kue(s));if(KU.length){const k=neu('kueche','Küche Steckdosen');KU.forEach(s=>s.sk=k.id)}
+ const BA=S.filter(s=>['SD','SD2','SD3'].includes(s.t)&&nass(s));if(BA.length){const k=neu('bad','Bad / Nassräume');BA.forEach(s=>s.sk=k.id)}
+ const AU=S.filter(s=>aus(s)&&!['EV','UV','G','H','CEE','TP','TV'].includes(s.t));if(AU.length){const k=neu('aussen','Außen / Garage');AU.forEach(s=>s.sk=k.id)}
+ S.filter(s=>s.t==='H').forEach(s=>{const k=neu('herd','Herd');s.sk=k.id});
+ S.filter(s=>s.t==='G').forEach(s=>{const kl=['KL','WP'].includes(s.code);const k=neu(kl?'klima':'geraet',(GCODE[s.code]||['Gerät'])[0]);s.sk=k.id});
+ S.filter(s=>s.t==='CEE').forEach(s=>{const k=neu('sonst','Drehstrom-Steckdose',{qs:'2,5',ls:'C16 3p'});s.sk=k.id});
+ S.filter(s=>s.t==='EV').forEach(s=>{const k=neu('ev','Ladestation');s.sk=k.id});
+ const DT=S.filter(s=>['TP','TV','KG','RM'].includes(s.t));if(DT.length){const k=neu('daten','Daten / TV / Melder',{qs:'–',ls:'–'});DT.forEach(s=>s.sk=k.id)}
+ P.kreise=K2;planSichern()}
+const kreisVon=s=>P.kreise.find(k=>k.id===s.sk);
+const farbeVon=s=>(kreisVon(s)||{}).farbe||'#1d2433';
+function s4(){const S=alleSym();
+ return `<div class="card"><div class="row"><h2 style="margin:0">Stromkreise</h2><span class="sp"></span><button class="btn sec" onclick="kreiseVorschlag();render()">↻ Neu vorschlagen</button><button class="btn sec" onclick="kreisNeu()">+ Stromkreis</button></div>
+ <div class="mut" style="margin-top:4px">Vorschlag: Licht und Steckdosen getrennt, Küche, Bad/Nassräume, Außen, Herd und große Geräte je eigener Kreis. Querschnitt und Absicherung sind Richtwerte – die genaue Bemessung macht der Stromlaufplan-Assistent.</div>
+ <table style="margin-top:8px"><tr><th></th><th>Nr.</th><th>Bezeichnung</th><th>Querschnitt mm²</th><th>Absicherung</th><th>FI</th><th>Symbole</th><th></th></tr>
+ ${P.kreise.map((k,i)=>`<tr><td><input type="color" value="${k.farbe}" style="width:30px;height:26px;padding:0;border:0" onchange="P.kreise[${i}].farbe=this.value;speichernBald()"></td><td>SK${i+1}</td><td><input value="${esc(k.name)}" oninput="P.kreise[${i}].name=this.value;speichernBald()"></td>
+  <td><input class="n" value="${esc(k.qs)}" oninput="P.kreise[${i}].qs=this.value;speichernBald()"></td><td><input class="n" style="width:80px" value="${esc(k.ls)}" oninput="P.kreise[${i}].ls=this.value;speichernBald()"></td><td><input style="width:110px" value="${esc(k.fi)}" oninput="P.kreise[${i}].fi=this.value;speichernBald()"></td>
+  <td>${S.filter(s=>s.sk===k.id).length}</td><td><button class="btn del sm" onclick="kreisWeg(${i})">✕</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut" style="text-align:center;padding:14px">Noch keine Stromkreise – „Neu vorschlagen“.</td></tr>'}</table>
+ ${S.some(s=>!s.sk&&!['UV','AD'].includes(s.t))?`<div class="note">${S.filter(s=>!s.sk&&!['UV','AD'].includes(s.t)).length} Symbole sind noch keinem Stromkreis zugeordnet – im Plan anklicken und rechts den Stromkreis wählen.</div>`:''}</div>`}
+function kreisNeu(){P.kreise.push({id:uid(),art:'sonst',name:'Neuer Stromkreis',qs:'2,5',ls:'B16',fi:'',farbe:SK_FARBEN[P.kreise.length%SK_FARBEN.length]});speichernBald();render()}
+function kreisWeg(i){const k=P.kreise[i];alleSym().forEach(s=>{if(s.sk===k.id)s.sk=''});P.kreise.splice(i,1);speichernBald();render()}
+
+/* ---------------- Prüfung nach Stufe ---------------- */
+function pruefung(){const F=[];alleRaeume().forEach(r=>{const v=vorschlag(r,P.stufe),S=alleSym().filter(s=>s.raum===r.id);
+  const sd=S.reduce((n,s)=>n+({SD:1,SD2:2,SD3:3}[s.t]||0),0),l=S.filter(s=>s.t==='L'||s.t==='LW').length+new Set(S.filter(s=>s.t==='SP').map(s=>s.lg||s.id)).size;
+  if(sd<v.SD)F.push(`${r.name}: ${v.SD-sd} Steckdose${v.SD-sd>1?'n':''} fehlt für Stufe ${P.stufe}`);if(l<v.L)F.push(`${r.name}: ${v.L-l} Lichtpunkt${v.L-l>1?'e':''} fehlt für Stufe ${P.stufe}`)});
+ const R=alleRaeume(),A=R.filter(r=>!['aussen','balkon','garage','keller'].includes(r.typ)).reduce((s,r)=>s+flaeche(r)/1e4,0);
+ const nk=P.kreise.filter(k=>['licht','steck','kueche','bad'].includes(k.art)).length,mk=A<=50?2:A<=75?3:A<=125?4:5;
+ if(P.kreise.length&&nk<mk)F.push(`Wohnfläche ${f1(A)} m²: mindestens ${mk} Stromkreise für Licht und Steckdosen (geplant: ${nk})`);
+ return F}
+
+/* ---------------- Schritt 5 / Ausgabe ---------------- */
+function s5(){const F=pruefung(),S=alleSym();
+ return `<div class="g2"><div class="card"><h2>Plan</h2><div style="border:1px solid var(--line);border-radius:8px;background:#fff">${planSvg(G(),{w:620,h:380,hoehe:false})}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" onclick="zeige('editor',{id:'${P.id}'})">✏️ Plan bearbeiten</button>${P.geschosse.length>1?P.geschosse.map((g,i)=>`<button class="btn ${i===GI?'':'sec'} sm" onclick="GI=${i};render()">${esc(g.name)}</button>`).join(''):''}</div></div>
+ <div><div class="card"><h2>Prüfung · Stufe ${P.stufe}</h2>${F.length?F.map(f=>`<div class="chip o" style="white-space:normal">⚠ ${esc(f)}</div>`).join(''):`<span class="chip g">✓ Alle Räume erfüllen Ausstattungsstufe ${P.stufe}</span>`}
+  <div class="mut" style="margin-top:6px">Richtwerte nach CEI 64-8 Kap. 37 – anpassbar unter „Ausstattung & Regeln“.</div></div>
+ <div class="card"><h2>Ausgabe</h2>
+  <div class="row"><span class="mut">PDF-Format:</span><select onchange="D.einst.format=this.value;speichernBald()">${['A3','A4'].map(f=>`<option ${D.einst.format===f?'selected':''}>${f}</option>`).join('')}</select><label class="row" style="gap:4px"><input type="checkbox" ${D.einst.hoehen?'checked':''} onchange="D.einst.hoehen=this.checked;speichernBald()"> Montagehöhen</label><span class="sp"></span><button class="btn" onclick="pdfMachen()">📄 PDF mit Legende</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" onclick="angebotUebergeben()" ${P.projekt?'':'disabled title="Nur mit Projekt"'}>→ Materialliste ins Angebot (${material(P).length} Pos.)</button><button class="btn sec" onclick="slpUebergeben()" ${P.projekt?'':'disabled title="Nur mit Projekt"'}>→ Stromlaufplan-Assistent</button></div>
+  ${P.projekt?'':'<div class="mut" style="margin-top:6px">Für die Übergabe an Angebot und Stromlaufplan den Plan in Schritt 1 einem Projekt zuordnen.</div>'}
+  ${P.uebergeben?`<div class="mut" style="margin-top:6px">Zuletzt ans Angebot gemeldet: ${new Date(P.uebergeben).toLocaleString('de-DE')} (Rev. ${P.rev||0})</div>`:''}</div>
+ <div class="card"><h2>Stückliste</h2>${stueckHtml(S)}</div></div></div>`}
+function stueckliste(S){const m=new Map();S.forEach(s=>{const k=s.t+(s.t==='G'?':'+(s.code||''):'');m.set(k,(m.get(k)||{s,n:0}));m.get(k).n++});
+ const ord=Object.keys(SYM);return [...m.values()].sort((a,b)=>ord.indexOf(a.s.t)-ord.indexOf(b.s.t))}
+function stueckHtml(S){const L=stueckliste(S);return L.length?`<table>${L.map(x=>`<tr><td style="width:36px">${symIcon(x.s.t,x.s)}</td><td>${esc(symName(x.s))}</td><td style="text-align:right"><b>${x.n}</b></td></tr>`).join('')}</table>`:'<div class="mut">Noch keine Symbole.</div>'}
+// Material fürs Angebot: Pauschalen aus dem Katalog (PE01 …) und freie Positionen
+function material(p){const S=alleSym(p),n=t=>S.filter(s=>t.includes(s.t)).length,R=[];
+ const add=(ref,name,menge,e='Stk')=>{if(menge>0)R.push({p:ref,n:name,menge,e})};
+ add('PE01','Steckdose komplett verlegt',n(['SD'])+2*n(['SD2'])+3*n(['SD3']));
+ add('PE02','Lichtauslass mit Schalter',n(['L','LW']));add('','Einbauleuchte / Spot (Anschluss)',n(['SP']));
+ add('PE03','Netzwerkanschluss Cat6',n(['TP']));
+ add('PE04','Unterverteilung komplett',n(['UV']));
+ add('PE05','Zusätzlicher Stromkreis',p.kreise.filter(k=>k.art!=='daten').length);
+ add('PE08','Maschinenanschluss CEE',n(['CEE']));
+ add('','Zusatzschaltstelle (Wechsel-/Kreuzschaltung)',n(['W','K'])-Math.ceil(n(['W','K'])/2)+n(['K']));
+ add('','Taster / Stromstoßschaltung',n(['T']));add('','Dimmer',n(['D']));add('','Herdanschluss',n(['H']));
+ const gc={};S.filter(s=>s.t==='G').forEach(s=>gc[s.code||'']=(gc[s.code||'']||0)+1);Object.entries(gc).forEach(([c,m])=>add('','Geräteanschluss '+((GCODE[c]||[c||''])[0]),m));
+ add('','LED-Band / Lichtleiste (Anschluss)',n(['LED']));add('','Bewegungsmelder',n(['BM']));add('','Rauchmelder',n(['RM']));add('','Antennendose TV/SAT',n(['TV']));add('','Klingel / Sprechanlage',n(['KG']));
+ add('','Ladestation E-Auto (Anschluss)',n(['EV']));return R}
+async function angebotUebergeben(){if(!P.projekt||!K.pfad||!TAU){toast('Nur mit Projekt und Datenkern');return}await planSichern();const M=material(P);let ok=true;
+ await sperre(async()=>{const pf=(await lies(J(K.pfad,'projekte.json')))||{app:'htt-daten',v:1,typ:'projekte',eintraege:[]};const x=(pf.eintraege||[]).find(y=>y.id===P.projekt);if(!x){ok=false;return}
+  P.rev=(P.rev||0)+1;x.elektro={plan:P.id,nr:P.nr,name:P.name,rev:P.rev,datum:new Date().toISOString(),material:M,kreise:P.kreise.length,symbole:alleSym().length};x.elektroGeaendert=x.elektro.datum;pf.geaendert=x.elektro.datum;
+  await inv('write_text',{path:J(K.pfad,'projekte.json'),data:JSON.stringify(pf,null,1)})});
+ if(!ok){toast('Projekt '+P.projekt+' nicht im Datenkern gefunden');return}P.uebergeben=new Date().toISOString();await speichern();render();
+ toast(`Materialliste (Rev. ${P.rev}) gemeldet – im Angebot: „📥 Materialliste aus Elektroplan“`);
+ try{if(window.HTT_BUERO&&window.HTT_BUERO.zeige&&await frage('Angebot öffnen?',`Die Materialliste von ${P.nr} liegt beim Projekt ${P.projekt}. Jetzt das Projekt im Angebots-Assistenten öffnen?`,'Öffnen','Später'))window.HTT_BUERO.zeige('angebote',{ziel:'projekt',projekt:P.projekt})}catch(e){}}
+// Vorgaben für den Stromlaufplan-Assistenten (Fläche, Geräte, grobe Leitungslängen)
+function slpVorgabe(p){const R=alleRaeume(p),S=alleSym(p);const A=Math.round(R.filter(r=>!['aussen','balkon','garage'].includes(r.typ)).reduce((s,r)=>s+flaeche(r)/1e4,0));
+ const has=c=>S.some(s=>s.t==='G'&&s.code===c);const ku=R.some(r=>r.typ==='kueche'||r.typ==='kochnische');
+ const c={kueche:ku,backofen:has('BO2')||S.some(s=>s.t==='H'),induktion:S.some(s=>s.t==='H'),wm:has('WM'),gs:has('GS'),trockner:has('TR'),boiler:has('BO'),klima:S.filter(s=>s.t==='G'&&s.code==='KL').length,wp:has('WP'),wallbox:S.some(s=>s.t==='EV'),roll:has('RO'),aussen:R.some(r=>['aussen','balkon','garage'].includes(r.typ)),pumpe:has('PU')};
+ const uv=S.find(s=>s.t==='UV');const len=t=>{if(!uv)return 0;const L=S.filter(s=>t.includes(s.t)).map(s=>(Math.abs(s.x-uv.x)+Math.abs(s.y-uv.y))/100*1.2+2);return L.length?Math.round(L.reduce((a,b)=>Math.max(a,b),0)):0};
+ const v={flaeche:A||undefined,objekt:p.geschosse.length>1?'Einfamilienhaus':'Wohnung',c};const ll=len(['L','LW','SP']),ls=len(['SD','SD2','SD3']);if(ll)v.lLicht=ll;if(ls)v.lSteck=ls;return v}
+async function slpUebergeben(){if(!P.projekt){toast('Nur mit Projekt');return}await planSichern();const a={ziel:'projekt',projekt:P.projekt,assist:slpVorgabe(P),von:'elektroplan',plan:P.nr};
+ if(window.HTT_BUERO&&window.HTT_BUERO.zeige){window.HTT_BUERO.zeige('stromlaufplan',a);toast('Stromlaufplan öffnet sich mit den Angaben aus dem Plan');return}
+ if(K.pfad&&TAU){await inv('make_dir',{path:J(K.pfad,'_auftrag')}).catch(()=>{});await inv('write_text',{path:J(K.pfad,'_auftrag','stromlaufplan.json'),data:JSON.stringify({id:uid(),...a,zeit:Date.now()})});toast('Stromlaufplan übernimmt die Angaben beim nächsten Öffnen')}}
+
+/* ---------------- Unterlage einlesen: PDF, Bild, SVG, DXF ---------------- */
+async function unterlageWaehlen(){if(!TAU){toast('Nur in HTT Büro');return}
+ let pfad=null;try{pfad=await TAU.dialog.open({multiple:false,filters:[{name:'Pläne',extensions:['pdf','png','jpg','jpeg','svg','dxf','dwg','bmp','gif','webp']}]})}catch(e){}
+ if(!pfad)return;pfad=String(pfad.path||pfad);const name=pfad.split(/[\\/]/).pop(),ext=(name.split('.').pop()||'').toLowerCase();
+ try{toast('Plan wird eingelesen …');let r;
+  if(ext==='dwg'){await frage('DWG-Datei','DWG kann nicht direkt gelesen werden. Bitte im CAD-Programm (oder mit dem kostenlosen „ODA File Converter“) als DXF speichern und dann die DXF-Datei wählen.','OK','Schließen');return}
+  if(ext==='dxf')r=await dxfZuBild(await inv('read_text',{path:pfad}));
+  else if(ext==='pdf')r=await pdfZuBild(await inv('read_b64',{path:pfad}));
+  else if(ext==='svg')r=await bildSkalieren('data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(await inv('read_text',{path:pfad})))));
+  else r=await bildSkalieren(`data:image/${ext==='jpg'?'jpeg':ext};base64,`+await inv('read_b64',{path:pfad}));
+  await unterlageSetzen(r,name)}catch(e){toast('Plan konnte nicht gelesen werden: '+(e.message||e))}}
+async function unterlageSetzen(r,name){const g=G();const neu=!g.unter;
+ g.unter={name,w:r.w,h:r.h,cmpx:r.cmpx||1,kal:!!r.cmpx,datei:'',x:0,y:0,an:true};UNT[g.id]=r.url;
+ if(K.pfad&&TAU){if(!D.liste.includes(P))await planSichern();const rel=J('elektroplan','unterlagen',P.id+'-'+g.id+'.png');try{await inv('write_b64',{path:J(K.pfad,rel),data:r.url.split(',')[1]});g.unter.datei=rel}catch(e){g.unter.url=r.url}}else g.unter.url=r.url;
+ P.quelle='plan';await planSichern();render();toast(r.cmpx?'Plan mit Maßstab eingelesen (DXF)':'Plan eingelesen – jetzt den Maßstab festlegen')}
+async function unterlageLaden(g){if(!g.unter)return null;if(UNT[g.id])return UNT[g.id];if(g.unter.url)return UNT[g.id]=g.unter.url;
+ if(g.unter.datei&&K.pfad&&TAU){try{UNT[g.id]='data:image/png;base64,'+await inv('read_b64',{path:J(K.pfad,g.unter.datei)});return UNT[g.id]}catch(e){}}return null}
+function bildSkalieren(url,max=3600){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const w=Math.round((im.naturalWidth||im.width||1600)*s),h=Math.round((im.naturalHeight||im.height||1000)*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);res({url:c.toDataURL('image/png'),w,h})};im.onerror=()=>rej(new Error('Bild nicht lesbar'));im.src=url})}
+async function pdfZuBild(b64){const lib=await import('./vendor/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';
+ const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const doc=await lib.getDocument({data:bytes,isEvalSupported:false}).promise;let nr=1;
+ if(doc.numPages>1){const v=await eingabe('Seite wählen',`Das PDF hat ${doc.numPages} Seiten. Welche Seite ist der Grundriss?`,'1');if(v==null)throw new Error('abgebrochen');nr=Math.min(doc.numPages,Math.max(1,parseInt(v)||1))}
+ const page=await doc.getPage(nr);const v1=page.getViewport({scale:1});const sc=Math.min(4,3600/Math.max(v1.width,v1.height));const vp=page.getViewport({scale:sc});
+ const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await page.render({canvasContext:x,viewport:vp}).promise;
+ return {url:c.toDataURL('image/png'),w:c.width,h:c.height}}
+// DXF: Linien, Polylinien, Bögen, Kreise, Texte und Blöcke (INSERT) – Einheit aus $INSUNITS
+function dxfLesen(txt){const L=txt.split(/\r?\n/);const P2=[];for(let i=0;i+1<L.length;i+=2)P2.push([parseInt(L[i].trim()),L[i+1].trim()]);
+ let unit=4;for(let i=0;i<P2.length;i++)if(P2[i][0]===9&&P2[i][1]==='$INSUNITS'&&P2[i+1])unit=parseInt(P2[i+1][1])||4;
+ const blocks={},ents=[];let sec='',cur=null,curList=ents,blk=null,poly=null;
+ const close=()=>{if(cur){if(cur.typ==='VERTEX'&&poly){poly.pts.push([cur.x,cur.y]);if(cur.b)poly.b=1}else if(cur.typ!=='VERTEX'&&cur.typ!=='SEQEND')curList.push(cur);cur=null}};
+ for(const [c,v] of P2){if(c===0){close();if(v==='SECTION'){sec='';continue}if(v==='ENDSEC'){sec='';continue}
+   if(sec==='BLOCKS'&&v==='BLOCK'){blk={name:'',x:0,y:0,ents:[]};curList=blk.ents;cur={typ:'BLOCKHEAD'};continue}
+   if(sec==='BLOCKS'&&v==='ENDBLK'){if(blk)blocks[blk.name]=blk;blk=null;curList=ents;continue}
+   if(v==='SEQEND'){poly=null;continue}cur={typ:v,pts:[]};if(v==='POLYLINE'){poly=cur}continue}
+  if(c===2&&!sec){sec=v;continue}if(!cur)continue;const n=parseFloat(v);
+  if(cur.typ==='BLOCKHEAD'){if(c===2&&blk)blk.name=v;if(c===10&&blk)blk.x=n;if(c===20&&blk)blk.y=n;continue}
+  if(cur.typ==='LWPOLYLINE'){if(c===10)cur.pts.push([n,0]);else if(c===20&&cur.pts.length)cur.pts[cur.pts.length-1][1]=n;else if(c===70)cur.closed=(n&1)===1;continue}
+  if(cur.typ==='POLYLINE'&&c===70){cur.closed=(n&1)===1;continue}
+  if(c===10)cur.x=n;else if(c===20)cur.y=n;else if(c===11)cur.x2=n;else if(c===21)cur.y2=n;else if(c===40)cur.r=n;else if(c===50)cur.a1=n;else if(c===51)cur.a2=n;else if(c===41)cur.sx=n;else if(c===42)cur.sy=n;else if(c===2)cur.name=v;else if(c===1)cur.text=v;else if(c===40)cur.r=n}
+ close();blocks.__unit=unit;return {ents,blocks,unit}}
+function dxfSegmente(d){const S=[],T=[];const fak={1:2.54,2:30.48,4:0.1,5:1,6:100}[d.unit]||0.1;
+ const walk=(ents,tf,tiefe)=>{if(tiefe>6)return;const p=(x,y)=>tf(x,y);ents.forEach(e=>{
+  if(e.typ==='LINE')S.push([p(e.x,e.y),p(e.x2,e.y2)]);
+  else if(e.typ==='LWPOLYLINE'||e.typ==='POLYLINE'){const q=e.pts.map(([x,y])=>p(x,y));for(let i=0;i+1<q.length;i++)S.push([q[i],q[i+1]]);if(e.closed&&q.length>2)S.push([q[q.length-1],q[0]])}
+  else if(e.typ==='CIRCLE'||e.typ==='ARC'){const a1=e.typ==='CIRCLE'?0:(e.a1||0),a2=e.typ==='CIRCLE'?360:(e.a2||0);let sw=a2-a1;if(sw<=0)sw+=360;const n=Math.max(8,Math.round(sw/10));let last=null;for(let i=0;i<=n;i++){const a=(a1+sw*i/n)*Math.PI/180,pt=p(e.x+e.r*Math.cos(a),e.y+e.r*Math.sin(a));if(last)S.push([last,pt]);last=pt}}
+  else if(e.typ==='TEXT'||e.typ==='MTEXT'){if(e.text)T.push({p:p(e.x,e.y),t:String(e.text).replace(/\\P/g,' ').replace(/\{|\}|\\[A-Za-z][^;]*;/g,'').slice(0,40)})}
+  else if(e.typ==='INSERT'&&d.blocks[e.name]){const b=d.blocks[e.name],sx=e.sx||1,sy=e.sy||1,r=(e.a1||0)*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
+   walk(b.ents,(x,y)=>{const lx=(x-b.x)*sx,ly=(y-b.y)*sy;return tf(e.x+lx*cs-ly*sn,e.y+lx*sn+ly*cs)},tiefe+1)}})};
+ walk(d.ents,(x,y)=>[x*fak,-y*fak],0);return {S,T}}
+async function dxfZuBild(txt){const d=dxfLesen(txt);const {S,T}=dxfSegmente(d);if(!S.length)throw new Error('In der DXF-Datei wurden keine Linien gefunden');
+ let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12;S.forEach(s=>s.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));
+ const rand=50,bw=x1-x0+2*rand,bh=y1-y0+2*rand,pxcm=Math.min(3,3600/Math.max(bw,bh));const c=document.createElement('canvas');c.width=Math.round(bw*pxcm);c.height=Math.round(bh*pxcm);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#333';g.lineWidth=Math.max(1,pxcm*0.8);g.beginPath();S.forEach(([[ax,ay],[bx,by]])=>{g.moveTo((ax-x0+rand)*pxcm,(ay-y0+rand)*pxcm);g.lineTo((bx-x0+rand)*pxcm,(by-y0+rand)*pxcm)});g.stroke();
+ g.fillStyle='#555';g.font=`${Math.round(14*pxcm)}px Arial`;T.forEach(t=>g.fillText(t.t,(t.p[0]-x0+rand)*pxcm,(t.p[1]-y0+rand)*pxcm));
+ return {url:c.toDataURL('image/png'),w:c.width,h:c.height,cmpx:1/pxcm}}
+
+/* ---------------- Zeichnen ---------------- */
+function planSvg(g,o){o=o||{};const R=g.raeume,S=g.sym;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ein=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+ R.forEach(r=>r.pts.forEach(([x,y])=>ein(x,y)));S.forEach(s=>{ein(s.x-30,s.y-30);ein(s.x+30,s.y+30)});const u=g.unter;if(u&&u.an!==false&&o.unter!==false)ein(u.x||0,u.y||0),ein((u.x||0)+u.w*u.cmpx,(u.y||0)+u.h*u.cmpx);
+ if(x0>x1){x0=0;y0=0;x1=800;y1=500}const m=60;const vb=`${x0-m} ${y0-m} ${x1-x0+2*m} ${y1-y0+2*m}`;
+ return `<svg ${o.w?`width="${o.w}" height="${o.h}"`:'width="100%" height="100%"'} viewBox="${vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="display:block">${DEFS}${inhaltSvg(g,Object.assign({druck:true},o))}</svg>`}
+function labelPunkt(r){const b=bbox(r);const c=[[b.x+40,b.y+75],[b.x+40,b.Y-50],[b.X-150,b.Y-50]].find(([x,y])=>innen(r,x,y)&&innen(r,x+100,y));return c||mitte(r)}
+function inhaltSvg(g,o){o=o||{};let s='';const u=g.unter;const url=UNT[g.id]||(u&&u.url);
+ if(u&&u.an!==false&&url&&o.unter!==false)s+=`<image href="${url}" x="${u.x||0}" y="${u.y||0}" width="${u.w*u.cmpx}" height="${u.h*u.cmpx}" opacity="${o.druck?0.55:0.65}" preserveAspectRatio="none"/>`;
+ const mitU=!!(u&&u.an!==false);
+ g.raeume.forEach(r=>{const pts=r.pts.map(p=>p.join(',')).join(' ');const sel=o.sel&&o.sel.r===r.id;
+  s+=`<polygon points="${pts}" data-raum="${r.id}" fill="${sel?'rgba(37,99,235,.06)':mitU?'rgba(255,255,255,.01)':'#fff'}" stroke="${mitU||sel?'#2563eb':'none'}" stroke-width="${mitU?(sel?4:2.5):3}" ${mitU?'stroke-dasharray="14 8"':''} stroke-linejoin="miter"/>`;
+  const [lx,ly]=labelPunkt(r);s+=`<text x="${lx}" y="${ly}" font-size="26" fill="#98a2b3" font-family="Arial">${esc(r.name)}</text><text x="${lx}" y="${ly+24}" font-size="18" fill="#98a2b3" font-family="Arial">${f1(flaeche(r)/1e4)} m²</text>`});
+ if(!mitU)s+=wandSvg(g,o);(g.oeff||[]).forEach(op=>s+=oeffSvg(g,op,o));
+ if(o.sel&&o.sel.r&&!o.druck){const r=g.raeume.find(x=>x.id===o.sel.r);if(r)s+=r.pts.map(([x,y],i)=>`<rect data-ecke="${i}" x="${x-9}" y="${y-9}" width="18" height="18" fill="#fff" stroke="#2563eb" stroke-width="3"/>`).join('')}
+ if(o.kreisLinien!==false)s+=linienSvg(g);
+ g.sym.forEach(x=>{s+=`<g data-sym="${x.id}">${symSvg(x,farbeVon(x),{hoehe:o.hoehe!==false&&D.einst.hoehen})}${o.sel&&(o.sel.s===x.id||(o.sel.m||[]).includes(x.id))?`<circle cx="${x.x}" cy="${x.y}" r="30" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="6 4"/>`:''}</g>`});
+ return s}
+
+/* ---------------- Editor ---------------- */
+let OART='tuer',PFEIL_T=0;let SEL=null,TOOL='sel',PLATZ=null,AKTK='',VW={x:-100,y:-100,s:0.5},DRAG=null,POLY=[],KAL=[];
+const PAL_GR=['Schalter','Steckdosen','Licht','Geräte','Melder','Kommunikation','Verteilung'];
+function vEditor(){const g=G();g.oeff=g.oeff||[];const sO=SEL&&SEL.o?g.oeff.find(x=>x.id===SEL.o):null;const sS=SEL&&SEL.s?g.sym.find(x=>x.id===SEL.s):null,sR=SEL&&SEL.r?g.raeume.find(x=>x.id===SEL.r):null;
+ const tb=(t,lab,tit)=>`<button class="btn ${TOOL===t?'on':'sec'} sm" title="${esc(tit||lab)}" onclick="werkzeug('${t}')">${lab}</button>`;
+ return `<div class="ed-top"><button class="btn sec sm" onclick="zeige('plan',{id:'${P.id}',schritt:5})">← Assistent</button><h1>💡 ${esc(P.name||'Plan')}</h1><span class="chip">${esc(P.nr)}</span>
+  <span class="gtabs">${P.geschosse.map((x,i)=>`<button class="${i===GI?'on':''}" onclick="GI=${i};SEL=null;render();ansichtEinpassen();zeichne()">${esc(x.name)}</button>`).join(' ')}</span>
+  <span class="sp"></span>${tb('sel','↖ Auswählen')}${tb('rect','▭ Raum','Raum als Rechteck ziehen')}${tb('poly','⬠ Vieleck','Raum: Punkte klicken, Doppelklick beendet')}${tb('oeff','🚪 Öffnung','Tür, Fenster, Balkontür oder Durchgang auf eine Wand setzen')}${TOOL==='oeff'?`<select onchange="OART=this.value;zeichne()" style="padding:3px 6px">${Object.entries(OEFF).filter(([k])=>k!=='offen').map(([k,v])=>`<option value="${k}" ${OART===k?'selected':''}>${v[0]}</option>`).join('')}</select>`:''}${tb('offen','🧱 Wand öffnen','Wandstück zwischen zwei Räumen entfernen: auf die Wand klicken und Länge ziehen')}${g.unter?tb('kal','📏 Maßstab','Zwei Punkte klicken, echte Länge eingeben'):''}
+  ${g.unter?`<button class="btn sec sm" onclick="G().unter.an=G().unter.an===false;planSichern();zeichne()">${g.unter.an===false?'Unterlage zeigen':'Unterlage aus'}</button>`:''}
+  <button class="btn sec sm" onclick="ansichtEinpassen();zeichne()" title="Alles zeigen">⤢</button><button class="btn sec sm" onclick="zurueck()" title="Rückgängig (Strg+Z)">↶</button><button class="btn sm" onclick="pdfMachen()">📄 PDF</button></div>
+ <div class="ed"><div class="pal">${PAL_GR.map(gr=>`<div class="gr">${gr}</div>`+Object.entries(SYM).filter(([k,d])=>d.gr===gr).map(([k,d])=>k==='G'?Object.keys(GCODE).map(c=>`<button class="${PLATZ===k+':'+c?'on':''}" onclick="platzieren('G','${c}')">${symIcon('G',{code:c})}${esc(GCODE[c][0])}</button>`).join(''):`<button class="${PLATZ===k?'on':''}" onclick="platzieren('${k}')">${symIcon(k)}${esc(d.de)}</button>`).join('')).join('')}</div>
+ <div class="cv" id="cv"><svg id="sv"></svg><div class="fl" id="fl"></div><div class="hint" id="cvHint">${hinweisText()}</div></div>
+ <div class="side">${SEL&&SEL.m?propMehr():sO?propOeff(sO):sS?propSym(sS):sR?propRaum(sR):`<h3>Stromkreis für neue Symbole</h3><select onchange="AKTK=this.value" style="width:100%"><option value="">– automatisch / keiner –</option>${P.kreise.map((k,i)=>`<option value="${k.id}" ${AKTK===k.id?'selected':''}>SK${i+1} ${esc(k.name)}</option>`).join('')}</select>`}
+  <h3 style="margin-top:14px">Stromkreise</h3><div style="font-size:12.5px;line-height:1.8">${P.kreise.map((k,i)=>`<div><span class="sk" style="background:${k.farbe}"></span>SK${i+1} ${esc(k.name)} <span class="mut">${esc(k.qs)} mm² · ${esc(k.ls)}${k.fi?' · '+esc(k.fi):''}</span></div>`).join('')||'<span class="mut">noch keine – im Assistenten Schritt 4</span>'}</div>
+  <h3 style="margin-top:14px">Stückliste ${esc(g.name)}</h3>${stueckHtml(g.sym)}</div></div>`}
+function hinweisText(){if(LINK)return 'Lampen anklicken, die dieser Schalter schaltet (nochmal klicken = entfernen) · anderer Schalter = wechseln · Esc beendet';if(PLATZ)return 'Klicken setzt '+esc(PLATZ.startsWith('G:')?'Geräteanschluss '+GCODE[PLATZ.slice(2)][0]:SYM[PLATZ].de)+(SYM[PLATZ.split(':')[0]].wand?' – an der Wand ausgerichtet':'')+' · Esc beendet';
+ if(TOOL==='rect')return 'Raum: Rechteck ziehen · Esc beendet';if(TOOL==='poly')return `Raum: Punkte klicken (${POLY.length}), Doppelklick oder Enter beendet · Esc bricht ab`;if(TOOL==='oeff')return esc(OEFF[OART][0])+': auf eine Raumwand klicken – danach entlang der Wand verschiebbar, Maße rechts';if(TOOL==='offen')return 'Wand öffnen: auf die Wand klicken und die Länge ziehen (nur Klick = ganze gemeinsame Wand)';
+ if(TOOL==='kal')return KAL.length?'Zweiten Punkt klicken':'Maßstab: ersten Punkt klicken (z. B. Anfang einer bemaßten Wand)';return 'Ziehen verschiebt (rastet auf Mitte/Drittel) · Pfeiltasten 5 cm, mit Umschalt 50 cm · Umschalt+Klick/Rahmen = mehrere · Mausrad zoomt · Entf löscht · R dreht'}
+function propSym(s){const d=SYM[s.t];const r=alleRaeume().find(x=>x.id===s.raum);
+ return `<h3>${symIcon(s.t,s)} ${esc(symName(s))}</h3>${r?`<div class="mut">Raum: ${esc(r.name)}</div>`:''}
+ <div class="field" style="margin-top:8px"><label>Art</label><select onchange="symArt(this.value)">${Object.entries(SYM).filter(([k,x])=>x.gr===d.gr).map(([k,x])=>`<option value="${k}" ${k===s.t?'selected':''}>${esc(x.de)}</option>`).join('')}</select></div>
+ ${s.t==='G'?`<div class="field" style="margin-top:6px"><label>Gerät</label><select onchange="symSet('code',this.value)">${Object.entries(GCODE).map(([k,x])=>`<option value="${k}" ${s.code===k?'selected':''}>${esc(x[0])}</option>`).join('')}</select></div>`:''}
+ <div class="field" style="margin-top:6px"><label>Stromkreis</label><select onchange="symSet('sk',this.value)"><option value="">– keiner –</option>${P.kreise.map((k,i)=>`<option value="${k.id}" ${s.sk===k.id?'selected':''}>SK${i+1} ${esc(k.name)}</option>`).join('')}</select></div>
+ ${d.wand?`<div class="field" style="margin-top:6px"><label>Montagehöhe (cm)</label><input value="${s.h||''}" onchange="symSet('h',Math.round(zahl(this.value))||'')"></div>`:''}
+ <div class="row" style="margin-top:10px"><button class="btn sec sm" onclick="symDreh(-90)">⟲</button><button class="btn sec sm" onclick="symDreh(90)">⟳</button><button class="btn sec sm" onclick="symKopie()">Kopie</button><span class="sp"></span><button class="btn del sm" onclick="symWeg()">Löschen</button></div>`}
+function propOeff(op){const tuer=['tuer','eingang','balkon'].includes(op.art);const g=G();const r=g.raeume.find(x=>x.id===op.raum);
+ return `<h3>🚪 ${esc(OEFF[op.art][0])}</h3>${r?`<div class="mut">Wand von: ${esc(r.name)}</div>`:''}
+ <div class="field" style="margin-top:8px"><label>Art</label><select onchange="oeffSet('art',this.value)">${Object.entries(OEFF).map(([k,v])=>`<option value="${k}" ${op.art===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+ <div class="field" style="margin-top:6px"><label>Breite (cm)</label><input value="${op.b}" onchange="oeffSet('b',Math.max(30,Math.round(zahl(this.value))))"></div>
+ ${tuer||op.art==='schiebe'?`<div class="field" style="margin-top:6px"><label>${op.art==='schiebe'?'Schiebt nach':'Anschlag (Bänder)'}</label><select onchange="oeffSet('anschlag',this.value)"><option value="l" ${op.anschlag!=='r'?'selected':''}>links</option><option value="r" ${op.anschlag==='r'?'selected':''}>rechts</option></select></div>`:''}
+ ${tuer||op.art==='balkon2'?`<div class="field" style="margin-top:6px"><label>Geht auf nach</label><select onchange="oeffSet('innen',this.value==='1')"><option value="1" ${op.innen!==false?'selected':''}>innen (in diesen Raum)</option><option value="0" ${op.innen===false?'selected':''}>außen / Nachbarraum</option></select></div>`:''}
+ ${op.art==='fenster'?`<div class="field" style="margin-top:6px"><label>Brüstungshöhe (cm)</label><input value="${op.br||''}" onchange="oeffSet('br',Math.round(zahl(this.value))||'')"></div>`:''}
+ ${['tuer','eingang','schiebe','balkon','balkon2','durchgang'].includes(op.art)?`<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="schalterHier()">+ Schalter hier</button><span class="mut">${G().sym.filter(s=>s.tuer===op.id).length} Schalter an dieser Tür</span></div>`:''}
+ <div class="mut" style="margin-top:6px">Ziehen verschiebt die Öffnung entlang der Wand – Schalter an der Tür wandern mit.</div>
+ <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn del sm" onclick="oeffWeg()">Löschen</button></div>`}
+function oeffAkt(){return (G().oeff||[]).find(x=>SEL&&x.id===SEL.o)}
+function oeffSet(k,v){const o=oeffAkt();if(!o)return;merk();o[k]=v;o.auto=false;if(k==='b'){const L=oeffLage(G(),o);if(L){const h=o.b/2/L.e.L;o.t=Math.max(h,Math.min(1-h,o.t))}}tuerBindung(G());planSichern();render()}
+function oeffWeg(){const g=G();if(!SEL||!SEL.o)return;merk();g.oeff=g.oeff.filter(x=>x.id!==SEL.o);SEL=null;planSichern();render()}
+function raumDreh(w){const g=G();const r=g.raeume.find(x=>SEL&&x.id===SEL.r);if(!r)return;merk();raumDrehen(g,r,w);tuerBindung(g);planSichern();render()}
+function propRaum(r){return `<h3>Raum</h3><div class="field"><label>Name</label><input value="${esc(r.name)}" oninput="raumSet('name',this.value)"></div>
+ <div class="field" style="margin-top:6px"><label>Art</label><select onchange="raumSet('typ',this.value)">${Object.entries(RT).map(([k,v])=>`<option value="${k}" ${r.typ===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+ <div class="mut" style="margin-top:6px">${f1(flaeche(r)/1e4)} m² · ${alleSym().filter(s=>s.raum===r.id).length} Symbole · ${oeffFuer(G(),r).length} Öffnungen</div>
+ <div class="row" style="margin-top:8px"><span class="mut">Drehen:</span><button class="btn sec sm" onclick="raumDreh(-90)" title="90° gegen den Uhrzeigersinn">⟲ 90°</button><button class="btn sec sm" onclick="raumDreh(90)" title="90° im Uhrzeigersinn">⟳ 90°</button><input class="n" style="width:56px" placeholder="°" onchange="raumDreh(zahl(this.value));this.value=''" title="freier Winkel"></div>
+ <div class="mut" style="margin-top:4px">Ecken ziehen ändert die Größe · Raum ziehen verschiebt ihn</div>
+ ${(()=>{const la=r.lampen||{art:'mitte',n:1,rand:50};return `<h3 style="margin-top:12px">💡 Lampen-Anordnung</h3><div class="field"><select onchange="lampenSet('art',this.value)">${Object.entries(LAMP_ART).map(([k,v])=>`<option value="${k}" ${la.art===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ ${la.art!=='mitte'?`<div class="row" style="margin-top:6px"><span class="mut">Anzahl</span><button class="btn sec sm" onclick="lampenSet('n',${la.n-1})">−</button><b>${la.n}</b><button class="btn sec sm" onclick="lampenSet('n',${la.n+1})">+</button>${la.art==='spots'?`<span class="mut">Rand</span><input class="n" style="width:52px" value="${la.rand}" onchange="lampenSet('rand',Math.max(10,Math.round(zahl(this.value))))"><span class="mut">cm</span>`:''}</div>`:''}
+ <div class="row" style="margin-top:6px"><button class="btn sec sm" onclick="lampenSetzen()">Lampen so setzen</button></div>`})()}
+ <div class="row" style="margin-top:10px"><button class="btn sec sm" onclick="raumNeuSetzen()">⚡ Symbole neu setzen</button><span class="sp"></span><button class="btn del sm" onclick="raumLoeschen()">Löschen</button></div>`}
+function werkzeug(t){if(t==='tuer')t='oeff';TOOL=t;PLATZ=null;POLY=[];KAL=[];SEL=null;render()}
+function platzieren(t,c){TOOL='platz';PLATZ=c?t+':'+c:t;SEL=null;render()}
+function symAkt(){return G().sym.find(x=>SEL&&x.id===SEL.s)}
+function symSet(k,v){const s=symAkt();if(!s)return;merk();s[k]=v;planSichern();render()}
+function symArt(t,fix){const s=symAkt();if(!s)return;merk();const war=s.t;s.t=t;if(SYM[t].h)s.h=s.h||hStd(t);if(fix&&istSchalter(t))s.typFix=true;if(istSchalter(war)&&!istSchalter(t)){delete s.lgs;delete s.tuer}if(istLicht(war)&&!istLicht(t))delete s.lg;if(['T','D'].includes(t))delete s.typFix;planSichern();render()}
+function symDreh(w){const s=symAkt();if(!s)return;merk();s.rot=((s.rot||0)+w+360)%360;planSichern();zeichne()}
+function symWeg(){const g=G();if(!SEL||!SEL.s)return;merk();g.sym=g.sym.filter(x=>x.id!==SEL.s);SEL=null;schaltTypen(g);planSichern();render()}
+function symKopie(){const s=symAkt();if(!s)return;merk();const n=Object.assign(clone(s),{id:uid(),x:s.x+50,y:s.y+50,auto:false});delete n.tuer;G().sym.push(n);SEL={s:n.id};planSichern();render()}
+function raumSet(k,v){const r=G().raeume.find(x=>SEL&&x.id===SEL.r);if(!r)return;r[k]=v;if(k==='typ')r.aus=null;speichernBald();if(k==='typ')render();else zeichne()}
+function raumLoeschen(){const g=G();const r=g.raeume.find(x=>SEL&&x.id===SEL.r);if(!r)return;merk();g.raeume=g.raeume.filter(x=>x!==r);g.sym=g.sym.filter(s=>s.raum!==r.id);g.oeff=(g.oeff||[]).filter(o=>o.raum!==r.id);SEL=null;planSichern();render()}
+function raumNeuSetzen(){const g=G();const r=g.raeume.find(x=>SEL&&x.id===SEL.r);if(!r)return;merk();g.sym=g.sym.filter(s=>!(s.raum===r.id&&s.auto));raumSetzen(g,r);schaltTypen(g);planSichern();render()}
+function ansichtEinpassen(){const sv=$('#sv');if(!sv||!P)return;const g=G();const b=sv.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ein=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+ g.raeume.forEach(r=>r.pts.forEach(([x,y])=>ein(x,y)));g.sym.forEach(s=>ein(s.x,s.y));const u=g.unter;if(u)ein(u.x||0,u.y||0),ein((u.x||0)+u.w*u.cmpx,(u.y||0)+u.h*u.cmpx);if(x0>x1){x0=0;y0=0;x1=1000;y1=700}
+ const w=Math.max(200,b.width||900),h=Math.max(200,b.height||600);VW.s=Math.min(w/(x1-x0+120),h/(y1-y0+120));VW.x=(x0+x1)/2-w/2/VW.s;VW.y=(y0+y1)/2-h/2/VW.s}
+function zeichne(){const sv=$('#sv');if(!sv)return;const g=G();const b=sv.getBoundingClientRect();const w=b.width||900,h=b.height||600;
+ if(g.unter&&!UNT[g.id]&&!g.unter.url){unterlageLaden(g).then(u=>{if(u)zeichne()})}
+ sv.setAttribute('viewBox',`${VW.x} ${VW.y} ${w/VW.s} ${h/VW.s}`);
+ let extra='';if(TOOL==='poly'&&POLY.length)extra+=`<polyline points="${POLY.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2563eb" stroke-width="${3/VW.s}"/>`+POLY.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${5/VW.s}" fill="#2563eb"/>`).join('');
+ if(DRAG&&DRAG.art==='rect'){const [a,c]=[DRAG.a,DRAG.b];extra+=`<rect x="${Math.min(a[0],c[0])}" y="${Math.min(a[1],c[1])}" width="${Math.abs(c[0]-a[0])}" height="${Math.abs(c[1]-a[1])}" fill="rgba(37,99,235,.08)" stroke="#2563eb" stroke-width="${2/VW.s}"/><text x="${c[0]}" y="${c[1]}" font-size="${14/VW.s}" fill="#2563eb">${f1(Math.abs(c[0]-a[0])/100,2)} × ${f1(Math.abs(c[1]-a[1])/100,2)} m</text>`}
+ if(DRAG&&DRAG.art==='offen'){const e=DRAG.k.e,a1=punktAnKante(e,DRAG.t0/e.L,0),b1=punktAnKante(e,DRAG.t1/e.L,0);extra+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="#d92d20" stroke-width="${14}" opacity=".5"/>`}
+ if(TOOL==='kal'&&KAL.length)extra+=`<circle cx="${KAL[0][0]}" cy="${KAL[0][1]}" r="${6/VW.s}" fill="#d92d20"/>`;
+ if(DRAG&&DRAG.art==='sym'&&DRAG.bewegt)extra+=massSvg(DRAG.s);
+ if(DRAG&&DRAG.art==='band'){const [a1,c]=[DRAG.a,DRAG.b];extra+=`<rect x="${Math.min(a1[0],c[0])}" y="${Math.min(a1[1],c[1])}" width="${Math.abs(c[0]-a1[0])}" height="${Math.abs(c[1]-a1[1])}" fill="rgba(37,99,235,.06)" stroke="#2563eb" stroke-width="${1.5/VW.s}" stroke-dasharray="${5/VW.s} ${4/VW.s}"/>`}
+ if(LINK){const sw=g.sym.find(x=>x.id===LINK.s);if(sw)extra+=`<circle cx="${sw.x}" cy="${sw.y}" r="34" fill="none" stroke="#2563eb" stroke-width="${3/VW.s}"/>`+g.sym.filter(l=>istLicht(l.t)&&l.lg&&(sw.lgs||[]).includes(l.lg)).map(l=>`<circle cx="${l.x}" cy="${l.y}" r="26" fill="rgba(37,99,235,.12)" stroke="#2563eb" stroke-width="${2/VW.s}"/>`).join('')}
+ sv.innerHTML=DEFS+inhaltSvg(g,{sel:SEL})+extra;const hi=$('#cvHint');if(hi)hi.innerHTML=hinweisText();leisteZeigen()}
+function svPunkt(e){const sv=$('#sv'),b=sv.getBoundingClientRect();return [VW.x+(e.clientX-b.left)/VW.s,VW.y+(e.clientY-b.top)/VW.s]}
+const raster=v=>Math.round(v/5)*5;
+function raumBei(x,y){const R=G().raeume;for(let i=R.length-1;i>=0;i--)if(innen(R[i],x,y))return R[i];return null}
+function symBei(x,y){const S=G().sym;let best=null;S.forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<Math.max(28,12/VW.s)&&(!best||d<best.d))best={s,d}});return best&&best.s}
+function anWandSetzen(s,x,y){const g=G();if(SYM[s.t].wand){const k=naechsteKante(x,y,g.raeume,70);if(k){const [px,py]=punktAnKante(k.e,k.t,18);s.x=Math.round(px);s.y=Math.round(py);s.rot=rotAus(k.e.nx,k.e.ny);s.raum=k.r.id;return}}
+ s.x=Math.round(x);s.y=Math.round(y);const r=raumBei(x,y);s.raum=r?r.id:''}
+document.addEventListener('pointerdown',e=>{const sv=e.target.closest('#sv');if(!sv||V!=='editor')return;const [x,y]=svPunkt(e);const g=G();
+ if(e.button===1||e.button===2||e.altKey){DRAG={art:'pan',cx:e.clientX,cy:e.clientY,vx:VW.x,vy:VW.y};e.preventDefault();return}
+ if(TOOL==='link'&&LINK){const s=symBei(x,y);if(s&&istLicht(s.t)){linkKlick(s);return}if(s&&istSchalter(s.t)){LINK={s:s.id,cur:(s.lgs||[])[0]||''};zeichne();return}linkEnde();return}
+ if(TOOL==='platz'&&PLATZ){merk();const [t,c]=PLATZ.split(':');const s={id:uid(),t,x,y,rot:0,h:SYM[t].h||'',sk:AKTK||'',auto:false};if(c)s.code=c;anWandSetzen(s,x,y);{const rr=g.raeume.find(q=>q.id===s.raum);s.h=hStd(t,rr&&rr.typ)||''}if(istLicht(t)){const nb=g.sym.find(q=>q.raum===s.raum&&istLicht(q.t)&&q.lg);if(nb)s.lg=nb.lg}
+  if(!s.sk&&!AKTK){const nb=g.sym.filter(q=>q.raum===s.raum&&q.sk&&gleicheGruppe(q.t,t))[0];if(nb)s.sk=nb.sk}g.sym.push(s);planSichern();zeichne();return}
+ if(TOOL==='rect'){DRAG={art:'rect',a:[raster(x),raster(y)],b:[raster(x),raster(y)]};return}
+ if(TOOL==='poly'){POLY.push([raster(x),raster(y)]);zeichne();return}
+ if(TOOL==='kal'){KAL.push([x,y]);if(KAL.length===2)kalibrieren();else zeichne();return}
+ if(TOOL==='oeff'){const k=naechsteKante(x,y,g.raeume,80);if(!k){toast('Bitte näher an eine Raumwand klicken');return}merk();g.oeff=g.oeff||[];const o=oeffNeu(g,OART,k,k.t);SEL={o:o.id};TOOL='sel';planSichern();render();return}
+ if(TOOL==='offen'){const k=naechsteKante(x,y,g.raeume,80);if(!k){toast('Bitte näher an eine Wand klicken');return}DRAG={art:'offen',k,t0:k.t*k.e.L,t1:k.t*k.e.L};return}
+ if(SEL&&SEL.r){const r=g.raeume.find(q=>q.id===SEL.r);const i=r?r.pts.findIndex(([px,py])=>Math.hypot(px-x,py-y)<Math.max(14,10/VW.s)):-1;if(i>=0){merk();DRAG={art:'ecke',r,i,bewegt:false};return}}
+ const s=symBei(x,y);
+ if(s&&e.shiftKey){const ids=selIds();SEL={m:ids.includes(s.id)?ids.filter(i=>i!==s.id):ids.concat(s.id)};if(SEL.m.length===1)SEL={s:SEL.m[0]};else if(!SEL.m.length)SEL=null;render();return}
+ if(s&&SEL&&SEL.m&&SEL.m.includes(s.id)){merk();DRAG={art:'multi',x,y,bewegt:false};return}
+ if(s){SEL={s:s.id};merk();DRAG={art:'sym',s,dx:s.x-x,dy:s.y-y,bewegt:false};render();return}
+ if(e.shiftKey){DRAG={art:'band',a:[x,y],b:[x,y]};return}
+ const op=oeffBei(g,x,y);if(op){SEL={o:op.id};merk();DRAG={art:'oeff',o:op,bewegt:false};render();return}
+ const r=raumBei(x,y);if(r&&SEL&&SEL.r===r.id){merk();DRAG={art:'raum',r,x,y,bewegt:false};return}
+ if(r){SEL={r:r.id};render();DRAG={art:'pan',cx:e.clientX,cy:e.clientY,vx:VW.x,vy:VW.y};return}
+ SEL=null;render();DRAG={art:'pan',cx:e.clientX,cy:e.clientY,vx:VW.x,vy:VW.y}});
+const gleicheGruppe=(a,b)=>{const L=['L','LW','LED','SP','S','SS','W','K','T','D','BM'],SD=['SD','SD2','SD3'];return (L.includes(a)&&L.includes(b))||(SD.includes(a)&&SD.includes(b))};
+document.addEventListener('pointermove',e=>{if(!DRAG||V!=='editor')return;const [x,y]=svPunkt(e);
+ if(DRAG.art==='pan'){VW.x=DRAG.vx-(e.clientX-DRAG.cx)/VW.s;VW.y=DRAG.vy-(e.clientY-DRAG.cy)/VW.s;zeichne();return}
+ if(DRAG.art==='sym'){DRAG.bewegt=true;anWandSetzen(DRAG.s,x+DRAG.dx,y+DRAG.dy);einrasten(DRAG.s);zeichne();return}
+ if(DRAG.art==='multi'){const dx=raster(x-DRAG.x),dy=raster(y-DRAG.y);if(!dx&&!dy)return;DRAG.bewegt=true;const ids=selIds();G().sym.filter(s=>ids.includes(s.id)).forEach(s=>{s.x+=dx;s.y+=dy;delete s.tuer});DRAG.x+=dx;DRAG.y+=dy;zeichne();return}
+ if(DRAG.art==='band'){DRAG.b=[x,y];zeichne();return}
+ if(DRAG.art==='raum'){const dx=raster(x-DRAG.x),dy=raster(y-DRAG.y);if(!dx&&!dy)return;DRAG.bewegt=true;DRAG.r.pts=DRAG.r.pts.map(([a,b])=>[a+dx,b+dy]);G().sym.filter(s=>s.raum===DRAG.r.id).forEach(s=>{s.x+=dx;s.y+=dy});DRAG.r.lay=false;DRAG.x+=dx;DRAG.y+=dy;zeichne();return}
+ if(DRAG.art==='rect'){DRAG.b=[raster(x),raster(y)];zeichne();return}
+ if(DRAG.art==='offen'){DRAG.t1=Math.max(0,Math.min(DRAG.k.e.L,proj(DRAG.k.e,[x,y]).t));zeichne();return}
+ if(DRAG.art==='oeff'){const L=oeffLage(G(),DRAG.o);if(!L)return;const h=DRAG.o.b/2/L.e.L;const t=Math.max(h,Math.min(1-h,raster(proj(L.e,[x,y]).t)/L.e.L));if(t!==DRAG.o.t){DRAG.o.t=t;DRAG.bewegt=true;zeichne()}return}
+ if(DRAG.art==='ecke'){const r=DRAG.r,i=DRAG.i,np=[raster(x),raster(y)],old=r.pts[i];if(np[0]===old[0]&&np[1]===old[1])return;DRAG.bewegt=true;
+  const rechteck=r.pts.length===4&&r.pts.every((p,k)=>{const q=r.pts[(k+1)%4];return p[0]===q[0]||p[1]===q[1]});
+  if(rechteck){const j=(i+1)%4,k=(i+3)%4;[j,k].forEach(m=>{if(r.pts[m][0]===old[0])r.pts[m]=[np[0],r.pts[m][1]];else r.pts[m]=[r.pts[m][0],np[1]]})}r.pts[i]=np;r.lay=false;zeichne()}});
+document.addEventListener('pointerup',e=>{if(!DRAG||V!=='editor')return;const d=DRAG;DRAG=null;
+ if(d.art==='rect'){const [a,b]=[d.a,d.b];if(Math.abs(b[0]-a[0])>40&&Math.abs(b[1]-a[1])>40){merk();const x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]),x1=Math.max(a[0],b[0]),y1=Math.max(a[1],b[1]);raumAnlegen([[x0,y0],[x1,y0],[x1,y1],[x0,y1]])}else zeichne();return}
+ if(d.art==='sym'){if(d.bewegt){d.s.auto=false;delete d.s.tuer;planSichern()}else UNDO.pop();render();return}
+ if(d.art==='multi'){if(d.bewegt){G().sym.filter(s=>selIds().includes(s.id)).forEach(s=>{const r=raumBei(s.x,s.y);if(r)s.raum=r.id;s.auto=false});planSichern()}else UNDO.pop();render();return}
+ if(d.art==='band'){const x0=Math.min(d.a[0],d.b[0]),x1=Math.max(d.a[0],d.b[0]),y0=Math.min(d.a[1],d.b[1]),y1=Math.max(d.a[1],d.b[1]);const ids=G().sym.filter(s=>s.x>=x0&&s.x<=x1&&s.y>=y0&&s.y<=y1).map(s=>s.id);
+  SEL=ids.length>1?{m:ids}:ids.length?{s:ids[0]}:null;render();return}
+ if(d.art==='raum'){if(d.bewegt)planSichern();else UNDO.pop();zeichne();return}
+ if(d.art==='oeff'||d.art==='ecke'){if(d.bewegt){if(d.o)d.o.auto=false;tuerBindung(G());planSichern()}else UNDO.pop();render();return}
+ if(d.art==='offen'){const g=G(),e=d.k.e;let t0=Math.min(d.t0,d.t1),t1=Math.max(d.t0,d.t1);
+  if(t1-t0<20){const nb=g.raeume.find(q=>q!==d.k.r&&gemeinsamKante(e,q));if(nb){const gm=gemeinsam(d.k.r,nb);if(gm&&gm.e.i===e.i){t0=gm.t0;t1=gm.t1}}else{t0=0;t1=e.L}}
+  merk();g.oeff=g.oeff||[];const o={id:uid(),raum:d.k.r.id,e:e.i,t:(t0+t1)/2/e.L,b:Math.round(t1-t0),art:'offen',auto:false};g.oeff.push(o);SEL={o:o.id};TOOL='sel';planSichern();render()}});
+document.addEventListener('dblclick',e=>{if(V==='editor'&&TOOL==='poly'&&e.target.closest('#sv'))polyFertig()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#sv'))e.preventDefault()});
+document.addEventListener('wheel',e=>{const sv=e.target.closest('#sv');if(!sv)return;e.preventDefault();const [x,y]=svPunkt(e);const f=e.deltaY<0?1.15:1/1.15;VW.s=Math.max(0.05,Math.min(8,VW.s*f));const b=sv.getBoundingClientRect();VW.x=x-(e.clientX-b.left)/VW.s;VW.y=y-(e.clientY-b.top)/VW.s;zeichne()},{passive:false});
+document.addEventListener('keydown',e=>{if(V!=='editor'||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
+ if(e.key==='Escape'){if(LINK){linkEnde();return}if(TOOL==='poly'&&POLY.length){POLY=[];zeichne();return}werkzeug('sel')}
+ if(e.key.startsWith('Arrow')&&selIds().length){e.preventDefault();const st=e.shiftKey?50:5,dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;const ids=selIds();
+  if(!PFEIL_T||Date.now()-PFEIL_T>800)merk();PFEIL_T=Date.now();G().sym.filter(s=>ids.includes(s.id)).forEach(s=>{if(ids.length===1&&SYM[s.t].wand)anWandSetzen(s,s.x+dx,s.y+dy);else{s.x+=dx;s.y+=dy}s.auto=false;delete s.tuer});planSichern();zeichne();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();zurueck()}
+ if((e.key==='Delete'||e.key==='Backspace')&&SEL){e.preventDefault();if(SEL.m)mehrWeg();else if(SEL.s)symWeg();else if(SEL.o)oeffWeg();else if(SEL.r)raumLoeschen()}
+ if(e.key.toLowerCase()==='r'&&SEL&&SEL.s)symDreh(90);if(e.key==='Enter'&&TOOL==='poly')polyFertig()});
+window.addEventListener('resize',()=>{if(V==='editor')zeichne()});
+function polyFertig(){const q=POLY.filter((p,i)=>!i||Math.hypot(p[0]-POLY[i-1][0],p[1]-POLY[i-1][1])>5);POLY=[];if(q.length<3){toast('Mindestens 3 Punkte');zeichne();return}merk();raumAnlegen(q)}
+async function raumAnlegen(pts){const g=G();const n=g.raeume.length+1;const r={id:uid(),name:'Raum '+n,typ:'wohnen',pts,lay:false};g.raeume.push(r);SEL={r:r.id};TOOL='sel';await planSichern();render();
+ const nm=await eingabe('Neuer Raum',`${f1(flaeche(r)/1e4)} m² – wie heißt der Raum?`,r.name);if(nm){r.name=nm;const t=Object.entries(RT).find(([k,v])=>nm.toLowerCase().includes(v[0].toLowerCase().split(/[ /]/)[0].slice(0,5))||nm.toLowerCase().includes(k));if(t)r.typ=t[0];planSichern();render()}}
+async function kalibrieren(){const [a,b]=KAL;const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const v=await eingabe('Maßstab festlegen','Wie lang ist die Strecke zwischen den beiden Punkten in Wirklichkeit (Meter)?','');KAL=[];
+ if(v==null||!zahl(v)){zeichne();return}const g=G(),u=g.unter;const f=zahl(v)*100/d;merk();u.cmpx*=f;u.x=(u.x||0)*f;u.y=(u.y||0)*f;u.kal=true;
+ g.raeume.forEach(r=>r.pts=r.pts.map(([x,y])=>[x*f,y*f]));g.sym.forEach(s=>{s.x*=f;s.y*=f});TOOL='sel';await planSichern();ansichtEinpassen();render();toast(`Maßstab festgelegt: ${f1(zahl(v),2)} m`)}
+
+
+/* ---------------- Lampen und Schalter: Verbindungen, Anordnung, Türbindung, Feinarbeit ---------------- */
+const LICHT=['L','LW','LED','SP'],SCHALTER=['S','SS','W','K','T','D'];
+const istLicht=t=>LICHT.includes(t),istSchalter=t=>SCHALTER.includes(t);
+const HSTD={schalter:110,steck:30,kueche:110,daten:30,klingel:150,wandl:200,uv:160,ev:120,herd:20,geraet:30};
+const HOEHEN=()=>Object.assign({},HSTD,(D&&D.einst&&D.einst.h)||{});
+function hStd(t,typ){const H=HOEHEN();if(istSchalter(t))return H.schalter;if(['SD','SD2','SD3'].includes(t))return (typ==='kueche'||typ==='kochnische')?H.steck:H.steck;if(['TP','TV'].includes(t))return H.daten;
+ if(t==='KG')return H.klingel;if(t==='LW')return H.wandl;if(t==='UV')return H.uv;if(t==='EV')return H.ev;if(t==='H')return H.herd;if(t==='G')return H.geraet;if(t==='CEE')return H.schalter;return SYM[t]?SYM[t].h:''}
+// Schaltertyp aus den Verbindungen: 1 Schaltstelle → Aus, 2 → Wechsel, ab 3 → Kreuz in der Mitte; 2 Gruppen → Serienschalter
+function schaltTypen(g,behalte){const S=g.sym;const sw=S.filter(s=>istSchalter(s.t)&&(s.lgs||[]).length);
+ sw.forEach(s=>{s.lgs=s.lgs.filter(id=>id===behalte||S.some(l=>l.lg===id&&istLicht(l.t)))});
+ const proG={};sw.forEach(s=>s.lgs.forEach(id=>(proG[id]=proG[id]||[]).push(s)));
+ sw.forEach(s=>{if(!s.lgs.length||s.typFix||s.t==='T'||s.t==='D')return;if(s.lgs.length>=2){s.t='SS';return}
+  const grp=(proG[s.lgs[0]]||[s]).filter(x=>x.t!=='T'&&x.t!=='D'),n=grp.length;if(n<=1)s.t='S';else if(n===2)s.t='W';else{const i=grp.indexOf(s);s.t=(i===0||i===n-1)?'W':'K'}});
+ sw.forEach(s=>{if(!s.sk){const l=S.find(l=>l.lg===s.lgs[0]&&l.sk);if(l)s.sk=l.sk}})}
+function linienSvg(g){let s='';const S=g.sym;const lin=(a,b,c,w)=>`<path d="M${a.x} ${a.y} Q ${(a.x+b.x)/2+20} ${(a.y+b.y)/2-20} ${b.x} ${b.y}" fill="none" stroke="${c}" stroke-width="${w||2}" stroke-dasharray="8 6"/>`;
+ const naechste=(w,L)=>L.reduce((best,l)=>!best||Math.hypot(l.x-w.x,l.y-w.y)<Math.hypot(best.x-w.x,best.y-w.y)?l:best,null);const farbe=(l,w)=>farbeVon(l)!=='#1d2433'?farbeVon(l):farbeVon(w);
+ S.filter(w=>istSchalter(w.t)).forEach(w=>{if((w.lgs||[]).length)w.lgs.forEach(id=>{const L=S.filter(l=>istLicht(l.t)&&l.lg===id);const l=naechste(w,L);if(l)s+=lin(w,l,farbe(l,w))});
+  else{const l=S.find(l=>istLicht(l.t)&&l.raum===w.raum&&l.sk&&l.sk===w.sk);if(l)s+=lin(w,l,farbe(l,w))}});
+ // Lampen einer Gruppe untereinander (Spots und große Gruppen nicht, damit der Plan lesbar bleibt)
+ const G2={};S.filter(l=>istLicht(l.t)&&l.lg&&l.t!=='SP').forEach(l=>(G2[l.lg]=G2[l.lg]||[]).push(l));Object.values(G2).forEach(L=>{if(L.length<2||L.length>4)return;for(let i=1;i<L.length;i++)s+=lin(L[i-1],L[i],farbe(L[i],L[i]),1.5)});return s}
+let LINK=null;
+function linkStart(){const s=symAkt();if(!s||!istSchalter(s.t))return;TOOL='link';LINK={s:s.id,cur:(s.lgs||[])[0]||''};render()}
+function linkNeueGruppe(){if(!LINK)return;const g=G(),sw=g.sym.find(x=>x.id===LINK.s);if(!sw)return;LINK.cur='lg'+uid();sw.lgs=(sw.lgs||[]).concat(LINK.cur);toast('Jetzt die Lampen der zweiten Gruppe anklicken');zeichne()}
+function linkEnde(){const g=G();schaltTypen(g);TOOL='sel';const id=LINK&&LINK.s;LINK=null;SEL=id?{s:id}:null;planSichern();render()}
+function linkKlick(l){const g=G(),sw=g.sym.find(x=>x.id===LINK.s);if(!sw)return;merk();sw.lgs=sw.lgs||[];
+ if(l.lg&&sw.lgs.includes(l.lg)){const andere=g.sym.filter(x=>x!==sw&&istSchalter(x.t)&&(x.lgs||[]).includes(l.lg));if(!andere.length||l.lg===LINK.cur){l.lg='';}else sw.lgs=sw.lgs.filter(id=>id!==l.lg)}
+ else if(l.lg&&g.sym.some(x=>x!==sw&&istSchalter(x.t)&&(x.lgs||[]).includes(l.lg))){sw.lgs.push(l.lg);if(!LINK.cur)LINK.cur=l.lg}
+ else{if(!LINK.cur){LINK.cur=l.lg||('lg'+uid());if(!sw.lgs.includes(LINK.cur))sw.lgs.push(LINK.cur)}l.lg=LINK.cur;if(!l.sk&&sw.sk)l.sk=sw.sk}
+ schaltTypen(g,LINK.cur);planSichern();zeichne()}
+// Lampen-Anordnung je Raum
+const LAMP_ART={mitte:'1 in der Mitte',reihe:'in einer Reihe',raster:'im Raster',spots:'Spots (Einbauleuchten)'};
+function lampenPunkte(r,art,n,rand){const b=bbox(r),[w,h]=b.wh;const P2=[];if(art==='mitte'||n<=1){P2.push(mitte(r));return P2}
+ if(art==='reihe'){const q=w>=h;for(let i=0;i<n;i++){const f=(i+0.5)/n;P2.push(q?[b.x+w*f,b.y+h/2]:[b.x+w/2,b.y+h*f])}}
+ else{let rows=Math.max(1,Math.round(Math.sqrt(n*h/Math.max(1,w))));let cols=Math.ceil(n/rows);if(rows>n)rows=n;
+  const x0=b.x+(art==='spots'?rand:w/cols/2),x1=b.X-(art==='spots'?rand:w/cols/2),y0=b.y+(art==='spots'?rand:h/rows/2),y1=b.Y-(art==='spots'?rand:h/rows/2);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){if(P2.length>=n)break;P2.push([cols>1?x0+(x1-x0)*i/(cols-1):(x0+x1)/2,rows>1?y0+(y1-y0)*j/(rows-1):(y0+y1)/2])}}
+ return P2.filter(([x,y])=>innen(r,x,y))}
+function lampenSetzen(){const g=G();const r=g.raeume.find(x=>SEL&&x.id===SEL.r);if(!r)return;const la=r.lampen=r.lampen||{art:'mitte',n:1,rand:50};merk();
+ const alt=g.sym.filter(s=>s.raum===r.id&&(s.t==='L'||s.t==='SP'));const lg=(alt.find(s=>s.lg)||{}).lg||('lg'+uid());const sk=(alt.find(s=>s.sk)||{}).sk||'';
+ g.sym=g.sym.filter(s=>!alt.includes(s));const typ=la.art==='spots'?'SP':'L';
+ lampenPunkte(r,la.art,la.n,la.rand).forEach(([x,y])=>g.sym.push({id:uid(),t:typ,x:Math.round(x),y:Math.round(y),rot:0,raum:r.id,auto:false,h:'',sk,lg}));
+ const sw=g.sym.filter(s=>s.raum===r.id&&istSchalter(s.t));sw.forEach(s=>{if(!(s.lgs||[]).length)s.lgs=[lg]});schaltTypen(g);planSichern();render()}
+function lampenSet(k,v){const g=G();const r=g.raeume.find(x=>SEL&&x.id===SEL.r);if(!r)return;r.lampen=r.lampen||{art:'mitte',n:1,rand:50};
+ if(k==='n')r.lampen.n=Math.max(1,Math.min(40,v));else r.lampen[k]=v;if(k==='art'){if(v==='mitte')r.lampen.n=1;else if(r.lampen.n<2)r.lampen.n=v==='spots'?6:v==='raster'?4:2}lampenSetzen()}
+// Schalter an Türen binden: bleiben auf der Griffseite, wenn die Tür wandert
+function tuerLage(g,r,op){const x=oeffFuer(g,r).find(y=>y.o.id===op.id);if(!x)return null;const hw=op.anschlag==='r'?x.L.p1:x.L.p0,lw=op.anschlag==='r'?x.L.p0:x.L.p1;
+ let th=proj(x.e,hw).t,tl=proj(x.e,lw).t;if(['durchgang','schiebe','offen'].includes(op.art)){th=x.t0;tl=x.t1}return {e:x.e,th,tl}}
+function tuerBindung(g){(g.sym||[]).forEach(s=>{if(!s.tuer)return;const op=(g.oeff||[]).find(o=>o.id===s.tuer);const r=g.raeume.find(q=>q.id===s.raum);if(!op||!r){delete s.tuer;return}
+ const T=tuerLage(g,r,op);if(!T)return;const ab=s.tab||25;const t=Math.max(0.03,Math.min(0.97,(T.tl+(T.tl>=T.th?ab:-ab))/T.e.L));const [x,y]=punktAnKante(T.e,t,18);s.x=Math.round(x);s.y=Math.round(y);s.rot=rotAus(T.e.nx,T.e.ny)})}
+function schalterHier(){const g=G(),op=oeffAkt();if(!op)return;const r=g.raeume.find(q=>q.id===op.raum);if(!r)return;merk();
+ const lg=(g.sym.find(s=>s.raum===r.id&&istLicht(s.t)&&s.lg)||{}).lg;const s={id:uid(),t:'S',x:0,y:0,rot:0,raum:r.id,auto:false,h:hStd('S'),sk:'',tuer:op.id,tab:25,lgs:lg?[lg]:[]};
+ g.sym.push(s);tuerBindung(g);schaltTypen(g);SEL={s:s.id};planSichern();render()}
+// Maße zur Wand beim Ziehen und Einrasten auf Mitte/Drittel
+function abstaende(r,x,y){let L=null,R=null,O=null,U=null;const p=r.pts;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];
+  if((y1-y)*(y2-y)<=0&&y1!==y2){const xi=x1+(y-y1)*(x2-x1)/(y2-y1);if(xi<x&&(L==null||xi>L))L=xi;if(xi>x&&(R==null||xi<R))R=xi}
+  if((x1-x)*(x2-x)<=0&&x1!==x2){const yi=y1+(x-x1)*(y2-y1)/(x2-x1);if(yi<y&&(O==null||yi>O))O=yi;if(yi>y&&(U==null||yi<U))U=yi}}return {L,R,O,U}}
+function massSvg(s){const r=G().raeume.find(q=>q.id===s.raum);if(!r)return '';const a=abstaende(r,s.x,s.y);const fs=13/VW.s,sw=1.5/VW.s;let o='';
+ const lin=(x1,y1,x2,y2,t,tx,ty)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d92d20" stroke-width="${sw}" stroke-dasharray="${4/VW.s} ${3/VW.s}"/><text x="${tx}" y="${ty}" font-size="${fs}" fill="#d92d20" font-family="Arial" font-weight="700">${t}</text>`;
+ const h=a.L!=null&&(a.R==null||s.x-a.L<=a.R-s.x)?['L',a.L]:a.R!=null?['R',a.R]:null,v=a.O!=null&&(a.U==null||s.y-a.O<=a.U-s.y)?['O',a.O]:a.U!=null?['U',a.U]:null;
+ if(h)o+=lin(h[1],s.y,s.x,s.y,`${h[0]==='L'?'←':'→'} ${f1(Math.abs(s.x-h[1])/100,2)} m`,(h[1]+s.x)/2,s.y-6/VW.s);
+ if(v)o+=lin(s.x,v[1],s.x,s.y,`${v[0]==='O'?'↑':'↓'} ${f1(Math.abs(s.y-v[1])/100,2)} m`,s.x+6/VW.s,(v[1]+s.y)/2);return o}
+function einrasten(s){if(SYM[s.t].wand)return;const r=G().raeume.find(q=>q.id===s.raum);if(!r)return;const b=bbox(r),[cx,cy]=mitte(r);
+ const X=[cx,b.x+b.wh[0]/3,b.x+2*b.wh[0]/3],Y=[cy,b.y+b.wh[1]/3,b.y+2*b.wh[1]/3],tol=Math.max(10,8/VW.s);
+ X.forEach(v=>{if(Math.abs(s.x-v)<tol)s.x=Math.round(v)});Y.forEach(v=>{if(Math.abs(s.y-v)<tol)s.y=Math.round(v)})}
+// Mehrfachauswahl
+const selIds=()=>SEL?(SEL.m||(SEL.s?[SEL.s]:[])):[];
+function mehrSet(k,v){const g=G(),ids=selIds();merk();g.sym.filter(s=>ids.includes(s.id)).forEach(s=>{if(k==='h'&&!SYM[s.t].wand)return;s[k]=v});planSichern();render()}
+function mehrWeg(){const g=G(),ids=selIds();merk();g.sym=g.sym.filter(s=>!ids.includes(s.id));SEL=null;schaltTypen(g);planSichern();render()}
+function propMehr(){const ids=selIds();return `<h3>${ids.length} Symbole ausgewählt</h3><div class="mut">Gemeinsam verschieben (ziehen oder Pfeiltasten), Stromkreis oder Höhe setzen, löschen.</div>
+ <div class="field" style="margin-top:8px"><label>Stromkreis</label><select onchange="mehrSet('sk',this.value)"><option value="">– unverändert –</option>${P.kreise.map((k,i)=>`<option value="${k.id}">SK${i+1} ${esc(k.name)}</option>`).join('')}</select></div>
+ <div class="field" style="margin-top:6px"><label>Montagehöhe (cm, nur Wandsymbole)</label><input placeholder="unverändert" onchange="mehrSet('h',Math.round(zahl(this.value))||'')"></div>
+ <div class="row" style="margin-top:10px"><button class="btn sec sm" onclick="SEL=null;render()">Auswahl aufheben</button><span class="sp"></span><button class="btn del sm" onclick="mehrWeg()">Alle löschen</button></div>`}
+// kleine Leiste am Symbol
+function leisteHtml(s){const d=SYM[s.t];const H=HOEHEN();const b=(t,lab,tit,on)=>`<button class="${on?'on':''}" title="${esc(tit)}" onclick="${t}">${lab}</button>`;let h='';
+ if(LINK)return `<span class="lt">🔗 Lampen anklicken, die dieser Schalter schaltet</span>${b('linkNeueGruppe()','+ 2. Gruppe','zweite Lampengruppe (wird Serienschalter)')}${b('linkEnde()','✓ Fertig','Verbinden beenden')}`;
+ if(istSchalter(s.t)){h+=['S','SS','W','K','T','D'].map(t=>b(`symArt('${t}',1)`,symIcon(t).replace('width="32" height="32"','width="22" height="22"'),SYM[t].de,s.t===t)).join('');
+  h+='<i></i>'+[...new Set([H.schalter,90,110,150])].sort((x,y)=>x-y).map(v=>b(`symSet('h',${v})`,v,'Montagehöhe '+v+' cm',+s.h===v)).join('');h+='<i></i>'+b('linkStart()','🔗 Schaltet','Lampen wählen, die dieser Schalter schaltet')}
+ else if(istLicht(s.t)){h+=LICHT.map(t=>b(`symArt('${t}')`,symIcon(t).replace('width="32" height="32"','width="22" height="22"'),SYM[t].de,s.t===t)).join('');if(s.t==='LW')h+='<i></i>'+[180,200,220].map(v=>b(`symSet('h',${v})`,v,'Höhe '+v+' cm',+s.h===v)).join('')}
+ else if(['SD','SD2','SD3'].includes(s.t)){h+=['SD','SD2','SD3'].map(t=>b(`symArt('${t}')`,symIcon(t).replace('width="32" height="32"','width="22" height="22"'),SYM[t].de,s.t===t)).join('');h+='<i></i>'+[...new Set([H.steck,30,110])].sort((x,y)=>x-y).map(v=>b(`symSet('h',${v})`,v,'Montagehöhe '+v+' cm',+s.h===v)).join('')}
+ h+='<i></i>'+(d.wand?b('symDreh(-90)','⟲','drehen')+b('symDreh(90)','⟳','drehen'):'')+b('symKopie()','⧉','kopieren')+b('symWeg()','🗑','löschen');return h}
+function leisteZeigen(){const el=$('#fl');if(!el)return;const g=G();const s=LINK?g.sym.find(x=>x.id===LINK.s):(SEL&&SEL.s&&!(DRAG&&DRAG.art==='sym'&&DRAG.bewegt))?g.sym.find(x=>x.id===SEL.s):null;
+ if(!s){el.style.display='none';return}const cv=$('#cv').getBoundingClientRect(),sv=$('#sv').getBoundingClientRect();const px=sv.left-cv.left+(s.x-VW.x)*VW.s,py=sv.top-cv.top+(s.y-VW.y)*VW.s;
+ el.innerHTML=leisteHtml(s);el.style.display='flex';const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(6,Math.min(cv.width-w-6,px-w/2))+'px';el.style.top=(py-hh-34<6?py+34:py-hh-34)+'px'}
+
+/* ---------------- PDF ---------------- */
+async function desk(name){try{const d=await TAU.path.desktopDir();return await TAU.path.join(d,name)}catch(e){return name}}
+function druckHtml(){const fmt=D.einst.format==='A4'?[297,210]:[420,297];const [W,H]=fmt;const fi=K.firma||{};const S=alleSym();
+ const kopf=g=>`<div style="position:absolute;right:8mm;bottom:8mm;width:120mm;border:0.4mm solid #222;font-size:8pt;background:#fff"><div style="padding:2mm 3mm;border-bottom:0.3mm solid #222"><b style="font-size:11pt">Elektro-Installationsplan</b> <span class="it">/ Schema planimetrico impianto elettrico</span></div>
+  <table style="border:0"><tr><td style="border:0;border-right:0.3mm solid #ccc;width:50%">Kunde / Committente<br><b>${esc(P.kunde)}</b></td><td style="border:0">Baustelle / Cantiere<br><b>${esc(P.baustelle)}</b></td></tr>
+  <tr><td style="border:0;border-top:0.3mm solid #ccc;border-right:0.3mm solid #ccc">Plan / Tavola<br><b>${esc(P.nr)} · ${esc(g.name)}</b>${P.projekt?' · '+esc(P.projekt):''}</td><td style="border:0;border-top:0.3mm solid #ccc">Datum / Data<br><b>${datDE(heute())}</b>${P.rev?' · Rev. '+P.rev:''}</td></tr>
+  <tr><td colspan="2" style="border:0;border-top:0.3mm solid #ccc">${esc([fi.firma,[fi.strasse,[fi.plz,fi.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '),fi.piva?'MwSt.-Nr. '+fi.piva:''].filter(Boolean).join(' · '))}</td></tr></table></div>`;
+ const seiten=P.geschosse.filter(g=>g.raeume.length||g.sym.length||g.unter).map(g=>`<div class="seite" style="width:${W}mm;height:${H-0.6}mm;padding:8mm"><div style="position:absolute;left:8mm;top:8mm;right:8mm;bottom:8mm;border:0.4mm solid #222"></div>
+  <div style="position:absolute;left:12mm;top:12mm;right:12mm;bottom:${H>220?46:42}mm">${planSvg(g,{hoehe:D.einst.hoehen})}</div>
+  <div style="position:absolute;left:12mm;bottom:10mm;font-size:7.5pt;color:#555">Symbole nach EN 60617-11 · Zahl am Symbol = Montagehöhe in cm über Fußboden · Farbe = Stromkreis · Maße nicht abgreifen</div>${kopf(g)}</div>`).join('');
+ const leg=stueckliste(S);const half=Math.ceil(leg.length/2);
+ const legT=L=>`<table><tr><th style="width:12mm">Symbol</th><th>Bezeichnung / Descrizione</th><th style="width:12mm">Anz.</th></tr>${L.map(x=>`<tr><td style="text-align:center">${symIcon(x.s.t,x.s).replace('width="32" height="32"','width="26" height="26"')}</td><td>${esc(symName(x.s,'de'))}<br><span class="it">${esc(symName(x.s,'it'))}</span></td><td style="text-align:right"><b>${x.n}</b></td></tr>`).join('')}</table>`;
+ const kr=`<table><tr><th>Nr.</th><th>Stromkreis / Circuito</th><th>Querschnitt</th><th>Absicherung</th><th>FI / Diff.</th><th>Symbole</th></tr>${P.kreise.map((k,i)=>`<tr><td><span style="display:inline-block;width:3mm;height:3mm;background:${k.farbe};margin-right:1mm"></span>SK${i+1}</td><td>${esc(k.name)}</td><td>${esc(k.qs)} mm²</td><td>${esc(k.ls)}</td><td>${esc(k.fi)}</td><td style="text-align:right">${S.filter(s=>s.sk===k.id).length}</td></tr>`).join('')}</table>`;
+ const raeume=`<table><tr><th>Raum / Locale</th><th>Art</th><th>Fläche</th><th>Steckd.</th><th>Lichtp.</th></tr>${alleRaeume().map(r=>{const X=S.filter(s=>s.raum===r.id);return `<tr><td>${esc(r.name)}</td><td>${esc((RT[r.typ]||['',''])[0])} / <span class="it">${esc((RT[r.typ]||['',''])[1])}</span></td><td>${f1(flaeche(r)/1e4)} m²</td><td style="text-align:right">${X.reduce((n,s)=>n+({SD:1,SD2:2,SD3:3}[s.t]||0),0)}</td><td style="text-align:right">${X.filter(s=>s.t==='L'||s.t==='LW').length}</td></tr>`}).join('')}</table>`;
+ const s2=`<div class="seite" style="width:${W}mm;height:${H-0.6}mm;padding:12mm;font-size:9pt"><div style="font-size:13pt;font-weight:700;border-bottom:0.5mm solid #222;padding-bottom:2mm;margin-bottom:4mm">Legende und Stückliste <span class="it" style="font-weight:400">/ Legenda e distinta</span> · ${esc(P.nr)} ${esc(P.name)}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm">${legT(leg.slice(0,half))}${legT(leg.slice(half))}</div>
+  <div style="font-size:11pt;font-weight:700;margin:6mm 0 2mm">Stromkreise <span class="it" style="font-weight:400">/ Circuiti</span></div>${kr}
+  <div style="font-size:11pt;font-weight:700;margin:6mm 0 2mm">Räume <span class="it" style="font-weight:400">/ Locali</span> · Ausstattungsstufe ${P.stufe} (CEI 64-8 Kap. 37)</div>${raeume}
+  <div style="margin-top:4mm;font-size:7.5pt;color:#555">Querschnitte und Absicherungen sind Planungswerte; maßgeblich sind Stromlaufplan und Bemessung nach CEI 64-8.</div></div>`;
+ return {html:`<style>@page{size:${W}mm ${H}mm;margin:0}</style>`+seiten+s2,W,H}}
+async function pdfMachen(){await planSichern();await Promise.all(P.geschosse.map(unterlageLaden));const {html,W,H}=druckHtml();$('#druck').innerHTML=html;
+ const name=('Elektroplan_'+[P.nr,P.projekt,P.name].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+ if(!TAU){window.print();return}
+ try{const pfad=await desk(name);await inv('save_pdf',{path:pfad,breite:W/25.4,hoehe:H/25.4});let extra='';
+  if(P.projekt&&K.pfad){let ok=D.einst.projPdf;if(ok==null){ok=await frage('Projektordner',`Der Plan gehört zu Projekt ${P.projekt}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer','Nein');D.einst.projPdf=ok;await speichern()}
+   if(ok){try{await inv('make_dir',{path:J(K.pfad,'Projekte',P.projekt)}).catch(()=>{});await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra=' + Kopie im Projektordner '+P.projekt}catch(e){}}}
+  toast('PDF auf dem Desktop gespeichert'+extra)}catch(e){toast('PDF nicht gespeichert: '+e)}}
+
+/* ---------------- Ausstattung & Regeln ---------------- */
+function vRegeln(){const R=REG;const inp=(pfad,v)=>`<input class="n" style="width:44px" value="${v}" onchange="regelSet('${pfad}',this.value)">`;
+ return `<div class="row"><h1>Elektroplan</h1><span class="sp"></span>${SEG([['liste','Pläne'],['regeln','Ausstattung &amp; Regeln']],'regeln')}<button class="btn" onclick="zeige('neu')">＋ Neuer Plan</button></div><div class="mut" title="Mindestausstattung je Raum und Stufe (Steckdosen / Lichtpunkte). Voreingestellt sind Richtwerte nach CEI 64-8 Teil 3, Kap. 37 – bitte mit der gültigen Norm abgleichen.">Richtwerte nach CEI 64-8 Kap. 37 ⓘ</div>
+ <div class="card"><h2>Wohn- und Schlafräume nach Fläche</h2><table><tr><th>Fläche bis</th>${[1,2,3].map(s=>`<th>Stufe ${s}: Steckd. / Licht</th>`).join('')}</tr>${R.raum.map((z,i)=>`<tr><td>${z[0]>=999?'größer':z[0]+' m²'}</td>${[1,2,3].map(s=>`<td>${inp(`raum.${i}.1.${s}.0`,z[1][s][0])} / ${inp(`raum.${i}.1.${s}.1`,z[1][s][1])}</td>`).join('')}</tr>`).join('')}</table></div>
+ <div class="card"><h2>Weitere Räume</h2><table><tr><th>Raum</th>${[1,2,3].map(s=>`<th>Stufe ${s}: Steckd. / Licht</th>`).join('')}</tr>${Object.entries(R.typ).map(([k,v])=>`<tr><td>${esc((RT[k]||[k])[0])}</td>${[1,2,3].map(s=>`<td>${inp(`typ.${k}.${s}.0`,v[s][0])} / ${inp(`typ.${k}.${s}.1`,v[s][1])}</td>`).join('')}</tr>`).join('')}</table>
+ <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn sec" onclick="regelStd()">↺ Richtwerte wiederherstellen</button></div></div>
+ <div class="card"><h2>Standardhöhen (cm über Fußboden)</h2><div class="mut">Gelten für neu gesetzte Symbole und für „Symbole setzen“ im Assistenten.</div><div class="grid" style="margin-top:8px">${[['schalter','Schalter, Taster, Dimmer'],['steck','Steckdosen'],['kueche','Steckdosen über Arbeitsfläche (Küche)'],['daten','Daten- und Antennendosen'],['klingel','Klingel / Sprechanlage'],['wandl','Wandleuchten'],['uv','Verteiler (Mitte)'],['ev','Ladestation'],['herd','Herdanschluss'],['geraet','Geräteanschlüsse']].map(([k,t])=>`<div class="field"><label>${t}</label><input value="${HOEHEN()[k]}" onchange="hoeheSet('${k}',this.value)"></div>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn sec" onclick="D.einst.h=null;speichern();render()">↺ Standard</button></div></div>`}
+function hoeheSet(k,v){D.einst.h=Object.assign({},D.einst.h||{});D.einst.h[k]=Math.max(0,Math.round(zahl(v)));speichernBald()}
+function regelSet(pfad,v){if(!D.regeln)D.regeln=clone(REGELN_STD);REG=D.regeln;const k=pfad.split('.');let o=REG;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=Math.max(0,Math.round(zahl(v)));speichernBald()}
+async function regelStd(){if(!(await frage('Richtwerte','Alle Werte auf die Richtwerte zurücksetzen?','Zurücksetzen')))return;D.regeln=null;REG=REGELN_STD;await speichern();render()}
+
+async function start(){await laden();render();if(K.pfad&&TAU){try{await inv('make_dir',{path:J(K.pfad,'_status')});await inv('write_text',{path:J(K.pfad,'_status','elektroplan.json'),data:JSON.stringify({app:'elektroplan',name:'Elektroplan',an:true,last:new Date().toISOString()})})}catch(e){}}}
+const STARTP=start();STARTP.then(()=>{window.HTT_BEREIT=true},()=>{window.HTT_BEREIT=true});
+</script>
+</body>
+</html>
