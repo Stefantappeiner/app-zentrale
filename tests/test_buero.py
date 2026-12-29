@@ -347,6 +347,29 @@ async def lagerpreise(b, U):
     t = await f.evaluate("()=>[fifoWert([{q:10,ek:2},{q:10,ek:3}],15),fifoWert([{q:10,ek:2},{q:10,ek:3}],22),fifoWert([{q:10,ek:2}],0)]"); R('Inventurwert: Fehlendes ist das Älteste', t == [40, 56, 0], t)
     await f.evaluate("()=>{for(const t of ['mag','b','bew']){LTAB=t;go('lager');render()}nkView('pr1');closeModal()}"); R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def monat(b, U):
+    """Monats-Assistent für den Steuerberater: Erinnerung, Dateien, Paket, geschickt, nachreichen."""
+    print('Monats-Assistent Steuerberater')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('angebote')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(1500)
+    dat = "const _D=Date;window.__t='2027-01-03';Date=class extends _D{constructor(...a){a.length?super(...a):super(window.__t+'T10:00:00')}static now(){return new _D(window.__t+'T10:00:00').getTime()}}"
+    await f.evaluate("()=>{closeModal();const s=document.createElement('script');s.textContent=" + json.dumps(dat) + ";document.body.appendChild(s)}")
+    t = await f.evaluate("()=>{const r=[];for(const d of ['2026-12-31','2027-01-01','2027-01-06','2027-01-10','2027-01-14']){window.__t=d;const h=smHeute();r.push(h.length?h[0].farbe:'-')}r.push(smHeute()[0].text);window.__t='2027-01-03';return r}")
+    R('Erinnerung ab dem 1., dringend ab dem 10., Mail bis 12.', t == ['-', 'gelb', 'orange', 'rot', 'rot', 'Unterlagen Dezember 2026 für den Steuerberater: 0 von 4 fertig, seit 2 Tagen überfällig'], t)
+    F_ = lambda n, d: {'name': n, 'mimeType': 'application/octet-stream', 'buffer': d}
+    await f.evaluate("smStart()"); await f.set_input_files('#smF', [F_('Auszug.csv', b'Datum;Beschreibung;Betrag\n02.12.2026;Huber;100,00')]); await g.wait_for_timeout(300)
+    await f.evaluate("()=>{SM.i=1;smKein('karte',true);SM.i=2;smKein('ausland',true);SM.i=3;smDraw()}"); await f.set_input_files('#smF', [F_('Maut.jpg', b'abc'), F_('Essen.jpg', b'def'), F_('Maut.jpg', b'abc')]); await g.wait_for_timeout(400)
+    t = await f.evaluate("()=>{const m=smDat('2026-12');return [m.f.konto.map(x=>x.f),m.f.belege.length,smOffen('2026-12').length,smHeute()[0].text]}")
+    R('Dateien abgelegt, doppelte nur einmal, Liste vollständig', t == [['belege\\2026\\Steuerberater\\2026-12 Kontoauszug Auszug.csv'], 2, 0, 'Unterlagen Dezember 2026 für den Steuerberater: alles da, noch schicken, Mail bis 12.1.2027'] or (t[1:3] == [2, 0] and 'alles da' in t[3]), t)
+    t = await f.evaluate("""async()=>{smDat('2026-12').f.belege[0].t='Maut A22';S.settings.stbMail='kanzlei@example.com';SM.i=99;smDraw();let L;const b=zipBauen;window.zipBauen=F=>{L=F;return b(F)};await smPaket();window.zipBauen=b;const u=new TextDecoder().decode(L.at(-1).data),vor=!!smDat('2026-12').sent;smGeschickt();return [L.length,/Maut A22/.test(u)&&/Nexi-Auszug;keine in diesem Monat/.test(u),STB_MAIL.an,/2 Dateien/.test(STB_MAIL.b),vor,smDat('2026-12').sent,smHeute().length]}""")
+    R('Paket mit Übersicht und Mail, geschickt erst nach Bestätigung', t == [4, True, 'kanzlei@example.com', True, False, '2027-01-03', 0], t)
+    await f.evaluate("()=>{SM.i=2;smDraw()}"); await f.set_input_files('#smF', [F_('Loxone.pdf', b'%PDF')]); await g.wait_for_timeout(300)
+    t = await f.evaluate("""async()=>{const h=smHeute().map(x=>x.text);let L;const b=zipBauen;window.zipBauen=F=>{L=F;return b(F)};SM.i=99;smDraw();await smPaket();window.zipBauen=b;smGeschickt();return [h,L.map(x=>x.name),smHeute().length]}""")
+    R('Nachreichen schickt nur das neue Dokument', t[0] == ['Steuerberater Dezember 2026: 1 Dokument nachzureichen'] and len(t[1]) == 2 and 'Loxone' in t[1][0] and t[2] == 0, t)
+    await f.evaluate("()=>{SM.i=0;smDraw();return smBilanz('konto',0)}"); await g.wait_for_timeout(800); j = next(x for x in g.frames if '/jahresbilanz/' in x.url)
+    t = await j.evaluate("()=>[location.hash,document.querySelector('#bPrev').innerText]"); R('Kontoauszug geht in die Vorschau der Jahresbilanz', t[0] == '#kontoauszug' and 'Auszug.csv' in t[1], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def bilanz(b, U):
     """Jahresbilanz: Kostenart, abziehbarer Anteil, Auslandsrechnungen und Übernahme aus dem Einkauf (erfundene Belege)."""
     print('Jahresbilanz mit Kostenarten')
@@ -390,6 +413,7 @@ async def main():
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
+        if 'angebote' in WAHL: await monat(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

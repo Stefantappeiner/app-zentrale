@@ -1248,6 +1248,8 @@ window.HTT_BUERO = {
   mail: m => mailEntwurf(m),
   mailArt: v => { if (v === 'gmail' || v === 'programm') { cfg.settings.mailArt = v; save(); } return cfg.settings.mailArt || 'programm'; },
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
+  // Kontoauszug aus dem Monats-Assistenten in der Jahresbilanz öffnen (Vorschau wie bei „Datei wählen“)
+  auszug: async (name, b64) => { await HTT_BUERO.zeige('jahresbilanz'); for (let i = 0; i < 60; i++) { const w = IFR.jahresbilanz && IFR.jahresbilanz.contentWindow; if (w && w.__jb) { w.location.hash = 'kontoauszug'; const s = atob(b64), u = new w.Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); return w.__jb.pickB(new w.File([u], name)); } await schlafe(150); } throw 'Jahresbilanz nicht bereit'; },
   einstellungen: async (tab) => { await einGehe(tab || cfg.settings.einTab); },
   pruefInfo: (root, pnr) => { const L = PL.pruef.filter(p => plGleich(p, {root, pnr})); return {n: L.length, fertig: L.filter(pfFertig).length, nok: L.reduce((a, p) => a + pfZahl(p).nok, 0), namen: L.map(p => p.name).join(', ')}; },
   pruefOeffnen: (root, pnr, fertig) => pfProjekt(root, pnr, fertig),
