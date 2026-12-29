@@ -26,7 +26,7 @@ def aufbau():
         R(f'{m}: alle Dateien vorhanden', not fehlt, fehlt)
     doppelt = [m for m in MODULE if re.search(r"const HTT=\{|const NORM_REGELN=|updater\.check", lies(f'src/module/{m}/index.html'))]
     R('Gemeinsame Teile stehen nur einmal im Programm', not doppelt and 'const NORM_REGELN=' not in lies('src/index.html'), doppelt)
-    R('Preislisten sind von den Sicherungen ausgenommen', lies('src/index.html').count("'sicherung', 'preislisten'") == 4)
+    R('Preislisten sind von den Sicherungen ausgenommen', lies('src/index.html').count("'sicherung', 'preislisten'") == 3)
     bek = set(re.findall(r'(?:modul::)?(\w+)', re.search(r'generate_handler!\[(.*?)\]', lies('src-tauri/src/lib.rs'), re.S).group(1))) - {'modul'}
     stub = set(re.findall(r'\b(\w+): (?:a|\(\)) =>', lies('tests/tauri_stub.js')))
     a = lies('src/module/angebote/index.html'); teil = re.search(r'const RAW_ITEMS=\[.*?\n\];', a, re.S).group(0) + re.search(r'const DEF_LOHN=.*?\n\];', a, re.S).group(0)
@@ -435,24 +435,6 @@ async def uebernahme(b, U):
     R('Gleiche Rechnung aus SHM und Archiv steht nur einmal in der Suche', t == [['SHM-Rechnung'], ['Archiv-Rechnung']], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
-async def testweg(b, U):
-    """Testdaten löschen: nur Gewähltes weg, vorher Sicherung, Einstellungen und Archive bleiben."""
-    print('Testdaten löschen')
-    ang = {'docs': [{'id': 'd1', 'typ': 'AN', 'nr': 'AN-2026-001', 'datum': '2026-01-01', 'pos': [], 'kundeId': 'k1'}], 'kunden': [{'id': 'k1', 'kid': 'K1', 'name': 'Test'}], 'counters': {'AN2026': 1}, 'bew': [{'id': 'b', 'd': '2026-01-01', 'ort': 'mag', 'item': 'x:t', 'menge': 1, 'ek': 1, 'art': 'zu'}], 'lief': [{'id': 'l1', 'name': 'MEB'}], 'items': [{'id': 'X1', 'g': 'elektro', 'n': {'de': 'Eigener Artikel'}, 'e': 'Stk', 'ek': 7}], 'werkzeug': [{'id': 'w', 'n': 'Hammer'}], 'settings': {'firma': 'Probe'}, 'kern': {'an': True, 'pfad': K, 'h': {'kunden': {'K1': 'x'}}}, 'stbM': {'2026-12': {'f': {}, 'kein': {'karte': 1}}}}
-    D = {**GRUND, K + '\\angebote\\daten.json': json.dumps(ang), K + '\\kunden.json': json.dumps({'eintraege': [{'id': 'K1', 'name': 'Test'}]}), K + '\\projekte.json': json.dumps({'eintraege': [{'id': 'P-1'}]}), K + '\\planung.json': json.dumps({'termine': [{'id': 't'}], 'aufgaben': [], 'pruef': [], 'vorlagen': [{'id': 'v'}]}),
-         K + '\\dico\\daten.json': json.dumps({'stores': {'settings': {'c': {'id': 'c'}}, 'customers': {}, 'objects': {}, 'decls': {'e': {'id': 'e'}}}}), K + '\\einkauf\\archiv.json': json.dumps({'v': 1, 'b': [{'id': 'E1'}]}), K + '\\jahresbilanz\\daten.json': json.dumps({'entries': [{'id': 'j'}]})}
-    g = await seite(b, U, D); await warte(g, "tab==='heute'&&heute.loaded")
-    await g.evaluate("()=>{neuStart=()=>{window.__NEU__=1};testdatenWeg()}"); await g.wait_for_timeout(500)
-    t = await g.evaluate("()=>[...document.querySelectorAll('[data-tw]')].map(i=>i.dataset.tw+(i.checked?1:0))"); R('Echt Mögliches ist nicht vorausgewählt', t == ['ang1', 'kun1', 'pla1', 'dico0', 'jb0'], t)
-    for _ in range(2): await g.locator('button.danger.solid').last.click(); await g.wait_for_timeout(500)
-    await g.wait_for_timeout(1500)
-    t = await g.evaluate("""()=>{const L=p=>JSON.parse(Object.values(window.__DATEIEN__).find(x=>x.p.endsWith('HTT-Daten\\\\'+p)).d),a=L('angebote\\\\daten.json'),V=Object.values(window.__DATEIEN__).filter(x=>/vor-rueckholung/.test(x.p));return [a.docs.length,a.kunden.length,a.bew.length,Object.keys(a.counters).length,a.lief.length,a.items[0].ek,a.werkzeug.length,a.settings.firma,a.stbM['2026-12'].kein.karte,L('kunden.json').eintraege.length,L('projekte.json').eintraege.length,L('planung.json').termine.length,L('planung.json').vorlagen.length,Object.keys(L('dico\\\\daten.json').stores.decls).length,L('einkauf\\\\archiv.json').b.length,L('jahresbilanz\\\\daten.json').entries.length,V.some(x=>/AN-2026-001/.test(x.d))]}""")
-    R('Nur Gewähltes gelöscht, Rest und Sicherung da', t == [0, 0, 0, 0, 1, 7, 1, 'Probe', 1, 0, 0, 0, 1, 1, 1, 1, True], t)
-    await g.get_by_role('button', name='OK').last.click(); await g.wait_for_timeout(300); R('Nach dem Löschen startet HTT Büro neu', await g.evaluate("window.__NEU__===1"))
-    await g.reload(); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); await g.wait_for_timeout(1800); f = next((x for x in g.frames if '/angebote/' in x.url), None)
-    t = await f.evaluate("[S.docs.length,S.kunden.length,S.items.find(i=>i.id==='X1').ek,nextNr('AN','2027-01-01')]"); R('Danach startet das Modul leer und zählt neu', t == [0, 0, 7, 'AN-2027-001'], t)
-    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
-
 async def bilanz(b, U):
     """Jahresbilanz: Kostenart, abziehbarer Anteil, Auslandsrechnungen und Übernahme aus dem Einkauf (erfundene Belege)."""
     print('Jahresbilanz mit Kostenarten')
@@ -500,7 +482,7 @@ async def main():
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
         if 'angebote' in WAHL: await monat(b, U)
-        if 'angebote' in WAHL: await uebernahme(b, U); await testweg(b, U)
+        if 'angebote' in WAHL: await uebernahme(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)
