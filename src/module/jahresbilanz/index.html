@@ -124,6 +124,8 @@ main{padding:0 clamp(16px,3vw,36px) 40px}
    <svg id="chart" role="img" aria-label="Einnahmen und Ausgaben pro Monat"></svg><div id="tip"></div></div>
   <div class="card"><div class="chd"><h2 style="font-size:17px">Letzte Buchungen</h2><button class="link small" type="button" data-go="buchungen">Alle →</button></div><ul class="rec" id="recent"></ul></div>
  </div>
+ <div class="card" id="jvCard" style="margin-top:14px" hidden><div class="chd"><h2 style="font-size:17px">Jahresvergleich aus Rechnungen</h2><span class="small mut">nur zum Vergleich, nichts davon ist gebucht</span></div><div class="scroll"><table id="jvT" class="stack"><thead><tr><th>Jahr</th><th class="num">Eigene Rechnungen</th><th class="num">netto</th><th class="num">Eingangsrechnungen</th><th class="num">netto</th><th class="num">Differenz</th></tr></thead><tbody></tbody></table></div><p class="small mut" style="margin:10px 0 0">Nach Rechnungsdatum, Gutschriften abgezogen. Die Differenz ist nicht der Gewinn: Löhne, Versicherungen, Abgaben und Bankspesen fehlen.</p></div>
+ <div class="card" id="kaCard" style="margin-top:14px"><div class="chd"><h2 style="font-size:17px">Ausgaben nach Kostenart</h2><button class="link small" type="button" data-go="mwst">Abziehbarer Anteil einstellen →</button></div><div class="scroll"><table id="kaT" class="stack"><thead><tr><th>Kostenart</th><th class="num">Belege</th><th class="num">Netto</th><th class="num">MwSt</th><th class="num">davon abziehbar</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div>
 </section>
 
 <style>
@@ -142,6 +144,7 @@ main{padding:0 clamp(16px,3vw,36px) 40px}
   <input id="q" type="search" placeholder="Suchen …" aria-label="Buchungen durchsuchen">
   <div class="pills" role="group" aria-label="Filter"><button data-f="" aria-pressed="true">Alle</button><button data-f="in" aria-pressed="false">Einnahmen</button><button data-f="out" aria-pressed="false">Ausgaben</button></div>
   <select id="qm" aria-label="Monat" style="width:auto"><option value="">Ganzes Jahr</option></select>
+  <select id="qk" aria-label="Kostenart" style="width:auto"></select>
   <button type="button" id="kBtn" style="margin-left:auto">🔗 Aus Datenkern …</button>
   <button type="button" data-go="kontoauszug">Kontoauszug einlesen …</button>
  </div>
@@ -220,12 +223,17 @@ main{padding:0 clamp(16px,3vw,36px) 40px}
    <div class="card" style="display:grid;gap:12px">
     <div><label class="f" for="prev" id="prevL">Guthaben aus dem Vorjahr</label><input id="prev" inputmode="decimal" placeholder="0,00"></div>
     <div><label class="f" for="acc">Geleistete Anzahlung Dezember (acconto)</label><input id="acc" inputmode="decimal" placeholder="0,00"></div>
-    <details class="small mut"><summary style="cursor:pointer;min-height:32px">Wie wird gerechnet?</summary><p>Geschuldet = MwSt auf Ausgangsrechnungen. Abziehbar = MwSt auf Eingangsrechnungen × abziehbarer Anteil. Reverse Charge (Art. 17 c. 6 DPR 633/72): keine MwSt auf der Rechnung. Quartalszahler zahlen 1 % Zinsen auf Q1–Q3; Q4 wird mit der Jahreserklärung abgerechnet, die Anzahlung dort angerechnet. Guthaben über 5.000 € zur Verrechnung brauchen den Visto di conformità. Richtwert – ersetzt nicht den Steuerberater.</p></details>
+    <details class="small mut"><summary style="cursor:pointer;min-height:32px">Wie wird gerechnet?</summary><p>Geschuldet = MwSt auf Ausgangsrechnungen. Abziehbar = MwSt auf Eingangsrechnungen × abziehbarer Anteil. Reverse Charge (Art. 17 c. 6 DPR 633/72): keine MwSt auf der Rechnung. Rechnungen aus dem Ausland: die MwSt zählt als geschuldet und zum abziehbaren Anteil zugleich als abziehbar. Quartalszahler zahlen 1 % Zinsen auf Q1–Q3; Q4 wird mit der Jahreserklärung abgerechnet, die Anzahlung dort angerechnet. Guthaben über 5.000 € zur Verrechnung brauchen den Visto di conformità. Richtwert – ersetzt nicht den Steuerberater.</p></details>
    </div>
   </div>
    <div class="card">
    <div class="chd"><h2 style="font-size:17px">Abrechnung nach Zeitraum</h2><div class="pills" role="group" aria-label="Abrechnung"><button id="pm" aria-pressed="false">monatlich</button><button id="pq" aria-pressed="true">vierteljährlich</button></div></div>
    <div class="scroll"><table id="vt" class="stack"><thead><tr><th>Zeitraum</th><th class="num">Geschuldet</th><th class="num">Abziehbar</th><th class="num">Vortrag</th><th class="num">Zinsen 1 %</th><th class="num">Zu zahlen</th><th class="num">Guthaben</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </div>
+  <div class="card">
+   <div class="chd"><h2 style="font-size:17px">Abziehbarer Anteil je Kostenart</h2><label class="small" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" id="abzOk" style="width:20px;min-height:0;height:20px"> vom Steuerberater bestätigt</label></div>
+   <p class="small" id="abzHin" style="background:#fff4d6;color:#4a3500;padding:10px 14px;border-radius:8px;margin:0 0 10px">Vorläufige Werte. Welche Anteile gelten, legt der Steuerberater fest. Bis dahin ist das MwSt-Ergebnis nur eine Schätzung.</p>
+   <div class="scroll"><table id="abzT" class="stack"><thead><tr><th>Kostenart</th><th class="num">MwSt abziehbar</th><th class="num">MwSt im Jahr</th><th class="num">davon abziehbar</th></tr></thead><tbody></tbody></table></div>
   </div>
   <div class="card" id="allY">
    <div class="chd"><h2 style="font-size:17px">Alle Jahre</h2><span class="small mut">Erstattungen und Verrechnungen hier eintragen</span></div>
@@ -304,10 +312,10 @@ textarea{min-height:110px;font:13px/1.4 ui-monospace,monospace}
  <header><h2 id="pT" style="font-size:20px">Neue Buchung</h2><button class="ghost" id="pX" type="button" aria-label="Schließen">✕</button></header>
  <form id="f" autocomplete="off">
   <div class="type" role="group" aria-label="Art"><button type="button" data-t="in" aria-pressed="true">Einnahme</button><button type="button" data-t="out" aria-pressed="false">Ausgabe</button></div>
-  <div class="two"><div><label class="f" for="fd">Datum</label><input id="fd" type="date" required></div><div><label class="f" for="fr">MwSt-Satz</label><select id="fr"><option value="22">22 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">0 % / befreit</option><option value="rc">Reverse Charge</option></select></div></div>
+  <div class="two"><div><label class="f" for="fd">Datum</label><input id="fd" type="date" required></div><div><label class="f" for="fr">MwSt-Satz</label><select id="fr"><option value="22">22 %</option><option value="10">10 %</option><option value="5">5 %</option><option value="4">4 %</option><option value="0">0 % / befreit</option><option value="rc">Reverse Charge</option></select></div></div>
   <div><label class="f" for="fx">Beschreibung</label><input id="fx" placeholder="z. B. Rechnung 12/26 Rossi – Elektroanlage" required list="sugg"><datalist id="sugg"></datalist></div>
   <div><label class="f" for="fn">Betrag €</label><div class="amt"><input id="fn" inputmode="decimal" placeholder="0,00" required><div class="pills" role="group" aria-label="Betrag ist"><button type="button" data-b="n" aria-pressed="true">netto</button><button type="button" data-b="b" aria-pressed="false">brutto</button></div></div></div>
-  <div id="dedW" hidden><label class="f" for="fa">Davon MwSt abziehbar</label><select id="fa"><option value="100">100 % (normal)</option><option value="40">40 % (Firmenauto)</option><option value="0">0 % (nicht abziehbar)</option></select></div>
+  <div id="dedW" class="two" hidden><div><label class="f" for="fk">Kostenart</label><select id="fk"></select></div><div><label class="f" for="fa">Davon MwSt abziehbar %</label><input id="fa" inputmode="decimal" value="100"></div></div>
   <div class="res" id="res"></div>
  </form>
  <footer><button class="pri" type="submit" form="f" id="fs" style="flex:1">Speichern</button><button type="button" id="fdel" hidden>Löschen</button></footer>
@@ -424,6 +432,10 @@ $('#toastU').addEventListener('click',()=>{undoFn&&undoFn();$('#toast').style.di
 
 // ---- Berechnung
 const vatOf=e=>e.r==='rc'?0:r2(e.n*(+e.r)/100);
+// Reverse Charge aus dem Ausland (rs = Satz): MwSt wird geschuldet und zum abziehbaren Anteil gleich wieder abgezogen
+const rcOf=e=>e.r==='rc'&&e.t==='out'&&e.rs?r2(e.n*e.rs/100):0;
+// Kostenarten und abziehbarer Anteil je Kostenart
+const KA=HTT.kostenarten,ABZ_VOR={sprit:40,auto:40},abzVon=k=>k?((S.abz||{})[k]??ABZ_VOR[k]??100):100;
 // Werte pro Steuerjahr: prev = Startguthaben (nur erstes Jahr), acc = Anzahlung Dez., ref = erstattet, comp = verrechnet (F24)
 const V=y=>(S.vy||{})[y]||{};
 const setV=(y,k,v)=>{S.vy={...(S.vy||{}),[y]:{...V(y),[k]:v}}};
@@ -439,7 +451,7 @@ function calcY(yy,cin,acc){
  const y=String(yy), E=entries.filter(e=>e.d.startsWith(y));
  const m=Array.from({length:12},()=>({in:0,out:0,deb:0,cred:0}));
  let tin=0,tout=0,deb=0,cred=0,nd=0;
- for(const e of E){const i=+e.d.slice(5,7)-1;if(i<0||i>11)continue;const v=vatOf(e);
+ for(const e of E){const i=+e.d.slice(5,7)-1;if(i<0||i>11)continue;const rc=rcOf(e),v=vatOf(e)+rc;if(rc){m[i].deb+=rc;deb+=rc}
   if(e.t==='in'){m[i].in+=e.n;m[i].deb+=v;tin+=e.n;deb+=v}
   else{const c=r2(v*(e.a??100)/100),x=v-c;m[i].out+=e.n+x;m[i].cred+=c;tout+=e.n+x;cred+=c;nd+=x}}
  const P=[],q=S.per==='q',n=q?4:12;let carry=cin||0,paid=0;
@@ -473,6 +485,7 @@ function render(){
  $('#kVat').textContent=f0(cred?R.carry:R.due);$('#kVat').style.color=cred?'var(--pos)':'var(--neg)';
  $('#chY').textContent=S.year;
  $('#recent').innerHTML=[...R.E].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,7).map(e=>`<li data-id="${esc(e.id)}"><span class="dot" style="background:var(--${e.t})"></span><span class="x" style="flex:1"><span class="small mut">${esc(dmy(e.d))}</span><br>${esc(e.x)}</span><span class="num" style="font-weight:600;color:var(--${e.t})">${e.t==='in'?'+':'−'}${f0(e.n)}</span></li>`).join('')||'<li class="mut">Noch keine Buchungen.</li>';
+ renderKA(R.E);
  // MwSt
  $('#vt tbody').innerHTML=R.P.map(p=>`<tr><td>${esc(p.l)}</td><td class="num">${f(p.d)}</td><td class="num">${f(p.c)}</td><td class="num">${p.cIn?f(p.cIn):''}</td><td class="num">${p.int?f(p.int):''}</td><td class="num" style="font-weight:600;color:${p.pay?'var(--neg)':'inherit'}">${p.pay?f(p.pay):'–'}</td><td class="num" style="color:${p.carry?'var(--pos)':'inherit'}">${p.carry?f(p.carry):'–'}</td></tr>`).join('');
  $('#vt tfoot').innerHTML=`<tr><td>Jahr ${S.year}</td><td class="num">${f(R.deb)}</td><td class="num">${f(R.cred)}</td><td></td><td></td><td class="num">${f(R.paid)}</td><td class="num" style="color:var(--pos)">${f(R.carry)}</td></tr>`;
@@ -483,6 +496,15 @@ function render(){
  renderYears();if(!['prev','acc'].includes(document.activeElement?.id))yearFields();
  renderList(R.E);if(view==='uebersicht')draw();
 }
+function kaSummen(E){const M={};E.filter(e=>e.t==='out').forEach(e=>{const g=M[e.kat||'-']=M[e.kat||'-']||{B:new Set(),n:0,v:0,c:0},v=vatOf(e)+rcOf(e);g.B.add(e.kz||e.id);g.n+=e.n;g.v+=v;g.c+=r2(v*(e.a??100)/100)});return M}
+function renderKA(E){const M=kaSummen(E),K=Object.keys(M).sort((a,b)=>M[b].n-M[a].n),hat=K.some(k=>k!=='-');$('#kaCard').hidden=!hat;const Z=(l,g,k)=>`<tr${k?` data-ka="${k}" style="cursor:pointer"`:''}><td>${l}</td><td class="num">${g.B.size}</td><td class="num">${f(g.n)}</td><td class="num">${f(g.v)}</td><td class="num">${f(g.c)}</td></tr>`;
+ $('#kaT tbody').innerHTML=K.map(k=>Z(esc(KA[k]||'ohne Kostenart'),M[k],k)).join('');$('#kaT tfoot').innerHTML=Z('<b>Summe</b>',{B:{size:K.reduce((s,k)=>s+M[k].B.size,0)},n:K.reduce((s,k)=>s+M[k].n,0),v:K.reduce((s,k)=>s+M[k].v,0),c:K.reduce((s,k)=>s+M[k].c,0)});
+ if(!$('#abzT').contains(document.activeElement))$('#abzT tbody').innerHTML=Object.entries(KA).map(([k,n])=>`<tr><td>${n}</td><td class="num"><input data-abz="${k}" inputmode="decimal" value="${abzVon(k)}" style="width:80px;text-align:right;min-height:36px;padding:5px 8px" aria-label="${n} abziehbar in Prozent"> %</td><td class="num">${M[k]?f(M[k].v):'–'}</td><td class="num">${M[k]?f(M[k].c):'–'}</td></tr>`).join('');
+ $('#abzOk').checked=!!S.abzOk;$('#abzHin').hidden=!!S.abzOk}
+$('#kaT').addEventListener('click',e=>{const r=e.target.closest('[data-ka]');if(!r)return;$('#qk').value=r.dataset.ka;location.hash='buchungen';renderList(calc().E)});
+// Anteil geändert: gilt für übernommene Buchungen des gewählten Jahres und später, nicht für einzeln geänderte
+$('#abzT').addEventListener('change',e=>{const i=e.target.closest('[data-abz]');if(!i)return;const p=Math.max(0,Math.min(100,Math.round(num(i.value)*100)/100)),k=i.dataset.abz;S.abz={...(S.abz||{}),[k]:p};let n=0;entries.forEach(x=>{if(x.t==='out'&&x.kat===k&&!x.aFix&&+x.d.slice(0,4)>=+S.year&&(x.a??100)!==p){x.a=p;n++}});i.value=p;i.blur();markDirty();render();toast(`${KA[k]}: ${p} % abziehbar${n?`, ${n} Buchungen ab ${S.year} angepasst`:''}`)});
+$('#abzOk').addEventListener('change',e=>{S.abzOk=e.target.checked;markDirty();$('#abzHin').hidden=S.abzOk});
 function renderYears(){const C=chain(),fm=v=>v?v.toLocaleString('de-DE',{minimumFractionDigits:2}):'';
  const tr=C.reduce((s,x)=>s+x.ref,0),tc=C.reduce((s,x)=>s+x.comp,0),last=C[C.length-1];
  $('#yRef').textContent=f(tr);$('#yComp').textContent=f(tc);$('#ySum').textContent=f(tr+tc);
@@ -496,13 +518,15 @@ $('#yt').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#yt').contains(d
 function renderYearsSoft(C){for(const x of C){const r=[...$$('#yt tbody tr')].find(t=>t.querySelector(`input[data-y="${x.y}"]`));if(r)r.cells[7].textContent=f(x.vt)}}
 let flt='';
 function renderList(E){
- const q=$('#q').value.toLowerCase(),mo=$('#qm').value;
- const L=E.filter(e=>(!flt||e.t===flt)&&(!mo||e.d.slice(5,7)===mo)&&(!q||e.x.toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
- $('#list tbody').innerHTML=L.map(e=>{const v=vatOf(e);return`<tr data-id="${esc(e.id)}"><td>${esc(dmy(e.d))}</td><td><span class="dot" style="display:inline-block;margin-right:8px;background:var(--${e.t})"></span>${esc(e.x)}${e.src==='bank'?' <span class="tag">Bank</span>':''}${e.t==='out'&&(e.a??100)<100?` <span class="tag">${esc(e.a)} % abziehbar</span>`:''}</td><td class="num am" style="color:var(--${e.t})">${e.t==='in'?'+':'−'}${f(e.n)}</td><td class="num">${e.r==='rc'?'<span class="tag">Reverse Charge</span>':f(v)+' <span class="small mut">'+esc(e.r)+' %</span>'}</td><td class="num">${f(e.n+v)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Keine Buchungen gefunden.</td></tr>';
+ const q=$('#q').value.toLowerCase(),mo=$('#qm').value,qk=$('#qk').value;
+ const L=E.filter(e=>(!flt||e.t===flt)&&(!qk||(e.t==='out'&&(e.kat||'-')===qk))&&(!mo||e.d.slice(5,7)===mo)&&(!q||e.x.toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
+ $('#list tbody').innerHTML=L.map(e=>{const v=vatOf(e);return`<tr data-id="${esc(e.id)}"><td>${esc(dmy(e.d))}</td><td><span class="dot" style="display:inline-block;margin-right:8px;background:var(--${e.t})"></span>${esc(e.x)}${e.kat?` <span class="tag">${esc(KA[e.kat]||e.kat)}</span>`:''}${e.src==='bank'?' <span class="tag">Bank</span>':''}${e.t==='out'&&(e.a??100)<100?` <span class="tag">${esc(e.a)} % abziehbar</span>`:''}</td><td class="num am" style="color:var(--${e.t})">${e.t==='in'?'+':'−'}${f(e.n)}</td><td class="num">${e.r==='rc'?'<span class="tag">Reverse Charge</span>':f(v)+' <span class="small mut">'+esc(e.r)+' %</span>'}</td><td class="num">${f(e.n+v)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Keine Buchungen gefunden.</td></tr>';
  const si=L.filter(e=>e.t==='in').reduce((s,e)=>s+e.n,0),so=L.filter(e=>e.t==='out').reduce((s,e)=>s+e.n,0);
  $('#sum').innerHTML=`<span>${L.length} Buchungen</span><span>Einnahmen <b style="color:var(--in)">${f(si)}</b></span><span>Ausgaben <b style="color:var(--out)">${f(so)}</b></span>`;
 }
 $('#q').addEventListener('input',()=>renderList(calc().E));
+$('#qk').innerHTML='<option value="">Alle Kostenarten</option>'+Object.entries(KA).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'<option value="-">ohne Kostenart</option>';
+$('#qk').addEventListener('change',()=>renderList(calc().E));
 $('#qm').innerHTML+=MONL.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
 $('#qm').addEventListener('change',()=>renderList(calc().E));
 $$('[data-f]').forEach(b=>b.addEventListener('click',()=>{flt=b.dataset.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList(calc().E)}));
@@ -539,17 +563,18 @@ function openPanel(e){
  editId=e?e.id:null;typ=e?e.t:typ;basis='n';
  $('#pT').textContent=e?'Buchung bearbeiten':'Neue Buchung';$('#fdel').hidden=!e;
  $('#fd').value=e?e.d:(String(S.year)===today().slice(0,4)?today():S.year+'-12-31');
- $('#fx').value=e?e.x:'';$('#fn').value=e?e.n.toLocaleString('de-DE',{minimumFractionDigits:2}):'';$('#fr').value=e?e.r:'22';$('#fa').value=String(e?e.a??100:100);
+ $('#fx').value=e?e.x:'';$('#fn').value=e?e.n.toLocaleString('de-DE',{minimumFractionDigits:2}):'';$('#fr').value=e?e.r:'22';$('#fa').value=String(e?e.a??100:100);$('#fk').innerHTML='<option value="">– ohne –</option>'+Object.entries(KA).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('#fk').value=e&&e.kat||'';
  $('#sugg').innerHTML=[...new Set(entries.map(x=>x.x))].slice(0,50).map(x=>`<option value="${esc(x)}">`).join('');
  setTyp(typ);setBasis('n');panel.classList.add('open');panel.setAttribute('aria-hidden','false');$('#shade').style.display='block';setTimeout(()=>$(e?'#fn':'#fx').focus(),220)}
 function closePanel(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');$('#shade').style.display='none'}
 function setTyp(t){typ=t;$$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#dedW').hidden=t!=='out';calcRes()}
 function setBasis(b){basis=b;$$('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));calcRes()}
 function netOf(){const a=num($('#fn').value),r=$('#fr').value==='rc'?0:+$('#fr').value;return r2(basis==='b'?a/(1+r/100):a)}
-function calcRes(){const n=netOf(),r=$('#fr').value,v=r==='rc'?0:r2(n*r/100),a=typ==='out'?+$('#fa').value:100;
+function calcRes(){const n=netOf(),r=$('#fr').value,v=r==='rc'?0:r2(n*r/100),a=typ==='out'?num($('#fa').value):100;
  $('#res').innerHTML=`<div><span>Netto</span><span class="num">${f(n)}</span></div><div><span>MwSt ${r==='rc'?'(Reverse Charge)':r+' %'}</span><span class="num">${f(v)}</span></div>${typ==='out'&&a<100?`<div><span>davon abziehbar</span><span class="num">${f(r2(v*a/100))}</span></div>`:''}<div class="t"><span>Brutto</span><span class="num">${f(n+v)}</span></div>`}
 $$('[data-t]').forEach(b=>b.addEventListener('click',()=>setTyp(b.dataset.t)));
 $$('[data-b]').forEach(b=>b.addEventListener('click',()=>setBasis(b.dataset.b)));
+$('#fk').addEventListener('change',()=>{$('#fa').value=String(abzVon($('#fk').value));calcRes()});
 ['#fn','#fr','#fa'].forEach(s=>$(s).addEventListener('input',calcRes));
 $('#newBtn').addEventListener('click',()=>openPanel());
 $('#pX').addEventListener('click',closePanel);$('#shade').addEventListener('click',closePanel);
@@ -557,7 +582,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('op
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow()}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='n'){e.preventDefault();openPanel()}});
 $('#f').addEventListener('submit',ev=>{ev.preventDefault();
- const e={id:editId||uid(),d:$('#fd').value,t:typ,x:$('#fx').value.trim(),n:netOf(),r:$('#fr').value,a:typ==='out'?+$('#fa').value:100};
+ const vor=entries.find(x=>x.id===editId)||{},e={...vor,id:editId||uid(),d:$('#fd').value,t:typ,x:$('#fx').value.trim(),n:netOf(),r:$('#fr').value,a:typ==='out'?Math.max(0,Math.min(100,num($('#fa').value))):100,kat:typ==='out'?$('#fk').value:''};
+ if(e.r!=='rc')delete e.rs;if(!e.kat)delete e.kat;if(typ==='out'&&e.a!==abzVon(e.kat))e.aFix=1;else delete e.aFix;if(vor.src==='kern'&&(vor.kat||'')!==(e.kat||''))e.kFix=1;
  if(!e.d||!e.x||!e.n){toast('Bitte Datum, Beschreibung und Betrag ausfüllen');return}
  leaveDemo();const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);
  if(+e.d.slice(0,4)!==+S.year)S.year=+e.d.slice(0,4);
@@ -608,13 +634,13 @@ function parseCSV(txt){const out=[],bad=[];
   let d=c[0];const m=d.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);if(m)d=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){if(k)bad.push(k+1);return}
   const t=/^(a|aus|out|uscit|spes)/i.test(c[1])?'out':'in';let r=String(c[4]||'22').replace('%','').trim().toLowerCase();if(!['22','10','4','0','rc'].includes(r))r=r.startsWith('r')?'rc':'0';
-  out.push({id:uid(),d,t,x:c[2]||'(ohne Beschreibung)',n:r2(num(c[3])),r,a:t==='out'?(c[5]?Math.min(100,num(c[5])):100):100})});
+  out.push({id:uid(),d,t,x:c[2]||'(ohne Beschreibung)',n:r2(num(c[3])),r,a:t==='out'?(c[5]?Math.min(100,num(c[5])):100):100,...(t==='out'&&Object.keys(KA).find(k=>KA[k]===c[6])?{kat:Object.keys(KA).find(k=>KA[k]===c[6])}:{})})});
  return{out,bad}}
 function doImport(txt){const{out,bad}=parseCSV(txt);if(!out.length){toast('Keine gültigen Zeilen gefunden');return}
  leaveDemo();entries.push(...out);years();render();markDirty();toast(out.length+' Buchungen importiert'+(bad.length?', Zeilen '+bad.join(', ')+' übersprungen':''))}
 $('#imp').addEventListener('click',()=>doImport($('#csv').value));
 $('#file').addEventListener('change',async ev=>{const fl=ev.target.files[0];ev.target.value='';if(fl)doImport(await fl.text())});
-$('#exp').addEventListener('click',async()=>{const R=calc();const t='Datum;Art;Beschreibung;Netto;MwSt;Abziehbar\n'+[...R.E].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[dmy(e.d),e.t==='in'?'Einnahme':'Ausgabe',e.x.replace(/;/g,','),e.n.toFixed(2).replace('.',','),e.r.toUpperCase(),e.a??100].join(';')).join('\n');
+$('#exp').addEventListener('click',async()=>{const R=calc();const t='Datum;Art;Beschreibung;Netto;MwSt;Abziehbar;Kostenart\n'+[...R.E].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[dmy(e.d),e.t==='in'?'Einnahme':'Ausgabe',e.x.replace(/;/g,','),e.n.toFixed(2).replace('.',','),e.r.toUpperCase(),e.a??100,KA[e.kat]||''].join(';')).join('\n');
  $('#csv').value=t;try{await navigator.clipboard.writeText(t);toast('CSV in die Zwischenablage kopiert')}catch(e){toast('CSV steht im Textfeld – markieren und kopieren')}});
 
 // ---- Kontoauszug einlesen
@@ -667,6 +693,7 @@ function buildItems(list){
   if(keys.has(bk)){on=false;h='bereits importiert'}
   else if(x.amt>0){const zs={};base.filter(e=>e.src==='kern'&&e.t==='in').forEach(e=>{(zs[e.kz]=zs[e.kz]||{b:e.kb||0,d:e.d,x:e.x})});
    const m=Object.values(zs).find(z=>Math.abs(z.b-x.amt)<0.01&&Math.abs(new Date(z.d)-new Date(x.d))<=10*864e5);if(m){on=false;h='bereits über Datenkern gebucht: „'+m.x+'“'}}
+  else if(x.amt<0){const T=x.x.toUpperCase(),O=base.filter(e=>e.src==='kern'&&e.t==='out'&&e.kb),tg=e=>(new Date(x.d)-new Date(e.d))/864e5,nah=O.filter(e=>tg(e)>=-5&&tg(e)<=125),g=nah.find(e=>Math.abs(e.kb+x.amt)<.011)||nah.find(e=>e.lf&&nameHit(e.lf,T));if(g){on=false;h=Math.abs(g.kb+x.amt)<.011?'Rechnung ist schon erfasst: „'+g.x+'“':'Rechnungen von '+g.lf+' sind schon erfasst'}}
   if(h&&!on){/* schon erkannt */}
   else{const dup=base.find(e=>e.src!=='bank'&&Math.abs(r2(e.n+vatOf(e))-Math.abs(x.amt))<0.01&&(e.t==='in')===(x.amt>0)&&Math.abs(new Date(e.d)-new Date(x.d))<=10*864e5);
    if(dup){on=false;h='mögliches Duplikat: „'+dup.x+'“'}}
@@ -812,42 +839,57 @@ let KF_=null,KN=0;
 async function kStatusJ(an){let v='';try{v=await T.app.getVersion()}catch(e){}const K=KS();
  if(an&&!demo&&K.sichTag!==HTT.heute()){try{await HTT.sicherung(K.pfad,'jahresbilanz',snapshot());K.sichTag=HTT.heute()}catch(e){}}
  await HTT.status(K.pfad,{app:'jahresbilanz',name:'Jahresbilanz',version:v,an,fehler:''})}
-async function kLoadJ(){KF_=null;if(!kOnJ())return null;const p=KJ(KS().pfad,'finanzen.json');if(!(await kExJ(p)))return [];KF_=(JSON.parse(await T.fs.readTextFile(p)).eintraege||[]);return KF_}
+async function kLoadJ(){KF_=null;if(!kOnJ())return null;const p=KJ(KS().pfad,'finanzen.json');KF_=(await kExJ(p))?(JSON.parse(await T.fs.readTextFile(p)).eintraege||[]):[];KF_=KF_.concat(await kArchiv());return KF_}
+// Rechnungen aus dem Einkaufsarchiv für die Jahre vor dem laufenden Buchen (sonst kämen sie doppelt)
+async function kArchiv(){const K=KS(),von=+K.archAb||2026,bis=+K.ausgAb||2027,p=KJ(K.pfad,'einkauf','archiv.json');if(!(await kExJ(p)))return [];const A=JSON.parse(await T.fs.readTextFile(p)).b||[],E=[];
+ A.forEach(b=>{const y=+String(b.d).slice(0,4);if(b.td==='LS'||y<von||y>=bis)return;const aus=/^TD1[789]$/.test(b.td),R=Object.entries(b.v&&Object.keys(b.v).length?b.v:{22:b.n}).filter(([,n])=>Math.abs(n)>.004),bt=r2(R.reduce((s,[r,n])=>s+n*(aus?1:1+(+r)/100),0));
+  R.forEach(([r,n])=>E.push({k:`A|${b.id}|${r}`,z:`A|${b.id}`,d:b.d,t:'out',x:[b.l,b.nr].filter(Boolean).join(' · '),n:r2(n),...(aus&&+r?{r:'rc',rs:+r}:{r:b.rcN&&!+r?'rc':String(+r)}),kat:b.k,lf:b.l,brutto:bt,arch:1}))});return E}
 // Vorschlag: neue, geänderte und entfallene Buchungen
 function kPlan(L){const K=KS(),ab=+K.ausgAb||2027,ist={};(demo?[]:entries).filter(e=>e.src==='kern').forEach(e=>ist[e.kk]=e);
- const ok=L.filter(x=>x.t==='in'||(+String(x.d).slice(0,4)>=ab));const keys=new Set(ok.map(x=>x.k));
- const neu=[],aend=[];ok.forEach(x=>{const e=ist[x.k];if(!e)neu.push(x);else if(e.d!==x.d||Math.abs(e.n-x.n)>0.004||String(e.r)!==String(x.r))aend.push({x,e})});
- const weg=Object.values(ist).filter(e=>!keys.has(e.kk));const ohneAusg=L.filter(x=>x.t==='out'&&+String(x.d).slice(0,4)<ab).length;
+ const ok=L.filter(x=>x.t==='in'||x.arch||(+String(x.d).slice(0,4)>=ab));const keys=new Set(ok.map(x=>x.k));
+ const neu=[],aend=[];ok.forEach(x=>{const e=ist[x.k];if(!e)neu.push(x);else if(e.d!==x.d||Math.abs(e.n-x.n)>0.004||String(e.r)!==String(x.r)||(x.kat&&!e.kFix&&e.kat!==x.kat))aend.push({x,e})});
+ // vielleicht schon von Hand oder über die Bank erfasst: gleicher Bruttobetrag, bis 4 Monate nach der Rechnung
+ const eig=(demo?[]:entries).filter(e=>e.src!=='kern'&&e.t==='out'),tag=(a,b)=>(new Date(a)-new Date(b))/864e5,weg0=new Set();neu.forEach(x=>{if(x.t!=='out')return;const d=eig.find(e=>!weg0.has(e.id)&&Math.abs(r2(e.n+vatOf(e))-x.brutto)<.011&&tag(e.d,x.d)>=-5&&tag(e.d,x.d)<=125);if(d){x.dop=d.x;if(!neu.some(y=>y!==x&&y.z===x.z&&!y.dop))weg0.add(d.id)}});
+ const weg=Object.values(ist).filter(e=>!keys.has(e.kk));const ohneAusg=L.filter(x=>x.t==='out'&&!x.arch&&+String(x.d).slice(0,4)<ab).length;
  return{neu,aend,weg,ohneAusg,ab}}
 async function kCheckJ(){try{const L=await kLoadJ();if(!L)return;const P=kPlan(L);KN=P.neu.length+P.aend.length+P.weg.length;kBadge();await kStatusJ(true)}catch(e){}}
 function kBadge(){const b=$('#kBtn');if(b)b.innerHTML='🔗 Aus Datenkern …'+(KN?` <b style="background:var(--blue);color:#fff;border-radius:9px;padding:0 6px;font-size:12px">${KN}</b>`:'')}
 let KP=null;
 async function kOpen(){if(!kOnJ()){location.hash='einstellungen';toast('Bitte zuerst den Datenkern-Ordner verbinden');return}
  let L;try{L=await kLoadJ()}catch(e){toast('Datenkern nicht lesbar: '+e);return}if(!L){toast('Datenkern nicht erreichbar');return}
- KP=kPlan(L);const P=KP,row=(x,art,on=true)=>`<tr><td><input type="checkbox" data-kk="${esc(art+'|'+x.k)}" ${on?'checked':''}></td><td>${esc(dmy(x.d))}</td><td><span class="dot" style="display:inline-block;margin-right:6px;background:var(--${x.t==='in'?'in':'out'})"></span>${esc(x.x)}${x.projekt?` <span class="small mut">${esc(x.projekt)}</span>`:''}</td><td class="num">${f(x.n)}</td><td>${x.r==='rc'?'RC':x.r+' %'}</td><td class="small">${art==='neu'?'neu':art==='aend'?'geändert':'entfällt'}</td></tr>`;
+ KP=kPlan(L);const P=KP,row=(x,art,on=true)=>`<tr><td><input type="checkbox" data-kk="${esc(art+'|'+x.k)}" ${on?'checked':''}></td><td>${esc(dmy(x.d))}</td><td><span class="dot" style="display:inline-block;margin-right:6px;background:var(--${x.t==='in'?'in':'out'})"></span>${esc(x.x)}${x.projekt?` <span class="small mut">${esc(x.projekt)}</span>`:''}${x.kat?` <span class="tag">${esc(KA[x.kat]||'')}</span>`:''}${x.dop?`<div class="small" style="color:#9a4b00">vielleicht schon erfasst: ${esc(x.dop.slice(0,60))}</div>`:''}</td><td class="num">${f(x.n)}</td><td>${x.r==='rc'?'RC':x.r+' %'}</td><td class="small">${art==='neu'?'neu':art==='aend'?'geändert':'entfällt'}</td></tr>`;
  const ov=document.createElement('div');ov.id='kOv';ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px';
  ov.innerHTML=`<div class="card" style="max-width:900px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px">
   <h3 style="margin:0">🔗 Buchungen aus dem Datenkern</h3>
   <p class="small mut" style="margin:0">Einnahmen = Zahlungseingänge aus dem Angebots-Modul (Datum der Zahlung, anteilig je MwSt-Satz). Ausgaben = Wareneingänge ab Steuerjahr ${P.ab}${P.ohneAusg?` (${P.ohneAusg} Wareneingänge vor ${P.ab} werden nicht übernommen)`:''}. Nichts wird ohne „Übernehmen“ gebucht.</p>
-  <div class="scroll" style="overflow:auto"><table class="stack" id="kT"><thead><tr><th></th><th>Datum</th><th>Beschreibung</th><th class="num">Netto</th><th>MwSt</th><th></th></tr></thead><tbody>
-  ${P.neu.map(x=>row(x,'neu')).join('')}${P.aend.map(a=>row(a.x,'aend')).join('')}${P.weg.map(e=>row({k:e.kk,d:e.d,t:e.t,x:e.x+' (im Angebots-Modul gelöscht)',n:e.n,r:e.r},'weg',false)).join('')}
+  ${kSumme(P)}
+  <div class="scroll" style="overflow:auto"><table class="stack" id="kT"><thead><tr><th><input type="checkbox" id="kAlle" checked aria-label="alle"></th><th>Datum</th><th>Beschreibung</th><th class="num">Netto</th><th>MwSt</th><th></th></tr></thead><tbody>
+  ${P.neu.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>row(x,'neu',!x.dop)).join('')}${P.aend.map(a=>row(a.x,'aend')).join('')}${P.weg.map(e=>row({k:e.kk,d:e.d,t:e.t,x:e.x+' (im Angebots-Modul gelöscht)',n:e.n,r:e.r},'weg',false)).join('')}
   ${P.neu.length+P.aend.length+P.weg.length?'':'<tr><td colspan="6" class="mut">Alles ist schon übernommen.</td></tr>'}</tbody></table></div>
   <div class="row" style="justify-content:flex-end;gap:10px"><button type="button" id="kX">Schließen</button><button type="button" class="pri" id="kGo" ${P.neu.length+P.aend.length+P.weg.length?'':'disabled'}>Übernehmen</button></div></div>`;
- document.body.appendChild(ov);$('#kX').onclick=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});$('#kGo').onclick=kApplyJ}
+ document.body.appendChild(ov);$('#kX').onclick=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});$('#kGo').onclick=kApplyJ;$('#kAlle').onchange=e=>$$('#kT [data-kk]').forEach(c=>c.checked=e.target.checked)}
+// Vergleich der Jahre aus Einkauf und Rechnungsarchiv: nur lesen, zählt nirgends mit. Ab dem laufenden Buchen stehen die Zahlen in der Bilanz selbst
+async function jvLaden(){const K=KS(),bis=+K.ausgAb||2027,M={};if(!T||!K.pfad)return;try{for(const [k,p] of [['e',KJ(K.pfad,'rechnungen','archiv.json')],['a',KJ(K.pfad,'einkauf','archiv.json')]]){if(!(await kExJ(p)))continue;(JSON.parse(await T.fs.readTextFile(p)).b||[]).forEach(b=>{const y=+String(b.d).slice(0,4);if(b.td==='LS'||!y||y>=bis)return;const z=M[y]=M[y]||{e:[0,0],a:[0,0]};z[k][0]++;z[k][1]+=+b.n||0})}}catch(e){return}
+ const J=Object.keys(M).sort().reverse();$('#jvCard').hidden=!J.length;$('#jvT tbody').innerHTML=J.map(y=>{const z=M[y];return `<tr><td><b>${y}</b></td><td class="num">${z.e[0]}</td><td class="num">${f(r2(z.e[1]))}</td><td class="num">${z.a[0]}</td><td class="num">${f(r2(z.a[1]))}</td><td class="num"><b>${f(r2(z.e[1]-z.a[1]))}</b></td></tr>`}).join('')}
+window.addEventListener('focus',()=>jvLaden());setTimeout(jvLaden,600);
+// Zusammenfassung der neuen Ausgaben je Kostenart
+function kSumme(P){const O=P.neu.filter(x=>x.t==='out');if(!O.length)return'';const M=kaSummen(O.map(x=>({...x,kz:x.z,a:abzVon(x.kat)}))),arch=O.filter(x=>x.arch),J=[...new Set(arch.map(x=>x.d.slice(0,4)))].sort(),dop=new Set(O.filter(x=>x.dop).map(x=>x.z)).size;
+ return `${arch.length?`<p class="small" style="margin:0"><b>${new Set(arch.map(x=>x.z)).size} Rechnungen aus dem Einkauf</b> für ${J.join(', ')}.${dop?` ${dop} davon sind vielleicht schon erfasst und nicht angehakt.`:''}</p>`:''}<div class="small" style="display:flex;flex-wrap:wrap;gap:4px 16px">${Object.keys(M).sort((a,b)=>M[b].n-M[a].n).map(k=>`<span>${esc(KA[k]||'ohne Kostenart')} <b>${f(M[k].n)}</b> <span class="mut">(${M[k].B.size})</span></span>`).join('')}</div>`}
 function kApplyJ(){const sel=new Set($$('#kT [data-kk]').filter(c=>c.checked).map(c=>c.dataset.kk));if(!sel.size){$('#kOv').remove();return}leaveDemo();
  let a=0,u=0,d=0;const P=KP;
- P.neu.forEach(x=>{if(!sel.has('neu|'+x.k))return;entries.push({id:uid(),d:x.d,t:x.t,x:x.x,n:x.n,r:x.r,a:100,src:'kern',kk:x.k,kz:x.z,kb:x.brutto});a++});
- P.aend.forEach(({x,e})=>{if(!sel.has('aend|'+x.k))return;Object.assign(e,{d:x.d,x:x.x,n:x.n,r:x.r,kz:x.z,kb:x.brutto});u++});
+ P.neu.forEach(x=>{if(!sel.has('neu|'+x.k))return;entries.push({id:uid(),d:x.d,t:x.t,x:x.x,n:x.n,r:x.r,...(x.rs?{rs:x.rs}:{}),a:x.t==='out'?abzVon(x.kat):100,...(x.kat?{kat:x.kat}:{}),...(x.lf?{lf:x.lf}:{}),src:'kern',kk:x.k,kz:x.z,kb:x.brutto});a++});
+ P.aend.forEach(({x,e})=>{if(!sel.has('aend|'+x.k))return;Object.assign(e,{d:x.d,x:x.x,n:x.n,r:x.r,kz:x.z,kb:x.brutto});if(x.rs)e.rs=x.rs;else delete e.rs;if(x.kat){e.kat=x.kat;if(!e.aFix)e.a=abzVon(x.kat)}u++});
  const del=new Set(P.weg.filter(e=>sel.has('weg|'+e.kk)).map(e=>e.id));if(del.size){entries=entries.filter(e=>!del.has(e.id));d=del.size}
- years();render();markDirty();$('#kOv').remove();KN=0;kBadge();toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
+ years();render();markDirty();$('#kOv').remove();KN=0;kBadge();{const y=P.neu.filter(x=>sel.has('neu|'+x.k)).map(x=>x.d.slice(0,4)).sort().at(-1);if(y&&+y!==+S.year){S.year=+y;years();yearFields();render()}}toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
 function kCardJ(){const K=KS();return `<div class="card nur-einzel" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
  <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Modul. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
  ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in HTT Büro.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>
  <div><label class="f" for="kAb">Wareneingänge automatisch als Ausgaben ab Steuerjahr</label><input id="kAb" type="number" min="2020" max="2100" value="${esc(K.ausgAb||2027)}" style="width:120px"></div>
+ <div><label class="f" for="kArch">Rechnungen davor aus dem Einkauf übernehmen ab Steuerjahr</label><input id="kArch" type="number" min="2020" max="2100" value="${esc(K.archAb||2026)}" style="width:120px"></div>
  <div class="row"><button type="button" id="kCon" class="pri">${K.an?'Speichern':'Verbinden'}</button>${K.an?'<button type="button" id="kOff">Trennen</button>':''}<span class="small mut">${K.an?'● verbunden':'nicht verbunden'}${T&&T.fs?'':' · nur in der Windows-App'}</span></div></div>`}
 function kBindJ(){const c=$('#kCard');if(!c)return;
  if($('#kPick'))$('#kPick').onclick=async()=>{try{const p=await T.dialog.open({directory:true,multiple:false});if(p)$('#kPf').value=String(p)}catch(e){toast('Nur in der Windows-App')}};
- $('#kCon').onclick=async()=>{const p=$('#kPf').value.trim(),K=KS();K.ausgAb=+$('#kAb').value||2027;
+ $('#kCon').onclick=async()=>{const p=$('#kPf').value.trim(),K=KS();K.ausgAb=+$('#kAb').value||2027;K.archAb=+$('#kArch').value||2026;
   if(!(T&&T.fs)){toast('Nur in der Windows-App');return}if(!p||!(await kExJ(KJ(p,'projekte.json')))){toast('Kein Datenkern in diesem Ordner (projekte.json fehlt)');return}
   K.pfad=p;K.an=true;markDirty();c.outerHTML=kCardJ();kBindJ();await kCheckJ();toast('Datenkern verbunden'+(KN?` – ${KN} Buchungen bereit`:''))};
  const off=$('#kOff');if(off)off.onclick=async()=>{await kStatusJ(false);KS().an=false;markDirty();c.outerHTML=kCardJ();kBindJ();KN=0;kBadge()}}
@@ -875,7 +917,7 @@ function coRO(){const on=kOnJ()&&!!KS().firmaKern;const keys=new Set(CO_MAP.map(
  if(!entries.length){demo=true;entries=DEMO.slice()}
  applyS();route();render();showState();
  {const s=document.querySelector('#v-einstellungen .sgrid');if(s){s.insertAdjacentHTML('afterbegin',kCardJ());kBindJ()}}$('#kBtn').addEventListener('click',kOpen);kBadge();setTimeout(kAutoJ,800);
- window.__jb={get HTT(){return HTT},get entries(){return entries},vatOf,buildItems,get B(){return B},get demo(){return demo},set demo(v){demo=v},saveNow,KS,kOnJ,kCheckJ,get KN(){return KN},kOpen};setInterval(()=>{if(kOnJ())kCheckJ()},300000);
+ window.__jb={get HTT(){return HTT},get entries(){return entries},vatOf,buildItems,get B(){return B},get demo(){return demo},set demo(v){demo=v},saveNow,KS,kOnJ,kCheckJ,get KN(){return KN},kOpen,kApplyJ,jvLaden,calcY,calc,openPanel,get S(){return S}};setInterval(()=>{if(kOnJ())kCheckJ()},300000);
  if(T&&T.fs&&L&&!L.format&&!demo)saveNow();
 })();
 

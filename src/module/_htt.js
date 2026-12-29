@@ -1,5 +1,7 @@
 /* Datenkern-Anbindung für alle Module: Ordner aus HTT Büro, Sperre, Status, tägliche Sicherung */
 const HTT={fs:null,
+ // Kostenarten für Einkauf (Angebots-Modul) und Jahresbilanz
+ kostenarten:{mat:'Material',fremd:'Fremdleistung',essen:'Essen',nacht:'Übernachtung',sprit:'Treibstoff und Maut',auto:'Fahrzeuge',buero:'Büro und Verwaltung',miete:'Miete und Entsorgung',kleid:'Arbeitskleidung',sonst:'Sonstiges'},
  j:(...a)=>a.filter(x=>x!=null&&x!=='').map((x,i,arr)=>{x=String(x);if(i)x=x.replace(/^[\\/]+/,'');if(i<arr.length-1)x=x.replace(/[\\/]+$/,'');return x}).join('\\'),
  heute:()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
  async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
