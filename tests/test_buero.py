@@ -263,6 +263,25 @@ async def lieferangebote(b, U):
     R('Badplaner: Artikel beim richtigen Objekt, Tauschen klappt', t == [[['wc', ''], ['duschtasse', 'Tasse'], ['zub', 'Halter']], [['wc', ''], ['duschtasse', 'Tasse 2'], ['zub', 'Halter']]], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def werkzeug(b, U):
+    print('Werkzeugliste')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('lager')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900); await f.evaluate("LTAB='wz';go('lager')")
+    # Excel-Datei wie aus der Tabelle: Titelzeilen, Kopfzeile, Datum als Zahl oder Text, führende Nullen, Zahl als Belegnummer
+    roh = await f.evaluate("""async()=>{const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX'),wb=X.utils.book_new(),H=['Gruppe','Bezeichnung','Menge','Vorhanden','Standort','Gekauft am','Lieferant','Einkauf netto gesamt','Artikelnummer','Beleg','Hinweis','Seriennummer'];
+      const A=(n,r)=>X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(r),n);A('Maschinen',[['Titel'],['Artikel in der Liste',2],H,['Maschinen','Bohrhammer A',1,'','',45259,'L1',100.5,'x','07',null,'1883'],['Maschinen','Säge B',1,'Defekt','Halle','2024 und 2025','L2','','y',1894,'','']]);
+      A('Handwerkzeug',[['Titel'],H,['Zangen','Zange C',3,'','',45000,'L1',12,'z','9','','']]);A('Nur geliehen',[['Leihwerkzeug'],['Gerät','Datum','Lieferant','Leihgebühr netto','Beleg'],['Presse D',45000,'L3',10,'2187']]);return X.write(wb,{type:'base64',bookType:'xlsx'})}""")
+    async def ein():
+        async with g.expect_file_chooser() as c: await f.evaluate('wzDatei()')
+        await (await c.value).set_files({'name': 'Liste.xlsx', 'mimeType': 'application/octet-stream', 'buffer': base64.b64decode(roh)}); return await warte(g, "/Werkzeugliste einlesen/.test(IFR.angebote.contentDocument.querySelector('#mtitle').textContent)")
+    ok = await ein(); t = await f.evaluate("()=>{wzUebernehmen();return S.werkzeug.map(x=>[x.art,x.n,x.menge,x.vorh,x.d,x.ek,x.beleg])}")
+    R('Excel-Liste eingelesen', ok and t == [['m', 'Bohrhammer A', 1, '', '2023-11-29', 100.5, '07'], ['m', 'Säge B', 1, 'Defekt', '2024 und 2025', None, '1894'], ['h', 'Zange C', 3, '', '2023-03-15', 12, '9'], ['l', 'Presse D', 1, '', '2023-03-15', 10, '2187']], t)
+    await f.evaluate("()=>{const x=S.werkzeug[0];wzForm(x.id);$('#wz_ort').value='Ford';$('#wz_vorh').value='Ja';wzSave(x.id);S.werkzeug[1].vorh='Ja'}"); await ein(); t = await f.evaluate("()=>{const n=WZI.filter(r=>!r.alt||r.F.length).length;closeModal();return [n,S.werkzeug.length,S.werkzeug[0].ort,S.werkzeug[0].d,S.werkzeug[0].gepr===today(),S.werkzeug[1].vorh]}")
+    R('Zweites Einlesen verdoppelt und überschreibt nichts', t == [0, 4, 'Ford', '2023-11-29', True, 'Ja'], t)
+    t = await f.evaluate("()=>{const v=(S.bew||[]).length;wzSetzen(S.werkzeug[2].id,'Verliehen');const m=!$('#modal').classList.contains('hidden');closeModal();WZF.art='h';render();return [m,v,(S.bew||[]).length,/Verliehen/.test($('#main').innerText)]}"); R('Verliehen fragt nach dem Namen, Lagerbestand bleibt unberührt', t[0] and t[1] == t[2] and t[3], t)
+    await f.evaluate('wzExport()'); await g.wait_for_timeout(500); d = await g.evaluate("Object.values(__DATEIEN__).filter(x=>/Werkzeugliste .*\\.xlsx$/.test(x.p)).map(x=>[x.p,x.d.slice(0,4)])"); R('Export als Excel liegt auf dem Desktop', len(d) == 1 and 'Desktop' in d[0][0] and d[0][1] == 'UEsD', d)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def handy(b, U):
     print('Handy-Seite')
     c = await b.new_context(viewport={'width': 390, 'height': 844}); g = await c.new_page(); F = []; g.on('pageerror', lambda e: F.append(str(e)[:200]))
@@ -279,7 +298,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
         await module(b, U)
-        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await ablauf(b, U); await handy(b, U)
+        if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await ablauf(b, U); await werkzeug(b, U); await handy(b, U)
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
