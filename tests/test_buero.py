@@ -26,7 +26,7 @@ def aufbau():
         R(f'{m}: alle Dateien vorhanden', not fehlt, fehlt)
     doppelt = [m for m in MODULE if re.search(r"const HTT=\{|const NORM_REGELN=|updater\.check", lies(f'src/module/{m}/index.html'))]
     R('Gemeinsame Teile stehen nur einmal im Programm', not doppelt and 'const NORM_REGELN=' not in lies('src/index.html'), doppelt)
-    R('Preislisten sind von den Sicherungen ausgenommen', lies('src/index.html').count("'sicherung', 'preislisten'") == 3)
+    R('Preislisten sind von den Sicherungen ausgenommen', lies('src/index.html').count("'sicherung', 'preislisten'") == 4)
     bek = set(re.findall(r'(?:modul::)?(\w+)', re.search(r'generate_handler!\[(.*?)\]', lies('src-tauri/src/lib.rs'), re.S).group(1))) - {'modul'}
     stub = set(re.findall(r'\b(\w+): (?:a|\(\)) =>', lies('tests/tauri_stub.js')))
     a = lies('src/module/angebote/index.html'); teil = re.search(r'const RAW_ITEMS=\[.*?\n\];', a, re.S).group(0) + re.search(r'const DEF_LOHN=.*?\n\];', a, re.S).group(0)
@@ -74,7 +74,7 @@ async def angebote(b, U):
     R('Datenkern-Vorschau erscheint', await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)")); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(800)
     n = await f.evaluate("()=>{S.items.forEach(i=>i.ek=12.5);S.lohn.forEach(l=>l.satz=40);demoDaten();save();return [S.docs.length,S.kunden.length]}"); await g.wait_for_timeout(1200)
     R('Belege und Kunden angelegt', n[0] > 0, n)
-    x = await f.evaluate("""async()=>{const D=S.docs.filter(d=>d.typ==='RE');const E=[];Object.assign(S.settings,{piva:'01234567890',cf:'01234567890'});for(const d of D){try{await xmlExport(d.id)}catch(e){E.push(d.nr+': '+e)}await new Promise(r=>setTimeout(r,150));closeModal()}return {n:D.length,E,T:Object.fromEntries(D.map(d=>[d.nr,totals(d).brutto]))}}""")
+    x = await f.evaluate("""async()=>{const D=S.docs.filter(d=>d.typ==='RE');const E=[];Object.assign(S.settings,{firma:'Muster GmbH',strasse:'Hauptstraße 1',plz:'39012',ort:'Meran',prov:'BZ',piva:'01234567890',cf:'01234567890'});for(const d of D){try{await xmlExport(d.id)}catch(e){E.push(d.nr+': '+e)}await new Promise(r=>setTimeout(r,150));closeModal()}return {n:D.length,E,T:Object.fromEntries(D.map(d=>[d.nr,totals(d).brutto]))}}""")
     xml = await g.evaluate("Object.values(__DATEIEN__).filter(x=>/\\.xml$/i.test(x.p)).map(x=>x.d)"); xml = list(dict.fromkeys(xml))   # Ablage und Desktop: gleiche Datei nur einmal
     gut = 0; schlecht = []
     for s in xml:
@@ -84,6 +84,9 @@ async def angebote(b, U):
             if abs(br - su) > .02: schlecht.append(f'{nr}: {br} ≠ {su:.2f}')
         except Exception as e: schlecht.append(str(e))
     R(f'SDI-Dateien ({len(xml)} von {x["n"]} Rechnungen) gültig, Summen stimmen', len(xml) == x['n'] and not schlecht and not x['E'], [schlecht, x['E']])
+    z = await f.evaluate('''async()=>{const O=[],s=JSON.stringify(S.docs),c=JSON.stringify(S.counters),w=()=>new Promise(r=>setTimeout(r,60)),neu=()=>projects().find(P=>P.docs.length===1&&P.base.typ==='AN'&&P.base.status==='offen');const auf=async(i)=>{const P=neu();projView(P.root);O.push(document.querySelector('#pNext').textContent);document.querySelector('#pNext').click();await w();document.querySelectorAll('#mbody button')[i].click();await w();const Q=projects().find(x=>x.root===P.root);O.push([Q.docs.find(d=>d.typ==='AN').status,Q.docs.length,document.querySelector('#pNext').textContent])};
+      if(S.docs.filter(d=>d.typ==='AN').length<2)O.push('zu wenig');const x=clone(S.docs.find(d=>d.typ==='AN'));for(const i of [1,2])S.docs.push({...clone(x),id:'zz'+i,root:'zz'+i,nr:'AN-T-'+i,status:'offen'});await auf(1);await auf(0);S.docs=JSON.parse(s);S.counters=JSON.parse(c);closeModal();save();render();return O}''')
+    R('„Kunde hat zugesagt …“: nur merken oder gleich mit Auftragsbestätigung', z == ['Kunde hat zugesagt …', ['angenommen', 1, 'Auftrag erstellen'], 'Kunde hat zugesagt …', ['angenommen', 2, 'Rechnung …']], z)
     await g.wait_for_timeout(800); soll = await f.evaluate("[S.docs.length,S.kunden.length]"); await g.reload(); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('kunden')")
     f = next(x for x in g.frames if '/angebote/' in x.url); ist = await f.evaluate("[S.docs.length,S.kunden.length]"); R('Nach Neustart ist alles noch da', ist == soll, f'{ist} statt {soll}')
     R('Keine Fehler im Ablauf', not g.fehler, g.fehler); await g.context.close()
@@ -304,7 +307,7 @@ async def einkauf(b, U):
     t = await f.evaluate("[EKI.L.length,EG.R.length,EG.rc,r2(EKI.L.reduce((s,b)=>s+b.n,0)),EKI.L.map(b=>b.k)]"); R('ZIP gelesen: Eigenbeleg ausgelassen, eigene Rechnung nur fürs Archiv, Gutschrift abgezogen', ok and t == [4, 1, 1, 91.87, ['mat', 'mat', 'mat', 'essen']], t)
     await f.evaluate("egAlles()"); await g.wait_for_timeout(400); t = await f.evaluate("()=>{const A=ekArtikel(),s=A.find(a=>a.nr==='A1'),k=A.find(a=>a.nr==='K1');return [EKA.b[0].ls,s.min,s.max,s.ek,k.q,k.e,k.ek,EKA.b[0].z[0][5],S.waren.length,S.bew.length]}")
     R('Artikel mit genauem Preis, Kabel in Metern, Lieferscheine erkannt, nichts gebucht', t == [['EN11051', '3177'], 0.0337, 0.05, 0.05, 80, 'm', 0.8, 3.37] + v, t)
-    t = await f.evaluate("()=>{const n=S.docs.length;go('docs');DFILTER='AR';DSEARCH='';render();const M=$('#main'),r=[RAA.b.length,RAA.b[0].n,/nur lesbar/.test(M.innerText),M.querySelectorAll('.dlist tr').length,S.docs.length-n];raZeig(encodeURIComponent(RAA.b[0].id));r.push(document.querySelectorAll('#modal input,#modal textarea,#modal select,#mbody input').length,/Eigene/.test($('#mbody').innerText));closeModal();DFILTER='';LTAB='ek';go('lager');return r}"); R('Eigene Rechnung im Archiv: lesbar, ohne Bearbeitung, zählt nirgends', t == [1, 9, True, 2, 0, 0, True], t)
+    t = await f.evaluate("async()=>{await shLaden();const n=S.docs.length;ARS='re';go('docs');DFILTER='AR';DSEARCH='';render();const M=$('#main'),r=[RAA.b.length,RAA.b[0].n,/nur lesbar/.test(M.innerText),M.querySelectorAll('.dlist tr').length,S.docs.length-n];raZeig(encodeURIComponent(RAA.b[0].id));r.push(document.querySelectorAll('#modal input,#modal textarea,#modal select,#mbody input').length,/Eigene/.test($('#mbody').innerText));closeModal();DFILTER='';LTAB='ek';go('lager');return r}"); R('Eigene Rechnung im Archiv: lesbar, ohne Bearbeitung, zählt nirgends', t == [1, 9, True, 2, 0, 0, True], t)
     t = await g.evaluate("()=>Object.values(window.__DATEIEN__).map(x=>x.p).filter(p=>/\\\\belege\\\\/.test(p)).map(p=>p.replace(/^.*?.belege./,'')).sort()"); s = await f.evaluate("[EKA.b.every(b=>b.f),RAA.b[0].f]")
     R('Originaldateien liegen nach Jahr und Art im Datenkern', len(t) == 6 and '2025\\Eigenbelege\\2025-03-05 Monteur Muster 1-RC.xml' in t and '2026\\Eingang\\2026-02-01 Muster Handel 12 Gutschrift.xml' in t and s == [True, '2025\\Ausgang\\2025-03-05 R1.xml'.join(['belege\\', ''])], [t, s])
     t = await f.evaluate("""async()=>{const z={k:'J2025',t:'Jahr 2025',von:'2025-01-01',bis:'2025-12-31'},o=stbZeitraeume;window.stbZeitraeume=()=>[z];STB_Z='J2025';let l='';const b=zipBauen;window.zipBauen=F=>{l=F;return b(F)};await stbErstellen('J2025');window.zipBauen=b;window.stbZeitraeume=o;closeModal();const L=new TextDecoder().decode(l.find(x=>x.name==='Liste.csv').data);return [l.map(x=>x.name).sort(),/EINGANGSRECHNUNGEN/.test(L),/Summe;;;;;;107,37;23,62;130,99/.test(L),/EIGENE RECHNUNGEN AUS DEM ARCHIV/.test(L)]}""")
@@ -370,6 +373,86 @@ async def monat(b, U):
     t = await j.evaluate("()=>[location.hash,document.querySelector('#bPrev').innerText]"); R('Kontoauszug geht in die Vorschau der Jahresbilanz', t[0] == '#kontoauszug' and 'Auszug.csv' in t[1], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+def paradox(felder, zeilen):
+    """Kleine Paradox-Tabelle (Version 7) für den Test bauen. felder: [(Name, Typ, Länge)], Typ A Text, N Zahl, S kurz, D Datum, L Ja/Nein, M Memo (kurz, in der Zeile)."""
+    import struct, datetime
+    TYP = {'A': 1, 'N': 6, 'S': 3, 'D': 2, 'L': 9, 'M': 12}; GR = {'N': 8, 'S': 2, 'D': 4, 'L': 1}
+    F = [(n, TYP[t], GR.get(t, l), t) for n, t, l in felder]; rs = sum(f[2] for f in F); hs = 2048; bs = 4
+    def w(t, g, v):
+        if v in (None, ''): return bytes(g)
+        if t == 'A': return str(v).encode('cp1252')[:g].ljust(g, b'\0')
+        if t == 'S': return struct.pack('>H', v + 0x8000)
+        if t == 'L': return bytes([0x81 if v else 0x80])
+        if t == 'D': return struct.pack('>I', (datetime.date.fromisoformat(v) - datetime.date(1, 1, 1)).days + 1 + 0x80000000)
+        if t == 'N': r = struct.pack('>d', v); return bytes([r[0] | 0x80]) + r[1:] if v >= 0 else bytes(255 - c for c in r)
+        r = v.encode('cp1252'); return r.ljust(g - 10, b'\0') + struct.pack('<IIH', 0, len(r), 1)
+    h = bytearray(hs); struct.pack_into('<HHBBI', h, 0, rs, hs, 0, bs, len(zeilen)); struct.pack_into('<HH', h, 0xC, 1, 1); struct.pack_into('<H', h, 0x21, len(F)); h[0x39] = 0xC; p = 0x78
+    for f in F: h[p] = f[1]; h[p + 1] = f[2]; p += 2
+    p += 4 + 4 * len(F) + 261
+    for f in F: e = f[0].encode('cp1252') + b'\0'; h[p:p + len(e)] = e; p += len(e)
+    d = b''.join(b''.join(w(f[3], f[2], z.get(f[0])) for f in F) for z in zeilen); assert len(d) < bs * 1024 - 6
+    return bytes(h) + (struct.pack('<HHh', 0, 0, len(d) - rs) + d).ljust(bs * 1024, b'\0')
+
+async def uebernahme(b, U):
+    """Alte Daten übernehmen: SHM-Tabellen, Lieferscheine und Zählung (erfundene Daten)."""
+    print('Alte Daten übernehmen (SHM, Lieferscheine, Magazin)')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('lager')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(1500)
+    P = lambda nr, a, d, n, **x: {'Belegnummer': nr, 'Belegart': a, 'Belegdatum': d, 'Projektnummer': 'P24-0001', 'Identnummer': '1', 'Name 1': 'Muster Bau', 'Text': 'Bad Muster', 'Gesamtbetrag Netto': n, 'Gesamtbetrag Brutto': n * 1.22, 'Erledigt': 'X', **x}
+    proj = paradox([('Belegnummer', 'A', 12), ('Belegart', 'S', 0), ('Belegdatum', 'D', 0), ('Projektnummer', 'A', 12), ('Stammbeleg', 'A', 12), ('Identnummer', 'A', 10), ('Name 1', 'A', 30), ('Name 2', 'A', 30), ('Text', 'A', 40), ('Gesamtbetrag Netto', 'N', 0), ('Gesamtbetrag Brutto', 'N', 0), ('Erledigt', 'A', 1)],
+        [P('P24-0001', 0, '2024-02-01', 0), P('A24-0001', 1, '2024-02-02', 110), P('U24-0001', 2, '2024-03-01', 110), P('G24-0001', 5, '2024-04-01', -50), P('Z99-9999', 3, '2024-04-01', 10)])
+    Q = lambda i, a, t, m, ep, s, **x: {'LinkNr': 'U24-0001', 'LfdNr': i, 'PosArt': a, 'Position': str(i), 'Text': t, 'Menge': m, 'Einheit': 'Stk' if m else '', 'Einzelpreis Netto': ep, 'Summe Nettopreis': s, **x}
+    pos = paradox([('LinkNr', 'A', 12), ('LfdNr', 'S', 0), ('PosArt', 'A', 1), ('Position', 'A', 8), ('Text', 'M', 120), ('Langtext', 'M', 20), ('Menge', 'N', 0), ('Einheit', 'A', 5), ('Einzelpreis Netto', 'N', 0), ('Rabatt-Prozent', 'N', 0), ('Summe Nettopreis', 'N', 0), ('Identnummer', 'A', 12), ('EK-Preis', 'N', 0), ('Alternativ', 'L', 0), ('Eventual', 'L', 0)],
+        [Q(2, 'A', "{\\rtf1\\ansi{\\fonttbl{\\f0 Arial;}}\\f0 T\\'fcr wei\\'df\\par zwei}", 2, 55, 110, **{'EK-Preis': 30.5, 'Identnummer': 'X1'}), Q(1, 'I', 'Titel', 0, 0, 110), Q(3, 'U', 'Teil', 4, 5, 20)])
+    adr = paradox([('Identnummer', 'A', 10), ('Adress-Art', 'A', 1), ('Name 1', 'A', 30), ('Ort', 'A', 20), ('UStIdNr', 'A', 14), ('Kunden-Nr', 'A', 10), ('Stichwort 2', 'A', 20), ('Telefon', 'A', 16)],
+        [{'Identnummer': '1', 'Adress-Art': 'K', 'Name 1': 'Muster Bau', 'UStIdNr': '09876543210', 'Kunden-Nr': 'ABC1234', 'Telefon': '0473'}, {'Identnummer': '2', 'Adress-Art': 'K', 'Name 1': 'Gleich'}, {'Identnummer': '3', 'Adress-Art': 'K', 'Name 1': 'Gleich'}, {'Identnummer': '4', 'Adress-Art': 'L', 'Name 1': 'Lieferant'}])
+    xl = lambda n, A: f.evaluate("async([n,A])=>{const X=await libLoad('../_vendor/xlsx.full.min.js','XLSX'),w=X.utils.book_new();X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(A),n);return [...new Uint8Array(X.write(w,{type:'array',bookType:'xlsx'}))]}", [n, A])
+    KZ = ['Fach', 'Artikel', 'Nummer', 'Lieferant', 'Einheit', 'Soll', 'Gezählt', 'Differenz', 'Einkauf je Einheit', 'Wert Differenz', 'Notiz', 'Hinweis']; Z = lambda n, c, s, q, p: ['Regal A', n, c, 'MEB', 'Stk', s, q, '', p, '', '', '']
+    zl = bytes(await xl('Alle Artikel', [KZ, Z('Dose', 'D1', 10, '', 2), Z('Dose', 'D2', 5, 4, 3), Z('Weg', 'W', 3, 0, 10), Z('Rest', 'R', 0, '', 1)])); ls = bytes(await xl('Lieferscheine', [['Datum', 'Lieferant', 'Lieferschein', 'Auftrag oder Notiz', 'Material', 'Einkauf netto'], ['01.03.2024', 'MEB', '4711', 'U24-0001, Rest offen', '10 Dosen', 20.5], ['02.03.2024', 'MEB', '4712', 'offen', '1 Zeilen', '']]))
+    D_ = lambda n, d: {'name': n, 'mimeType': 'application/octet-stream', 'buffer': d}
+    await f.evaluate("ueStart()"); await f.set_input_files('#ueF', [D_('PROJEKT.DB', proj), D_('PROPOS.DB', pos), D_('PROPOS.MB', b'x'), D_('ADRESSEN.DB', adr), D_('Zählung Magazin.xlsx', zl), D_('Lieferscheine Lieferanten.xlsx', ls)]); await g.wait_for_timeout(1200)
+    t = await f.evaluate("[UE.err,UE.shm.B.length,UE.shm.B[3].n,UE.shm.B[1].d,UE.shm.Z['U24-0001'].map(z=>z[2]),UE.shm.Z['U24-0001'][1][9],UE.shm.KD.map(k=>k.piva+k.sdi+k.tel),UE.lg.R.length,UE.ls.R.length]")
+    R('SHM-Tabellen, Zählung und Lieferscheine gelesen', t == ['', 4, -50, '2024-02-02', ['Titel', 'Tür weiß\nzwei', 'Teil'], 30.5, ['09876543210ABC1234', '', ''], 4, 2], t)
+    n0 = await f.evaluate("[S.docs.length,S.kunden.length]"); await f.evaluate("ueGo()"); await g.wait_for_timeout(900)
+    t = await f.evaluate("([d,k])=>[S.docs.length-d,S.kunden.length-k,document.querySelectorAll('#main .plist tr').length,S.invLauf.rows.map(r=>[r.n,r.s,r.q]).sort((a,b)=>a[0].localeCompare(b[0])),r2(lgRows('mag').reduce((s,r)=>s+r.wert,0)),SHM.ls.length]", n0)
+    R('Archiv, Kunden, Soll und Inventur angelegt, keine Belege gebucht', t == [0, 3, 2, [['Dose · D1', 10, None], ['Dose · D2', 5, 4], ['Weg', 3, 0]], 65, 2], t)
+    t = await f.evaluate("async()=>{shProj('P24-0001','ueb');let a=$('#main').innerText;shProj('P24-0001','ls');a+=$('#main').innerText;await shBeleg('U24-0001');const b=$('#mbody');return [/U24-0001/.test(a)&&/4711/.test(a)&&!/4712/.test(a),/Tür weiß/.test(b.innerText),b.querySelectorAll('.shu[hidden]').length,b.querySelectorAll('input,textarea,select').length]}"); R('Projekt mit Belegen und Lieferscheinen, nur lesbar', t == [True, True, 1, 0], t)
+    t = await g.evaluate("async()=>{SUCHE.idx=null;await sucheIndex();const q=x=>sucheTreffer(x).map(e=>e.art);return [q('A24-0001'),q('4711')]}"); R('Suche Strg+K findet SHM-Belege und Lieferscheine', t == [['SHM-Angebot'], ['Lieferschein Lieferant']], t)
+    await f.evaluate("shProj('P24-0001','ueb')"); await f.set_input_files('#shF', [D_('DiCo 2024-01.pdf', b'%PDF1'), D_('POS Muster.pdf', b'%PDF2'), D_('Auftrag unterschrieben.pdf', b'%PDF3'), D_('DiCo 2024-01.pdf', b'%PDF1')]); await g.wait_for_timeout(500)
+    t = await f.evaluate("()=>{const d=shmP('P24-0001').dok,o=[d.map(x=>x.k),d[0].f,S.docs.length];shProj('P24-0001','ueb');return [...o,/DiCo 2024-01/.test($('#main').innerText),seiteJetzt()]}"); da = await g.evaluate("()=>Object.values(window.__DATEIEN__).filter(x=>/belege.Projekte.P24-0001/.test(x.p)).length")
+    R('Eigene Dokumente beim SHM-Projekt, Art erkannt, doppelte nur einmal', t == [['dico', 'pos', 'auftrag'], 'belege\\Projekte\\P24-0001\\DiCo 2024-01.pdf', n0[0], True, 'projekt'] and da == 3, [t, da])
+    await f.evaluate("ueStart()"); await f.set_input_files('#ueF', [D_('Zählung Magazin.xlsx', bytes(await xl('Alle Artikel', [KZ, Z('Dose', 'D1', 10, 7, 2), Z('Dose', 'D2', 5, 4, 3), Z('Weg', 'W', 3, 0, 10)])))]); await g.wait_for_timeout(500)
+    t = await f.evaluate("async()=>{await ueGo();const v=invStand();window.pdfDesktop=()=>{};invAbschluss();const w=r2(lgRows('mag').reduce((s,r)=>s+r.wert,0)),i=S.inventuren.at(-1);invLoeschen(i);FIFO_C=null;return [v.f,v.n,w,i.quelle,lgRows('mag').length]}")
+    R('Neue Zählung ergänzt, Abschluss bucht das Gezählte, alles rücknehmbar', t == [3, 3, 26, 'ue', 0], t)
+    t = await f.evaluate('''async()=>{const O=[];SHM.b.push({nr:'U24-0002',d:'2024-05-01',a:2,p:'P24-0001',s:'',kd:'1',k:'Muster Bau',t:'Heizung',n:1000.01,b:1100.01,x:0},{nr:'U24-0003',d:'2024-05-02',a:2,p:'P24-0001',s:'',kd:'1',k:'Muster Bau',t:'Anderes',n:50,b:61,x:0},{nr:'R24-0002',d:'2024-06-01',a:5,p:'P24-0001',s:'U24-0002',kd:'1',k:'Muster Bau',t:'',n:400,b:440,x:1},{nr:'R24-0003',d:'2024-06-02',a:5,p:'P24-0001',s:'',kd:'1',k:'Muster Bau',t:'',n:20,b:22,x:1});
+      SHMZ['U24-0002']=[['1','I','Titel',0,'',0,0,1000.01,'',0,''],['1.1','A','Kessel',1,'Stk',900,0,900,'',0,10],['1.2','L','Arbeit',2,'Std.',50.004,0,100.01,'',0,10],['1.3','A','Wunsch',1,'Stk',70,0,0,'',0,10],['1.4','A','leer',0,'Stk',70,0,0,'',0,10]];SHMZ['U24-0002'][3][1]='Ae';SHMZ['R24-0002']=[['1','A','x',1,'Stk',400,0,400,'',0,10]];
+      const um=()=>r2(umsatzJahr(2024).reduce((a,b)=>a+b,0)),u0=um();await shWeiter();O.push(SW_.L.map(x=>[x.u.nr,x.an,x.iva,x.R.map(r=>r.an)]));SW_.L.find(x=>x.u.nr==='U24-0002').an=true;await shWGo();const d=S.docs.find(x=>x.shm==='U24-0002');
+      O.push([totals(d).basis,totals(d).brutto,d.pos.map(p=>p.kind+(p.opt?'o':'')+(p.e||'')).join(' '),um()===u0,shOffen().length,verrInv(d.root),projStats(projects().find(p=>p.root===d.root)).offen]);convert(d.id,'RE');const r=S.docs.at(-1);O.push([r.sub,totals(r).basis,totals(r).brutto,r.shm===undefined&&r.shmRe===undefined,/SHM/.test($('#main').innerText)]);S.docs=S.docs.filter(x=>x!==r&&x!==d);O.push(shOffen().length);closeModal();return O}''')
+    R('SHM-Auftrag auf Wunsch weitergeführt, alte Rechnung wird abgezogen und zählt nicht zum Umsatz', t == [[['U24-0003', False, '22', [False, False, False]], ['U24-0002', False, '10', [False, True, False]]], [1000.01, 1100.01, 't fStk fh foStk t fpsch', True, 1, 400, 0], ['SR', 600.01, 660.01, True, True], 2], t)
+    t = await f.evaluate("()=>{S.bew=Array.from({length:450},(_,i)=>({id:'v'+i,d:'2026-12-31',ort:'mag',item:'x:Teil '+String(i).padStart(3,'0'),menge:1,ek:1,art:'zu',text:'',ref:''}));FIFO_C=null;LTAB='mag';LSUCH='';go('lager');const n=()=>document.querySelectorAll('#main table tr').length,o=[n(),/200 von 450/.test($('#main').innerText),/450,00/.test($('#main').innerText)];LMAX.n+=500;render();o.push(n());LSUCH='Teil 44';render();o.push(n());LSUCH='';invStart('2026-12-31');const q=()=>document.querySelectorAll('.iv-q').length;o.push(q());const l=[...document.querySelectorAll('.iv-q')].at(-1);invTaste({key:'Enter',target:l,preventDefault(){}});o.push(q());return o}")
+    R('Lager und Inventur zeigen lange Listen in Teilen, Summen über alles, Enter lädt weiter', t == [203, True, True, 452, 12, 200, 400], t)
+    t = await g.evaluate("async()=>{const o=readJ;readJ=async p=>/shm.liste/.test(p)?{b:[{nr:'R24-0007',a:5,n:100,k:'M',d:'2024-01-01',t:''}],ls:[]}:/rechnungen/.test(p)||/archiv/.test(p)&&!/einkauf/.test(p)?{b:[{id:'1',nr:'R24-0007',n:100,b:122,k:'M',d:'2024-01-01'},{id:'2',nr:'R24-0008',n:50,b:61,k:'M',d:'2024-01-01'}]}:o(p);SUCHE.idx=null;await sucheIndex();const q=x=>sucheTreffer(x).map(e=>e.art);const r=[q('R24-0007'),q('R24-0008')];readJ=o;return r}")
+    R('Gleiche Rechnung aus SHM und Archiv steht nur einmal in der Suche', t == [['SHM-Rechnung'], ['Archiv-Rechnung']], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
+async def testweg(b, U):
+    """Testdaten löschen: nur Gewähltes weg, vorher Sicherung, Einstellungen und Archive bleiben."""
+    print('Testdaten löschen')
+    ang = {'docs': [{'id': 'd1', 'typ': 'AN', 'nr': 'AN-2026-001', 'datum': '2026-01-01', 'pos': [], 'kundeId': 'k1'}], 'kunden': [{'id': 'k1', 'kid': 'K1', 'name': 'Test'}], 'counters': {'AN2026': 1}, 'bew': [{'id': 'b', 'd': '2026-01-01', 'ort': 'mag', 'item': 'x:t', 'menge': 1, 'ek': 1, 'art': 'zu'}], 'lief': [{'id': 'l1', 'name': 'MEB'}], 'items': [{'id': 'X1', 'g': 'elektro', 'n': {'de': 'Eigener Artikel'}, 'e': 'Stk', 'ek': 7}], 'werkzeug': [{'id': 'w', 'n': 'Hammer'}], 'settings': {'firma': 'Probe'}, 'kern': {'an': True, 'pfad': K, 'h': {'kunden': {'K1': 'x'}}}, 'stbM': {'2026-12': {'f': {}, 'kein': {'karte': 1}}}}
+    D = {**GRUND, K + '\\angebote\\daten.json': json.dumps(ang), K + '\\kunden.json': json.dumps({'eintraege': [{'id': 'K1', 'name': 'Test'}]}), K + '\\projekte.json': json.dumps({'eintraege': [{'id': 'P-1'}]}), K + '\\planung.json': json.dumps({'termine': [{'id': 't'}], 'aufgaben': [], 'pruef': [], 'vorlagen': [{'id': 'v'}]}),
+         K + '\\dico\\daten.json': json.dumps({'stores': {'settings': {'c': {'id': 'c'}}, 'customers': {}, 'objects': {}, 'decls': {'e': {'id': 'e'}}}}), K + '\\einkauf\\archiv.json': json.dumps({'v': 1, 'b': [{'id': 'E1'}]}), K + '\\jahresbilanz\\daten.json': json.dumps({'entries': [{'id': 'j'}]})}
+    g = await seite(b, U, D); await warte(g, "tab==='heute'&&heute.loaded")
+    await g.evaluate("()=>{neuStart=()=>{window.__NEU__=1};testdatenWeg()}"); await g.wait_for_timeout(500)
+    t = await g.evaluate("()=>[...document.querySelectorAll('[data-tw]')].map(i=>i.dataset.tw+(i.checked?1:0))"); R('Echt Mögliches ist nicht vorausgewählt', t == ['ang1', 'kun1', 'pla1', 'dico0', 'jb0'], t)
+    for _ in range(2): await g.locator('button.danger.solid').last.click(); await g.wait_for_timeout(500)
+    await g.wait_for_timeout(1500)
+    t = await g.evaluate("""()=>{const L=p=>JSON.parse(Object.values(window.__DATEIEN__).find(x=>x.p.endsWith('HTT-Daten\\\\'+p)).d),a=L('angebote\\\\daten.json'),V=Object.values(window.__DATEIEN__).filter(x=>/vor-rueckholung/.test(x.p));return [a.docs.length,a.kunden.length,a.bew.length,Object.keys(a.counters).length,a.lief.length,a.items[0].ek,a.werkzeug.length,a.settings.firma,a.stbM['2026-12'].kein.karte,L('kunden.json').eintraege.length,L('projekte.json').eintraege.length,L('planung.json').termine.length,L('planung.json').vorlagen.length,Object.keys(L('dico\\\\daten.json').stores.decls).length,L('einkauf\\\\archiv.json').b.length,L('jahresbilanz\\\\daten.json').entries.length,V.some(x=>/AN-2026-001/.test(x.d))]}""")
+    R('Nur Gewähltes gelöscht, Rest und Sicherung da', t == [0, 0, 0, 0, 1, 7, 1, 'Probe', 1, 0, 0, 0, 1, 1, 1, 1, True], t)
+    await g.get_by_role('button', name='OK').last.click(); await g.wait_for_timeout(300); R('Nach dem Löschen startet HTT Büro neu', await g.evaluate("window.__NEU__===1"))
+    await g.reload(); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); await g.wait_for_timeout(1800); f = next((x for x in g.frames if '/angebote/' in x.url), None)
+    t = await f.evaluate("[S.docs.length,S.kunden.length,S.items.find(i=>i.id==='X1').ek,nextNr('AN','2027-01-01')]"); R('Danach startet das Modul leer und zählt neu', t == [0, 0, 7, 'AN-2027-001'], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def bilanz(b, U):
     """Jahresbilanz: Kostenart, abziehbarer Anteil, Auslandsrechnungen und Übernahme aus dem Einkauf (erfundene Belege)."""
     print('Jahresbilanz mit Kostenarten')
@@ -390,6 +473,9 @@ async def bilanz(b, U):
     t = await f.evaluate("""()=>{const J=window.__jb;J.S.year=2027;const i=document.querySelector('[data-abz=sprit]');i.value='100';i.dispatchEvent(new Event('change',{bubbles:true}));const Q=J.calcY(2027,0,0);J.S.year=2026;const e=J.entries.find(e=>e.kk==='W|w1|22');J.openPanel(e);document.querySelector('#f').requestSubmit();const n=J.entries.find(x=>x.id===e.id);return [Q.deb,Q.cred,n.kk,n.src,n.rs]}""")
     R('Anteil änderbar, Bearbeiten behält die Verbindung zum Beleg', t == [44, 44, 'W|w1|22', 'kern', 22], t)
     t = await f.evaluate("async()=>{const n=window.__jb.entries.length;await window.__jb.jvLaden();return [document.querySelector('#jvCard').hidden,[...document.querySelectorAll('#jvT tbody tr')].map(r=>[...r.cells].map(c=>c.textContent.replace(/[^\\d,-]/g,'')).join('|')),window.__jb.entries.length-n]}"); R('Jahresvergleich aus Rechnungen: nur Anzeige, ohne laufendes Jahr', t[0] is False and [x.split('|')[0] for x in t[1]] == ['2026', '2025'] and t[1][1].startswith('2025|1|100') and t[1][1].endswith('30,00') and t[2] == 0, t)
+    t = await f.evaluate('''async()=>{const J=window.__jb,q=s=>document.querySelector(s),w=()=>new Promise(r=>setTimeout(r,250)),E=J.entries;const weg=E.filter(e=>e.kk&&/M1|W.w1/.test(e.kk)).map(e=>E.splice(E.indexOf(e),1)[0]);await J.kCheckJ();const o=[q('#kNeu').hidden,/Übernehmen\?/.test(q('#kNeu').innerText),/zum Prüfen/.test(q('#kNeu').innerText)];q('#kNSp').click();o.push(q('#kNeu').hidden);await J.kCheckJ();o.push(q('#kNeu').hidden);
+      const x=E.length;weg.slice(0,0);const e=J.entries.find(e=>e.kk&&/E1/.test(e.kk));J.entries.splice(J.entries.indexOf(e),1);await J.kCheckJ();o.push(q('#kNeu').hidden);q('#kNGo').click();await w();return [...o,J.entries.filter(e=>/M1|W.w1|E1/.test(e.kk||'')).length,J.KN,q('#kNeu').innerText.includes('Bitte ansehen')]}''')
+    R('Neue Buchungen fragen von selbst, „Später“ blendet aus, Fragliches bleibt zum Ansehen', t == [False, True, True, True, True, False, 4, 1, True], t)
     t = await f.evaluate("async()=>{const J=window.__jb;await J.kCheckJ();J.buildItems([{d:'2026-05-10',x:'Bonifico MUSTER M1',amt:-1220},{d:'2026-05-11',x:'Kontoführung',amt:-5}]);return [J.KN,J.B.items.map(i=>i.on)]}"); R('Bankzahlung zu einer übernommenen Rechnung zählt nicht doppelt', t == [1, [False, True]], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
@@ -414,6 +500,7 @@ async def main():
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
         if 'angebote' in WAHL: await monat(b, U)
+        if 'angebote' in WAHL: await uebernahme(b, U); await testweg(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

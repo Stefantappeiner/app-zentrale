@@ -244,7 +244,7 @@ function planIcs() { // ein Eintrag je zusammenhängendem Block; gleiche UID →
   T.map(plAkt).forEach(t => { const V = []; for (let d = t.von; d <= t.bis; d = plPlus(d, 1)) if (plAm(t, d)) { const l = V[V.length - 1]; if (l && t.wann !== 'u' && plPlus(l[1], 1) === d) l[1] = d; else V.push([d, d]); }
     V.forEach(([a, b]) => E.push(['BEGIN:VEVENT', `UID:htt-plan-${t.id}-${dd(a)}@htt-buero`, 'DTSTAMP:' + st, ...(t.wann === 'u' ? ['DTSTART:' + dd(a) + 'T' + t.zeit.replace(':', '') + '00', ...(t.zeitBis ? ['DTEND:' + dd(a) + 'T' + t.zeitBis.replace(':', '') + '00'] : ['DURATION:PT1H'])] : ['DTSTART;VALUE=DATE:' + dd(a), 'DTEND;VALUE=DATE:' + dd(plPlus(b, 1))]),
       'SUMMARY:' + x(plTitel(t) + (t.kunde ? ' – ' + t.kunde : '') + (t.wann === 'v' || t.wann === 'n' ? ` (${PL_WANN[t.wann]})` : '')), t.ort ? 'LOCATION:' + x(t.ort) : '', 'DESCRIPTION:' + x([plNamen(t), t.notiz].filter(Boolean).join('\n')), 'END:VEVENT'].filter(Boolean).map(fold).join('\r\n'))); });
-  return {n: E.length, txt: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HTT GmbH//HTT Buero//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...E, 'END:VCALENDAR'].join('\r\n') + '\r\n'};
+  return {n: E.length, txt: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HTT Buero//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...E, 'END:VCALENDAR'].join('\r\n') + '\r\n'};
 }
 async function planKalender() { const k = planIcs(); if (!k.n) return toast('In diesem Zeitraum ist nichts geplant'); if (DEMO) return toast('Nur in der Windows-App');
   const n = plDatei() + '.ics'; try { await call('write_text', {path: await desk(n), data: k.txt}); toast('Auf dem Desktop gespeichert: ' + n, 'ok'); } catch (e) { toast(String(e), 'err'); } }

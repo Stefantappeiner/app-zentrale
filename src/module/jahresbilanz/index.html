@@ -112,6 +112,7 @@ main{padding:0 clamp(16px,3vw,36px) 40px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .link{background:none;border:0;color:var(--blue);padding:0;min-height:auto;font-weight:600}
 </style>
+<div id="kNeu" class="card" hidden style="border-color:var(--blue);margin-bottom:14px"></div>
 <section id="v-uebersicht" class="view">
  <div class="kpis">
   <div class="card kpi"><span class="small mut">Einnahmen (netto)</span><div class="v" id="kIn" style="color:var(--in)"></div><span class="small mut" id="kInI"></span></div>
@@ -852,7 +853,16 @@ function kPlan(L){const K=KS(),ab=+K.ausgAb||2027,ist={};(demo?[]:entries).filte
  const eig=(demo?[]:entries).filter(e=>e.src!=='kern'&&e.t==='out'),tag=(a,b)=>(new Date(a)-new Date(b))/864e5,weg0=new Set();neu.forEach(x=>{if(x.t!=='out')return;const d=eig.find(e=>!weg0.has(e.id)&&Math.abs(r2(e.n+vatOf(e))-x.brutto)<.011&&tag(e.d,x.d)>=-5&&tag(e.d,x.d)<=125);if(d){x.dop=d.x;if(!neu.some(y=>y!==x&&y.z===x.z&&!y.dop))weg0.add(d.id)}});
  const weg=Object.values(ist).filter(e=>!keys.has(e.kk));const ohneAusg=L.filter(x=>x.t==='out'&&!x.arch&&+String(x.d).slice(0,4)<ab).length;
  return{neu,aend,weg,ohneAusg,ab}}
-async function kCheckJ(){try{const L=await kLoadJ();if(!L)return;const P=kPlan(L);KN=P.neu.length+P.aend.length+P.weg.length;kBadge();await kStatusJ(true)}catch(e){}}
+async function kCheckJ(){try{const L=await kLoadJ();if(!L)return;const P=kPlan(L);KN=P.neu.length+P.aend.length+P.weg.length;kBadge();kNeuZeig(P);await kStatusJ(true)}catch(e){}}
+// Neues aus dem Datenkern: fragt nur noch „übernehmen?“. Vielleicht doppelte und entfallene Buchungen nur über „Ansehen“
+let KNEU=null,KSPAET='',KZEIT=0;
+const kSig=P=>[...P.neu.map(x=>x.k),...P.aend.map(a=>a.x.k+a.x.n+a.x.d),...P.weg.map(e=>'-'+e.kk)].sort().join('~');
+function kNeuZeig(P){const c=$('#kNeu');if(!c)return;KNEU=P;const n=P?P.neu.length+P.aend.length+P.weg.length:0;c.hidden=!n||demo||kSig(P)===KSPAET;if(c.hidden){c.innerHTML='';return}
+ const sicher=P.neu.filter(x=>!x.dop),zl=t=>{const A=sicher.filter(x=>x.t===t);return A.length?`<span>${(n=>n+' '+(t==='in'?n===1?'Zahlungseingang':'Zahlungseingänge':n===1?'Rechnung vom Einkauf':'Rechnungen vom Einkauf'))(new Set(A.map(x=>x.z)).size)} <b>${f(r2(A.reduce((s,x)=>s+x.n,0)))}</b> netto</span>`:''},pr=P.neu.length-sicher.length+P.weg.length,go=sicher.length+P.aend.length;
+ c.innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:260px"><b>🔗 Neue Buchungen aus dem Datenkern. ${go?'Übernehmen?':'Bitte ansehen.'}</b><div class="small" style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px">${zl('in')}${zl('out')}${P.aend.length?`<span>${P.aend.length} geändert</span>`:''}${pr?`<span style="color:#9a4b00">${pr} zum Prüfen (vielleicht doppelt oder gelöscht)</span>`:''}</div></div>
+ <button type="button" id="kNSp">Später</button><button type="button" id="kNAn" class="${go?'':'pri'}">Ansehen</button>${go?'<button type="button" id="kNGo" class="pri">Übernehmen</button>':''}</div>`;
+ $('#kNSp').onclick=()=>{KSPAET=kSig(P);kNeuZeig(P)};$('#kNAn').onclick=kOpen;if(go)$('#kNGo').onclick=async()=>{$('#kNGo').disabled=true;const L=await kLoadJ().catch(()=>null);if(!L){toast('Datenkern nicht erreichbar');kNeuZeig(P);return}KP=kPlan(L);kApplyJ(new Set([...KP.neu.filter(x=>!x.dop).map(x=>'neu|'+x.k),...KP.aend.map(a=>'aend|'+a.x.k)]))}}
+window.addEventListener('focus',()=>{if(kOnJ()&&Date.now()-KZEIT>20000){KZEIT=Date.now();kCheckJ()}});
 function kBadge(){const b=$('#kBtn');if(b)b.innerHTML='🔗 Aus Datenkern …'+(KN?` <b style="background:var(--blue);color:#fff;border-radius:9px;padding:0 6px;font-size:12px">${KN}</b>`:'')}
 let KP=null;
 async function kOpen(){if(!kOnJ()){location.hash='einstellungen';toast('Bitte zuerst den Datenkern-Ordner verbinden');return}
@@ -875,12 +885,12 @@ window.addEventListener('focus',()=>jvLaden());setTimeout(jvLaden,600);
 // Zusammenfassung der neuen Ausgaben je Kostenart
 function kSumme(P){const O=P.neu.filter(x=>x.t==='out');if(!O.length)return'';const M=kaSummen(O.map(x=>({...x,kz:x.z,a:abzVon(x.kat)}))),arch=O.filter(x=>x.arch),J=[...new Set(arch.map(x=>x.d.slice(0,4)))].sort(),dop=new Set(O.filter(x=>x.dop).map(x=>x.z)).size;
  return `${arch.length?`<p class="small" style="margin:0"><b>${new Set(arch.map(x=>x.z)).size} Rechnungen aus dem Einkauf</b> für ${J.join(', ')}.${dop?` ${dop} davon sind vielleicht schon erfasst und nicht angehakt.`:''}</p>`:''}<div class="small" style="display:flex;flex-wrap:wrap;gap:4px 16px">${Object.keys(M).sort((a,b)=>M[b].n-M[a].n).map(k=>`<span>${esc(KA[k]||'ohne Kostenart')} <b>${f(M[k].n)}</b> <span class="mut">(${M[k].B.size})</span></span>`).join('')}</div>`}
-function kApplyJ(){const sel=new Set($$('#kT [data-kk]').filter(c=>c.checked).map(c=>c.dataset.kk));if(!sel.size){$('#kOv').remove();return}leaveDemo();
+function kApplyJ(w){const zu=()=>{const o=$('#kOv');if(o)o.remove()},sel=w instanceof Set?w:new Set($$('#kT [data-kk]').filter(c=>c.checked).map(c=>c.dataset.kk));if(!sel.size){zu();return}leaveDemo();
  let a=0,u=0,d=0;const P=KP;
  P.neu.forEach(x=>{if(!sel.has('neu|'+x.k))return;entries.push({id:uid(),d:x.d,t:x.t,x:x.x,n:x.n,r:x.r,...(x.rs?{rs:x.rs}:{}),a:x.t==='out'?abzVon(x.kat):100,...(x.kat?{kat:x.kat}:{}),...(x.lf?{lf:x.lf}:{}),src:'kern',kk:x.k,kz:x.z,kb:x.brutto});a++});
  P.aend.forEach(({x,e})=>{if(!sel.has('aend|'+x.k))return;Object.assign(e,{d:x.d,x:x.x,n:x.n,r:x.r,kz:x.z,kb:x.brutto});if(x.rs)e.rs=x.rs;else delete e.rs;if(x.kat){e.kat=x.kat;if(!e.aFix)e.a=abzVon(x.kat)}u++});
  const del=new Set(P.weg.filter(e=>sel.has('weg|'+e.kk)).map(e=>e.id));if(del.size){entries=entries.filter(e=>!del.has(e.id));d=del.size}
- years();render();markDirty();$('#kOv').remove();KN=0;kBadge();{const y=P.neu.filter(x=>sel.has('neu|'+x.k)).map(x=>x.d.slice(0,4)).sort().at(-1);if(y&&+y!==+S.year){S.year=+y;years();yearFields();render()}}toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
+ years();render();markDirty();zu();KN=0;kBadge();kNeuZeig(null);if(KF_)setTimeout(()=>{const R=kPlan(KF_);KN=R.neu.length+R.aend.length+R.weg.length;kBadge();kNeuZeig(R)},50);{const y=P.neu.filter(x=>sel.has('neu|'+x.k)).map(x=>x.d.slice(0,4)).sort().at(-1);if(y&&+y!==+S.year){S.year=+y;years();yearFields();render()}}toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
 function kCardJ(){const K=KS();return `<div class="card nur-einzel" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
  <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Modul. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
  ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in HTT Büro.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>

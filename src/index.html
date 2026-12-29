@@ -337,6 +337,9 @@ async function renderSettings() {
       <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}</div>
       <div style="display:flex;gap:8px;align-items:center"><input id="sZweit" style="flex:1" value="${esc(cfg.settings.sichZweit || '')}" placeholder="Zweiter Ort (optional)" readonly><button id="sZweitPick">Ordner wählen …</button>${cfg.settings.sichZweit ? '<button id="sZweitWeg">entfernen</button>' : ''}</div>
       <div style="margin-top:10px;display:flex;gap:8px"><button id="sSichJetzt" class="primary">Jetzt sichern</button><button id="sSichZurueck">Sicherung zurückholen …</button></div></div>
+    <div class="box" data-sec="sicherung"><h3>🧹 Testdaten und alte Daten</h3>
+      <p class="muted" style="margin:0 0 10px">Beim Umstieg: zuerst die Testdaten löschen, danach die alten Daten aus SHM, die Lieferscheine und das Magazin übernehmen.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="sTestWeg" class="danger">1. Testdaten löschen …</button><button id="sAltDaten" class="primary">2. Alte Daten übernehmen …</button></div></div>
     <div class="box" data-sec="handy"><h3>📱 Handys</h3><p class="muted" style="margin:0 0 10px">Handys, die Stunden, Material, Lieferscheine, Aufgaben und Prüflisten ins Büro schicken.</p><div id="hyListe"></div></div>
     <div class="box" data-sec="handy"><h3>📂 Handy-Ordner</h3>
       <p class="muted" style="margin:0 0 10px">Am Handy „An Büro senden“ → Teilen → Google Drive → diesen Ordner wählen. HTT Büro schaut dort nach und meldet neue Dateien unter „Heute“. Übernommene Dateien wandern in den Unterordner „übernommen“ – gelöscht wird nichts.</p>
@@ -349,7 +352,7 @@ async function renderSettings() {
   $('#sHandyPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false, defaultPath: await desk()}); if (p) { cfg.settings.handyOrdner = String(p); save(); heute.loaded = false; render(); toast('Handy-Ordner gespeichert', 'ok'); } } catch (e) { toast('Ordner wählen nicht möglich: ' + e, 'err'); } };
   if ($('#sHandyWeg')) $('#sHandyWeg').onclick = () => { delete cfg.settings.handyOrdner; save(); render(); };
   $('#sSichJetzt').onclick = () => sicherungMachen(true);
-  $('#sSichZurueck').onclick = () => sicherungZurueck();
+  $('#sSichZurueck').onclick = () => sicherungZurueck(); $('#sTestWeg').onclick = () => testdatenWeg(); $('#sAltDaten').onclick = () => HTT_BUERO.zeige('angebote', {ziel: 'uebernahme'});
   $('#sSelf').onclick = () => selfUpdate(true);
   $('#sDebug').onchange = e => { cfg.settings.debug = e.target.checked; save(); if (e.target.checked) { dbgStart(); toast('Debug-Modus an – Notiz mit Strg + Umschalt + D', 'ok'); } seiteRender(); };
   $('#sDbgProt').onclick = dbgProtokoll; $('#sDbgOrd').onclick = dbgOrdner; $('#sDbgWeg').onclick = dbgLeeren;
@@ -775,7 +778,7 @@ async function sucheIndex() {
   if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
   const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
   const rd = async n => { try { return await readJ(kj(pf, ...n.split('/'))); } catch { return null; } };
-  const [ku, pr, so, dc, li, ar, sl, po, ep, bp, hy, an, pn, ek, ra] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json'), rd('elektroplan/plaene.json'), rd('badplaner/plaene.json'), rd('hydraulikschema/plaene.json'), rd('angebote/daten.json'), rd('planung.json'), rd('einkauf/archiv.json'), rd('rechnungen/archiv.json')]);
+  const [ku, pr, so, dc, li, ar, sl, po, ep, bp, hy, an, pn, ek, ra, sh] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json'), rd('elektroplan/plaene.json'), rd('badplaner/plaene.json'), rd('hydraulikschema/plaene.json'), rd('angebote/daten.json'), rd('planung.json'), rd('einkauf/archiv.json'), rd('rechnungen/archiv.json'), rd('shm/liste.json')]);
   const eur = v => (+v || 0).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const kn = {}; ((ku && ku.eintraege) || []).filter(k => !k.geloescht).forEach(k => { kn[k.id] = k.name;
     I.push({ic: '👥', t: k.name, d: [k.strasse, [k.plz, k.ort].filter(Boolean).join(' '), k.piva || k.cf].filter(Boolean).join(' · '), art: 'Kunde', such: [k.name, k.ort, k.piva, k.cf, k.id, k.tel, k.email].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: k.id}}); });
@@ -804,7 +807,12 @@ async function sucheIndex() {
   const geld = v => eur(v) + ' ' + eur(v).replace(/\./g, '');
   ((ek && ek.b) || []).forEach(x => { const g = x.td === 'LS' ? null : Object.entries(x.v || {}).reduce((s, [r, n]) => s + n * (1 + (/^TD1[789]$/.test(x.td) ? 0 : r / 100)), 0) || x.n, a = x.td === 'LS' ? 'Lieferschein Einkauf' : x.td === 'TD04' ? 'Gutschrift Einkauf' : 'Eingangsrechnung';
     I.push({ic: x.td === 'LS' ? '🚚' : '📥', t: x.l + ' · ' + x.nr, d: [sDat(x.d), g != null ? eur(g) + ' €' : '', KOSTENART[x.k], (x.ls || []).length && x.td !== 'LS' ? 'Lieferscheine ' + x.ls.slice(0, 4).join(', ') + (x.ls.length > 4 ? ' …' : '') : ''].filter(Boolean).join(' · '), art: a, such: [a, x.l, x.nr, x.p, (x.ls || []).join(' '), sDat(x.d), g != null ? geld(g) + ' ' + geld(x.n) : ''].join(' '), app: 'angebote', z: {ziel: 'einkauf', id: x.id}, alt: true}); });
-  ((ra && ra.b) || []).forEach(x => I.push({ic: '🔒', t: x.nr + ' · ' + x.k, d: [sDat(x.d), eur(x.b) + ' €', 'nur lesbar'].join(' · '), art: 'Archiv-Rechnung', such: ['archiv rechnung', x.nr, x.k, sDat(x.d), geld(x.b), geld(x.n)].join(' '), app: 'angebote', z: {ziel: 'rearchiv', id: x.id}, alt: true}));
+  // dieselbe Rechnung im Rechnungsarchiv und in SHM: nur einmal zeigen (der SHM-Beleg führt zum Projekt und zum Original)
+  const nrS = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), shR = Object.fromEntries(((sh && sh.b) || []).filter(x => x.a === 5).map(x => [nrS(x.nr), x.n]));
+  ((ra && ra.b) || []).filter(x => !(Math.abs((shR[nrS(x.nr)] ?? NaN) - x.n) < 0.02)).forEach(x => I.push({ic: '🔒', t: x.nr + ' · ' + x.k, d: [sDat(x.d), eur(x.b) + ' €', 'nur lesbar'].join(' · '), art: 'Archiv-Rechnung', such: ['archiv rechnung', x.nr, x.k, sDat(x.d), geld(x.b), geld(x.n)].join(' '), app: 'angebote', z: {ziel: 'rearchiv', id: x.id}, alt: true}));
+  const SA = {0: 'SHM-Projekt', 1: 'SHM-Angebot', 2: 'SHM-Auftrag', 3: 'SHM-Auftrag', 4: 'SHM-Lieferschein', 5: 'SHM-Rechnung'};
+  ((sh && sh.b) || []).forEach(x => I.push({ic: '🔒', t: x.nr + ' · ' + x.k, d: [sDat(x.d), x.t, x.a ? eur(x.n) + ' €' : ''].filter(Boolean).join(' · '), art: SA[x.a] || 'SHM', such: ['shm', SA[x.a], x.nr, x.p, x.k, x.t, sDat(x.d), geld(x.n)].join(' '), app: 'angebote', z: {ziel: 'shm', nr: x.nr}, alt: true}));
+  ((sh && sh.ls) || []).forEach(x => I.push({ic: '🚚', t: x.l + ' · ' + x.n, d: [sDat(x.d), x.a, x.m].filter(Boolean).join(' · ').slice(0, 140), art: 'Lieferschein Lieferant', such: ['lieferschein', x.l, x.n, x.a, sDat(x.d)].join(' '), app: 'angebote', z: {ziel: 'shm', ls: x.n}, alt: true}));
   if (pn) { // Planung: Termine, Aufgaben, Prüflisten
     const PE = Object.fromEntries((stamm.personen || []).map(p => [p.id, p.name])), P2 = Object.fromEntries(((pr && pr.eintraege) || []).map(p => [p.id, p]));
     const wo = x => { const p = P2[x.pnr] || {}; return {p: x.pnr || '', t: p.titel || x.titel || '', k: p.kundeName || x.kunde || ''}; };
@@ -894,6 +902,64 @@ async function sicherungMachen(manuell) {
   } catch (e) { if (manuell) toast('Datensicherung fehlgeschlagen: ' + e, 'err'); }
   finally { SICH_LAEUFT = false; }
 }
+/* Testdaten löschen: gewählte Bereiche leeren, vorher wird alles nach sicherung\vor-rueckholung gesichert (über „Sicherung zurückholen“ umkehrbar).
+   Firma, Einstellungen, Katalog, Preise, Vorlagen, Lieferanten, Personen, Werkzeug, Einkauf, Archive und Steuerberater-Unterlagen bleiben immer. */
+const TW_ANG = {leer: ['docs', 'waren', 'ls', 'bew', 'inventuren', 'fotos', 'zeiten', 'wart', 'notizen', 'regieU', 'wv', 'kArtPend'], obj: ['counters', 'pnr', 'pnrC', 'projAbg', 'projCheck', 'zahlGebucht', 'dicoIgn', 'dicoQ', 'lagerFrei', 'lagerInfo'], weg: ['invLauf', 'weLetzte']};
+async function testdatenLesen(pf) {
+  const rd = async (...p) => { const f = kj(pf, ...p); return await call('path_exists', {path: f}) ? await readJ(f) : null; }, n = x => (x || []).filter(e => !e.geloescht).length;
+  const a = await rd('angebote', 'daten.json'), ku = await rd('kunden.json'), st = await rd('standorte.json'), pl = await rd('planung.json'), dc = await rd('dico', 'daten.json'), hy = await rd('hydraulikschema', 'plaene.json'), sl = await rd('stromlaufplan', 'plaene.json'), el = await rd('elektroplan', 'plaene.json'), ba = await rd('badplaner', 'plaene.json'), po = await rd('pos', 'pos.json'), jb = await rd('jahresbilanz', 'daten.json');
+  const D = a && a.docs || [], t = k => D.filter(d => d.typ === k).length, dn = o => Object.keys(o || {}).length;
+  return [
+    {id: 'ang', an: 1, t: 'Projekte, Angebote, Aufträge, Rechnungen, Lager', z: a ? `${t('AN')} Angebote, ${t('AB')} Aufträge, ${t('LS')} Lieferscheine, ${t('RE')} Rechnungen, ${n(a.zeiten)} Stundeneinträge, ${n(a.bew)} Lagerbewegungen. Die Nummern beginnen neu.` : '', da: !!a},
+    {id: 'kun', an: 1, t: 'Kunden und Anlagenstandorte', z: `${n(ku && ku.eintraege)} Kunden, ${n(st && st.eintraege)} Standorte`, da: !!ku},
+    {id: 'pla', an: 1, t: 'Termine, Aufgaben und Prüflisten', z: `${n(pl && pl.termine)} Termine, ${n(pl && pl.aufgaben)} Aufgaben, ${n(pl && pl.pruef)} Prüflisten`, da: !!pl},
+    {id: 'dico', t: 'DiCo', z: `${dn(dc && dc.stores && dc.stores.decls)} Erklärungen mit Kunden und Anlagen. Nur anhaken, wenn keine echte dabei ist.`, da: !!(dc && dc.stores)},
+    {id: 'pos', t: 'POS', z: `${n(po && po.liste)} Sicherheitspläne. Nur anhaken, wenn kein echter dabei ist.`, da: !!(po && Array.isArray(po.liste))},
+    {id: 'zei', t: 'Pläne', z: `${n(hy && hy.eintraege) + n(sl && sl.eintraege)} Hydraulik- und Stromlaufpläne verschwinden aus der Liste, die Dateien bleiben. ${n(el && el.liste)} Elektropläne und ${n(ba && ba.liste)} Badpläne werden gelöscht.`, da: !!(hy || sl || el || ba)},
+    {id: 'jb', t: 'Buchungen der Jahresbilanz', z: `${n(jb && jb.entries)} Buchungen, auch die übernommenen Rechnungen 2026. Die kannst du danach neu holen.`, da: !!(jb && Array.isArray(jb.entries))}
+  ].filter(x => x.da);
+}
+async function testdatenLeeren(pf, W) {
+  const wr = (d, ...p) => call('write_json_file', {path: kj(pf, ...p), data: JSON.stringify(d, null, 1)}), rd = async (...p) => { const f = kj(pf, ...p); return await call('path_exists', {path: f}) ? await readJ(f) : null; }, liste = async (k, ...p) => { const o = await rd(...p); if (o && Array.isArray(o[k])) { o[k] = []; await wr(o, ...p); } };
+  if (W.has('ang') || W.has('kun')) { const a = await rd('angebote', 'daten.json'); if (a) { const K = a.kern || {}, H = K.h || {};
+    if (W.has('ang')) { TW_ANG.leer.forEach(k => a[k] = []); TW_ANG.obj.forEach(k => a[k] = {}); TW_ANG.weg.forEach(k => delete a[k]); delete H.projekte; ['dico', 'elk', 'hyd', 'bad', 'hFin'].forEach(k => delete K[k]); }
+    if (W.has('kun')) { a.kunden = []; a.kstd = []; a.kstdAlle = []; delete H.kunden; }
+    delete K.hHeute; K.neu = []; await wr(a, 'angebote', 'daten.json'); } }
+  if (W.has('ang')) { await liste('eintraege', 'projekte.json'); const f = await rd('finanzen.json'); if (f) { f.eintraege = []; f.offeneRechnungen = []; f.lieferantenRechnungen = []; await wr(f, 'finanzen.json'); }
+    if (await call('path_exists', {path: kj(pf, '_heute', 'angebote.json')})) await wr({app: 'angebote', punkte: [], projekte: [], kennzahlen: null, plan: null}, '_heute', 'angebote.json'); }
+  if (W.has('kun')) { await liste('eintraege', 'kunden.json'); await liste('eintraege', 'standorte.json'); }
+  if (W.has('pla')) { const p = await rd('planung.json'); if (p) { ['termine', 'aufgaben', 'pruef'].forEach(k => { if (p[k]) p[k] = []; }); await wr(p, 'planung.json'); } }
+  if (W.has('dico')) { const d = await rd('dico', 'daten.json'); if (d && d.stores) { d.stores.customers = {}; d.stores.objects = {}; d.stores.decls = {}; await wr(d, 'dico', 'daten.json'); } }
+  if (W.has('pos')) await liste('liste', 'pos', 'pos.json');
+  if (W.has('zei')) { await liste('eintraege', 'hydraulikschema', 'plaene.json'); await liste('eintraege', 'stromlaufplan', 'plaene.json'); await liste('liste', 'elektroplan', 'plaene.json'); await liste('liste', 'badplaner', 'plaene.json'); }
+  if (W.has('jb')) await liste('entries', 'jahresbilanz', 'daten.json');
+  for (const [id, w] of [['dico-manager', 'dico'], ['pos', 'pos'], ['elektroplan', 'zei'], ['badplaner', 'zei'], ['hydraulikschema', 'zei'], ['stromlaufplan', 'zei']]) if (W.has(w) && await call('path_exists', {path: kj(pf, '_heute', id + '.json')})) await wr({app: id, punkte: []}, '_heute', id + '.json');
+}
+async function testdatenWeg() {
+  const pf = cfg.settings.kernPfad; if (DEMO) return toast('Nur in der Windows-App'); if (!pf) return toast('Zuerst den Datenkern-Ordner einstellen', 'err');
+  if (SICH_LAEUFT) return toast('Es läuft gerade eine Datensicherung – bitte kurz warten');
+  let L; try { L = await testdatenLesen(pf); } catch (e) { return toast('Daten nicht lesbar: ' + e, 'err'); }
+  const bg = modal(`<div class="hd">Testdaten löschen</div><div class="bd">
+    <p style="margin-top:0">Was angehakt ist, wird geleert. Vorher wird alles gesichert, über „Sicherung zurückholen“ bekommst du es wieder.</p>
+    ${L.map(x => `<label style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #e5e9f0"><input type="checkbox" data-tw="${x.id}" ${x.an ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;flex:none"><span><b>${x.t}</b><br><span class="muted">${esc(x.z)}</span></span></label>`).join('')}
+    <p class="muted" style="margin:12px 0 0;padding-top:10px;border-top:1px solid #e5e9f0"><b>Bleibt immer:</b> Firma, Einstellungen, Katalog, Preise, Vorlagen, Lieferanten, Personen, Werkzeugliste, Einkauf, Archive und Steuerberater-Unterlagen.</p></div>
+    <div class="ft"><button data-r="0">Abbrechen</button><button data-r="1" class="danger solid">Löschen …</button></div>`);
+  const W = await new Promise(res => { bg.onclick = e => { if (e.target === bg) res(null); const r = e.target.dataset.r; if (r) res(r === '1' ? new Set([...bg.querySelectorAll('[data-tw]:checked')].map(i => i.dataset.tw)) : null); }; });
+  bg.remove(); if (!W) return; if (!W.size) return toast('Nichts angehakt');
+  if (!await confirmBox('Wirklich löschen?', 'Gelöscht wird:<br><b>' + L.filter(x => W.has(x.id)).map(x => x.t).join('<br>') + '</b><br><br>HTT Büro startet danach neu.', 'Ja, löschen', true)) return;
+  SICH_LAEUFT = RUECKHOLT = true; const wart = modal('<div class="hd">Testdaten werden gelöscht …</div><div class="bd"><p style="margin:0">Bitte HTT Büro nicht schließen. Es startet danach von selbst neu.</p></div>');
+  Object.keys(IFR).forEach(a => { try { IFR[a].remove(); } catch {} delete IFR[a]; }); zeigeZentrale(); await schlafe(800);
+  const d = new Date(), vorher = kj(pf, 'sicherung', 'vor-rueckholung', heuteISO() + ' ' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0'));
+  try {
+    const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung', 'preislisten', 'belege'];
+    try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
+    const n = await call('copy_dir', {from: pf, to: vorher, ohne, ganz: true}); if (!n || !await call('path_exists', {path: kj(vorher, 'angebote', 'daten.json')})) throw 'Sicherung unvollständig';
+  } catch (e) { SICH_LAEUFT = RUECKHOLT = false; wart.remove(); await confirmBox('Nichts gelöscht', 'Die Sicherung davor hat nicht geklappt, deshalb wurde nichts verändert.<br><br>' + esc(String(e)), 'OK'); return neuStart(); }
+  try { await testdatenLeeren(pf, W); wart.remove(); await confirmBox('Testdaten gelöscht', 'Der Stand davor liegt unter „Sicherung zurückholen“ als „Stand vor dem Zurückholen“ von heute.<br>HTT Büro startet neu.', 'OK'); }
+  catch (e) { wart.remove(); await confirmBox('Nicht vollständig gelöscht', esc(String(e && e.message || e)) + '<br><br>Du kannst den Stand davor über „Sicherung zurückholen“ wiederherstellen.', 'OK'); }
+  SICH_LAEUFT = RUECKHOLT = false; neuStart();
+}
+
 /* Sicherung zurückholen: jetziger Stand wird vorher nach sicherung\vor-rueckholung gesichert, danach startet HTT Büro neu */
 let neuStart = () => location.reload();
 const datumDE = iso => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
