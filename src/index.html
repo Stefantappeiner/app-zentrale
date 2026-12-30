@@ -1272,6 +1272,8 @@ window.HTT_BUERO = {
   einstellungen: async (tab) => { await einGehe(tab || cfg.settings.einTab); },
   pruefInfo: (root, pnr) => { const L = PL.pruef.filter(p => plGleich(p, {root, pnr})); return {n: L.length, fertig: L.filter(pfFertig).length, nok: L.reduce((a, p) => a + pfZahl(p).nok, 0), namen: L.map(p => p.name).join(', ')}; },
   pruefOeffnen: (root, pnr, fertig) => pfProjekt(root, pnr, fertig),
+  // Feiertag, Urlaub oder eingeplante Arbeit an einem Tag (für „Stunden fehlen“)
+  tagInfo: (d, wer) => { const T = PL.termine.filter(t => plAm(t, d) && ((t.wer || []).some(w => w === 'ich' || w === wer) || (!(t.wer || []).length && !t.fremd))), u = t => t.art === 'frei' && /urlaub|ferien|krank|\bfrei\b/i.test(t.titel || ''); return {feiertag: plFeiertag(d), frei: T.some(u), geplant: T.some(t => !u(t))}; },
   planVomHandy: (j, von) => planVomHandy(j, von),
   handyWeg: id => hyWegName(id), handyGesehen: (id, t) => hyGesehen(id, t),
   name: 'HTT Büro'

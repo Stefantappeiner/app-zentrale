@@ -498,6 +498,42 @@ async def handy(b, U):
     subprocess.run(['bash', '-ec', bef.replace('_seite', 'src/_seite')], cwd=W, check=True); g.on('requestfailed', lambda r: F.append('fehlt: ' + r.url)); g.on('response', lambda r: F.append('fehlt: ' + r.url) if r.status >= 400 and 'favicon' not in r.url else None)
     await g.goto(U + '_seite/handy.html#handy'); await g.wait_for_timeout(600); t = await g.inner_text('body'); R('Handy-Seite öffnet ohne Fehler', 'Stunden' in t and not F, F); await c.close(); shutil.rmtree(z, ignore_errors=True)
 
+async def bereit(b, U):
+    """Reverse Charge je Position, Prüfliste vor der ersten Rechnung, vergessene Stunden."""
+    print('Gemischte Rechnung, Prüfliste, Stunden')
+    g = await seite(b, U, {**GRUND, K + '\\planung.json': json.dumps({'termine': [{'id': 't1', 'art': 'frei', 'titel': 'Urlaub', 'von': '2027-01-12', 'bis': '2027-01-12', 'wer': ['ich']}, {'id': 't2', 'art': 'frei', 'titel': 'Urlaub', 'von': '2027-01-13', 'bis': '2027-01-13', 'wer': ['px']}], 'aufgaben': []})})
+    await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(1500)
+    await f.evaluate("""()=>{closeModal();Object.assign(S.settings,{firma:'Muster GmbH',strasse:'Hauptstraße 1',plz:'39012',ort:'Meran',prov:'BZ',piva:'12345678903',cf:'12345678903',iban:'IT60X0542811101000000123456'});
+      S.kunden=[{id:'k1',name:'Bau GmbH',lang:'de',land:'IT',strasse:'Weg 2',plz:'39011',ort:'Lana',prov:'BZ',piva:'01234567897',sdi:'ABC1234'},{id:'k2',name:'Hans',lang:'de',land:'IT',strasse:'Weg 3',plz:'39011',ort:'Lana',cf:'MSTHNS80A01F132X'}];
+      const p=(id,menge,ep,x)=>({id,kind:'f',e:'Stk',text:'Pos '+id,menge,ep,lt:'',...x});window.AB=(id,k,pos,x)=>{const d={id,root:id,typ:'AB',nr:'AB-'+id,datum:'2027-01-02',kundeId:k,lang:'de',status:'',iva:22,rabatt:0,betreff:'T',pos,textIds:[],log:[],show:{...DEF_SHOW},...x};S.docs.push(d);return d};
+      S.docs=[];AB('m1','k1',[p('a',1,3000,{iva:'RC'}),p('b',4,120)],{rabatt:10});save()}""")
+    t = await f.evaluate("()=>{const x=totals(S.docs[0]);return [x.netto,x.basis,x.iva,x.brutto,x.groups.map(g=>[g.rate,g.base,g.iva])]}"); R('Gemischter Beleg: MwSt. nur auf den normalen Teil, Rabatt auf beide', t == [3480, 3132, 95.04, 3227.04, [['22', 432, 95.04], ['RC', 2700, 0]]], t)
+    t = await f.evaluate("()=>{const h=l=>docHTML({...S.docs[0],lang:l}).replace(/<[^>]+>/g,' ');return [/Reverse Charge auf 2.700,00/.test(h('de')),/a-ter/.test(h('de')),/Inversione contabile su/.test(h('it')),/NaN|undefined/.test(h('de')+h('it')+h('en')+h('deit'))]}"); R('Druck zeigt beide Teile und den Hinweis', t == [True, True, True, False], t)
+    t = await f.evaluate("""async()=>{mkAkonto_=null;reModal('m1');$('#akP').value='50';mkAkonto('m1',null,null);const a=S.docs.at(-1),A=totals(a);closeModal();convert('m1','RE');const s=S.docs.at(-1),T=totals(s);closeModal();if(DLG&&DLG.no)try{DLG.no()}catch(e){}return [a.pos.map(p=>[p.iva,p.ep]),A.brutto,s.sub,T.groups.map(g=>[g.rate,g.base]),r2(A.brutto+T.brutto)]}""")
+    R('Akonto und Schlussrechnung teilen auf, zusammen der volle Betrag', t == [[[22, 216], ['RC', 1350]], 1613.52, 'SR', [['22', 216], ['RC', 1350]], 3227.04], t)
+    x = await f.evaluate("async()=>{const s=S.docs.at(-1);xmlExport(s.id);await new Promise(r=>setTimeout(r,300));closeModal();return s.sdiXml}"); r = ET.fromstring(x.encode()); z = [(q.findtext('AliquotaIVA'), q.findtext('Natura')) for q in r.iter('DatiRiepilogo')]
+    su = {}
+    for q in r.iter('DettaglioLinee'): su[q.findtext('AliquotaIVA')] = round(su.get(q.findtext('AliquotaIVA'), 0) + float(q.findtext('PrezzoTotale')), 2)
+    ri = {q.findtext('AliquotaIVA'): float(q.findtext('ImponibileImporto')) for q in r.iter('DatiRiepilogo')}
+    R('SDI-Datei: je Satz eine Zusammenfassung, N6.7 nur bei Reverse Charge, Zeilen = Summen', z == [('22.00', None), ('0.00', 'N6.7')] and su == ri and all((q.findtext('Natura') == 'N6.7') == (q.findtext('AliquotaIVA') == '0.00') for q in r.iter('DettaglioLinee')), [z, su, ri])
+    t = await f.evaluate("""()=>{const n=S.docs.length,s=S.docs.at(-1);gsModal(s.id);const o=[...$('#gsR').options].map(x=>[x.value,x.text]);$('#gsB').value='100';$('#gsR').value='RC';mkGS(s.id,'betrag');const g=S.docs.at(-1),e=[S.docs.length-n,totals(g).brutto,totals(g).groups[0].rate];closeModal();S.docs.pop();return [o,e]}""") if await f.evaluate("typeof gsModal==='function'") else None
+    R('Gutschrift über den Teil mit Reverse Charge', t is not None and t[0] == [['22', 'MwSt. 22 %'], ['RC', 'Reverse Charge']] and t[1] == [1, 100, 'RC'], t)
+    t = await f.evaluate("""async()=>{const d=clone(S.docs.at(-1));d.id=d.root='pr';d.kundeId='k2';delete d.sdiXml;delete d.xml;delete d.kunde;delete d.kundeSnap;S.docs.push(d);xmlExport('pr');await new Promise(r=>setTimeout(r,100));const o=[!!d.sdiXml,/Reverse Charge geht nur/.test(document.body.innerText)];if(DLG&&DLG.yes)try{DLG.yes()}catch(e){}closeModal();S.docs.pop();return o}"""); R('Reverse Charge ohne MwSt.-Nummer des Kunden wird gestoppt', t == [False, True], t)
+    # Prüfliste
+    t = await f.evaluate("()=>[pivaOk('12345678903'),pivaOk('12345678901'),ibanOk('IT60 X054 2811 1010 0000 0123 456'),ibanOk('IT61X0542811101000000123456')]"); R('Prüfziffern von MwSt.-Nummer und IBAN', t == [True, False, True, False], t)
+    t = await f.evaluate("""()=>{S.docs=S.docs.filter(d=>d.typ==='AB');const o=[bereitOffen().map(x=>x.t)];S.settings.iban='';S.kunden[0].sdi='';o.push(bereitOffen().map(x=>x.t));bereitModal();o.push(/Bau GmbH/.test($('#mbody').innerText),/Hans/.test($('#mbody').innerText));const vor=JSON.stringify(S.counters);bereitNr();o.push(!!S.settings.nrOk,vor===JSON.stringify(S.counters));bereitNr();S.settings.iban='IT60X0542811101000000123456';S.kunden[0].sdi='ABC1234';closeModal();const h=()=>heuteDaten().filter(x=>x.ziel.ziel==='bereit').map(x=>x.text);o.push(h());S.settings.nrOk='2027-01-20';o.push(h().length);delete S.settings.nrOk;return o}""")
+    R('Prüfliste: nur Kunden mit laufenden Projekten, Nummer bleibt offen bis geklärt', t == [['Nächste Rechnung'], ['IBAN', 'Nächste Rechnung', 'SDI-Kodex oder PEC bei Firmen'], True, False, True, True, ['Erste Rechnung: Rechnungsnummer noch mit dem Steuerberater klären'], 0], t)
+    # Vergessene Stunden: Freitag 15.1.2027; 6.1. Feiertag, 9.1. Samstag
+    dat = "const _D=Date;window.__t='2027-01-15';Date=class extends _D{constructor(...a){a.length?super(...a):super(window.__t+'T10:00:00')}static now(){return new _D(window.__t+'T10:00:00').getTime()}}"
+    await f.evaluate("()=>{const s=document.createElement('script');s.textContent=" + json.dumps(dat) + ";document.body.appendChild(s)}")
+    t = await f.evaluate("""()=>{const z=(d,p)=>S.zeiten.push({id:'z'+d+p,root:'m1',p,d,h:8,l:'L1',pos:'',t:''});S.zeiten=[];const o=[stdFehlt()];z('2027-01-13','px');o.push(stdFehlt());z('2027-01-05','p0');z('2027-01-11','p0');o.push(stdFehlt());window.__t='2027-01-08';o.push(stdFehlt());window.__t='2027-01-15';const kid=S.personen.find(x=>x.id==='p0').kid,T=parent.eval('PL').termine;T[0].wer=[kid];o.push(!!kid,stdFehlt());T[0].wer=['px'];o.push(stdFehlt().length);T[0].wer=['ich'];return o}""")
+    R('Stunden: erst ab dem ersten Eintrag, ohne Samstag, Feiertag und eigenen Urlaub', t == [[], [], ['2027-01-08', '2027-01-13', '2027-01-14'], ['2027-01-07'], True, ['2027-01-08', '2027-01-13', '2027-01-14'], 4], t)
+    t = await f.evaluate("""()=>{const o=[heuteDaten().filter(x=>x.ziel.ziel==='stundenfehlen').map(x=>x.text)];stdFehltModal();stdFrei('2027-01-08');const q=document.querySelector('[data-sf="2027-01-13"]');q.querySelector('.sfR').value='m1';q.querySelector('.sfH').value='7,5';stdNach('2027-01-13');o.push(stdFehlt(),S.zeiten.at(-1).h,S.zeiten.at(-1).l);closeModal();return o}""")
+    R('Stunden nachtragen und „War frei“', t == [['Stunden fehlen: Freitag 8.1.2027, Mittwoch 13.1.2027, Donnerstag 14.1.2027'], ['2027-01-14'], 7.5, 'L1'], t)
+    t = await g.evaluate("()=>{PL.termine.push({id:'s',art:'projekt',von:'2027-01-09',bis:'2027-01-09',wer:['ich']});const r=HTT_BUERO.tagInfo('2027-01-09');PL.termine.pop();return r}"); R('Samstag zählt nur, wenn etwas eingeplant ist', t == {'feiertag': '', 'frei': False, 'geplant': True}, t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def main():
     t0 = time.time(); aufbau()
     class H(http.server.SimpleHTTPRequestHandler):
@@ -510,7 +546,7 @@ async def main():
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
-        if 'angebote' in WAHL: await monat(b, U)
+        if 'angebote' in WAHL: await monat(b, U); await bereit(b, U)
         if 'angebote' in WAHL: await uebernahme(b, U)
         if 'angebote' in WAHL: await magazin(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
