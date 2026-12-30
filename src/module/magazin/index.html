@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="../_shim.js"></script>
+<meta charset="utf-8">
+<title>Magazin</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#dfe4ec;--blau:#2563eb;--gruen:#047857;--rot:#b42318}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:18px/1.4 "Segoe UI",system-ui,sans-serif;background:#f3f5f9;color:var(--ink);display:flex;flex-direction:column;user-select:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #93b4f5;outline-offset:2px}
+header{background:#152238;color:#fff;display:flex;align-items:center;gap:16px;padding:12px 22px;flex:none;min-height:72px}
+header h1{font-size:22px;margin:0;font-weight:600}header .sp{flex:1}
+header button{background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:12px;min-height:48px;padding:0 18px;font-weight:600}
+#st{font-size:15px;opacity:.9}
+main{flex:1;min-height:0;overflow:auto;padding:22px}
+.kach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1100px;margin:0 auto}
+.kach button{min-height:190px;border:1px solid var(--line);background:#fff;border-radius:20px;text-align:left;padding:24px 28px}
+.kach b{display:block;font-size:28px;margin-top:8px}.kach .ic{font-size:44px;line-height:1}.kach span{color:var(--mut)}
+.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.wahl button{min-height:84px;border:1px solid var(--line);background:#fff;border-radius:16px;text-align:left;padding:14px 18px}
+.wahl b{display:block}.mut{color:var(--mut);font-size:15px}
+h2{font-size:24px;margin:0 0 14px}
+.spalten{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;height:100%}
+.li{display:flex;flex-direction:column;min-height:0}.li .liste{overflow:auto;flex:1;min-height:0;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+input[type=search],input.t{width:100%;min-height:60px;border:2px solid #c6cfdc;border-radius:14px;background:#fff;padding:0 18px;font-size:20px;user-select:text}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;flex:none}.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;min-height:46px;padding:0 18px;font-size:16px}
+.chips .on{background:var(--ink);color:#fff}
+.art{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:#fff;border-radius:14px;min-height:68px;padding:8px 18px;text-align:left;width:100%;flex:none}
+.art .n{flex:1;min-width:0}.art .q{font-weight:700;white-space:nowrap}.art .q.null{color:var(--rot)}
+.korb{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;min-height:0}
+.korb .z{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.korb .zz{flex:1;overflow:auto;min-height:0}
+.x{border:0;background:#f3f5f9;border-radius:10px;width:46px;height:46px;flex:none}
+.gross{min-height:68px;border:0;border-radius:16px;background:var(--gruen);color:#fff;font-size:21px;font-weight:700;width:100%;margin-top:14px}.gross:disabled{background:#c5ccd6}
+.sek{min-height:54px;border:1px solid #c6cfdc;border-radius:14px;background:#fff;padding:0 20px;font-weight:600}
+#ov{position:fixed;inset:0;background:#0f172a80;display:flex;align-items:center;justify-content:center;z-index:5}#ov[hidden]{display:none}
+.dlg{background:#fff;border-radius:22px;padding:26px;width:min(520px,94vw)}
+.anz{font-size:44px;font-weight:700;text-align:right;border:2px solid #c6cfdc;border-radius:14px;padding:6px 18px;margin:12px 0;min-height:76px}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.num button{min-height:68px;border:1px solid var(--line);background:#f8fafc;border-radius:14px;font-size:26px;font-weight:600}
+.reihe{display:flex;gap:12px;margin-top:16px}.reihe>*{flex:1;margin:0}
+#to{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#0b3d2e;color:#fff;border-radius:16px;padding:16px 28px;font-size:20px;font-weight:600;z-index:9}#to[hidden]{display:none}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}td,th{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left}
+html.mod-magazin button{font-size:19px}html.mod-magazin .chips button{font-size:17px}html.mod-magazin .num button{font-size:28px}html.mod-magazin .gross{font-size:22px}html.mod-magazin .art b,html.mod-magazin .art .q{font-size:20px}html.mod-magazin #ein{font-size:24px}
+@media(max-width:900px){.spalten{grid-template-columns:minmax(0,1fr) 300px}}
+</style>
+</head>
+<body>
+<header><button id="zur" hidden>← Zurück</button><h1 id="ti">Magazin</h1><span class="sp"></span><span id="st"></span><button id="ein" aria-label="Einstellungen">⚙</button></header>
+<main id="m"></main><div id="ov" hidden></div><div id="to" hidden role="status"></div>
+<script>
+/* HTT Büro – Magazin-PC. Liest nur „magazin_stand.json“ aus dem Austausch-Ordner (Bestand und Projekte ohne Preise, geschrieben vom Büro)
+   und legt je Buchung eine Datei „Magazin_*.json“ ab. Der Datenkern wird hier nie geöffnet. Ist der Ordner nicht erreichbar, warten die Buchungen auf diesem PC. */
+const T=window.__TAURI__,inv=T&&T.core?T.core.invoke:()=>Promise.reject('kein Zugriff'),$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),r2=v=>Math.round((v+Number.EPSILON)*100)/100,num=v=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(v);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},J=(a,b)=>a.replace(/[\\/]+$/,'')+'\\'+b;
+const LS='htt-magazin';let D={pc:'',warten:[],log:[],p:''},ST=null,SEITE='home',W={},Q='',FACH='',OFFLINE=false,LAEUFT=false,TOT=0;
+try{Object.assign(D,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}if(!D.pc)D.pc=uid().slice(-5);
+const merk=()=>{try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){return false}};
+const ordner=()=>(window.HTT_BUERO&&HTT_BUERO.magazin&&HTT_BUERO.magazin().ordner)||'';
+/* Bestand = Stand vom Büro + eigene Buchungen, die das Büro noch nicht verarbeitet hat */
+function best(a,ort){const da=new Set(ST.ids||[]);let q=(a.q||{})[ort]||0;D.log.forEach(b=>{if(da.has(b.id)||b.i!==a.i||b.n!==a.n)return;const v=b.a==='holen'?-1:1;if(ort==='mag')q+=v*b.q;else if(ort===b.ort)q-=v*b.q});return r2(q)}
+async function abgleich(){if(LAEUFT)return;LAEUFT=true;const o=ordner();try{if(!o)throw 0;
+  const j=JSON.parse(await inv('read_text',{path:J(o,'magazin_stand.json')}));if(j.app!=='htt-magazin-stand')throw 0;const neu=!ST||j.t!==ST.t;ST=j;try{localStorage.setItem(LS+'-stand',JSON.stringify(j))}catch(e){}
+  while(D.warten.length){const p=D.warten[0];await inv('write_text',{path:J(o,'Magazin_'+D.pc+'_'+p.f+'.json'),data:JSON.stringify(p)});D.warten.shift();merk()}
+  const da=new Set(j.ids||[]),vor=Date.now()-7*864e5;D.log=D.log.filter(b=>!da.has(b.id)||Date.parse(b.z)>vor).slice(-600);merk();OFFLINE=false;if(neu&&SEITE==='home')zeig()}
+ catch(e){OFFLINE=true;if(!ST)try{ST=JSON.parse(localStorage.getItem(LS+'-stand')||'null')}catch(e){}}LAEUFT=false;status()}
+/* Cloud-Ordner sind auch ohne Internet beschreibbar: ob das Büro etwas verarbeitet hat, zeigt nur seine Liste (ids) */
+const imWeg=()=>{const da=new Set(ST&&ST.ids||[]);return D.log.filter(b=>!da.has(b.id)).length};
+function status(){if(!ST){$('#st').textContent='';return}const n=imWeg(),d=new Date(ST.t),h=d.toDateString()===new Date().toDateString();$('#st').textContent=(OFFLINE?'⚠ Ordner nicht erreichbar · ':'')+(n?n+(n===1?' Buchung':' Buchungen')+' noch nicht im Büro · ':'')+'Liste vom Büro: '+(h?'heute ':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+function senden(o){const p={app:'htt-magazin',v:1,pc:D.pc,von:(ST.pers.find(x=>x.id===D.p)||{n:''}).n,t:new Date().toISOString(),f:uid(),...o};D.warten.push(p);if(!merk()){alert('Die Buchung konnte nicht gespeichert werden.');D.warten.pop();return false}abgleich();return true}
+function toast(t){const e=$('#to');e.textContent=t;e.hidden=false;clearTimeout(TOT);TOT=setTimeout(()=>e.hidden=true,2600)}
+const TI={home:'Magazin',wer:'Wer bist du?',wohin:'Für welche Baustelle?',artikel:'',suche:'Bestand suchen',zaehlen:'Inventur zählen',log:'Letzte Buchungen'};
+function geh(s){SEITE=s;Q='';FACH='';zeig()}
+function start(a){W={a,K:[]};geh(ST.pers.length>1?'wer':'wohin');if(ST.pers.length===1)D.p=ST.pers[0].id}
+function zurueck(){if(SEITE==='artikel'&&W.K.length&&!confirm('Die Liste ist noch nicht gebucht. Trotzdem zurück?'))return;geh(SEITE==='artikel'?'wohin':SEITE==='wohin'&&ST.pers.length>1?'wer':'home')}
+function zeig(){const m=$('#m');$('#zur').hidden=SEITE==='home';$('#ti').textContent=SEITE==='artikel'?(W.a==='holen'?'Holen für ':'Zurück von ')+W.on:SEITE==='wohin'&&W.a==='zurueck'?'Von wo kommt es zurück?':TI[SEITE];status();
+ if(!ST){m.innerHTML=`<div style="max-width:640px;margin:60px auto"><h2>Noch keine Daten vom Büro</h2><p>${ordner()?'Im Austausch-Ordner liegt noch keine Bestandsliste. Öffne HTT Büro am Büro-PC und stelle dort unter Einstellungen → Handys & Magazin denselben Ordner ein.<br><br><span class="mut">Ordner: '+esc(ordner())+'</span>':'Es ist noch kein Austausch-Ordner eingestellt. Drücke oben rechts auf ⚙.'}</p><button class="sek" onclick="abgleich().then(zeig)">Erneut versuchen</button></div>`;return}
+ if(SEITE==='home'){const offen=ST.inv?ST.inv.R.filter(r=>!zGez(r)).length:0;m.innerHTML=`<div class="kach"><button onclick="start('holen')"><div class="ic">📤</div><b>Material holen</b><span>für eine Baustelle oder das Fahrzeug</span></button><button onclick="start('zurueck')"><div class="ic">📥</div><b>Zurückbringen</b><span>was übrig geblieben ist</span></button><button onclick="geh('suche')"><div class="ic">🔍</div><b>Bestand suchen</b><span>Was ist da, und in welchem Fach?</span></button>${ST.inv?`<button onclick="geh('zaehlen')"><div class="ic">📋</div><b>Inventur zählen</b><span>${offen} von ${ST.inv.R.length} Artikeln offen</span></button>`:`<button onclick="geh('log')"><div class="ic">🕘</div><b>Letzte Buchungen</b><span>ansehen oder rückgängig machen</span></button>`}</div>${ST.inv?'<div style="text-align:center;margin-top:22px"><button class="sek" onclick="geh(\'log\')">🕘 Letzte Buchungen</button></div>':''}`;return}
+ if(SEITE==='wer'){m.innerHTML=`<div class="wahl">${ST.pers.map((p,i)=>`<button onclick="D.p=ST.pers[${i}].id;merk();geh('wohin')"><b style="font-size:24px">${esc(p.n)}</b></button>`).join('')}</div>`;return}
+ if(SEITE==='wohin'){m.innerHTML=`<input type="search" id="q" placeholder="Kunde oder Baustelle suchen …"><div class="wahl" id="l" style="margin-top:14px"></div>`;const l=()=>{const q=$('#q').value.toLowerCase();$('#l').innerHTML=(q?'':`<button data-o="fz"><b>🚐 Fahrzeug</b><span class="mut">ohne Baustelle</span></button>`)+ST.proj.filter(p=>!q||(p.n+' '+p.k+' '+p.p).toLowerCase().includes(q)).map(p=>`<button data-o="b:${esc(p.r)}"><b>${esc(p.k||p.n)}</b><span class="mut">${esc([p.p,p.k?p.n:''].filter(Boolean).join(' · '))}</span></button>`).join('')};$('#q').oninput=l;l();
+  $('#l').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;W.ort=b.dataset.o;const p=ST.proj.find(x=>'b:'+x.r===W.ort);W.on=p?(p.k||p.n):'Fahrzeug';geh('artikel')};return}
+ if(SEITE==='artikel'){m.innerHTML=`<div class="spalten"><div class="li">${suchKopf()}<div class="liste" id="l"></div></div><div class="korb"><b style="font-size:21px">${W.a==='holen'?'Nimmst du mit':'Bringst du zurück'}</b><div class="zz" id="k"></div><button class="gross" id="go" onclick="buchen()">Buchen</button></div></div>`;suchAn(a=>menge(a));korb();return}
+ if(SEITE==='suche'){m.innerHTML=`<div class="li" style="height:100%">${suchKopf()}<div class="liste" id="l"></div></div>`;suchAn(null);return}
+ if(SEITE==='zaehlen'){if(!ST.inv){geh('home');return}m.innerHTML=`<div class="li" style="height:100%">${suchKopf()}<div class="liste" id="l"></div></div>`;suchAn(r=>menge(r,true));return}
+ if(SEITE==='log'){const L=D.log.slice().reverse().slice(0,60);m.innerHTML=L.length?`<table><tr><th>Wann</th><th>Wer</th><th>Was</th><th>Wohin</th><th></th></tr>${L.map(b=>`<tr><td>${new Date(b.z).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(b.w)}</td><td><b>${b.a==='holen'?'−':'+'}${num(b.q)} ${esc(b.e)}</b> ${esc(b.n)}</td><td>${b.a==='holen'?'→':'←'} ${esc(b.on)}</td><td>${b.st?'<span class="mut">rückgängig gemacht</span>':b.von?'<span class="mut">Rückbuchung</span>':`<button class="sek" onclick="storno('${b.id}')">Rückgängig</button>`}</td></tr>`).join('')}</table>`:'<p class="mut">Noch keine Buchungen an diesem PC.</p>'}}
+const suchKopf=()=>`<input type="search" id="q" placeholder="Artikel oder Nummer suchen …"><div class="chips" id="c"></div>`;
+const zGez=r=>r.f||D['z_'+ST.inv.i]&&D['z_'+ST.inv.i][r.id]!==undefined;
+function suchAn(tap){const inv_=SEITE==='zaehlen',A=inv_?ST.inv.R:ST.art,F=[...new Set(A.map(a=>a.b||'Sonstiges'))].sort((a,b)=>a.localeCompare(b,'de'));
+ const l=()=>{const w=Q.toLowerCase().split(/\s+/).filter(Boolean);$('#c').innerHTML=['',...F].map(f=>`<button class="${f===FACH?'on':''}" data-f="${esc(f)}">${esc(f||'Alle Fächer')}</button>`).join('');
+  const R=A.filter(a=>(!FACH||(a.b||'Sonstiges')===FACH)&&w.every(x=>(a.n+' '+(a.nr||'')).toLowerCase().includes(x)));if(inv_)R.sort((a,b)=>!!zGez(a)-!!zGez(b));
+  $('#l').innerHTML=R.slice(0,80).map((a,i)=>{const q=inv_?null:best(a,W.a==='zurueck'&&SEITE==='artikel'?W.ort:'mag');return `<button class="art" data-i="${i}"><span class="n"><b>${esc(a.n)}</b><span class="mut" style="display:block">${esc([a.b,a.nr].filter(Boolean).join(' · '))}</span></span>${inv_?(zGez(a)?'<span style="color:var(--gruen);font-weight:700">✓ gezählt</span>':'<span class="mut">offen</span>'):`<span class="q ${q>0?'':'null'}">${num(q)} ${esc(a.e)}</span>`}</button>`}).join('')+(R.length>80?`<p class="mut">${R.length-80} weitere. Bitte genauer suchen oder ein Fach wählen.</p>`:'')+(!R.length||SEITE==='artikel'&&w.length?`<button class="art" id="frei" ${SEITE==='artikel'?'':'hidden'}><span class="n"><b>„${esc(Q)}“ frei eintragen</b><span class="mut" style="display:block">wenn der Artikel nicht in der Liste steht</span></span></button>`:'');
+  $('#l').onclick=e=>{if(e.target.closest('#frei')){if(Q.trim())menge({i:'',n:Q.trim(),e:'Stk',frei:1});return}const b=e.target.closest('[data-i]');if(b&&tap)tap(R[+b.dataset.i])}};
+ $('#q').value=Q;$('#q').oninput=e=>{Q=e.target.value;l()};$('#c').onclick=e=>{const b=e.target.closest('[data-f]');if(b){FACH=b.dataset.f;l()}};l();if(!matchMedia('(pointer:coarse)').matches)$('#q').focus()}
+/* Ziffernblock */
+function menge(a,zae){let v='';const o=$('#ov'),da=zae||a.frei?null:best(a,W.a==='zurueck'?W.ort:'mag');o.hidden=false;
+ o.innerHTML=`<div class="dlg" role="dialog"><b style="font-size:22px">${esc(a.n)}</b><div class="mut" id="hi"></div><div class="anz"><span id="v"></span> <span class="mut" style="font-size:22px">${a.frei?'':esc(a.e)}</span></div>${a.frei?`<div class="chips" id="eh">${['Stk','m','Pkg','Set','kg','l'].map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`:''}<div class="num">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(z=>`<button data-z="${z}">${z}</button>`).join('')}</div><div class="reihe"><button class="sek" id="ab">Abbrechen</button><button class="gross" id="ok" style="margin:0">${zae?'Gezählt':'Auf die Liste'}</button></div></div>`;
+ const z=()=>{$('#v').textContent=v||'0';const q=parseFloat(v.replace(',','.'))||0;$('#ok').disabled=zae?v==='':!(q>0);$('#hi').innerHTML=zae?'Wie viel ist wirklich da? Nichts mehr da = 0':da==null?'':W.a==='holen'&&q>da?`<b style="color:var(--rot)">Laut Lager sind nur ${num(da)} ${esc(a.e)} da. Buchen geht trotzdem.</b>`:(W.a==='zurueck'?'Laut Büro dort: ':'Im Magazin: ')+num(da)+' '+esc(a.e);const E=$('#eh');if(E)E.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.e===a.e))};
+ const taste=t=>{if(t==='⌫')v=v.slice(0,-1);else if(t===','){if(!v.includes(','))v=(v||'0')+','}else if(/^\d$/.test(t)&&v.length<7&&!/,\d\d$/.test(v))v=v==='0'?t:v+t;z()},zu=()=>{o.hidden=true;o.innerHTML='';document.onkeydown=null};
+ const ok=()=>{if($('#ok').disabled)return;const q=r2(parseFloat(v.replace(',','.'))||0);zu();if(zae){const k='z_'+ST.inv.i;D[k]=D[k]||{};D[k][a.id]=q;if(senden({inv:{i:ST.inv.i,R:[{id:a.id,n:a.n,ok:0,q,s:a.s,z:new Date().toISOString()}],neu:[]}}))toast('Gezählt: '+num(q)+' '+a.e);const h=$('#q');Q='';if(h)h.value='';suchAn(r=>menge(r,true));return}
+  const d=W.K.find(x=>x.i===a.i&&x.n===a.n);if(d)d.q=r2(d.q+q);else W.K.push({i:a.i,n:a.n,e:a.e,q});Q='';suchAn(x=>menge(x));korb()};
+ o.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)taste(b.dataset.z);else if(b.dataset.e){a.e=b.dataset.e;z()}else if(b.id==='ab')zu();else if(b.id==='ok')ok()};
+ document.onkeydown=e=>{if(/^[\d,.]$/.test(e.key))taste(e.key==='.'?',':e.key);else if(e.key==='Backspace')taste('⌫');else if(e.key==='Escape')zu();else if(e.key==='Enter')ok();else return;e.preventDefault()};if(document.activeElement)document.activeElement.blur();z()}
+function korb(){$('#k').innerHTML=W.K.map((x,i)=>`<div class="z"><span style="flex:1;min-width:0"><b>${num(x.q)} ${esc(x.e)}</b><br><span class="mut">${esc(x.n)}</span></span><button class="x" aria-label="entfernen" onclick="W.K.splice(${i},1);korb()">✕</button></div>`).join('')||'<p class="mut">Artikel links antippen.</p>';$('#go').disabled=!W.K.length;$('#go').textContent=W.K.length?(W.K.length===1?'1 Artikel':W.K.length+' Artikel')+' buchen':'Buchen'}
+function buchen(){const w=(ST.pers.find(x=>x.id===D.p)||{n:''}).n,B=W.K.map(x=>({id:'mg'+uid(),d:heute(),z:new Date().toISOString(),a:W.a,ort:W.ort,on:W.on,w,i:x.i,n:x.n,e:x.e,q:x.q})),alt=D.log.length;D.log.push(...B);if(!senden({buch:B})){D.log.length=alt;return}W.K=[];toast(B.length===1?'Gebucht: '+num(B[0].q)+' '+B[0].e+' '+B[0].n:B.length+' Artikel gebucht');geh('home')}
+function storno(id){const b=D.log.find(x=>x.id===id);if(!b||b.st||!confirm(`${num(b.q)} ${b.e} ${b.n}: Buchung rückgängig machen?`))return;const n={...b,id:'mg'+uid(),d:heute(),z:new Date().toISOString(),a:b.a==='holen'?'zurueck':'holen',von:b.id};b.st=1;D.log.push(n);if(!senden({buch:[n]})){D.log.pop();delete b.st}else toast('Rückgängig gemacht');zeig()}
+$('#zur').onclick=zurueck;$('#ein').onclick=()=>{if(window.HTT_BUERO&&HTT_BUERO.magazinEin)HTT_BUERO.magazinEin()};
+abgleich().then(zeig).finally(()=>{window.HTT_BEREIT=true});setInterval(abgleich,15000);
+</script>
+</body>
+</html>

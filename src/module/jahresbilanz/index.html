@@ -840,7 +840,7 @@ let KF_=null,KN=0;
 async function kStatusJ(an){let v='';try{v=await T.app.getVersion()}catch(e){}const K=KS();
  if(an&&!demo&&K.sichTag!==HTT.heute()){try{await HTT.sicherung(K.pfad,'jahresbilanz',snapshot());K.sichTag=HTT.heute()}catch(e){}}
  await HTT.status(K.pfad,{app:'jahresbilanz',name:'Jahresbilanz',version:v,an,fehler:''})}
-async function kLoadJ(){KF_=null;if(!kOnJ())return null;const p=KJ(KS().pfad,'finanzen.json');KF_=(await kExJ(p))?(JSON.parse(await T.fs.readTextFile(p)).eintraege||[]):[];KF_=KF_.concat(await kArchiv());return KF_}
+async function kLoadJ(){if(!kOnJ())return KF_=null;const p=KJ(KS().pfad,'finanzen.json');const L=(await kExJ(p))?(JSON.parse(await T.fs.readTextFile(p)).eintraege||[]):[];return KF_=L.concat(await kArchiv())}
 // Rechnungen aus dem Einkaufsarchiv für die Jahre vor dem laufenden Buchen (sonst kämen sie doppelt)
 async function kArchiv(){const K=KS(),von=+K.archAb||2026,bis=+K.ausgAb||2027,p=KJ(K.pfad,'einkauf','archiv.json');if(!(await kExJ(p)))return [];const A=JSON.parse(await T.fs.readTextFile(p)).b||[],E=[];
  A.forEach(b=>{const y=+String(b.d).slice(0,4);if(b.td==='LS'||y<von||y>=bis)return;const aus=/^TD1[789]$/.test(b.td),R=Object.entries(b.v&&Object.keys(b.v).length?b.v:{22:b.n}).filter(([,n])=>Math.abs(n)>.004),bt=r2(R.reduce((s,[r,n])=>s+n*(aus?1:1+(+r)/100),0));
@@ -890,7 +890,7 @@ function kApplyJ(w){const zu=()=>{const o=$('#kOv');if(o)o.remove()},sel=w insta
  P.neu.forEach(x=>{if(!sel.has('neu|'+x.k))return;entries.push({id:uid(),d:x.d,t:x.t,x:x.x,n:x.n,r:x.r,...(x.rs?{rs:x.rs}:{}),a:x.t==='out'?abzVon(x.kat):100,...(x.kat?{kat:x.kat}:{}),...(x.lf?{lf:x.lf}:{}),src:'kern',kk:x.k,kz:x.z,kb:x.brutto});a++});
  P.aend.forEach(({x,e})=>{if(!sel.has('aend|'+x.k))return;Object.assign(e,{d:x.d,x:x.x,n:x.n,r:x.r,kz:x.z,kb:x.brutto});if(x.rs)e.rs=x.rs;else delete e.rs;if(x.kat){e.kat=x.kat;if(!e.aFix)e.a=abzVon(x.kat)}u++});
  const del=new Set(P.weg.filter(e=>sel.has('weg|'+e.kk)).map(e=>e.id));if(del.size){entries=entries.filter(e=>!del.has(e.id));d=del.size}
- years();render();markDirty();zu();KN=0;kBadge();kNeuZeig(null);if(KF_)setTimeout(()=>{const R=kPlan(KF_);KN=R.neu.length+R.aend.length+R.weg.length;kBadge();kNeuZeig(R)},50);{const y=P.neu.filter(x=>sel.has('neu|'+x.k)).map(x=>x.d.slice(0,4)).sort().at(-1);if(y&&+y!==+S.year){S.year=+y;years();yearFields();render()}}toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
+ years();render();markDirty();zu();KN=0;kBadge();kNeuZeig(null);const LF=KF_;if(LF)setTimeout(()=>{const R=kPlan(LF);KN=R.neu.length+R.aend.length+R.weg.length;kBadge();kNeuZeig(R)},50);{const y=P.neu.filter(x=>sel.has('neu|'+x.k)).map(x=>x.d.slice(0,4)).sort().at(-1);if(y&&+y!==+S.year){S.year=+y;years();yearFields();render()}}toast(`Datenkern: ${a} neu, ${u} geändert, ${d} entfernt`);location.hash='buchungen'}
 function kCardJ(){const K=KS();return `<div class="card nur-einzel" id="kCard"><h3>🔗 Datenkern „HTT-Daten“</h3>
  <p class="small mut" style="margin:0">Gleicher Ordner wie im Angebots-Modul. Von dort kommen Zahlungseingänge (als Einnahmen) und Wareneingänge (als Ausgaben) – immer erst nach deiner Bestätigung.</p>
  ${K.zentrale?'<p class="small" style="margin:0"><b>Ordner eingestellt in HTT Büro.</b></p>':''}<div class="row"><input id="kPf" value="${esc(K.pfad||'')}" ${K.zentrale?'readonly':''} placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten" style="flex:1">${K.zentrale?'':'<button type="button" id="kPick">Ordner wählen …</button>'}</div>

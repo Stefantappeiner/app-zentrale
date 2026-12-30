@@ -431,6 +431,10 @@ async def uebernahme(b, U):
     R('SHM-Auftrag auf Wunsch weitergeführt, alte Rechnung wird abgezogen und zählt nicht zum Umsatz', t == [[['U24-0003', False, '22', [False, False, False]], ['U24-0002', False, '10', [False, True, False]]], [1000.01, 1100.01, 't fStk fh foStk t fpsch', True, 1, 400, 0], ['SR', 600.01, 660.01, True, True], 2], t)
     t = await f.evaluate("()=>{S.bew=Array.from({length:450},(_,i)=>({id:'v'+i,d:'2026-12-31',ort:'mag',item:'x:Teil '+String(i).padStart(3,'0'),menge:1,ek:1,art:'zu',text:'',ref:''}));FIFO_C=null;LTAB='mag';LSUCH='';go('lager');const n=()=>document.querySelectorAll('#main table tr').length,o=[n(),/200 von 450/.test($('#main').innerText),/450,00/.test($('#main').innerText)];LMAX.n+=500;render();o.push(n());LSUCH='Teil 44';render();o.push(n());LSUCH='';invStart('2026-12-31');const q=()=>document.querySelectorAll('.iv-q').length;o.push(q());const l=[...document.querySelectorAll('.iv-q')].at(-1);invTaste({key:'Enter',target:l,preventDefault(){}});o.push(q());return o}")
     R('Lager und Inventur zeigen lange Listen in Teilen, Summen über alles, Enter lädt weiter', t == [203, True, True, 452, 12, 200, 400], t)
+    t = await f.evaluate('''async()=>{S.lagerInfo=S.lagerInfo||{};S.invLauf.rows.forEach((r,i)=>r.b=i<300?'Abfluss':'Heizung');S.lagerInfo=Object.fromEntries(S.invLauf.rows.map(r=>[r.item,{l:'',b:r.b}]));const O=[];zwStart();O.push([...document.querySelectorAll('[data-zw]')].map(x=>x.checked),$('#zwP').disabled);const x=[...document.querySelectorAll('[data-zw]')].find(x=>/Heizung/.test(x.closest('label').innerText));x.click();
+      const h=()=>PREVH.replace(/<style>.*?<\/style>/g,'');$('#zwP').click();O.push([/Abfluss/.test(h()),(h().match(/Teil \d/g)||[]).length,/>Soll</.test(h()),/>Stimmt</.test(h())]);ZW.soll=false;invListe(zwRows(),ZW);O.push([/>Soll</.test(h()),/>Stimmt</.test(h())]);
+      await invHandy(zwRows(),ZW);O.push(IVH.n);const alt=H;H={z:[],b:[],m:[],r:[],setup:{personen:[]}};window.hRender_=hRender;const lies=async()=>{for(const u of IVH.T)await hInvLesen(u.split('#i=')[1])};await lies();O.push([H.inv.R.length,H.inv.h,H.inv.T.length===H.inv.n]);ZW.F=new Set(ZW.K.filter(k=>/Abfluss/.test(k)));ZW.soll=true;await invHandy(zwRows(),ZW);await lies();O.push([H.inv.R.length,H.inv.h,H.inv.T.length===H.inv.n]);H=alt;ZW=null;closeModal();document.body.classList.remove('hmode');return O}''')
+    R('Zählliste nach Fächern: Papier mit und ohne Soll, Handy fügt mehrere Fächer zusammen', t == [[False, False], True, [False, 150, True, True], [False, False], 150, [150, 1, True], [450, 0, True]], t)
     t = await g.evaluate("async()=>{const o=readJ;readJ=async p=>/shm.liste/.test(p)?{b:[{nr:'R24-0007',a:5,n:100,k:'M',d:'2024-01-01',t:''}],ls:[]}:/rechnungen/.test(p)||/archiv/.test(p)&&!/einkauf/.test(p)?{b:[{id:'1',nr:'R24-0007',n:100,b:122,k:'M',d:'2024-01-01'},{id:'2',nr:'R24-0008',n:50,b:61,k:'M',d:'2024-01-01'}]}:o(p);SUCHE.idx=null;await sucheIndex();const q=x=>sucheTreffer(x).map(e=>e.art);const r=[q('R24-0007'),q('R24-0008')];readJ=o;return r}")
     R('Gleiche Rechnung aus SHM und Archiv steht nur einmal in der Suche', t == [['SHM-Rechnung'], ['Archiv-Rechnung']], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
@@ -461,6 +465,31 @@ async def bilanz(b, U):
     t = await f.evaluate("async()=>{const J=window.__jb;await J.kCheckJ();J.buildItems([{d:'2026-05-10',x:'Bonifico MUSTER M1',amt:-1220},{d:'2026-05-11',x:'Kontoführung',amt:-5}]);return [J.KN,J.B.items.map(i=>i.on)]}"); R('Bankzahlung zu einer übernommenen Rechnung zählt nicht doppelt', t == [1, [False, True]], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def magazin(b, U):
+    print('Magazin-PC')
+    X = 'C:\\Austausch'; konf = lambda **k: {'C:\\Konfig\\apps.json': json.dumps({'version': 1, 'settings': {'magOrdner': X, **k}})}
+    g = await seite(b, U, {**GRUND, **konf(kernPfad=K)}); await warte(g, "tab==='heute'&&heute.loaded"); await warte(g, "IFR.angebote&&IFR.angebote.contentWindow.HTT_BEREIT", 12000); f = next(x for x in g.frames if '/angebote/' in x.url)
+    R('Büro lädt die Buchungen im Hintergrund, „Heute“ bleibt offen', await g.evaluate("tab==='heute'&&!aktivModul&&!$('#zentrale').classList.contains('hidden')"))
+    await f.evaluate("""()=>{S.personen=[{id:'p1',name:'Anna',aktiv:true,lohn:'L1'},{id:'p2',name:'Bernd',aktiv:true,lohn:'L1'}];const k={...(S.kunden[0]||{}),id:'mk',name:'Muster Kunde'};S.kunden.push(k);S.docs.push({id:'mab',root:'mab',typ:'AB',nr:'AB-2026-77',datum:'2026-12-01',kundeId:'mk',lang:'de',betreff:'Bad',pos:[{id:'q',kind:'f',text:'x',e:'Stk',menge:1,ep:100,lt:''}],rabatt:0,iva:22,show:{},status:'',textIds:[],log:[]});const i=lgKey('Kugelhahn 1/2','Stk');S.lagerInfo={...(S.lagerInfo||{}),[i]:{l:'',b:'Hähne'}};bewAdd({ort:'mag',item:i,menge:10,ek:7.77,art:'zu'});invStart('2026-12-31');save()}"""); await f.evaluate("mgLauf()")
+    st = await g.evaluate("__DATEIEN__['c:\\\\austausch\\\\magazin_stand.json'].d"); j = json.loads(st)
+    R('Bestandsliste fürs Magazin ohne Preise', [a['q'] for a in j['art'] if a['n'] == 'Kugelhahn 1/2'] == [{'mag': 10}] and [p['k'] for p in j['proj']] == ['Muster Kunde'] and '7.77' not in st and not re.search(r'"(ek|ep|piva|iban|email|tel)"', st), st[:300])
+    m = await seite(b, U, {**konf(modus='magazin'), X + '\\magazin_stand.json': st}); await warte(m, "IFR.magazin&&IFR.magazin.contentWindow.HTT_BEREIT"); h = next(x for x in m.frames if '/magazin/' in x.url)
+    R('Magazin-PC zeigt nur die Magazin-Ansicht', await m.evaluate("$('#seite').classList.contains('hidden')&&Object.keys(IFR).join()==='magazin'") and await h.locator('.kach button').count() == 4)
+    await h.click('text=Material holen'); await h.click('text=Bernd'); await h.click('text=Muster Kunde'); await h.click('text=Kugelhahn'); await h.click('[data-z="3"]'); await h.click('#ok'); await h.click('#go'); await m.wait_for_timeout(300)
+    await h.evaluate("()=>{const r=ST.inv.R.find(x=>/Kugel/.test(x.n));geh('zaehlen')}"); await h.click('text=Kugelhahn'); await h.click('[data-z="7"]'); await h.click('#ok'); await m.wait_for_timeout(300)
+    D = await m.evaluate("Object.fromEntries(Object.values(__DATEIEN__).filter(x=>/Magazin_.*json$/.test(x.p)).map(x=>[x.p,x.d]))"); q = await h.evaluate("best(ST.art.find(a=>/Kugel/.test(a.n)),'mag')")
+    R('Holen und Zählen legen Dateien ab, Bestand stimmt sofort, Datenkern unberührt', len(D) == 2 and q == 7 and not await m.evaluate("Object.keys(__DATEIEN__).some(x=>x.includes('htt-daten'))"), [len(D), q])
+    R('Magazin zeigt, was noch nicht im Büro ist', (await h.inner_text('#st')).startswith('1 Buchung noch nicht im Büro'), await h.inner_text('#st'))
+    leg = "D=>{for(const [p,d] of Object.entries(D))window.__TAURI__.core.invoke('write_text',{path:p,data:d})}"
+    zahl = "()=>{const k=S.bew.find(b=>/kugelhahn/i.test(b.item)).item,M=bestand();return [M['mag|'+k],M['b:mab|'+k],S.invLauf.rows.find(r=>r.item===k).q,S.bew.filter(b=>/Magazin-PC, Bernd/.test(b.text)).length]}"
+    for _ in 1, 2: await g.evaluate(leg, D); await g.wait_for_timeout(100); await f.evaluate("mgLauf()")
+    t = await f.evaluate(zahl); w = await g.evaluate("Object.values(__DATEIEN__).filter(x=>/Magazin_.*json$/.test(x.p)).every(x=>/übernommen/.test(x.p))"); R('Büro bucht jede Datei genau einmal und legt sie weg', t == [7, 3, 7, 2] and w, [t, w])
+    v = await f.evaluate("async()=>{const z=()=>HTT_BUERO&&inv('read_text',{path:mgOrdner()+'\\\\magazin_stand.json'}),a=await z();await mgLauf();const b=await z();MGZ=0;await mgLauf();const c=await z();return [a===b,b!==c,JSON.parse(c).ids.length]}"); R('Bestandsliste wird höchstens alle 5 Minuten neu geschrieben', v == [True, True, 1], v)
+    await h.evaluate("()=>{const o=T.core.invoke;window.__o=o;ordnerWeg=true}"); await m.evaluate("()=>{cfg.settings.magOrdner=''}"); await h.evaluate("()=>{window.confirm=()=>true;geh('log');storno(D.log[0].id)}"); await m.wait_for_timeout(200); a = await h.evaluate("[OFFLINE,D.warten.length]")
+    await m.evaluate("()=>{cfg.settings.magOrdner='C:\\\\Austausch'}"); await h.evaluate("abgleich()"); await m.wait_for_timeout(200); R('Ohne Verbindung warten Buchungen am Magazin-PC und gehen danach raus', a == [True, 1] and await h.evaluate("D.warten.length") == 0, a)
+    await m.evaluate("()=>{window.neuStart=()=>{};neuStart=()=>{window.__NEU__=1};magEin()}"); await m.click('[data-r="e"]'); await m.wait_for_timeout(300); R('Magazin-Ansicht lässt sich beenden', await m.evaluate("window.__NEU__===1&&!JSON.parse(__DATEIEN__['c:\\\\konfig\\\\apps.json'].d).settings.modus"))
+    R('Dabei kein Programmfehler', not g.fehler and not m.fehler, g.fehler + m.fehler); await g.context.close(); await m.context.close()
+
 async def handy(b, U):
     print('Handy-Seite')
     c = await b.new_context(viewport={'width': 390, 'height': 844}); g = await c.new_page(); F = []; g.on('pageerror', lambda e: F.append(str(e)[:200]))
@@ -483,6 +512,7 @@ async def main():
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
         if 'angebote' in WAHL: await monat(b, U)
         if 'angebote' in WAHL: await uebernahme(b, U)
+        if 'angebote' in WAHL: await magazin(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

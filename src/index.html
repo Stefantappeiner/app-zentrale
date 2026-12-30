@@ -274,7 +274,7 @@ addEventListener('focus', onBack);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) onBack(); });
 
 // ------------------------------------------------------------------ Darstellung
-const EIN_TABS = [['firma', 'Firma'], ['angebote', 'Angebote & Rechnungen'], ['katalog', 'Katalog & Vorlagen'], ['stamm', 'Stammdaten'], ['sicherung', 'Datensicherung'], ['handy', 'Handys'], ['programm', 'Programm']];
+const EIN_TABS = [['firma', 'Firma'], ['angebote', 'Angebote & Rechnungen'], ['katalog', 'Katalog & Vorlagen'], ['stamm', 'Stammdaten'], ['sicherung', 'Datensicherung'], ['handy', 'Handys & Magazin'], ['programm', 'Programm']];
 const EIN_GRP = ['settings', 'stamm', 'katalog'];
 const EIN_SEITE = {einstellungen: 'angebote', katalog: 'katalog', vorlagen: 'katalog', vassist: 'katalog'};   // Seiten des Angebots-Moduls, die zu den Einstellungen gehören
 let einTab = 'firma';
@@ -344,6 +344,11 @@ async function renderSettings() {
     <div class="box" data-sec="handy"><h3>📂 Handy-Ordner</h3>
       <p class="muted" style="margin:0 0 10px">Am Handy „An Büro senden“ → Teilen → Google Drive → diesen Ordner wählen. HTT Büro schaut dort nach und meldet neue Dateien unter „Heute“. Übernommene Dateien wandern in den Unterordner „übernommen“ – gelöscht wird nichts.</p>
       <div style="display:flex;gap:8px;align-items:center"><input id="sHandy" style="flex:1" value="${esc(cfg.settings.handyOrdner || '')}" placeholder="z. B. G:\\Meine Ablage\\HTT-Handy" readonly><button id="sHandyPick">Ordner wählen …</button>${cfg.settings.handyOrdner ? '<button id="sHandyWeg">entfernen</button>' : ''}</div></div>
+    <div class="box" data-sec="handy"><h3>🏬 PC im Magazin</h3>
+      <p class="muted" style="margin:0 0 10px">Ein zweiter PC im Magazin zeigt nur: Material holen, Zurückbringen, Bestand suchen und Inventur zählen. Preise und Rechnungen sind dort nicht zu sehen, von Kunden nur der Name. Beide PCs brauchen denselben Austausch-Ordner, z. B. in OneDrive oder Google Drive. Bitte nur diesen einen Ordner teilen, nie den Datenkern.</p>
+      <div style="display:flex;gap:8px;align-items:center"><input id="sMag" style="flex:1" value="${esc(cfg.settings.magOrdner || '')}" placeholder="Austausch-Ordner" readonly><button id="sMagPick">Ordner wählen …</button>${cfg.settings.magOrdner ? '<button id="sMagWeg">entfernen</button>' : ''}</div>
+      <div class="hint" style="margin-top:10px">Am Magazin-PC HTT Büro installieren, hier denselben Ordner wählen und dann:</div>
+      <button id="sMagHier" style="margin-top:8px" ${cfg.settings.magOrdner ? '' : 'disabled'}>Diesen PC als Magazin-PC verwenden …</button></div>
   </div>`;
   $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); };
   $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
@@ -351,6 +356,9 @@ async function renderSettings() {
   if ($('#sZweitWeg')) $('#sZweitWeg').onclick = () => { delete cfg.settings.sichZweit; delete cfg.settings.sichZweitSeit; heute.loaded = false; save(); render(); };
   $('#sHandyPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false, defaultPath: await desk()}); if (p) { cfg.settings.handyOrdner = String(p); save(); heute.loaded = false; render(); toast('Handy-Ordner gespeichert', 'ok'); } } catch (e) { toast('Ordner wählen nicht möglich: ' + e, 'err'); } };
   if ($('#sHandyWeg')) $('#sHandyWeg').onclick = () => { delete cfg.settings.handyOrdner; save(); render(); };
+  $('#sMagPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { if (cfg.settings.kernPfad && String(p).toLowerCase().startsWith(cfg.settings.kernPfad.toLowerCase())) return toast('Bitte einen eigenen Ordner wählen, nicht den Datenkern', 'err'); cfg.settings.magOrdner = String(p); save(); render(); magBuero(); toast('Austausch-Ordner gespeichert', 'ok'); } } catch (e) { toast('Ordner wählen nicht möglich: ' + e, 'err'); } };
+  if ($('#sMagWeg')) $('#sMagWeg').onclick = () => { delete cfg.settings.magOrdner; save(); render(); };
+  $('#sMagHier').onclick = async () => { if (!await confirmBox('Diesen PC als Magazin-PC verwenden?', (cfg.settings.kernPfad ? '<b>Auf diesem PC ist ein Datenkern eingestellt.</b> Ist das dein Büro-PC, dann brich hier ab.<br><br>' : '') + 'HTT Büro zeigt hier dann nur noch das Magazin. Zurück geht es oben rechts über ⚙.', 'Ja, Magazin-PC', !!cfg.settings.kernPfad)) return; cfg.settings.modus = 'magazin'; if (cfg.settings.kernPfad) { cfg.settings.kernPfadBuero = cfg.settings.kernPfad; delete cfg.settings.kernPfad; } await magSpeichern(); neuStart(); };
   $('#sSichJetzt').onclick = () => sicherungMachen(true);
   $('#sSichZurueck').onclick = () => sicherungZurueck(); $('#sAltDaten').onclick = () => HTT_BUERO.zeige('angebote', {ziel: 'uebernahme'});
   $('#sSelf').onclick = () => selfUpdate(true);
@@ -1047,7 +1055,8 @@ const MODULE = {
   'jahresbilanz': {name: 'Jahresbilanz'},
   'pos': {name: 'POS', direkt: 'posAuftrag'},
   'elektroplan': {name: 'Elektroplan', poll: 'epAuftrag'},
-  'badplaner': {name: 'Badplaner', poll: 'bpAuftrag'}
+  'badplaner': {name: 'Badplaner', poll: 'bpAuftrag'},
+  'magazin': {name: 'Magazin'}
 };
 const SEITE = [
   ['suche', '🔍', 'Suchen …', {suche: true}],
@@ -1258,6 +1267,8 @@ window.HTT_BUERO = {
   rufe: (app, fn) => { try { const w = IFR[app] && IFR[app].contentWindow; if (w && typeof w[fn] === 'function') { w[fn](); return true; } } catch {} return false; },
   // Kontoauszug aus dem Monats-Assistenten in der Jahresbilanz öffnen (Vorschau wie bei „Datei wählen“)
   auszug: async (name, b64) => { await HTT_BUERO.zeige('jahresbilanz'); for (let i = 0; i < 60; i++) { const w = IFR.jahresbilanz && IFR.jahresbilanz.contentWindow; if (w && w.__jb) { w.location.hash = 'kontoauszug'; const s = atob(b64), u = new w.Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); return w.__jb.pickB(new w.File([u], name)); } await schlafe(150); } throw 'Jahresbilanz nicht bereit'; },
+  magazin: () => ({ordner: cfg.settings.magOrdner || '', hier: cfg.settings.modus === 'magazin'}),
+  magazinEin: () => magEin(),
   einstellungen: async (tab) => { await einGehe(tab || cfg.settings.einTab); },
   pruefInfo: (root, pnr) => { const L = PL.pruef.filter(p => plGleich(p, {root, pnr})); return {n: L.length, fertig: L.filter(pfFertig).length, nok: L.reduce((a, p) => a + pfZahl(p).nok, 0), namen: L.map(p => p.name).join(', ')}; },
   pruefOeffnen: (root, pnr, fertig) => pfProjekt(root, pnr, fertig),
@@ -1413,6 +1424,20 @@ async function selfUpdate(manual) {
   } catch (e) { if (manual) toast('Update-Prüfung fehlgeschlagen: ' + e, 'err'); }
 }
 
+// ------------------------------------------------------------------ PC im Magazin
+// Magazin-PC: nur das Modul „Magazin“, ohne Seitenleiste und ohne Datenkern
+const magSpeichern = async () => { clearTimeout(saveT); await call('save_config', {data: JSON.stringify(cfg, null, 2)}); };
+async function magStart() { $('#seite').classList.add('hidden'); await modulZeigen('magazin'); }
+async function magEin() {
+  const bg = modal(`<div class="hd">Magazin-PC</div><div class="bd"><p style="margin-top:0">Austausch-Ordner: <b>${esc(cfg.settings.magOrdner || 'nicht eingestellt')}</b></p><p class="muted" style="margin:0">„Magazin-Ansicht beenden“ öffnet auf diesem PC wieder das normale HTT Büro.</p></div>
+    <div class="ft"><button data-r="0">Schließen</button><button data-r="u">Nach Updates suchen</button><button data-r="o">Anderen Ordner wählen …</button><button data-r="e" class="danger">Magazin-Ansicht beenden</button></div>`);
+  bg.onclick = async e => { const r = e.target === bg ? '0' : e.target.dataset.r; if (!r) return; bg.remove();
+    if (r === 'u') selfUpdate(true);
+    if (r === 'o') { const p = await T.dialog.open({directory: true, multiple: false}).catch(() => null); if (p) { cfg.settings.magOrdner = String(p); await magSpeichern(); neuStart(); } }
+    if (r === 'e') { delete cfg.settings.modus; if (cfg.settings.kernPfadBuero) { cfg.settings.kernPfad = cfg.settings.kernPfadBuero; delete cfg.settings.kernPfadBuero; } await magSpeichern(); neuStart(); } };
+}
+// Büro-PC: das Angebots-Modul im Hintergrund laden, damit Buchungen aus dem Magazin gleich übernommen werden
+function magBuero() { if (!cfg.settings.magOrdner || cfg.settings.modus === 'magazin' || !cfg.settings.kernPfad || IFR.angebote) return; const f = document.createElement('iframe'); f.dataset.app = 'angebote'; f.style.visibility = 'hidden'; f.src = 'module/angebote/index.html'; $('#module').appendChild(f); IFR.angebote = f; }
 // ------------------------------------------------------------------ Start
 (async () => {
   try {
@@ -1425,12 +1450,14 @@ async function selfUpdate(manual) {
   } catch (e) { toast('Einstellungen konnten nicht geladen werden: ' + e, 'err'); }
   tab = 'heute';   // immer mit „Heute“ beginnen
   if (dbgAn()) dbgStart();
+  if (cfg.settings.modus === 'magazin' && !DEMO) { await magStart(); verknuepfungPruefen().catch(() => {}); selfUpdate(false); return; }
   render();
   verknuepfungPruefen().catch(() => {});
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
   if (cfg.settings.kernPfad) htCfgSchreiben();
   loadKern(false);
   if (cfg.settings.kernPfad) loadHeute().catch(() => {});
+  setTimeout(magBuero, 3000);
   selfUpdate(false);
 })();
 </script>
