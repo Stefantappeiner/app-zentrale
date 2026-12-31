@@ -24,7 +24,8 @@ type O = { baseDir?: string; recursive?: boolean } | undefined;
 const P = async (p: string, o: O) => o?.baseDir ? jn(await datenDir(), p.replace(/\//g, '\\')) : p;
 export const readTextFile = async (p: string, o?: O): Promise<string> => T().fs.readTextFile(await P(p, o));
 export const writeTextFile = async (p: string, d: string, o?: O): Promise<void> => T().fs.writeTextFile(await P(p, o), d);
-export const readFile = async (p: string, o?: O): Promise<Uint8Array> => T().fs.readFile(await P(p, o));
+// Die Daten kommen aus dem Rahmen: in ein eigenes Uint8Array umfüllen, sonst weist sie pdf-lib ab („Nicht angehängt“)
+export const readFile = async (p: string, o?: O): Promise<Uint8Array> => new Uint8Array(await T().fs.readFile(await P(p, o)));
 export const writeFile = async (p: string, d: Uint8Array, o?: O): Promise<void> => T().fs.writeFile(await P(p, o), d);
 export const exists = async (p: string, o?: O): Promise<boolean> => T().fs.exists(await P(p, o));
 export const mkdir = async (p: string, o?: O): Promise<void> => T().fs.mkdir(await P(p, o), { recursive: true });

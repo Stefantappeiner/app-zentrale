@@ -95,7 +95,9 @@
     if (L.length) w.querySelector('#hsZ').onclick = async function () { this.disabled = true; try { if (da) await inv('copy_file', { from: pfad, to: pfad.replace(/[^\\\/]*$/, '') + 'defekt-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json' }); await inv('write_text', { path: pfad, data: L[+w.querySelector('#hsW').value].d }); location.reload(); } catch (e) { this.disabled = false; w.querySelector('#hsM').textContent = 'Laden fehlgeschlagen: ' + (e && e.message || e); } };
     throw new Error('gesperrt');
   };
-  window.__TAURI__ = Object.assign({}, T, {
+  // Tauri legt Dialog, Dateien, Internet … nicht aufzählbar an: Object.assign allein würde sie weglassen
+  var alle = {}; Object.getOwnPropertyNames(T).forEach(function (k) { alle[k] = T[k]; });
+  window.__TAURI__ = Object.assign(alle, {
     core: Object.assign({}, T.core, { invoke: invoke }),
     fs: fs,
     updater: { check: function () { return Promise.resolve(null); } },
