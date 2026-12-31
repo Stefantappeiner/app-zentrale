@@ -203,6 +203,33 @@ function terminDialog(vor) {
     zu(); if (await planAendern(d => { const i = d.termine.findIndex(x => x.id === n.id); if (i < 0) d.termine.push(n); else d.termine[i] = n; })) toast('Termin gespeichert', 'ok');
   });
 }
+// ---------- Vorschlag aus den Angebotsstunden: je Abschnitt Dauer und erste freie Tage
+const evTag = d => { const w = plWt(d); return w !== 0 && w !== 6 && !plFeiertag(d); };
+const evDauer = (h, n, std) => Math.max(.5, Math.ceil(h / (n * std) * 2 - 1e-9) / 2);
+const evAb = d => { while (!evTag(d)) d = plPlus(d, 1); return d; };
+function evEnde(von, tage) { let d = evAb(von), n = Math.ceil(tage); while (--n > 0) d = evAb(plPlus(d, 1)); return d; }
+const evBelegt = (von, bis, wer) => { for (let d = von; d <= bis; d = plPlus(d, 1)) if (evTag(d)) { const t = planAm(d).find(t => (t.wer || []).some(w => wer.includes(w))); if (t) return {d, t}; } return null; };
+function evFrei(ab, tage, wer) { let d = evAb(ab); for (let i = 0; i < 120; i++) { const b = evBelegt(d, evEnde(d, tage), wer); if (!b) return d; d = evAb(plPlus(b.d, 1)); } return evAb(ab); }
+function planVorschlag(p) {
+  const std = p.std || 8, P = planPersonen(), z = v => (+v || 0).toLocaleString('de-DE', {maximumFractionDigits: 1}), R = p.ab.map(a => ({an: true, n: a.n, h: a.h, wer: [P[0].id], von: '', fix: false}));
+  const {bg, zu} = plDialog(`<div class="hd">Einplanen: ${esc([p.pnr, p.titel].filter(Boolean).join(' '))}</div><div class="bd"><div class="hint" style="margin:6px 0 10px">Laut Angebot sind noch <b>${z(p.ab.reduce((a, x) => a + x.h, 0))} Stunden</b> offen. Vorschlag bei ${z(std)} Stunden am Tag. Wochenenden, Feiertage und belegte Tage sind ausgelassen. Datum, Stunden und Personen kannst du ändern.</div><div data-k="zeilen"></div><button data-k="neu" style="margin-top:10px">＋ Abschnitt</button></div><div class="ft"><button class="weg" data-k="einzel">Einzelner Termin …</button><button data-k="ab">Später</button><button class="primary" data-k="ok">In den Wochenplan</button></div>`);
+  bg.querySelector('.modal').style.maxWidth = '820px';
+  const rechne = () => { let ab = plPlus(heuteISO(), 1); R.forEach(r => { r.t = r.wer.length && r.h > 0 ? evDauer(r.h, r.wer.length, std) : 0; if (!r.t || !r.an) return; if (!r.fix) r.von = evFrei(ab, r.t, r.wer); r.von = evAb(r.von); r.bis = evEnde(r.von, r.t); r.bel = evBelegt(r.von, r.bis, r.wer); if (plPlus(r.bis, 1) > ab) ab = plPlus(r.bis, 1); }); };
+  const zeig = () => { rechne(); plFeld(bg, 'zeilen').innerHTML = R.map((r, i) => `<div class="evz${r.an ? '' : ' aus'}" data-i="${i}"><input type="checkbox" data-e="an" aria-label="${esc(r.n || 'Abschnitt')} einplanen" ${r.an ? 'checked' : ''}><input data-e="n" value="${esc(r.n)}" placeholder="Abschnitt" aria-label="Abschnitt"><span class="evh"><input data-e="h" value="${z(r.h)}" aria-label="Stunden"> h</span><div class="chips">${P.map(x => `<button type="button" class="chip${r.wer.includes(x.id) ? ' on' : ''}" data-w="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><div class="evd"><input type="date" data-e="von" value="${esc(r.von)}" aria-label="Beginn"><span>${!r.wer.length ? 'Person wählen' : r.t && r.an ? `${z(r.t)} ${r.t === 1 ? 'Tag' : 'Tage'}, bis ${esc(plKurz(r.bis))}${r.bel ? `<br><span class="ue">⚠ ${esc(plKurz(r.bel.d))} schon belegt: ${esc(plTitel(r.bel.t))}</span>` : ''}` : ''}</span></div></div>`).join(''); };
+  zeig();
+  bg.addEventListener('change', e => { const k = e.target.dataset.e, r = k && R[+e.target.closest('.evz').dataset.i]; if (!r) return; if (k === 'an') r.an = e.target.checked; else if (k === 'n') r.n = e.target.value.trim(); else if (k === 'h') r.h = Math.max(0, parseFloat(e.target.value.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')) || 0); else if (e.target.value) { r.von = e.target.value; r.fix = true; } else r.fix = false; zeig(); });
+  bg.addEventListener('click', async e => {
+    const w = e.target.closest('[data-w]'); if (w) { const r = R[+w.closest('.evz').dataset.i], id = w.dataset.w; r.wer = r.wer.includes(id) ? r.wer.filter(x => x !== id) : [...r.wer, id]; return zeig(); }
+    const k = (e.target.closest('[data-k]') || {dataset: {}}).dataset.k;
+    if (k === 'neu') { R.push({an: true, n: '', h: std, wer: [P[0].id], von: '', fix: false}); return zeig(); }
+    if (k === 'ab') return zu(); if (k === 'einzel') { zu(); return planNeuerTermin(planVorTag(), '', 'p:' + (p.root || p.pnr)); }
+    if (k !== 'ok') return; const L = R.filter(r => r.an && r.h > 0); if (!L.length) return toast('Bitte mindestens einen Abschnitt ankreuzen', 'err'); if (L.some(r => !r.wer.length)) return toast('Bitte auswählen, wer hingeht', 'err');
+    zu(); const T = L.map(r => ({id: 'T' + uid(), art: 'projekt', root: p.root, pnr: p.pnr, titel: p.titel, kunde: p.kunde, ort: p.ort, von: r.von, bis: r.bis, wann: r.t === .5 ? 'v' : 'g', wer: r.wer, fremd: '', notiz: r.n, geaendert: nowI()}));
+    if (await planAendern(d => { d.termine.push(...T); })) toast(T.length === 1 ? 'Termin gespeichert' : T.length + ' Termine gespeichert', 'ok');
+  });
+}
+// nach der Zusage aus dem Angebots-Modul; nichts fragen, wenn schon etwas geplant ist
+async function planEinplanen(p) { await planLaden(); const h = heuteISO(); if (PL.err || !p.ab || !p.ab.length || document.querySelector('.modal-bg') || PL.termine.some(t => t.art === 'projekt' && plGleich(t, p) && (t.bis || t.von) >= h)) return false; planVorschlag(p); return true; }
 function aufgabeDialog(vor) {
   const neu = !vor.id, a = {gruppe: 'bau', ...vor}, p0 = (a.root || a.pnr) && planProjekte().find(p => plGleich(p, a)), sel = p0 ? 'p:' + (p0.root || p0.pnr) : '', alt = !p0 && (a.root || a.pnr) ? `<option value="alt" selected>${esc([a.pnr, a.titel].filter(Boolean).join(' '))}</option>` : '';
   const {bg, zu} = plDialog(`<div class="hd">${neu ? 'Neue Aufgabe' : 'Aufgabe bearbeiten'}</div><div class="bd"><label>Was ist zu tun?</label><input data-k="text" value="${esc(a.text || '')}" placeholder="z. B. Material abholen, Leitungsweg fotografieren">
@@ -274,6 +301,6 @@ document.addEventListener('click', e => {
   if (k === 'pf') return pfOeffnen(v);
   if (k === 'pfneu') return pfNeu({datum: v, wer: planWer});
   if (k === 'cell') return planNeuerTermin(r[0], r.slice(1).join(':'));
-  if (k === 'neu') return planNeuerTermin(planVorTag(), '', v);
+  if (k === 'neu') { const p = planProjZu(v); if (p && p.laeuft && p.ab && p.ab.length) return planVorschlag(p); } if (k === 'neu') return planNeuerTermin(planVorTag(), '', v);
   if (k === 'aneu') return aufgabeDialog({gruppe: r[0], datum: r[1] || '', wer: planWer});
 });

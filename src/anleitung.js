@@ -14,10 +14,13 @@ const ANL = [
   {id: 'angebot', ic: '📝', t: 'Angebot bis Rechnung', u: 'Schreiben, Auftrag, Akonto, Schlussrechnung', v: 'Die Daten vom Kunden und eine Vorstellung vom Umfang.', s: [
     ['Angebot schreiben', '„Neues Angebot“ links oben. Der Assistent führt durch Kunde, Gewerke, Fragen, Positionen und Abschluss.'],
     ['Zusage eintragen', 'Im Projekt auf „Kunde hat zugesagt …“ drücken, danach auf „Auftrag erstellen“.'],
+    ['Kalkulation prüfen', 'Bei den Positionen auf „📊 Kalkulation prüfen“. Dort siehst du den geplanten Gewinn und wie viel Rabatt noch geht. Bei freien Positionen Stunden und Material eintragen.'],
+    ['Einplanen', 'Nach der Zusage schlägt HTT Büro aus den Angebotsstunden Tage vor. Abschnitte, Personen und Datum anpassen, dann „In den Wochenplan“. Später geht es unter „Noch einzuplanen“.'],
     ['Akonto oder Teilrechnung', 'Im Projekt auf „Rechnung …“. Ein Akonto geht nach Vorlage, Prozent oder Betrag. „Teilrechnung nach Mengen“ verrechnet, was schon fertig ist.'],
     ['Schlussrechnung', 'Wieder „Rechnung …“ und ganz unten die Schlussrechnung erstellen. Alle bisherigen Rechnungen werden von selbst abgezogen.'],
     ['Reverse Charge', 'Beim Bearbeiten lässt sich der Steuersatz je Position wählen. Gilt Reverse Charge nur für einen Teil, wähle es nur bei diesen Positionen.'],
     ['SDI-Datei erstellen', 'Unter „Rechnungen“ in der Zeile der Rechnung auf „⋯“ und dann „📤 SDI-XML“. Fehlt etwas, sagt HTT Büro genau, was.']],
+    tipp: 'Was dich eine Stunde wirklich kostet, rechnest du im Katalog bei den „Arbeitsleistungen“ mit „🧮 Stundensatz berechnen“ aus.',
     w: 'Ist die SDI-Datei erstellt, lässt sich die Rechnung nicht mehr löschen. Eine Korrektur geht dann nur mit „↩ Gutschrift / Storno“.',
     b: [['Neues Angebot', {seite: 'neu'}], ['Zu den Projekten', {seite: 'projekte'}]]},
   {id: 'zahlung', ic: '💶', t: 'Zahlungen und Mahnungen', u: 'Zahlung erfassen, offene Posten', v: 'Den Kontoauszug.', s: [
@@ -29,6 +32,7 @@ const ANL = [
   {id: 'stunden', ic: '⏱', t: 'Stunden und Material', u: 'Eintragen am PC und am Handy', v: 'Ein Projekt, zu dem die Arbeit gehört.', s: [
     ['Stunden eintragen', 'Im Projekt auf den Reiter „Stunden & Material“. Datum, Person und Stunden eintragen, dann „+ Erfassen“.'],
     ['Material vom Lager nehmen', 'Im selben Reiter weiter unten: „+ vom Fahrzeug / Magazin holen“. Das Material liegt dann auf der Baustelle dieses Projekts.'],
+    ['Abschnitt angeben', 'Beim Erfassen den Abschnitt wählen, z. B. „Rohinstallation“. Dann zeigt die „📊 Nachkalkulation“, wo Zeit verloren ging.'],
     ['Regiebericht drucken', 'Im Projekt unter „⋯“ auf „🖨 Regiebericht / Stundenzettel“.'],
     ['Handy einrichten', 'Projekte → „Stunden“ → „⋯“ → „📱 Handy einrichten“. Den QR-Code mit dem Handy scannen und die Seite zum Startbildschirm hinzufügen.'],
     ['Vom Handy ins Büro', 'Am Handy unter „Senden“ die Datei in den Google-Drive-Ordner legen. HTT Büro meldet neue Einträge unter „Heute“. Den Ordner stellst du unter Einstellungen → „Handys & Magazin“ ein.']],

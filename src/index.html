@@ -791,7 +791,7 @@ let heute = {loaded: false, punkte: [], lebt: {}};
 let SUCHE = {idx: null, zeit: 0, wahl: 0, treffer: []};
 const sNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const sDat = d => d ? String(d).slice(0, 10).split('-').reverse().join('.') : '';
-const KOSTENART = {mat: 'Material', fremd: 'Fremdleistung', essen: 'Essen', nacht: 'Übernachtung', sprit: 'Treibstoff und Maut', auto: 'Fahrzeuge', buero: 'Büro und Verwaltung', miete: 'Miete und Entsorgung', kleid: 'Arbeitskleidung', sonst: 'Sonstiges'};   // wie HTT.kostenarten in _htt.js
+const KOSTENART = {mat: 'Material', fremd: 'Fremdleistung', essen: 'Essen', nacht: 'Übernachtung', sprit: 'Treibstoff und Maut', auto: 'Fahrzeuge', buero: 'Büro und Verwaltung', miete: 'Miete und Entsorgung', kleid: 'Arbeitskleidung', vers: 'Versicherungen', werkz: 'Werkzeug und Kleinmaterial', sonst: 'Sonstiges'};   // wie HTT.kostenarten in _htt.js
 async function sucheIndex() {
   if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
   const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
@@ -1302,6 +1302,7 @@ window.HTT_BUERO = {
   pruefOeffnen: (root, pnr, fertig) => pfProjekt(root, pnr, fertig),
   // Feiertag, Urlaub oder eingeplante Arbeit an einem Tag (für „Stunden fehlen“)
   tagInfo: (d, wer) => { const T = PL.termine.filter(t => plAm(t, d) && ((t.wer || []).some(w => w === 'ich' || w === wer) || (!(t.wer || []).length && !t.fremd))), u = t => t.art === 'frei' && /urlaub|ferien|krank|\bfrei\b/i.test(t.titel || ''); return {feiertag: plFeiertag(d), frei: T.some(u), geplant: T.some(t => !u(t))}; },
+  einplanen: p => planEinplanen(p),
   planVomHandy: (j, von) => planVomHandy(j, von),
   handyWeg: id => hyWegName(id), handyGesehen: (id, t) => hyGesehen(id, t),
   name: 'HTT Büro'
