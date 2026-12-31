@@ -377,6 +377,64 @@ pub async fn copy_dir(from: String, to: String, ohne: Vec<String>, ganz: Option<
         .map_err(err("Sicherung"))?
 }
 
+/// Dateien unter `d` (relativer Pfad); Zwischendateien und die Namen in `ohne` (oberste Ebene) bleiben draußen
+fn dateien_unter(d: &Path, ohne: &[String]) -> Result<Vec<PathBuf>, String> {
+    fn lauf(basis: &Path, d: &Path, ohne: &[String], v: &mut Vec<PathBuf>) -> Result<(), String> {
+        for e in std::fs::read_dir(d).map_err(err("Ordner nicht lesbar"))? {
+            let e = e.map_err(err("Ordner nicht lesbar"))?;
+            let name = e.file_name().to_string_lossy().to_string();
+            if ohne.iter().any(|x| x.eq_ignore_ascii_case(&name)) { continue; }
+            let p = e.path();
+            if p.is_dir() { lauf(basis, &p, &[], v)?; }
+            else if !name.to_lowercase().ends_with(".tmp") { if let Ok(r) = p.strip_prefix(basis) { v.push(r.to_path_buf()); } }
+        }
+        Ok(())
+    }
+    let mut v = Vec::new();
+    lauf(d, d, ohne, &mut v)?;
+    v.sort();
+    Ok(v)
+}
+
+/// Sicherung prüfen. Ergebnis: Liste „Datei|Grund“, leer = alles in Ordnung.
+/// `art`: "da" = jede Datei des Originals ist vorhanden und alle .json der Sicherung sind lesbar;
+/// "inhalt" = Byte für Byte gleich; "groesse" = vorhanden und gleich groß (Originalbelege).
+pub fn pruefen(sicherung: &Path, original: &Path, ohne: &[String], art: &str) -> Result<Vec<String>, String> {
+    let mut f = Vec::new();
+    let name = |r: &Path| r.to_string_lossy().replace('/', "\\");
+    for r in dateien_unter(original, ohne)? {
+        let (o, s) = (original.join(&r), sicherung.join(&r));
+        if !s.is_file() {
+            if o.exists() { f.push(format!("{}|fehlt", name(&r))); }
+            continue;
+        }
+        let gleich = match art {
+            "inhalt" => match (std::fs::read(&o), std::fs::read(&s)) { (Ok(a), Ok(b)) => a == b, _ => false },
+            "groesse" => match (std::fs::metadata(&o), std::fs::metadata(&s)) { (Ok(a), Ok(b)) => a.len() == b.len(), _ => false },
+            _ => true,
+        };
+        if !gleich { f.push(format!("{}|stimmt nicht mit dem Original überein", name(&r))); }
+    }
+    if art == "da" {
+        for r in dateien_unter(sicherung, &[])? {
+            if !r.extension().map(|x| x.eq_ignore_ascii_case("json")).unwrap_or(false) { continue; }
+            let ok = std::fs::read(sicherung.join(&r)).ok().map(|b| {
+                let b = b.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(&b[..]);
+                serde_json::from_slice::<serde::de::IgnoredAny>(b).is_ok()
+            }).unwrap_or(false);
+            if !ok { f.push(format!("{}|ist nicht lesbar", name(&r))); }
+        }
+    }
+    Ok(f)
+}
+
+#[tauri::command]
+pub async fn sicherung_pruefen(sicherung: String, original: String, ohne: Vec<String>, art: String) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || pruefen(Path::new(&sicherung), Path::new(&original), &ohne, &art))
+        .await
+        .map_err(err("Prüfung"))?
+}
+
 /// Unterordner eines Ordners (Namen)
 #[tauri::command]
 pub fn list_subdirs(dir: String) -> Result<Vec<String>, String> {
@@ -534,6 +592,30 @@ mod tests {
         // Fehler: vorhandene Sicherung bleibt unverändert
         assert!(sichern(&w.join("gibtsnicht"), &b, &[], true).is_err());
         assert!(b.join("kunden.json").exists());
+        std::fs::remove_dir_all(&w).unwrap();
+    }
+
+    #[test]
+    fn sicherung_wird_geprueft() {
+        let w = std::env::temp_dir().join(format!("htt-pruef-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&w);
+        let (a, b) = (w.join("daten"), w.join("kopie"));
+        std::fs::create_dir_all(a.join("angebote")).unwrap();
+        std::fs::create_dir_all(a.join("_lock")).unwrap();
+        std::fs::write(a.join("_lock/kern.lock"), "1").unwrap();
+        std::fs::write(a.join("kunden.json"), "\u{feff}{\"a\":[1,2.5,\"\\ud83d\"]}").unwrap();
+        std::fs::write(a.join("angebote/daten.json"), "{}").unwrap();
+        std::fs::write(a.join("logo.png"), "bild").unwrap();
+        let ohne = ["_LOCK".to_string()];
+        sichern(&a, &b, &ohne, true).unwrap();
+        for art in ["da", "inhalt", "groesse"] { assert!(pruefen(&b, &a, &ohne, art).unwrap().is_empty(), "{art}"); }
+        std::fs::write(b.join("angebote/daten.json"), "{\"halb").unwrap();
+        assert_eq!(pruefen(&b, &a, &ohne, "da").unwrap(), ["angebote\\daten.json|ist nicht lesbar"]);
+        std::fs::write(b.join("logo.png"), "bilt").unwrap();
+        assert_eq!(pruefen(&b, &a, &ohne, "inhalt").unwrap().len(), 2);
+        assert_eq!(pruefen(&b, &a, &ohne, "groesse").unwrap().len(), 1);
+        std::fs::remove_file(b.join("kunden.json")).unwrap();
+        assert!(pruefen(&b, &a, &ohne, "da").unwrap().contains(&"kunden.json|fehlt".to_string()));
         std::fs::remove_dir_all(&w).unwrap();
     }
 }

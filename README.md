@@ -2,7 +2,7 @@
 
 Windows-App für den Betrieb: Projekte, Angebote und Rechnungen, Kunden, Lager, DiCo, Pläne, POS und Jahresbilanz in einem Programm.
 
-- `src/index.html`, `planung.js`, `pruefhandy.js`: Rahmen mit Seitenleiste, Heute, Planung, Prüflisten, Einstellungen, Datensicherung
+- `src/index.html`, `planung.js`, `pruefhandy.js`, `anleitung.js`: Rahmen mit Seitenleiste, Heute, Planung, Prüflisten, Anleitung, Einstellungen, Datensicherung
 - `src/module/`: alle Module (Angebote, DiCo, Hydraulikschema, Stromlaufplan, Jahresbilanz, POS, Elektroplan, Badplaner). Sie werden direkt hier bearbeitet; die früheren Einzel-Repositories sind stillgelegt
 - gemeinsame Teile: `_shim.js` (Zugriff auf Windows), `_htt.js` (Datenkern), `_normen.js` (Norm-Vorgaben), `_plan.js`/`_plan.css` (Elektroplan und Badplaner), `_vendor/` (Excel-Leser). DiCo zeichnet direkt mit dem Stromlaufplan-Modul (`?embed=1`)
 - `normen.json`: Normenliste für DiCo, wird beim Start abgerufen

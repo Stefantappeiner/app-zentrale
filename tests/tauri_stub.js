@@ -16,10 +16,12 @@
   const C = {
     load_config: () => da('C:\\Konfig\\apps.json') ? lies('C:\\Konfig\\apps.json') : null, save_config: a => schreibe('C:\\Konfig\\apps.json', a.data),
     write_json_file: a => { JSON.parse(a.data); schreibe(a.path, a.data); }, read_json_file: a => lies(a.path), write_text: a => schreibe(a.path, a.data), read_text: a => lies(a.path),
-    write_b64: a => schreibe(a.path, a.data), read_b64: a => lies(a.path), write_lock: a => schreibe(a.path, a.data), read_lock: a => lies(a.path), remove_lock: a => weg(a.path),
+    write_b64: a => schreibe(a.path, a.data), read_b64: a => { const d = lies(a.path); return /^%PDF/.test(d) ? btoa(d) : d; }, write_lock: a => schreibe(a.path, a.data), read_lock: a => lies(a.path), remove_lock: a => weg(a.path),
     path_exists: a => da(a.path), list_dir: a => kinder(a.dir).filter(x => x.isFile).map(x => x.name), list_subdirs: a => kinder(a.dir).filter(x => x.isDirectory).map(x => x.name),
     make_dir: () => null, move_file: a => verschiebe(a.from, a.toDir + '\\' + n(a.from).split('\\').pop()), copy_file: a => schreibe(a.to, lies(a.from)),
-    copy_dir: a => { let z = 0; const v = k(a.from) + '\\'; Object.entries(D).forEach(([x, o]) => { if (x.startsWith(v) && !(a.ohne || []).some(s => x.slice(v.length).startsWith(s.toLowerCase()))) { schreibe(a.to + '\\' + o.p.slice(v.length), o.d); z++; } }); return z; },
+    copy_dir: a => { let z = 0; if (a.ganz) weg(a.to); const v = k(a.from) + '\\'; Object.entries(D).forEach(([x, o]) => { if (x.startsWith(v) && !(a.ohne || []).some(s => x.slice(v.length).startsWith(s.toLowerCase()))) { schreibe(a.to + '\\' + o.p.slice(v.length), o.d); z++; } }); return z; },
+    sicherung_pruefen: a => { const v = k(a.original) + '\\', F = []; Object.entries(D).forEach(([x, o]) => { if (!x.startsWith(v) || (a.ohne || []).some(s => x.slice(v.length).split('\\')[0] === s.toLowerCase())) return; const r = o.p.slice(v.length), s = D[k(a.sicherung + '\\' + r)]; if (!s) F.push(r + '|fehlt'); else if (a.art === 'inhalt' && s.d !== o.d || a.art === 'groesse' && s.d.length !== o.d.length) F.push(r + '|stimmt nicht mit dem Original überein'); });
+      if (a.art === 'da') { const w = k(a.sicherung) + '\\'; Object.entries(D).forEach(([x, o]) => { if (x.startsWith(w) && x.endsWith('.json')) try { JSON.parse(o.d); } catch { F.push(o.p.slice(w.length) + '|ist nicht lesbar'); } }); } return F; },
     remove_backup: a => weg(a.path), remove_sicherung_dir: a => weg(a.path), self_exe: () => 'C:\\HTT\\htt-buero.exe', desktop_verknuepfung: () => 'ok', mappe_tmpdir: () => 'C:\\Temp\\htt-mappe',
     save_pdf: a => schreibe(a.path, '%PDF'), save_pdf_html: a => schreibe(a.path, '%PDF ' + a.html.length), pdf_zusammenfuegen: a => { schreibe(a.ziel, '%PDF'); return 1; },
     open_path: a => { LOG.push('öffnen ' + a.path); }, launch_path: () => null, open_url: () => null, reveal_path: () => null, ocr_image: () => ''

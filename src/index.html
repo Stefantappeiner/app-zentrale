@@ -184,6 +184,8 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 .hz{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);cursor:pointer}.hz:first-of-type{border-top:0}.hz:hover{background:var(--panel2)}.hz .hzt{flex:1;min-width:0}.hz .hzt .muted{font-size:12.5px}.hz button{white-space:nowrap}
 .hd-info{background:#60a5fa}.hd-gruen{background:#16a34a}.hd-grau{background:#94a3b8}
 .wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.wztile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer}.wztile:hover{border-color:var(--accent2)}.wztile .wzic{font-size:28px}.wztile b{font-size:16px;margin-top:4px}.wztile .muted{font-size:12.5px}
+.anl{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}#anlQ{width:100%;margin-bottom:6px}.anl-t{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}.anl-t>span:first-child{flex:none;width:20px;text-align:center}.anl-t .muted{display:block;font-size:12.5px}.anl-t:hover{background:var(--panel2)}.anl-t.on{background:#e4ebfb;color:#1d2433}.anl-t.on .muted{color:#4b5565}
+#anlR{padding:22px 26px}#anlR h2{margin:0 0 4px;font-size:20px}.anl-s{list-style:none;margin:0;padding:0}.anl-s li{display:flex;gap:14px;margin-bottom:16px;max-width:720px;line-height:1.5}.anl-n{flex:none;width:28px;height:28px;border-radius:50%;background:#1f3a5f;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.anl-h{background:#fff6e5;color:#1d2433;border-radius:10px;padding:12px 14px;margin-top:10px;max-width:740px;line-height:1.5}.anl-h.tipp{background:#eef4ff}@media(max-width:900px){.anl{grid-template-columns:1fr}}
 .wzcap{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:22px 0 6px}.wzz{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 4px;border-top:1px solid var(--line)}.wzz:first-child{border-top:0}.wzz:hover{background:var(--panel2)}
 #dbgToast{position:fixed;right:16px;bottom:16px;width:400px;max-width:92vw;background:var(--panel);color:var(--text);border:1px solid #fecaca;border-left:5px solid var(--bad);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 12px;z-index:70;font-size:13.5px}
 #dbgToast b{color:var(--bad)}#dbgToast .dm{margin:3px 0 7px;word-break:break-word}#dbgToast .dk{display:flex;gap:6px;align-items:center}#dbgToast .dk .muted{flex:1;text-align:right;font-size:12px}#dbgToast button{padding:3px 9px;font-size:12.5px}
@@ -221,6 +223,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
   <section id="tab-settings" class="hidden"></section>
   <section id="tab-jahr" class="hidden"></section>
   <section id="tab-werkzeuge" class="hidden"></section>
+  <section id="tab-anleitung" class="hidden"></section>
   <section id="tab-katalog" class="hidden"></section>
 </main>
 </div>
@@ -232,6 +235,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 <script src="module/_normen.js"></script>
 <script src="planung.js"></script>
 <script src="pruefhandy.js"></script>
+<script src="anleitung.js"></script>
 <script>
 'use strict';
 const T = window.__TAURI__;
@@ -291,12 +295,12 @@ function render() {
   if (tab === 'einst') return einGehe(cfg.settings.einTab || 'firma');
   if (tab === 'stamm') einTab = stTab === 'firma' ? 'firma' : 'stamm'; else if (tab === 'katalog') einTab = 'katalog'; else if (tab === 'settings' && !['sicherung', 'handy', 'programm'].includes(einTab)) einTab = 'sicherung';
   const ein = EIN_GRP.includes(tab);
-  ['heute', 'stamm', 'settings', 'jahr', 'werkzeuge', 'katalog'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  ['heute', 'stamm', 'settings', 'jahr', 'werkzeuge', 'anleitung', 'katalog'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
   $('#einTabs').classList.toggle('hidden', !ein);
   if (ein) $('#einTabs').innerHTML = einLeiste(einTab);
   $('#q').parentElement.style.display = (tab === 'stamm' && stTab !== 'firma') ? '' : 'none';
-  $('#zentrale > header').style.display = tab === 'heute' || tab === 'werkzeuge' ? 'none' : '';
-  if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else if (tab === 'jahr') renderJahr(); else if (tab === 'werkzeuge') renderWerkzeuge(); else if (tab === 'katalog') renderKatalog(); else renderSettings();
+  $('#zentrale > header').style.display = tab === 'heute' || tab === 'werkzeuge' || tab === 'anleitung' ? 'none' : '';
+  if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else if (tab === 'jahr') renderJahr(); else if (tab === 'werkzeuge') renderWerkzeuge(); else if (tab === 'anleitung') renderAnleitung(); else if (tab === 'katalog') renderKatalog(); else renderSettings();
   $('#kopfTitel').textContent = ein ? 'Einstellungen' : {jahr: 'Jahresabschluss'}[tab] || '';
   seiteRender();
 }
@@ -333,8 +337,8 @@ async function renderSettings() {
       <p class="muted" style="margin:0 0 10px">In diesem Ordner liegen die Daten aller Module und die täglichen Sicherungen.</p>
       <div style="display:flex;gap:8px"><input id="sKern" style="flex:1" value="${esc(cfg.settings.kernPfad || '')}" placeholder="z. B. C:\\Users\\…\\Documents\\HTT-Daten"><button id="sKernPick">Ordner wählen …</button></div>${kernPanel()}</div>
     <div class="box" data-sec="sicherung"><h3>💾 Datensicherung</h3>
-      <p class="muted" style="margin:0 0 10px">HTT Büro sichert den <b>ganzen Datenkern</b> einmal am Tag nach <code>HTT-Daten\\sicherung\\taeglich</code> (die letzten 7 Tage, dazu eine Sicherung pro Monat für 12 Monate). Auf Wunsch zusätzlich an einen zweiten Ort, z. B. Google Drive oder USB-Stick.</p>
-      <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}</div>
+      <p class="muted" style="margin:0 0 10px">HTT Büro sichert den <b>ganzen Datenkern</b> einmal am Tag nach <code>HTT-Daten\\sicherung\\taeglich</code> (die letzten 7 Tage, dazu eine Sicherung pro Monat für 12 Monate). Danach prüft es, ob alle Dateien da und lesbar sind. Auf Wunsch zusätzlich an einen zweiten Ort, z. B. Google Drive oder USB-Stick.</p>
+      <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}${cfg.settings.sichFehler ? `<br><b style="color:#b42318">Nicht in Ordnung: ${esc(cfg.settings.sichFehler)}. Bitte „Jetzt sichern“ drücken. Bleibt die Meldung, HTT Büro neu starten und nochmals versuchen.</b>` : ''}</div>
       <div style="display:flex;gap:8px;align-items:center"><input id="sZweit" style="flex:1" value="${esc(cfg.settings.sichZweit || '')}" placeholder="Zweiter Ort (optional)" readonly><button id="sZweitPick">Ordner wählen …</button>${cfg.settings.sichZweit ? '<button id="sZweitWeg">entfernen</button>' : ''}</div>
       <div style="margin-top:10px;display:flex;gap:8px"><button id="sSichJetzt" class="primary">Jetzt sichern</button><button id="sSichZurueck">Sicherung zurückholen …</button></div></div>
     <div class="box" data-sec="sicherung"><h3>📥 Alte Daten</h3>
@@ -866,19 +870,30 @@ const sichDatum = n => n.slice(-10);
 function sichAlt(L) { L = L.slice().sort((x, y) => sichDatum(x).localeCompare(sichDatum(y))); const M = {}; L.forEach(n => { const m = sichDatum(n).slice(0, 7); if (!M[m]) M[m] = n; });
   const bleibt = new Set([...L.slice(-7), ...Object.keys(M).sort().slice(-12).map(m => M[m])]); return L.filter(n => !bleibt.has(n)); }
 // Tagessicherung an den zweiten Ort kopieren; klappt es nicht, steht es unter „Heute“, und alle 3 Stunden wird es neu versucht
-async function sichZweitKopie(ziel, tag) {
+// Prüfung nach dem Kopieren: alles da und lesbar? Ergebnis als Text, leer = in Ordnung
+async function sichPruefen(sicherung, original, ohne, art) {
+  const F = await call('sicherung_pruefen', {sicherung, original, ohne: ohne || [], art}); if (!F.length) return '';
+  return F.slice(0, 3).map(x => x.replace('|', ' ')).join(', ') + (F.length > 3 ? ` und ${F.length - 3} weitere` : '');
+}
+// Originalbelege: fehlt einer oder ist er nur halb kopiert, gleich nochmals kopieren
+async function belegePruefen(von, nach) {
+  if (!await call('path_exists', {path: von})) return '';
+  for (const x of await call('sicherung_pruefen', {sicherung: nach, original: von, ohne: [], art: 'groesse'})) { const r = x.split('|')[0]; try { await call('make_dir', {path: kj(nach, r).replace(/\\[^\\]*$/, '')}); await call('copy_file', {from: kj(von, r), to: kj(nach, r)}); } catch {} }
+  return sichPruefen(nach, von, [], 'groesse');
+}
+async function sichZweitKopie(ziel, tag, behalten) {
   const ort = cfg.settings.sichZweit;
-  try { await call('copy_dir', {from: ziel, to: kj(ort, 'HTT-Sicherung ' + tag), ohne: [], ganz: true}); }
+  try { await call('copy_dir', {from: ziel, to: kj(ort, 'HTT-Sicherung ' + tag), ohne: [], ganz: true}); const p = await sichPruefen(kj(ort, 'HTT-Sicherung ' + tag), ziel, [], 'inhalt'); if (p) throw p; }
   catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
-  try { await belegeAbgleichen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); } catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
-  delete cfg.settings.sichZweitSeit;
+  try { await belegeAbgleichen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); const p = await belegePruefen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); if (p) throw p; } catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
+  delete cfg.settings.sichZweitSeit; if (behalten) return '';
   try { const L = (await call('list_subdirs', {dir: ort})).filter(x => /^HTT-Sicherung \d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(ort, alt)}); } catch {}
   return '';
 }
 const sichHeute = () => loadHeute().then(() => { if (tab === 'heute' && !aktivModul) renderHeute(); }).catch(() => {});
 async function sichZweitNochmal() {
   if (SICH_LAEUFT) return; SICH_LAEUFT = true;
-  try { const tag = cfg.settings.sichTag, f = await sichZweitKopie(kj(cfg.settings.kernPfad, 'sicherung', 'taeglich', tag), tag);
+  try { const tag = cfg.settings.sichTag, f = await sichZweitKopie(kj(cfg.settings.kernPfad, 'sicherung', 'taeglich', tag), tag, !!cfg.settings.sichFehler);
     if (!f) { cfg.settings.sichInfo = String(cfg.settings.sichInfo || '').replace(/ · zweiter Ort nicht erreichbar/, '') + ' · auch am zweiten Ort'; save(); sichHeute(); } }
   finally { SICH_LAEUFT = false; }
 }
@@ -898,15 +913,18 @@ async function sicherungMachen(manuell) {
     if (manuell) toast('Datensicherung läuft …');
     const ohne = ['_lock', '_status', '_auftrag', '_heute', 'sicherung', 'preislisten', 'belege'];
     try { for (const n of await call('list_subdirs', {dir: pf})) if (/^Abschluss \d{4}$/.test(n)) ohne.push(n); } catch {}
-    const n = await call('copy_dir', {from: pf, to: ziel, ohne, ganz: true});
-    try { const L = (await call('list_subdirs', {dir: basis})).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(basis, alt)}); } catch {}
+    let n = await call('copy_dir', {from: pf, to: ziel, ohne, ganz: true}), fehler = await sichPruefen(ziel, pf, ohne, 'da');
+    if (fehler) { await schlafe(1500); n = await call('copy_dir', {from: pf, to: ziel, ohne, ganz: true}); fehler = await sichPruefen(ziel, pf, ohne, 'da'); }   // vielleicht wurde gerade gespeichert
+    // Stimmt etwas nicht, bleiben alle älteren Sicherungen liegen
+    if (!fehler) try { const L = (await call('list_subdirs', {dir: basis})).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(basis, alt)}); } catch {}
     let info = n + ' Dateien'; await belegeAbgleichen(kj(pf, 'belege'), kj(pf, 'sicherung', 'belege'));
+    fehler = [fehler, await belegePruefen(kj(pf, 'belege'), kj(pf, 'sicherung', 'belege'))].filter(Boolean).join(', '); if (fehler) cfg.settings.sichFehler = fehler; else { delete cfg.settings.sichFehler; info += ' · geprüft'; }
     if (cfg.settings.sichZweit) {
-      const f = await sichZweitKopie(ziel, tag);
+      const f = await sichZweitKopie(ziel, tag, !!fehler);
       if (f) { info += ' · zweiter Ort nicht erreichbar'; if (manuell) toast('Zweiter Ort nicht erreichbar: ' + f, 'err'); } else info += ' · auch am zweiten Ort';
     }
     cfg.settings.sichLetzt = Date.now(); cfg.settings.sichTag = tag; cfg.settings.sichInfo = info; save(); sichHeute();
-    if (manuell) { toast('Datensicherung erstellt: ' + info, 'ok'); render(); }
+    if (manuell) { if (fehler) toast('Die Sicherung ist nicht in Ordnung: ' + fehler, 'err'); else toast('Datensicherung erstellt: ' + info, 'ok'); render(); }
   } catch (e) { if (manuell) toast('Datensicherung fehlgeschlagen: ' + e, 'err'); }
   finally { SICH_LAEUFT = false; }
 }
@@ -964,7 +982,7 @@ const JA_SCHRITTE = [
   {id: 'inv', t: 'Inventur zum 31.12. (Magazin und Fahrzeug)', d: 'Bestand zählen und als Inventur zum Stichtag buchen.', b: [['Inventur', 'angebote', {ziel: 'inventur'}]]},
   {id: 'pr', t: 'Fertige Projekte abschließen, offene DiCo-Erklärungen', d: 'Projekte mit Schlussrechnung abschließen; Entwürfe in DiCo prüfen und abschließen.', b: [['Projekte', 'angebote', {ziel: 'liste', filter: 'PR'}], ['DiCo', 'dico-manager', null]]},
   {id: 'jb', t: 'Jahresbilanz: Kontoauszug einlesen, MwSt prüfen', d: 'Letzten Kontoauszug des Jahres einlesen, Zuordnungen und MwSt-Abschluss kontrollieren.', b: [['Jahresbilanz', 'jahresbilanz', null]]},
-  {id: 'stb', t: 'Steuerberater-Paket für das Jahr', d: 'Alle Rechnungen (PDF und SDI-XML), Eingangsbelege und die Liste fürs Jahr als ZIP auf den Desktop – danach Mail-Entwurf an den Steuerberater.', b: [['Paket erstellen', 'angebote', {ziel: 'steuerberater'}]]},
+  {id: 'stb', t: 'Steuerberater-Paket für das Jahr', d: 'Alle Rechnungen (PDF und SDI-XML), Eingangsbelege und die Liste fürs Jahr als ZIP auf den Desktop, dazu der Inventurbericht – danach Mail-Entwurf an den Steuerberater.', b: [['Paket erstellen', 'angebote', {ziel: 'steuerberater'}]]},
   {id: 'sich', t: 'Jahres-Sicherung aller Daten', d: 'Kopie des ganzen Datenkerns in einen eigenen Ordner „Abschluss <Jahr>“.', b: [['Sicherung erstellen', '@sich', null]]},
   {id: 'nr', t: 'Neues Jahr: Nummernkreise', d: 'Rechnungen (RE-<Jahr+1>-001) und DiCo-Nummern beginnen im neuen Jahr automatisch neu – kurz prüfen.', b: [['Angebote & Rechnungen', 'angebote', {ziel: 'einstellungen'}], ['DiCo', 'dico-manager', null]]}
 ];
@@ -1074,6 +1092,7 @@ const SEITE = [
   ['pos', '🦺', 'POS', {modul: 'pos', haupt: true, von: 'werkzeuge', info: 'Operative Sicherheitspläne, Mitarbeiter und Kurse'}],
   ['lager', '🏬', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
   ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz', haupt: true}],
+  ['anleitung', '❓', 'Anleitung', {tab: 'anleitung', unten: true}],
   ['einst', '⚙', 'Einstellungen', {tab: 'einst', unten: true}]
 ];
 // Einträge ohne Gruppen-/Zwischenzeilen
@@ -1089,7 +1108,7 @@ function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
 function seiteRender() {
   const el = $('#seite'); if (!el) return;
-  const TABSEITE = {heute: 'heute', jahr: 'heute', werkzeuge: 'werkzeuge', settings: 'einst', stamm: 'einst', einst: 'einst', katalog: 'einst'};
+  const TABSEITE = {heute: 'heute', jahr: 'heute', werkzeuge: 'werkzeuge', anleitung: 'anleitung', settings: 'einst', stamm: 'einst', einst: 'einst', katalog: 'einst'};
   const wahl = seiteWahl || (aktivModul ? null : (TABSEITE[tab] || 'heute'));
   const wahlE = SEITE.find(e => istEintrag(e) && e[0] === wahl), elternWahl = wahlE && wahlE[3].von;
   // solange neu gelesen wird, bleibt die letzte Zahl stehen (sonst zeichnet sich die Leiste mitten im Klick neu)
@@ -1301,6 +1320,7 @@ async function loadHeute() {
     if (ab.length || ns.length) P.push({farbe: ab.some(x => x.bis < hz) ? 'orange' : 'gelb', text: 'Techniker: ' + [...ab.map(x => `${x.name} – Befähigung ${x.bis < hz ? 'abgelaufen' : 'bis ' + dm(x.bis)}`), ns.length ? 'Unterschrift fehlt bei ' + ns.map(x => x.name).join(', ') : ''].filter(Boolean).join(' · '), ziel: {app: 'zentrale', tab: 'personen'}, quelle: 'Stammdaten'}); } catch {}
   if (cfg.settings.handyOrdner && !DEMO) { try { const H = await handyDateien(); if (H.n) P.push({farbe: 'orange', text: `Vom Handy: ${H.n} Datei${H.n > 1 ? 'en' : ''}${H.von.length ? ' von ' + H.von.join(', ') : ''} – ${[H.z ? H.z + ' Stundeneinträge' : '', H.r ? H.r + ' Regiebericht' + (H.r > 1 ? 'e' : '') : '', H.m ? H.m + ' Material' : '', H.b ? H.b + ' Lieferschein' + (H.b > 1 ? 'e' : '') : '', H.p ? H.p + ' aus dem Plan' : '', H.i ? H.i + ' Artikel der Inventur' : ''].filter(Boolean).join(', ') || 'keine neuen Einträge'}`, ziel: {app: 'angebote', ziel: 'handy', ordner: cfg.settings.handyOrdner}, knopf: 'Ansehen & übernehmen', quelle: 'Handy'}); } catch {} }
   if (!DEMO && (!cfg.settings.sichLetzt || Date.now() - cfg.settings.sichLetzt > 2 * 864e5)) P.push({farbe: 'gelb', text: cfg.settings.sichLetzt ? 'Letzte Datensicherung ist älter als 2 Tage' : 'Noch keine Datensicherung von HTT Büro', ziel: {app: 'zentrale', tab: 'settings'}, quelle: 'HTT Büro'});
+  if (!DEMO && cfg.settings.sichFehler) P.push({farbe: 'rot', text: `Die letzte Datensicherung ist nicht in Ordnung: ${cfg.settings.sichFehler}. Ältere Sicherungen bleiben erhalten.`, ziel: {app: 'zentrale', tab: 'settings'}, knopf: 'Zur Sicherung', quelle: 'HTT Büro'});
   if (!DEMO && cfg.settings.sichZweit && cfg.settings.sichZweitSeit) P.push({farbe: 'orange', text: `Sicherung am zweiten Ort klappt seit ${datumDE(cfg.settings.sichZweitSeit)} nicht – Laufwerk oder Ordner prüfen (${cfg.settings.sichZweit})`, ziel: {app: 'zentrale', tab: 'settings', ein: 'sicherung'}, knopf: 'Prüfen', quelle: 'Datensicherung'});
   P.sort((a, b) => (H_ORD[a.farbe] ?? 9) - (H_ORD[b.farbe] ?? 9));
   heute = h; seiteRender();

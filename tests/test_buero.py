@@ -534,6 +534,53 @@ async def bereit(b, U):
     t = await g.evaluate("()=>{PL.termine.push({id:'s',art:'projekt',von:'2027-01-09',bis:'2027-01-09',wer:['ich']});const r=HTT_BUERO.tagInfo('2027-01-09');PL.termine.pop();return r}"); R('Samstag zählt nur, wenn etwas eingeplant ist', t == {'feiertag': '', 'frei': False, 'geplant': True}, t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+async def jahresende(b, U):
+    """Inventur im Jänner, Inventurbericht im Paket, Prüfung der Sicherung."""
+    print('Jahresende: Inventur, Paket, Sicherung')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('lager')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900)
+    dat = "const _D=Date;window.__t='2027-01-10';Date=class extends _D{constructor(...a){a.length?super(...a):super(window.__t+'T10:00:00')}static now(){return new _D(window.__t+'T10:00:00').getTime()}}"
+    await f.evaluate("()=>{const s=document.createElement('script');s.textContent=" + json.dumps(dat) + ";document.body.appendChild(s)}")
+    # A: 10 am Stichtag, 4 im Jänner entnommen · B: 5, unverändert · C: erst im Jänner gekauft · D: 3, im Jänner aufgebraucht
+    await f.evaluate("""()=>{closeModal();window.K={};for(const n of 'ABCD')K[n]=lgKey('Art '+n,'Stk');const z=(d,n,q,ek,art)=>bewAdd({d,ort:'mag',item:K[n],menge:q,ek:ek||0,art});
+      window.neu=()=>{delete S.invLauf;S.inventuren=[];S.bew=[];z('2026-05-01','A',6,2,'zu');z('2026-06-01','A',4,3,'zu');z('2026-05-01','B',5,1,'zu');z('2026-05-01','D',3,1,'zu');z('2027-01-04','A',-4,0,'ab');z('2027-01-05','C',7,9,'zu');z('2027-01-05','D',-3,0,'ab');invStart('2026-12-31')};
+      window.Z=n=>S.invLauf.rows.find(r=>r.item===K[n]);window.B=()=>'ABCD'.split('').map(n=>[bestand('2026-12-31')['mag|'+K[n]]||0,bestand()['mag|'+K[n]]||0])}""")
+    t = await f.evaluate("()=>{neu();return ['ABCD'.split('').map(n=>Z(n)&&[Z(n).s,invSoll(Z(n))]),Z('C').ek,!!$('#invSp'),/7-mal|3 Lagerbuchungen/.test($('#invSp').innerText)]}"); R('Zählung im Jänner: Soll ist, was jetzt im Regal liegt', t == [[[10, 6], [5, 5], [0, 7], [3, 0]], 9, True, True], t)
+    t = await f.evaluate("()=>{invTipp(Z('A').id,{value:'5',style:{}});invHaken(Z('B').id,true);invTipp(Z('C').id,{value:'7',style:{}});invHaken(Z('D').id,true);const d='ABCD'.split('').map(n=>invMenge(Z(n))),s=invStand();invFertigModal();const h=/zurückgerechnet/.test($('#mbody').innerText)&&/im Regal 5/.test($('#mbody').innerText);invAbschluss();closeModal();return [d,s.g,h,B(),S.inventuren[0].wert,S.inventuren[0].diff]}")
+    R('Abschluss: Stichtag und heutiger Bestand stimmen beide', t == [[9, 5, 0, 3], 1, True, [[9, 5], [5, 5], [0, 7], [3, 0]], 30, 1], t)
+    t = await f.evaluate("()=>{neu();invAlt(true);const s='ABCD'.split('').map(n=>Z(n)?invSoll(Z(n)):null);invTipp(Z('A').id,{value:'9',style:{}});const m=invMenge(Z('A'));return [s,m,invFertig(Z('A'))]}"); R('Schon am Stichtag gezählt: nichts wird zurückgerechnet', t == [[10, 5, None, 3], 9, True], t)
+    t = await f.evaluate("()=>{neu();const T=invTeil(S.invLauf.rows,1,1).R.map(r=>r[3]);const n=invVomHandy({inv:{i:S.invLauf.id,R:[{id:Z('A').id,q:5,s:6,z:'2027-01-10T09:00:00Z'},{id:Z('B').id,ok:1,s:5,z:'2027-01-10T09:00:00Z'},{id:Z('D').id,ok:1,s:0,z:'2027-01-10T09:00:00Z'}]}});return [T,n,'ABD'.split('').map(n=>invMenge(Z(n))),mgStand().inv.R.map(r=>r.s)]}"); R('Zählung am Handy und im Magazin genauso', t == [[6, 5, 7, 0], 3, [9, 5, 3], [6, 5, 7, 0]], t)
+    t = await f.evaluate("()=>{neu();S.bew=S.bew.filter(b=>b.d<'2027');S.invLauf.rows=[];render();const a=!$('#invSp');invTipp(Z('A').id,{value:'8',style:{}});return [a,Z('A').v===undefined,invMenge(Z('A')),invStich()]}"); R('Ohne Buchungen im Jänner bleibt alles wie bisher', t == [True, True, 8, '2026-12-31'], t)
+    t = await f.evaluate("()=>{const T=I=>{const d=document.createElement('div');d.innerHTML=invBerichtHTML(I);return d.innerText};neu();S.invLauf.rows.forEach(r=>{r.ok=1});invAbschluss();closeModal();const I=S.inventuren[0],a=T(I),b=T({...I,quelle:'liste'});return [/zuerst verbraucht/.test(a),/letzten Einkaufspreis\./.test(a),/laut Zählliste/.test(b),/NaN|undefined/.test(a+b)]}"); R('Inventurbericht nennt die richtige Bewertung', t == [True, False, True, False], t)
+    # save_pdf_html/save_pdf legen im Test nur „%PDF“ ab: Namen und Liste im ZIP prüfen
+    t = await f.evaluate("""async()=>{S.docs=[];S.waren=[];const z=stbZeitraeume().find(x=>x.k==='J2026'),q=stbZeitraeume().find(x=>x.k==='J2027'),I=stbInhalt(z);STB_Z='J2026';stbModal();await new Promise(r=>setTimeout(r,400));const m=[/Inventurbericht/.test($('#mbody').innerText),$('#stbGo').disabled];let N=null;const alt=zipBauen;window.zipBauen=F=>{N=F;return new Uint8Array([1])};await stbErstellen('J2026');window.zipBauen=alt;closeModal();const L=new TextDecoder().decode(N.find(x=>x.name==='Liste.csv').data);return [I.IV.length,stbInhalt(q).IV.length,m,N.map(x=>x.name),/INVENTUR[^]*Lagerwert/.test(L)]}""")
+    R('Paket enthält den Inventurbericht', t == [1, 0, [True, False], ['Inventur/Inventurbericht 2026-12-31.pdf', 'Liste.csv'], True], t)
+    # Sicherung
+    t = await g.evaluate(r"""async()=>{const D=window.__DATEIEN__,P=cfg.settings.kernPfad,tag=heuteISO(),T=kj(P,'sicherung','taeglich'),setz=(p,d)=>{D[p.toLowerCase()]={p,d}},da=p=>Object.keys(D).some(x=>x.startsWith(p.toLowerCase()+'\\')),lies=p=>(D[p.toLowerCase()]||{}).d;
+      for(let i=1;i<=9;i++)setz(kj(T,'2025-03-0'+i,'x.json'),'{}');cfg.settings.sichZweit='E:\\Stick';const R=['belege','2026','Rechnungen','a.xml'];setz(kj(P,...R),'<ganz/>');setz(kj(P,'sicherung',...R),'<g');
+      setz(kj(P,'kaputt.json'),'{"a":');await sicherungMachen(false);await loadHeute();const a=[cfg.settings.sichFehler,heute.punkte.some(x=>x.farbe==='rot'&&/kaputt.json ist nicht lesbar/.test(x.text)),da(kj(T,'2025-03-02')),da(kj('E:\\Stick','HTT-Sicherung '+tag))];
+      delete D[kj(P,'kaputt.json').toLowerCase()];await sicherungMachen(false);await loadHeute();return [...a,cfg.settings.sichFehler===undefined,/geprüft/.test(cfg.settings.sichInfo),heute.punkte.some(x=>/nicht in Ordnung/.test(x.text)),da(kj(T,'2025-03-02')),lies(kj(P,'sicherung',...R)),lies(kj('E:\\Stick','HTT-Belege','2026','Rechnungen','a.xml'))]}""")
+    R('Sicherung: Fehler wird gemeldet, ältere bleiben, halber Beleg wird ersetzt', t == ['kaputt.json ist nicht lesbar', True, True, True, True, True, False, False, '<ganz/>', '<ganz/>'], t)
+    R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
+async def anleitung(b, U):
+    """Alle Themen, Suche, Sprungknöpfe; Knopfnamen in „…“ müssen im Programm vorkommen."""
+    print('Anleitung')
+    g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.click('[data-seite="anleitung"]'); await g.wait_for_timeout(200)
+    t = await g.evaluate("()=>[document.querySelectorAll('.anl-t').length,ANL.length,ANL.every(x=>{anlWahl=x.id;anlListe();return document.querySelectorAll('.anl-s li').length===x.s.length&&!/undefined/.test($('#anlR').innerText)}),document.querySelector('[data-seite=\"anleitung\"]').classList.contains('on')]"); R('Elf Themen, alle mit Schritten', t == [11, 11, True, True], t)
+    await g.fill('#anlQ', 'akonto'); t = [await g.evaluate("[...document.querySelectorAll('.anl-t')].map(x=>x.dataset.anl)")]; await g.fill('#anlQ', 'xyzxyz'); t.append(await g.evaluate("document.querySelectorAll('.anl-t').length")); await g.fill('#anlQ', ''); R('Suche findet das passende Thema', t == [['angebot'], 0], t)
+    import html as H
+    D = [os.path.join(o, n) for o, _, L in os.walk(SRC) if 'vendor' not in o for n in L if n.endswith(('.html', '.js')) and n != 'anleitung.js']
+    alles = H.unescape(''.join(open(d, encoding='utf-8').read() for d in D))
+    namen = await g.evaluate("[...new Set(ANL.flatMap(x=>[x.v,x.w,x.tipp,...x.s.flat()]).filter(Boolean).flatMap(s=>[...s.matchAll(/„([^“]+)“/g)].map(m=>m[1])))]"); eigen = await g.evaluate("ANL.map(x=>x.t)")
+    fehlt = [n for n in namen if n not in alles and n not in eigen]; R('Genannte Knöpfe gibt es im Programm', not fehlt and len(namen) > 50, fehlt)
+    ziele = await g.evaluate("ANL.flatMap(x=>x.b.map((b,i)=>[x.id,i]))"); schlecht = []
+    for th, i in ziele:
+        await g.evaluate("([t,i])=>anlGehe(ANL.find(x=>x.id===t).b[i][1])", [th, i]); await g.wait_for_timeout(250)
+        if await g.evaluate("tab==='anleitung'&&!aktivModul"): schlecht.append([th, i])
+        await g.evaluate("seiteKlick('anleitung')")
+    R('Alle Sprungknöpfe führen weiter', not schlecht, schlecht); R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
 async def main():
     t0 = time.time(); aufbau()
     class H(http.server.SimpleHTTPRequestHandler):
@@ -546,7 +593,7 @@ async def main():
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
-        if 'angebote' in WAHL: await monat(b, U); await bereit(b, U)
+        if 'angebote' in WAHL: await monat(b, U); await bereit(b, U); await jahresende(b, U); await anleitung(b, U)
         if 'angebote' in WAHL: await uebernahme(b, U)
         if 'angebote' in WAHL: await magazin(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
