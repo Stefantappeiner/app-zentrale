@@ -44,3 +44,6 @@ html.in-buero body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;fon
 .m-stromlaufplan header button{white-space:nowrap;padding:5px 10px;font-size:13px}
 .m-stromlaufplan #appVer{display:none}
 .m-hydraulikschema #appVer,.m-hydraulikschema .ver{display:none}
+
+/* --- Dachplaner --- */
+.m-dachplaner{--bg:var(--htt-bg);--white:var(--htt-card);--ink:var(--htt-ink);--ink-2:var(--htt-ink);--muted:var(--htt-mut);--line:var(--htt-line);--line-2:#d0d5dd;--tint:var(--htt-bg);--accent:var(--htt-acc);--accent-dark:var(--htt-acc-h);--accent-soft:var(--htt-acc2)}
