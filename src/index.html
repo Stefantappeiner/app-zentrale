@@ -234,6 +234,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 <div id="toasts"></div>
 
 <script src="module/_normen.js"></script>
+<script src="module/_vorschau.js"></script>
 <script src="planung.js"></script>
 <script src="pruefhandy.js"></script>
 <script src="anleitung.js"></script>
@@ -332,6 +333,8 @@ async function renderSettings() {
       <div class="hint" style="margin-top:8px">HTT Büro sucht auch von selbst: bei jedem Start und während es offen ist. Alle Module sind im Update enthalten.</div></div>
     <div class="box" data-sec="programm"><h3>Startbild</h3>
       <label class="check"><input type="checkbox" id="sStart" ${START.an() ? 'checked' : ''}> Beim Start das Firmenlogo zeigen (gut eine Sekunde, ein Klick überspringt es)</label></div>
+    <div class="box" data-sec="programm"><h3>Druckvorschau</h3>
+      <label class="check"><input type="checkbox" id="sVorschau" ${HTT_VORSCHAU.an() ? 'checked' : ''}> Vor dem Speichern eines PDFs die Druckvorschau zeigen</label></div>
     <div class="box" data-sec="programm"><h3>🐞 Debug-Modus</h3>
       <label class="check"><input type="checkbox" id="sDebug" ${dbgAn() ? 'checked' : ''}> Debug-Modus einschalten – Programmfehler aus allen Modulen werden mitgeschrieben und sofort angezeigt</label>
       <div class="hint">Notiz mit Bildschirmfoto: <b>Strg + Umschalt + D</b> oder „🐞 Debug-Notiz“ unten in der Seitenleiste. Protokoll und Bilder liegen auf dem Desktop im Ordner <b>HTT Debug</b> – einfach in den Chat ziehen.</div>
@@ -368,7 +371,7 @@ async function renderSettings() {
   $('#sMagHier').onclick = async () => { if (!await confirmBox('Diesen PC als Magazin-PC verwenden?', (cfg.settings.kernPfad ? '<b>Auf diesem PC ist ein Datenkern eingestellt.</b> Ist das dein Büro-PC, dann brich hier ab.<br><br>' : '') + 'HTT Büro zeigt hier dann nur noch das Magazin. Zurück geht es oben rechts über ⚙.', 'Ja, Magazin-PC', !!cfg.settings.kernPfad)) return; cfg.settings.modus = 'magazin'; if (cfg.settings.kernPfad) { cfg.settings.kernPfadBuero = cfg.settings.kernPfad; delete cfg.settings.kernPfad; } await magSpeichern(); neuStart(); };
   $('#sSichJetzt').onclick = () => sicherungMachen(true);
   $('#sSichZurueck').onclick = () => sicherungZurueck(); $('#sAltDaten').onclick = () => HTT_BUERO.zeige('angebote', {ziel: 'uebernahme'});
-  $('#sSelf').onclick = () => selfUpdate(true); $('#sStart').onchange = e => START.setzen(e.target.checked);
+  $('#sSelf').onclick = () => selfUpdate(true); $('#sStart').onchange = e => START.setzen(e.target.checked); $('#sVorschau').onchange = e => { try { localStorage.setItem('buero-vorschau', e.target.checked ? '1' : '0'); } catch {} };
   $('#sDebug').onchange = e => { cfg.settings.debug = e.target.checked; save(); if (e.target.checked) { dbgStart(); toast('Debug-Modus an – Notiz mit Strg + Umschalt + D', 'ok'); } seiteRender(); };
   $('#sDbgProt').onclick = dbgProtokoll; $('#sDbgOrd').onclick = dbgOrdner; $('#sDbgWeg').onclick = dbgLeeren;
   if (einTab === 'handy') handysZeigen();

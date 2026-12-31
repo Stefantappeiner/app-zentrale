@@ -13,6 +13,7 @@
   const weg = p => { Object.keys(D).forEach(x => { if (x === k(p) || x.startsWith(k(p) + '\\')) delete D[x]; }); merke(); };
   const kinder = p => { const v = k(p) + '\\', m = new Map(); Object.entries(D).forEach(([x, o]) => { if (!x.startsWith(v)) return; const r = o.p.slice(v.length).split('\\'); m.set(r[0], r.length > 1); }); return [...m].map(([name, dir]) => ({name, isDirectory: dir, isFile: !dir})); };
   const verschiebe = (a, b) => { schreibe(b, lies(a)); delete D[k(a)]; merke(); };
+  const PDF1 = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R/Size 4>>\n%%EOF';
   const C = {
     load_config: () => da('C:\\Konfig\\apps.json') ? lies('C:\\Konfig\\apps.json') : null, save_config: a => schreibe('C:\\Konfig\\apps.json', a.data),
     write_json_file: a => { JSON.parse(a.data); schreibe(a.path, a.data); }, read_json_file: a => lies(a.path), write_text: a => schreibe(a.path, a.data), read_text: a => lies(a.path),
@@ -23,7 +24,7 @@
     sicherung_pruefen: a => { const v = k(a.original) + '\\', F = []; Object.entries(D).forEach(([x, o]) => { if (!x.startsWith(v) || (a.ohne || []).some(s => x.slice(v.length).split('\\')[0] === s.toLowerCase())) return; const r = o.p.slice(v.length), s = D[k(a.sicherung + '\\' + r)]; if (!s) F.push(r + '|fehlt'); else if (a.art === 'inhalt' && s.d !== o.d || a.art === 'groesse' && s.d.length !== o.d.length) F.push(r + '|stimmt nicht mit dem Original überein'); });
       if (a.art === 'da') { const w = k(a.sicherung) + '\\'; Object.entries(D).forEach(([x, o]) => { if (x.startsWith(w) && x.endsWith('.json')) try { JSON.parse(o.d); } catch { F.push(o.p.slice(w.length) + '|ist nicht lesbar'); } }); } return F; },
     remove_backup: a => weg(a.path), remove_sicherung_dir: a => weg(a.path), self_exe: () => 'C:\\HTT\\htt-buero.exe', desktop_verknuepfung: () => 'ok', mappe_tmpdir: () => 'C:\\Temp\\htt-mappe',
-    save_pdf: a => schreibe(a.path, '%PDF'), save_pdf_html: a => schreibe(a.path, '%PDF ' + a.html.length), pdf_zusammenfuegen: a => { schreibe(a.ziel, '%PDF'); return 1; },
+    save_pdf: a => schreibe(a.path, PDF1), save_pdf_html: a => schreibe(a.path, PDF1), pdf_zusammenfuegen: a => { schreibe(a.ziel, '%PDF'); return 1; },
     open_path: a => { LOG.push('öffnen ' + a.path); }, launch_path: () => null, open_url: () => null, reveal_path: () => null, ocr_image: () => ''
   };
   const spaeter = f => new Promise((r, x) => setTimeout(() => { try { r(f()); } catch (e) { x(e); } }, 1));

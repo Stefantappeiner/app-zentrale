@@ -8,6 +8,7 @@ const ANL = [
     ['Firmendaten prüfen', 'Einstellungen → „Firma“. Name, Adresse, MwSt.-Nummer und IBAN gelten für alle Module und Ausdrucke.'],
     ['Im Projekt arbeiten', 'Alles zu einem Auftrag liegt unter „Projekte“: Angebot, Stunden, Material, Rechnungen, DiCo, Pläne und Fotos.'],
     ['Dem blauen Knopf folgen', 'Oben rechts im Projekt steht immer der nächste Schritt, z. B. „Rechnung …“. Unter „⋯“ findest du alles Weitere.'],
+    ['Vor dem Drucken ansehen', 'Bei Plänen, DiCo, POS, Wochenplan und Prüflisten kommt zuerst die „Druckvorschau“. Dort alle Seiten ansehen, dann „Speichern“ oder „🖨 Drucken“. Ausschalten kannst du sie unter Einstellungen → „Programm“.'],
     ['Etwas suchen', 'Mit Strg+K suchst du überall: nach Kunden, Projekten, Rechnungsnummern oder Orten.']],
     b: [['Zu „Heute“', {seite: 'heute'}], ['Firmendaten öffnen', {ein: 'firma'}]]},
   {id: 'angebot', ic: '📝', t: 'Angebot bis Rechnung', u: 'Schreiben, Auftrag, Akonto, Schlussrechnung', v: 'Die Daten vom Kunden und eine Vorstellung vom Umfang.', s: [

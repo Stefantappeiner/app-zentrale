@@ -235,7 +235,7 @@ function planDruckHtml() {
 }
 async function planPdf() {
   if (DEMO) return toast('Nur in der Windows-App'); const quer = planSeg === 'w' || planSeg === 'm', n = plDatei() + '.pdf';
-  toast('PDF wird erstellt …'); try { const p = await desk(n); await call('save_pdf_html', {html: planDruckHtml(), path: p, breite: quer ? 11.69 : 8.27, hoehe: quer ? 8.27 : 11.69}); toast('Auf dem Desktop gespeichert: ' + n, 'ok'); call('open_path', {path: p}).catch(() => {}); } catch (e) { toast(String(e), 'err'); }
+  toast('PDF wird erstellt …'); try { const p = await desk(n); if (!await HTT_PDF({html: planDruckHtml(), path: p, breite: quer ? 11.69 : 8.27, hoehe: quer ? 8.27 : 11.69})) return; toast('Auf dem Desktop gespeichert: ' + n, 'ok'); if (!HTT_VORSCHAU.an()) call('open_path', {path: p}).catch(() => {}); } catch (e) { toast(String(e), 'err'); }
 }
 function planIcs() { // ein Eintrag je zusammenhängendem Block; gleiche UID → erneutes Einlesen aktualisiert statt verdoppelt
   const x = t => String(t || '').replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\r?\n/g, '\\n'), dd = s => s.replace(/-/g, ''), st = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', E = [];

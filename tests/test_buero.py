@@ -37,11 +37,12 @@ def aufbau():
         R(f'{os.path.relpath(os.path.join(d, n), SRC)}: Version ohne bekannte Lücke', v and zahl(v.group(1)) >= mind, v and v.group(1))
     R('Test-Nachbildung kennt alle Windows-Befehle', bek <= stub, bek - stub)
 
-async def seite(b, url, dateien=None, startbild=False):
+async def seite(b, url, dateien=None, startbild=False, vorschau=False):
     c = await b.new_context(viewport={'width': 1440, 'height': 900})
     d = {p.lower(): {'p': p, 'd': t} for p, t in (dateien or {}).items()}
     await c.route(lambda u: not u.startswith('http://127.0.0.1') and u.startswith('http'), lambda r: r.abort())   # nichts ins Internet
     await c.add_init_script(f'window.__VERSION__="0.0.0";window.__START_DATEIEN__={json.dumps(d)}'); await c.add_init_script(path=os.path.join(W, 'tests', 'tauri_stub.js'))
+    if not vorschau: await c.add_init_script("try{localStorage.setItem('buero-vorschau','0')}catch(e){}")
     if not startbild: await c.add_init_script("try{localStorage.setItem('buero-startbild','0')}catch(e){}")
     g = await c.new_page(); g.fehler = []; g.on('pageerror', lambda e: g.fehler.append(str(e)[:200])); await g.goto(url)
     return g
@@ -176,6 +177,29 @@ async def dachplaner(b, U):
     await q.get_by_role('button', name='Ausgabe', exact=True).click(); await g.wait_for_timeout(800)
     if not await q.get_by_text('Seriennummern der Module anzeigen').is_visible(): await q.get_by_text('Darstellung', exact=True).first.click()
     await q.get_by_text('Seriennummern der Module anzeigen').click(); await g.wait_for_timeout(1200); t = await q.evaluate("(document.querySelector('.sheet-wrap').innerHTML.match(/Z9000\\d{4}/g)||[]).length"); R('Alle Seriennummern stehen am Plan', t == 30, t)
+    R('Dabei kein Programmfehler', not g.fehler and not await g.evaluate('__UNBEKANNT__'), g.fehler); await g.context.close()
+
+async def vorschau(b, U):
+    """Druckvorschau in allen Modulen: erscheint vor dem Speichern, Abbrechen schreibt nichts, Speichern legt die Datei auf den Desktop."""
+    print('Druckvorschau')
+    g = await seite(b, U, {**GRUND, 'C:\\Users\\Test\\.htt\\einstellungen.json': json.dumps({'kernPfad': K})}, vorschau=True); await warte(g, "tab==='heute'&&heute.loaded")
+    auf = {'elektroplan': ('ep', "()=>{planNeu&&0;window.P||0}"), 'badplaner': ('bp', ''), 'pos': ('pos', ''), 'dico-manager': ('dico', ''), 'stromlaufplan': ('slp', '')}
+    ruf = {'elektroplan': "pdfMachen()", 'badplaner': "pdfMachen()", 'pos': "pdfMachen()", 'dico-manager': "pdfSave(S.decls.at(-1))", 'stromlaufplan': "slpDruck()"}
+    vor = {'elektroplan': "druckHtml=()=>({html:'<p>x</p>',W:420,H:297});planSichern=async()=>{};P={nr:'EP-T',name:'Test',geschosse:[]}", 'badplaner': "druckHtml=()=>({html:'<p>x</p>',W:297,H:210});planSichern=async()=>{};unterlageLaden=async()=>{};drei3Bild=async()=>'';P={nr:'BP-T',name:'Test'}",
+           'pos': "druckHtml=()=>'<p>x</p>';posSichern=async()=>{};P={nr:'POS-T',baustelle:{name:'Test'},beilagenAnh:false}", 'dico-manager': "const d=newDecl('a','el');S.decls.push(d);buildPrint=async()=>'<p>x</p>'", 'stromlaufplan': "document.querySelector('#print').innerHTML='<p>x</p>'"}
+    gut = []; desk = "n=>__LOG__.slice(n).filter(x=>/Desktop.*\\.pdf/i.test(x)).length"
+    async def lauf(q, name, js):
+        for knopf, soll in (('Abbrechen', 0), ('Speichern', 1)):
+            n = await g.evaluate('__LOG__.length'); await q.evaluate("j=>{window.__fertig=0;Promise.resolve((0,eval)(j)).then(()=>window.__fertig=1,e=>window.__fertig='F '+e);0}", js)
+            await q.wait_for_function("()=>/Seite/.test((document.querySelector('.hv-f')||{}).innerText||'')||window.__fertig", timeout=20000); da = await q.locator('.hv').count(); await q.locator('.hv').get_by_role('button', name=knopf, exact=True).click() if da else None
+            await q.wait_for_function('()=>window.__fertig', timeout=10000); ist = [da, await g.evaluate(desk, n), await q.evaluate('window.__fertig')]
+            if ist[0] != 1 or (ist[1] > 0) != (soll > 0) or ist[2] != 1: gut.append([name, knopf, ist])
+    for m, (s, _) in auf.items():
+        await g.evaluate(f"seiteKlick('{s}')"); await g.wait_for_timeout(1500); q = next(x for x in g.frames if f'/{m}/' in x.url); await q.evaluate("j=>{(0,eval)(j);0}", vor[m]); await lauf(q, m, ruf[m])
+        if m == 'stromlaufplan': await lauf(q, 'Maschinensteuerung', "blattDruck('Maschinensteuerung',false,document.createElement('style'))")
+    R('Elektroplan, Badplaner, POS, DiCo, Stromlaufplan: Vorschau, Abbrechen und Speichern', not gut, gut); gut.clear()
+    await g.evaluate("seiteKlick('heute')"); await lauf(g.main_frame, 'Wochenplan', "planDruckHtml=()=>'<p>x</p>';planPdf()"); R('Wochenplan: Vorschau, Abbrechen und Speichern', not gut, gut)
+    rest = await g.evaluate("Object.values(__DATEIEN__).filter(x=>/vorschau-/.test(x.p)).length"); await g.evaluate("einGehe('programm')"); await g.wait_for_timeout(300); an = await g.is_checked('#sVorschau'); await g.uncheck('#sVorschau'); R('Zwischendateien weg, in den Einstellungen ausschaltbar', rest == 0 and an and not await g.evaluate('HTT_VORSCHAU.an()'), [rest, an])
     R('Dabei kein Programmfehler', not g.fehler and not await g.evaluate('__UNBEKANNT__'), g.fehler); await g.context.close()
 
 async def eingebettet(b, U):
@@ -651,6 +675,7 @@ async def main():
         if 'angebote' in WAHL: await uebernahme(b, U)
         if 'angebote' in WAHL: await magazin(b, U)
         if 'dachplaner' in WAHL: await dachplaner(b, U)
+        if not sys.argv[1:] or 'vorschau' in sys.argv[1:]: await vorschau(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

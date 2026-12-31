@@ -3,6 +3,7 @@
 <head>
 <script src="../_shim.js"></script>
 <script src="../_htt.js"></script>
+<script src="../_vorschau.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DiCo – Konformitätserklärungen</title>
@@ -582,7 +583,7 @@ async function act(name,ds,ev,el){
   case 'delDecl':{const x=S.decls.find(q=>q.id===ds.id);if(x&&x.status==='abgeschlossen'){toast('Abgeschlossene Erklärungen können nicht gelöscht werden');return}if(!x||!confirm(`Erklärung ${x.nr} wirklich löschen?`))return;
     for(const a of x.attachments||[])await DB.del('files',a.id);
     S.decls=S.decls.filter(q=>q.id!==x.id);await DB.del('decls',x.id);if(S.curId===x.id)S.curId=null;if(x.projekt)kDicoBald();go('list');break}
-  case 'print':{const x=S.decls.find(q=>q.id===ds.id)||d;await doPrint(x);break}
+  case 'print':{const x=S.decls.find(q=>q.id===ds.id)||d;await (window.__TAURI__&&HTT_VORSCHAU.an()?pdfSave:doPrint)(x);break}
   case 'unlock':openModal(`<h2 style="margin-top:0">Erklärung ${esc(d.nr)} entsperren?</h2><p>Die Erklärung ist bereits ausgestellt. Nach dem Entsperren werden Kunden-, Firmen- und Technikerdaten wieder aus dem aktuellen Stand genommen. Bitte den Grund angeben – er wird bei der Erklärung vermerkt.</p><input id="unlGrund" style="width:100%" placeholder="z. B. Tippfehler in der Adresse"><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn pri" data-act="unlockOk">Entsperren</button></div>`);setTimeout(()=>$('#unlGrund')&&$('#unlGrund').focus(),50);break;
   case 'unlockOk':{const g=($('#unlGrund').value||'').trim();if(g.length<3){toast('Bitte einen Grund angeben');return}d.log=(d.log||[]).concat({t:Date.now(),txt:'Entsperrt: '+g});d.status='entwurf';d.snap=null;closeModal();saveLater('decls',d);if(d.projekt)kDicoBald();render();break}
   case 'splitDecl':{const gr=pfGruppen(d.gewerke);if(gr.length<2)return;if(!confirm(`Die Erklärung ${d.nr} in ${gr.length} Erklärungen aufteilen (je Techniker eine)?\n\n`+gr.map(([t,gs],i)=>`${i+1}) ${gs.map(g=>g+') '+GEW[g].s).join(' + ')} – ${t||'?'}`).join('\n')))return;
@@ -1825,7 +1826,7 @@ async function dicoEntwuerfe(){if(!kernOn()||DENTW||!$('#modal').classList.conta
 async function pdfSave(d){const W=window.__TAURI__;if(!W||!W.core){doPrint(d);return}
  await flush();const pr=$('#print');pr.innerHTML=await buildPrint(d);await Promise.all($$('img',pr).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
  const c=custById(d.customerId);const name=`DiCo_${d.nr.replace(/\//g,'-')}${c?'_'+c.name.replace(/[^\wäöüÄÖÜß -]/g,''):''}.pdf`;
- try{const p=kPj(await W.path.desktopDir(),name);await W.core.invoke('save_pdf',{path:p});let extra='';
+ try{const p=kPj(await W.path.desktopDir(),name);if(!await HTT_PDF({path:p,ziel:d.projekt&&kernOn()&&KC().projPdf?'auch beim Projekt '+d.projekt:''}))return;let extra='';
   if(d.projekt&&kernOn()){if(KC().projPdf===undefined){KC().projPdf=confirm(`Die Erklärung gehört zu Projekt ${d.projekt}.\n\nSoll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`);await DB.put('settings',S.company)}
    if(KC().projPdf){try{const dir=kPj(KC().pfad,'Projekte',d.projekt);if(!(await kEx(dir)))await KF().mkdir(dir,{recursive:true});await KF().copyFile(p,kPj(dir,name));extra=' + Projektordner '+d.projekt}catch(e){}}}
   toast('PDF gespeichert: Desktop'+extra)}

@@ -485,6 +485,13 @@ export async function showOutput(project: Project) {
         files.push({ name: projectFileName(project, 'Materialliste', 'xml'), bytes: new TextEncoder().encode(xml), filter: 'XML', ext: 'xml', mime: 'application/xml' });
       }
       if (!files.length) return;
+      // Druckvorschau von HTT Büro: zeigt genau die Datei, die gespeichert wird
+      const V = (window as any).HTT_VORSCHAU, pdfDatei = files.find(f => f.ext === 'pdf');
+      if (V?.an() && pdfDatei) {
+        busy(false);
+        if (await V({ bytes: pdfDatei.bytes, titel: pdfDatei.name, dateien: files.filter(f => f !== pdfDatei).map(f => f.name), ziel: projekt && project.projekt ? `auch beim Projekt ${project.projekt}` : '' }) !== 'speichern') return;
+        busy(true);
+      }
       const path = await saveProjectFiles(project, files);
       if (path) {
         persist();

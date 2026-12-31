@@ -86,7 +86,7 @@ async function pfPdf(id) {
    <table><tr><th>Punkt</th><th style="width:30mm">Ergebnis</th><th style="width:28mm">Messwert</th><th style="width:45mm">Bemerkung</th></tr>${p.punkte.map(q => `<tr><td>${esc(q.t)}</td><td class="${q.s === 'nok' ? 'nok' : ''}">${esc(de[q.s] || 'offen')}</td><td>${q.w ? esc(q.w + (q.e && q.e !== 'Text' ? ' ' + q.e : '')) : ''}</td><td>${esc(q.n)}</td></tr>`).join('')}</table>
    ${p.notiz ? `<p><b>Notiz:</b> ${esc(p.notiz)}</p>` : ''}${F.length ? `<h2 style="font-size:13pt;margin:8mm 0 0">Fotos</h2><div class="fo">${F.map(([t, s]) => `<figure><img src="${esc(s)}"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>` : ''}<div class="un"><div>Datum</div><div>Unterschrift</div></div></body></html>`;
   const n = ['Prüfliste', p.name, x.pnr || x.kunde || '', p.datum || heuteISO()].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 110) + '.pdf';
-  try { const z = await desk(n); await call('save_pdf_html', {html, path: z, breite: 8.27, hoehe: 11.69}); toast('Auf dem Desktop gespeichert: ' + n, 'ok'); call('open_path', {path: z}).catch(() => {}); } catch (e) { toast(String(e), 'err'); }
+  try { const z = await desk(n); if (!await HTT_PDF({html, path: z, breite: 8.27, hoehe: 11.69})) return; toast('Auf dem Desktop gespeichert: ' + n, 'ok'); if (!HTT_VORSCHAU.an()) call('open_path', {path: z}).catch(() => {}); } catch (e) { toast(String(e), 'err'); }
 }
 // ---------- Vorlagen
 function pfVorlagen(danach) {

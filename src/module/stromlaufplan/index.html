@@ -3,6 +3,7 @@
 <head>
 <script src="../_shim.js"></script>
 <script src="../_htt.js"></script>
+<script src="../_vorschau.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stromlaufplan-Assistent</title>
@@ -1655,7 +1656,7 @@ function doPrint(){
 function askJN(t,txt,ja){ return new Promise(res=>{ const r=$('#askRoot'); r.innerHTML=`<div class="modal-bg"><div class="modal" style="width:min(460px,94vw)"><h2>${esc(t)}</h2><p class="sub" style="margin:6px 0 0">${esc(txt)}</p><div class="mfoot"><button data-ask="0">Nein</button><span class="sp"></span><button class="pri" data-ask="1">${esc(ja||'Ja')}</button></div></div></div>`; r.onclick=e=>{ const a=e.target.dataset.ask; if(a==null) return; r.innerHTML=''; r.onclick=null; res(a==='1'); }; }); }
 async function slpDruck(){ const W=window.__TAURI__; if(!W||!W.core){ window.print(); return; }
   const P=state.projekt, name=('Stromlaufplan_'+[(P.kd&&P.kd.name)||P.kunde,P.anlage,P.planNr].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').trim()+'.pdf';
-  try{ const p=await desk(name); await W.core.invoke('save_pdf',{path:p}); let extra='';
+  try{ const p=await desk(name); if(!await HTT_PDF({path:p,ziel:P.pnr&&settings.projPdf?'auch beim Projekt '+P.pnr:''})) return; let extra='';
     if(P.pnr){ const pf=await HTT.kernPfad(); if(pf){ let ok=settings.projPdf; if(ok===undefined){ ok=await askJN('Projektordner',`Der Plan gehört zu Projekt ${P.pnr}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer'); settings.projPdf=ok; saveSettings(); }
       if(ok){ try{ await W.core.invoke('copy_file',{from:p,to:HTT.j(pf,'Projekte',P.pnr,name)}); extra=' + Projektordner '+P.pnr; }catch(e){} } } }
     toast('PDF gespeichert: Desktop'+extra); }
@@ -2104,9 +2105,14 @@ function msRender(){const v=$('#msView');if(!v)return;const M=msM(),R=msPlan(M),
  v.querySelectorAll('[data-msart]').forEach(i=>i.onchange=()=>{M.art=M.art||{};M.art[i.dataset.msart]=i.value;msSet(M);msRender()});
  v.querySelectorAll('[data-msb]').forEach(b=>b.onclick=()=>{M.sheet=+b.dataset.msb;msRender()});
  $('#msX').onclick=msClose;$('#msPrint').onclick=msPrint}
+/* Blätter von Maschinensteuerung und Heizraum: Vorschau und PDF auf den Desktop, ohne HTT Büro wie bisher der Druckdialog */
+async function blattDruck(art,A3,st){
+ if(!window.__TAURI__||!HTT_VORSCHAU.an()){setTimeout(()=>{window.print();setTimeout(()=>{st.remove()},500)},50);return}
+ const P=state.projekt,name=(art+'_'+[(P.kd&&P.kd.name)||P.kunde,P.anlage,P.planNr].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/_$/,'').trim()+'.pdf';
+ try{if(await HTT_PDF({path:await desk(name),breite:A3?16.54:11.69,hoehe:A3?11.69:8.27}))toast('PDF gespeichert: Desktop')}catch(e){toast('PDF nicht gespeichert: '+e,'err')}finally{st.remove()}}
 function msPrint(){const M=msM(),S=msSheets(M);$('#print').innerHTML=S.map((s,i)=>(i?'<div class="pbreak">':'<div>')+s.svg+'</div>').join('');
  const st=document.createElement('style');st.id='msPage';st.textContent=`@media print{@page{size:${M.format} landscape;margin:8mm}#print svg{max-height:${M.format==='A4'?'190mm':'275mm'}}}`;document.head.appendChild(st);
- setTimeout(()=>{window.print();setTimeout(()=>{st.remove()},500)},50)}
+ blattDruck('Maschinensteuerung',M.format!=='A4',st)}
 
 /* ================= Vorgefertigter Plan: Heizraum / Wärmepumpe ================= */
 const HR_REGLER=[['UVR610','Technische Alternative UVR610'],['UVR16x2','Technische Alternative UVR16x2'],['UVR1611','Technische Alternative UVR1611'],['RVS','Siemens RVS'],['Vitotronic','Viessmann Vitotronic'],['WP-Regler','Regelung der Wärmepumpe'],['eigen','eigener Name …']];
@@ -2318,7 +2324,7 @@ function hrRender(){const v=$('#hrView');if(!v)return;const H=state.heizraum;con
  $('#hrX').onclick=hrClose;$('#hrPrint').onclick=hrPrint;if($('#hrAng'))$('#hrAng').onclick=hrAngebotNochmal}
 function hrPrint(){const N=hrPagesCount(state),S=hrSheets(state,1,N);$('#print').innerHTML=S.map((s,i)=>(i?'<div class="pbreak">':'<div>')+s+'</div>').join('');
  const st=document.createElement('style');st.id='hrPage';st.textContent=`@media print{@page{size:A3 landscape;margin:8mm}#print svg{max-height:275mm}}`;document.head.appendChild(st);
- setTimeout(()=>{window.print();setTimeout(()=>{st.remove()},500)},50)}
+ blattDruck('Heizraum',true,st)}
 
 $('#btnMotor').onclick=()=>msOpen();
 $('#btnHeiz').onclick=()=>{if(!hrOn(state)){if(state.kreise.length&&!confirm('Heizraum-Vorlage starten?\n\nDie Stromkreise dieses Projekts werden durch die Heizraum-Vorlage ersetzt. Tipp: vorher „Speichern unter“ oder ein neues Projekt anlegen.'))return;state.heizraum=hrDefault();hrApply(state);try{saveState()}catch(e){}}hrOpen()};
