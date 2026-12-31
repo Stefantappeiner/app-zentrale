@@ -18,7 +18,8 @@ import {
   createBasemap, createOrtho, setOrthoSource, createCadastre,
   searchParcels, parcelAt, parcelLabel, kgName, featureToGeoJSONGeometry, geometryFromGeoJSON,
 } from '../map/geo';
-import { showProjects } from './projects';
+import { showProjects, projektFeld } from './projects';
+import { httProjekte } from '../htt/buero';
 import { showOutput } from './output';
 import { appHeader, Mode } from './header';
 import { buildStringsPanel } from '../drawing/stringsPanel';
@@ -74,6 +75,7 @@ export function showEditor(project: Project, startMode: EdMode = 'roof') {
 
   async function editData() {
     const v = await formDialog('Projektdaten', [
+      projektFeld(await httProjekte(), project.projekt, true),
       { key: 'name', label: 'Projektname', value: project.name, required: true },
       { key: 'bauherr', label: 'Bauherr', value: project.bauherr },
       { key: 'gemeinde', label: 'Gemeinde', value: project.gemeinde },

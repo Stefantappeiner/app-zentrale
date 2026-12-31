@@ -5,8 +5,9 @@
  */
 import { Project, Settings, defaultSettings, parseProject, DocItem } from './types';
 import { Database, defaultDatabase, normalizeDatabase, SheetRef, allSheets } from './db';
-import { mitFirma } from './htt/buero';
+import { mitFirma, planListe } from './htt/buero';
 import { datenDir, jn } from './htt/tauri';
+import { toast } from './ui';
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 
 export const isTauri = '__TAURI__' in window;
@@ -99,6 +100,7 @@ export async function listProjects(): Promise<Project[]> {
       console.warn('Projekt nicht lesbar:', file, err);
     }
   }
+  await planListe(out).catch(() => {});
   return out.sort(byDate);
 }
 
@@ -116,6 +118,7 @@ export async function saveProject(p: Project): Promise<void> {
   }
   await mkdir(await pj(folder), { recursive: true });
   await writeTextFile(await pj(folder, 'projekt.json'), text);
+  await planListe([p], true).catch(() => {});
 }
 
 export async function deleteProject(p: Project): Promise<void> {
@@ -125,6 +128,7 @@ export async function deleteProject(p: Project): Promise<void> {
   const { remove } = await fs();
   await remove(await pj(folder), { recursive: true });
   folders.delete(p.id);
+  await planListe(await listProjects()).catch(() => {});
 }
 
 /** Speichert das Projekt als einzelne JSON-Datei an einem frei gewählten Ort (zum Versenden). */
@@ -369,7 +373,12 @@ export async function loadDatabase(): Promise<Database> {
       text = await readTextFile('datenbank.json', { baseDir: BaseDirectory.AppConfig });
   }
   if (!text) return defaultDatabase();
-  try { return normalizeDatabase(JSON.parse(text)); } catch { return defaultDatabase(); }
+  try { return normalizeDatabase(JSON.parse(text)); } catch {
+    // beschädigte Datei aufheben, bevor die Standardwerte sie überschreiben könnten
+    if (isTauri) { const { writeTextFile, BaseDirectory } = await fs(); await writeTextFile(`datenbank-defekt-${Date.now()}.json`, text, { baseDir: BaseDirectory.AppConfig }); }
+    toast('Die Datenbank war nicht lesbar. Sie wurde als Kopie aufgehoben, geladen sind die Standardwerte.', 'error');
+    return defaultDatabase();
+  }
 }
 
 export async function saveDatabase(db: Database): Promise<void> {

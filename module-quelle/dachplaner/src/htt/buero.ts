@@ -15,7 +15,23 @@ export async function mitFirma(s: Settings): Promise<Settings> {
 export async function httProjekte(): Promise<HttProjekt[]> {
   return (((await kernDatei('projekte.json'))?.eintraege ?? []) as HttProjekt[]).filter(p => !p.geloescht).sort((a, b) => b.id.localeCompare(a.id, 'de', { numeric: true }));
 }
+/** Liste aller Dachpläne für die Suche in HTT Büro (dachplaner\\plaene.json). */
+export async function planListe(L: Project[], dazu = false) {
+  const F = (window as any).__TAURI__.fs, d = jn(await kernPfad(), 'dachplaner');
+  const neu = L.map(p => { const n = moduleCount(p.drawing); return { id: p.id, projekt: p.projekt || '', name: p.name, kunde: p.bauherr, ort: p.gemeinde || p.kg, parzelle: p.parcels.map(x => x.label).join(', ') || p.parzelle, module: n.total, geaendert: p.updatedAt }; });
+  const alt = dazu ? ((await kernDatei('dachplaner\\plaene.json'))?.liste ?? []).filter((x: any) => !neu.some(n => n.id === x.id)) : [];
+  await F.mkdir(d, { recursive: true });
+  await F.writeTextFile(jn(d, 'plaene.json'), JSON.stringify({ liste: [...neu, ...alt] }));
+}
 export const firmaOeffnen = () => (window as any).HTT_BUERO?.einstellungen?.('firma');
+
+/** Module und Wechselrichter stehen im Original nicht in der Montageliste, gehören aber ins Angebot. */
+function anlage(p: Project) {
+  const m = p.drawing.pvModule, n = moduleCount(p.drawing), wr = new Map<string, number>();
+  for (const w of p.drawing.inverters ?? []) { const k = `Wechselrichter ${w.model.hersteller} ${w.model.modell}`; wr.set(k, (wr.get(k) || 0) + 1); }
+  return [...(n.pv ? [{ n: m ? `PV-Modul ${m.hersteller} ${m.modell}` : 'PV-Modul', nr: '', menge: n.pv, e: 'Stk' }] : []), ...(n.sol ? [{ n: 'Solarkollektor', nr: '', menge: n.sol, e: 'Stk' }] : []),
+    ...[...wr].map(([k, menge]) => ({ n: k, nr: '', menge, e: 'Stk' }))];
+}
 
 /** Materialliste beim HTT-Projekt ablegen (projekte.json „dach“), wie Elektroplan und Badplaner. */
 export async function materialUebergeben(p: Project, mat: MaterialResult): Promise<boolean> {
@@ -26,7 +42,7 @@ export async function materialUebergeben(p: Project, mat: MaterialResult): Promi
     if (!x) return false;
     const n = moduleCount(p.drawing), datum = new Date().toISOString();
     x.dach = { plan: p.id, name: p.name, rev: (x.dach?.rev || 0) + 1, datum, module: n.total, kwp: p.drawing.pvModule ? Math.round(n.pv * p.drawing.pvModule.wp / 10) / 100 : 0,
-      material: mat.rows.map(r => ({ text: [r.hersteller, r.name].filter(Boolean).join(' '), nr: r.artnr, menge: r.menge, e: r.einheit, hinweis: r.hinweis })) };
+      material: [...anlage(p), ...mat.rows.map(r => ({ n: [r.hersteller, r.name].filter(Boolean).join(' '), nr: r.artnr, menge: r.menge, e: r.einheit }))] };
     x.dachGeaendert = pf.geaendert = datum;
     await inv('write_text', { path: jn(k, 'projekte.json'), data: JSON.stringify(pf, null, 1) });
     return true;

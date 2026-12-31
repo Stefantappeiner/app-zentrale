@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); SRC = os.path.join(W, 'src')
 K = 'C:\\Users\\Test\\Documents\\HTT-Daten'
-MODULE = {'angebote': 'projekte', 'dico-manager': 'dico', 'hydraulikschema': 'hs', 'stromlaufplan': 'slp', 'badplaner': 'bp', 'elektroplan': 'ep', 'pos': 'pos', 'jahresbilanz': 'jb'}
+MODULE = {'angebote': 'projekte', 'dico-manager': 'dico', 'hydraulikschema': 'hs', 'stromlaufplan': 'slp', 'badplaner': 'bp', 'dachplaner': 'dp', 'elektroplan': 'ep', 'pos': 'pos', 'jahresbilanz': 'jb'}
 WAHL = [a for a in sys.argv[1:] if a in MODULE] or list(MODULE)
 ERG = []
 def R(name, ok, info=''):
@@ -37,11 +37,12 @@ def aufbau():
         R(f'{os.path.relpath(os.path.join(d, n), SRC)}: Version ohne bekannte Lücke', v and zahl(v.group(1)) >= mind, v and v.group(1))
     R('Test-Nachbildung kennt alle Windows-Befehle', bek <= stub, bek - stub)
 
-async def seite(b, url, dateien=None):
+async def seite(b, url, dateien=None, startbild=False):
     c = await b.new_context(viewport={'width': 1440, 'height': 900})
     d = {p.lower(): {'p': p, 'd': t} for p, t in (dateien or {}).items()}
     await c.route(lambda u: not u.startswith('http://127.0.0.1') and u.startswith('http'), lambda r: r.abort())   # nichts ins Internet
     await c.add_init_script(f'window.__VERSION__="0.0.0";window.__START_DATEIEN__={json.dumps(d)}'); await c.add_init_script(path=os.path.join(W, 'tests', 'tauri_stub.js'))
+    if not startbild: await c.add_init_script("try{localStorage.setItem('buero-startbild','0')}catch(e){}")
     g = await c.new_page(); g.fehler = []; g.on('pageerror', lambda e: g.fehler.append(str(e)[:200])); await g.goto(url)
     return g
 async def warte(g, js, ms=9000):
@@ -123,6 +124,37 @@ async def elektro(b, U):
     g = await seite(b, U, GRUND); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('ep')"); await g.wait_for_timeout(1200); q = next(x for x in g.frames if '/elektroplan/' in x.url)
     t = await q.evaluate("""()=>{const sym=[['L',3],['S',2],['W',2],['SD2',4],['TP',1],['TV',1],['SP',5],['LED',1],['UV',1],['KG',2],['EV',1],['D',1]].flatMap(([t,n])=>Array(n).fill({t}));const M=material({kreise:[],geschosse:[{sym}]});return Object.fromEntries(M.map(x=>[x.p||x.n,x.menge]))}""")
     R('Elektroplan nutzt die Pauschalen der Angebotsvorlage', t == {'PE10': 3, 'PE11': 4, 'Dimmer': 1, 'PE15': 8, 'PE16': 1, 'PE17': 1, 'PE20': 5, 'PE21': 1, 'PE23': 1, 'PE26': 1, 'PE27': 1}, t); await g.context.close()
+
+async def dachplaner(b, U):
+    """Startbild, Übernahme aus dem Einzelprogramm, Projekt wählen, PDF, Materialliste bis ins Angebot, Suche."""
+    print('Dachplaner und Startbild')
+    import math
+    J = lambda o: json.dumps(o, ensure_ascii=False); X, Y = 663500, 5170000; mod = {'modW': 1134, 'modL': 1722, 'portrait': True, 'gap': 20}; S = -math.pi / 2
+    ring = lambda a, b2, c, d: [[X + a, Y + b2], [X + c, Y + b2], [X + c, Y + d], [X + a, Y + d], [X + a, Y + b2]]
+    dr = {'areas': [{'id': 'a1', 'name': 'Süd', 'ring': ring(-7, -5.5, 7, 0), 'slope': 22, 'fall': S, 'material': 'ziegel'}], 'lines': [], 'openings': [], 'singles': [], 'defaults': {'kind': 'pv', 'stringPv': 'S1', 'stringSol': 'T1', **mod},
+          'fields': [{'id': 'f1', 'areaId': 'a1', 'kind': 'pv', 'string': 'S1', 'origin': [X - 5.75, Y - .4], 'fall': S, 'slope': 22, 'cols': 10, 'rows': 3, 'removed': [], **mod}], 'pvModule': {'id': 'm', 'hersteller': 'Muster', 'modell': 'M430', 'wp': 430, 'breite': 1134, 'laenge': 1722, 'voc': 38.9, 'vmp': 32.3, 'isc': 14, 'imp': 13.3, 'tkVoc': -.25, 'tkP': -.3}}
+    alt = {'format': 'pv-dachplaner', 'version': 1, 'id': 'altplan-1', 'name': 'Alter Plan', 'bauherr': '', 'gemeinde': 'Lana', 'kg': '', 'parzelle': '', 'createdAt': '2026-12-01T10:00:00Z', 'updatedAt': '2026-12-01T10:00:00Z', 'parcels': [], 'drawing': dr, 'view': {'center': [X, Y], 'resolution': .02}}
+    A = 'C:\\Users\\Test\\Documents\\PV-Dachplaner\\Projekte\\alt_1\\projekt.json'; DB = 'C:\\Users\\Test\\AppData\\Roaming\\it.pvdachplaner.app\\datenbank.json'
+    g = await seite(b, U, {**GRUND, K + '\\firma.json': J({'daten': {'firma': 'Testfirma GmbH', 'ort': 'Meran'}}), A: J(alt), DB: J({'version': 1, 'module': [{'id': 'eigen', 'hersteller': 'Eigen', 'modell': 'X'}]})}, startbild=True)
+    da = await g.evaluate("!!document.querySelector('.hstart .hstart-word path')"); weg = await warte(g, "!document.querySelector('.hstart')", 4000); await g.reload(); R('Startbild erscheint, verschwindet von selbst und kommt beim Neuladen nicht wieder', da and weg and not await g.evaluate("!!document.querySelector('.hstart')"), [da, weg])
+    await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('projekte')"); f = next(x for x in g.frames if '/angebote/' in x.url)
+    await warte(g, "/Datenkern verbinden/.test(IFR.angebote.contentDocument.body.innerText)"); await f.get_by_role('button', name='Verbinden').first.click(); await g.wait_for_timeout(900)
+    nr = await f.evaluate("""async()=>{S.kunden.push({id:'k1',name:'Familie Test',plz:'39011',ort:'Lana'});const d={id:uid(),typ:'AN',nr:nextNr('AN'),datum:today(),kundeId:'k1',lang:'de',status:'offen',iva:22,rabatt:0,betreff:'PV Wohnhaus',baustelle:'Weg 1, 39011 Lana',pos:[{id:uid(),kind:'f',e:'Stk',text:'P',menge:1,ep:1}],textIds:[],log:[]};d.root=d.id;S.docs.push(d);save();window.__an=d.id;return pnrOf(d.id)}""")
+    await warte(g, f"Object.values(__DATEIEN__).some(x=>/projekte\\.json$/.test(x.p)&&x.d.includes('Familie Test'))"); await g.evaluate("seiteKlick('dp')"); await warte(g, "IFR.dachplaner&&/PV-Dachplaner gefunden/.test(IFR.dachplaner.contentDocument.body.innerText)")
+    q = next(x for x in g.frames if '/dachplaner/' in x.url); await q.get_by_role('button', name='Übernehmen', exact=True).click(); await g.wait_for_timeout(600)
+    t = await g.evaluate("([a,k])=>{const D=__DATEIEN__,p=x=>D[x.toLowerCase()];return [!!p(a),!!p(k+'\\\\dachplaner\\\\Projekte\\\\alt_1\\\\projekt.json'),(p(k+'\\\\dachplaner\\\\datenbank.json')||{d:''}).d.includes('Eigen')]}", [A, K]); R('Alte Dachpläne und Datenbank kopiert, Original bleibt', t == [True, True, True] and await q.locator('text=Alter Plan').count() == 1, t)
+    await q.get_by_role('button', name='Neuer Dachplan').click(); await q.locator('.dialog select').select_option(nr); v = [await q.locator('.dialog input').nth(i).input_value() for i in range(3)]; R('Projekt aus HTT Büro füllt Name, Bauherr und Gemeinde', v == ['PV Wohnhaus', 'Familie Test', 'Lana'], v)
+    await q.get_by_role('button', name='Abbrechen').click(); await q.get_by_text('Alter Plan').click(); await q.get_by_title('Projektdaten bearbeiten').click(); await q.locator('.dialog select').select_option(nr); v = await q.locator('.dialog input').first.input_value(); await q.get_by_role('button', name='Speichern', exact=True).click(); await g.wait_for_timeout(300)
+    R('Alten Plan nachträglich mit einem Projekt verbinden, Name bleibt', v == 'Alter Plan', v)
+    await q.get_by_role('button', name='Ausgabe', exact=True).click(); await q.get_by_role('button', name='Exportieren').click(); await q.get_by_role('button', name='Exportieren').last.click()
+    pdf = await warte(g, "__LOG__.some(x=>/^schreiben .*Desktop.*\\.pdf$/i.test(x))", 15000); R('PDF landet auf dem Desktop, Firma steht im Plankopf', pdf and 'Testfirma' in await q.evaluate("document.body.innerHTML"), pdf)
+    await q.get_by_role('button', name='ansehen').click(); await q.get_by_role('button', name='Ans Angebot übergeben').click(); await warte(g, "Object.values(__DATEIEN__).some(x=>/projekte\\.json$/.test(x.p)&&x.d.includes('dachGeaendert'))")
+    await g.evaluate("seiteKlick('projekte')"); ok = await warte(g, "IFR.angebote.contentWindow.dachOf&&true", 100); await f.evaluate("async()=>{for(let i=0;i<40&&!dachOf(__an);i++)await new Promise(r=>setTimeout(r,250))}")
+    t = await f.evaluate("""()=>{const o=dachOf(__an);if(!o)return null;editDoc(__an);dachImport();const m=/30 Stk/.test(document.body.innerText);closeModal();dachEinfuegen();const p=()=>W.doc.pos.filter(x=>x.dach&&x.kind==='f');const n=p().length;p()[0].ep=99;dachEinfuegen();return [o.module,o.kwp,m,p()[0].text,p()[0].menge,p()[0].ep,p().length===n,n>5]}""")
+    R('Materialliste kommt ins Angebot, erneutes Übernehmen behält den Preis', t == [30, 12.9, True, 'PV-Modul Muster M430', 30, 99, True, True], t)
+    t = await g.evaluate("async()=>{SUCHE.idx=null;return (await sucheIndex()).filter(x=>x.app==='dachplaner').map(x=>x.t)}"); R('Suche findet den Dachplan', t == ['Dachplan Alter Plan'], t)
+    await g.evaluate("HTT_BUERO.zeige('dachplaner',{ziel:'plan',id2:'altplan-1'})"); R('Sprung aus der Suche öffnet den Plan', await warte(g, "aktivModul==='dachplaner'&&/Strings/.test(IFR.dachplaner.contentDocument.body.innerText)"))
+    R('Dabei kein Programmfehler', not g.fehler and not await g.evaluate('__UNBEKANNT__'), g.fehler); await g.context.close()
 
 async def eingebettet(b, U):
     print('Stromlaufplan in DiCo')
@@ -596,6 +628,7 @@ async def main():
         if 'angebote' in WAHL: await monat(b, U); await bereit(b, U); await jahresende(b, U); await anleitung(b, U)
         if 'angebote' in WAHL: await uebernahme(b, U)
         if 'angebote' in WAHL: await magazin(b, U)
+        if 'dachplaner' in WAHL: await dachplaner(b, U)
         if 'dico-manager' in WAHL: await eingebettet(b, U)
         await schutz(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)

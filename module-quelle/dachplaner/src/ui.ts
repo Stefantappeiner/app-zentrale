@@ -23,7 +23,7 @@ export function toast(text: string, kind: 'ok' | 'error' = 'ok') {
 }
 
 /** Einfaches modales Formular. Gibt die Werte zurück oder null bei Abbruch. */
-export function formDialog(title: string, fields: { key: string; label: string; value?: string; required?: boolean; placeholder?: string; options?: [string, string][]; onChange?: (v: string, set: (key: string, v: string) => void) => void }[], okLabel = 'Speichern'): Promise<Record<string, string> | null> {
+export function formDialog(title: string, fields: { key: string; label: string; value?: string; required?: boolean; placeholder?: string; options?: [string, string][]; onChange?: (v: string, set: (key: string, v: string, nurLeer?: boolean) => void) => void; sofort?: boolean }[], okLabel = 'Speichern'): Promise<Record<string, string> | null> {
   return new Promise(resolve => {
     const inputs = new Map<string, HTMLInputElement | HTMLSelectElement>();
     const err = h('p', { class: 'form-error', 'aria-live': 'polite' });
@@ -42,9 +42,9 @@ export function formDialog(title: string, fields: { key: string; label: string; 
       ...fields.map(f => {
         const i = f.options ? h('select', {}, ...f.options.map(([w, t]) => h('option', { value: w }, t))) : h('input', { value: f.value ?? '', placeholder: f.placeholder ?? '' });
         if (f.options) i.value = f.value ?? '';
-        const set = (k: string, w: string) => { const e = inputs.get(k); if (e) e.value = w; };
+        const set = (k: string, w: string, nurLeer = false) => { const e = inputs.get(k); if (e && !(nurLeer && e.value.trim())) e.value = w; };
         i.addEventListener('input', () => { err.textContent = ''; f.onChange?.(i.value, set); });
-        if (f.value && f.onChange) queueMicrotask(() => f.onChange!(i.value, set));
+        if (f.sofort && f.value && f.onChange) queueMicrotask(() => f.onChange!(i.value, set));
         inputs.set(f.key, i);
         return h('label', { class: 'field' }, f.label + (f.required ? ' *' : ''), i);
       }),

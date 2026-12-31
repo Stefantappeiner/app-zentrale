@@ -56,11 +56,12 @@ const ANL = [
     ['Abschließen', 'Oben den Status von „Entwurf“ auf „Abgeschlossen“ stellen. Dann ausdrucken, unterschreiben und dem Kunden geben.']],
     w: 'Eine abgeschlossene Erklärung ist gesperrt. Für eine Korrektur „Duplizieren“ verwenden, sie bekommt dann eine neue Nummer.',
     b: [['DiCo öffnen', {seite: 'dico'}], ['Zu den Projekten', {seite: 'projekte'}]]},
-  {id: 'plaene', ic: '📐', t: 'Pläne und POS', u: 'Schema, Stromlaufplan, Bad, Elektro', v: 'Am besten ein Projekt. Ohne Projekt geht es über „Werkzeuge“.', s: [
+  {id: 'plaene', ic: '📐', t: 'Pläne und POS', u: 'Schema, Stromlaufplan, Bad, Elektro, Dach', v: 'Am besten ein Projekt. Ohne Projekt geht es über „Werkzeuge“.', s: [
     ['Plan öffnen', 'Im Projekt auf den Reiter „Pläne“ und das passende Programm wählen. Der Plan ist dann gleich mit dem Projekt verbunden.'],
     ['Hydraulikschema', 'Der „Anlagen-Assistent“ zeichnet das Schema aus deinen Angaben. Die Materialliste entsteht dabei mit.'],
     ['Elektroplan', 'Räume anlegen oder einen Grundriss unterlegen, dann „⚡ Symbole in allen Räumen setzen“. Die Stromkreise gehen mit „→ Stromlaufplan-Assistent“ weiter.'],
     ['Badplaner', 'Raum und Einrichtung zeichnen. Mit „→ Materialliste ins Angebot“ kommt alles ins Angebot.'],
+    ['Dachplaner', 'Parzelle suchen, Dachflächen zeichnen und Module setzen. Unter „Ausgabe“ gibt es den Plan als PDF, und bei der Materialliste „Ans Angebot übergeben“. Im Angebot dann „📥 Materialliste aus Dachplaner“.'],
     ['POS', 'Im Projekt auf den Reiter „POS“ und „🦺 POS öffnen / anlegen“. Zum Schluss „📄 PDF erstellen (DE/IT)“.']],
     b: [['Werkzeuge öffnen', {seite: 'werkzeuge'}]]},
   {id: 'monat', ic: '📅', t: 'Monat für den Steuerberater', u: 'Unterlagen sammeln und schicken', v: 'Kontoauszug, Nexi-Auszug, Auslandsrechnungen und Belege ohne Rechnung.', s: [

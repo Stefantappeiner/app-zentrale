@@ -7,7 +7,7 @@ import {
 } from '../platform';
 import { moduleCount } from '../drawing/model';
 import { showEditor } from './editor';
-import { httProjekte, altePruefen, alteUebernehmen } from '../htt/buero';
+import { httProjekte, type HttProjekt, altePruefen, alteUebernehmen } from '../htt/buero';
 import { openDatabase } from './database';
 import { sendProject, absorbProducts } from './sendProject';
 import { openSettings } from './settings';
@@ -98,8 +98,7 @@ export async function showProjects() {
 export async function neuesProjekt(nr?: string) {
   const L = await httProjekte();
   const v = await formDialog('Neuer Dachplan', [
-    { key: 'projekt', label: 'Projekt aus HTT Büro', value: nr, options: [['', '– ohne Projekt –'], ...L.map(p => [p.id, [p.id, p.titel, p.kundeName].filter(Boolean).join(' · ')] as [string, string])],
-      onChange: (id, set) => { const p = L.find(x => x.id === id); if (!p) return; set('name', p.titel || p.id); set('bauherr', p.kundeName || ''); set('gemeinde', ortAus(p.baustelle)); } },
+    { ...projektFeld(L, nr, false), sofort: true },
     { key: 'name', label: 'Bezeichnung', required: true, placeholder: 'PV-Anlage Wohnhaus' },
     { key: 'bauherr', label: 'Bauherr' },
     { key: 'gemeinde', label: 'Gemeinde', placeholder: 'Naturns' },
@@ -110,6 +109,13 @@ export async function neuesProjekt(nr?: string) {
   const p = newProject(v as any);
   await saveProject(p);
   showEditor(p);
+}
+/** Auswahlfeld „Projekt aus HTT Büro“; füllt die übrigen Felder aus (beim Bearbeiten nur leere). */
+export function projektFeld(L: HttProjekt[], nr: string | undefined, nurLeer: boolean) {
+  const o = L.map(p => [p.id, [p.id, p.titel, p.kundeName].filter(Boolean).join(' · ')] as [string, string]);
+  if (nr && !L.some(p => p.id === nr)) o.unshift([nr, nr + ' (nicht mehr vorhanden)']);
+  return { key: 'projekt', label: 'Projekt aus HTT Büro', value: nr, options: [['', '– ohne Projekt –'] as [string, string], ...o],
+    onChange: (id: string, set: (k: string, v: string, nurLeer?: boolean) => void) => { const p = L.find(x => x.id === id); if (!p) return; set('name', p.titel || p.id, nurLeer); set('bauherr', p.kundeName || '', nurLeer); set('gemeinde', ortAus(p.baustelle), nurLeer); } };
 }
 /** Gemeinde aus der Baustellenadresse („Hauptstraße 1, 39025 Naturns“). */
 function ortAus(b = '') { const m = b.match(/\b\d{5}\s+([^,(]+)/); return (m ? m[1] : '').trim(); }

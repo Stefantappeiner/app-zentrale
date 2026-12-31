@@ -5,7 +5,7 @@ import { showEditor } from './views/editor';
 import { toast } from './ui';
 import { applyMotion } from './splash';
 import { cachedSettings, listProjects } from './platform';
-import { kernDatei } from './htt/tauri';
+import { kernDatei, kernPfad, jn } from './htt/tauri';
 
 window.addEventListener('unhandledrejection', e => {
   console.error(e.reason);
@@ -27,4 +27,5 @@ let letzter = '';
   const s = await cachedSettings().catch(() => null);
   applyMotion(s?.motion ?? 'normal');
   await showProjects();
+  try { const T = (window as any).__TAURI__, d = jn(await kernPfad(), '_status'); await T.core.invoke('make_dir', { path: d }); await T.core.invoke('write_text', { path: jn(d, 'dachplaner.json'), data: JSON.stringify({ app: 'dachplaner', name: 'Dachplaner', an: true, last: new Date().toISOString() }) }); } catch { /* nur Anzeige */ }
 })();

@@ -152,6 +152,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_http::init()) // Geoportal Südtirol für den Dachplaner (Adressen in capabilities/default.json)
         .invoke_handler(tauri::generate_handler![
             modul::list_dir, modul::read_text, modul::write_text, modul::write_b64, modul::read_b64,
             modul::make_dir, modul::move_file, modul::copy_file, modul::remove_backup, modul::open_path,

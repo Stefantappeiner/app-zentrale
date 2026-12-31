@@ -25,6 +25,17 @@
           "path": "**"
         }
       ]
+    },
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://geoservices.buergernetz.bz.it/*"
+        },
+        {
+          "url": "https://geoservices*.civis.bz.it/*"
+        }
+      ]
     }
   ]
 }

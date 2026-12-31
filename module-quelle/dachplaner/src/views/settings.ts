@@ -50,6 +50,7 @@ export async function openSettings(onSaved?: () => void, start: Tab = 'allg') {
       row('', segmented<Settings['exportMode']>([['direkt', 'Immer dort'], ['fragen', 'Jedes Mal fragen']], s.exportMode, v => { s.exportMode = v; }, 'Speichern'),
         s.exportMode === 'direkt' ? '' : 'Speichern-Fenster startet im gewählten Ordner'),
       row('Nach dem Export Ordner öffnen', toggle(s.openAfterExport, v => { s.openAfterExport = v; }, 'Ordner öffnen')),
+      row('Animationen', segmented<Settings['motion']>([['normal', 'Normal'], ['reduziert', 'Reduziert']], s.motion, v => { s.motion = v; applyMotion(v); }, 'Animationen'), '„Reduziert“ für langsame Rechner'),
       h('p', { class: 'pnote' }, 'Dachpläne, Datenbank und Datenblätter liegen in HTT-Daten\\dachplaner und sind in der Datensicherung von HTT Büro enthalten.'),
     );
   }
@@ -59,6 +60,7 @@ export async function openSettings(onSaved?: () => void, start: Tab = 'allg') {
       h('h3', {}, 'Plankopf'),
       h('div', { class: 'stack', style: 'gap:12px' },
         h('div', { class: 'row' }, h('span', {}, h('b', {}, s.firma || 'Firma fehlt'), ' · Firmendaten und Logo kommen aus HTT Büro'), h('button', { class: 'btn small', onclick: () => firmaOeffnen() }, 'In HTT Büro ändern')),
+        row('Kürzel (gezeichnet)', text(s.kuerzel, v => { s.kuerzel = v; }, 90)),
         head('Felder im Plankopf'),
         h('div', { class: 'grid2' }, ...PLANKOPF_FELDER.map(([k, label]) => {
           const c = h('input', { type: 'checkbox', checked: s.plankopf[k] });

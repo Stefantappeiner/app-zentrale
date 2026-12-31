@@ -206,6 +206,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 <link rel="stylesheet" href="planung.css">
 </head>
 <body>
+<script src="start.js"></script>
 <aside id="seite"></aside>
 <div id="rechts">
 <div id="selfUpd" class="banner hidden"><span id="selfUpdT"></span><span class="sp"></span><button id="selfUpdLater" class="ghost">Später</button><button id="selfUpdGo" class="primary">Jetzt aktualisieren</button></div>
@@ -329,6 +330,8 @@ async function renderSettings() {
       <p style="margin:0 0 10px">Version <b>${esc(ver)}</b> · Stefan Tappeiner</p>
       <button id="sSelf" class="primary">Nach Updates suchen</button>
       <div class="hint" style="margin-top:8px">HTT Büro sucht auch von selbst: bei jedem Start und während es offen ist. Alle Module sind im Update enthalten.</div></div>
+    <div class="box" data-sec="programm"><h3>Startbild</h3>
+      <label class="check"><input type="checkbox" id="sStart" ${START.an() ? 'checked' : ''}> Beim Start das Firmenlogo zeigen (gut eine Sekunde, ein Klick überspringt es)</label></div>
     <div class="box" data-sec="programm"><h3>🐞 Debug-Modus</h3>
       <label class="check"><input type="checkbox" id="sDebug" ${dbgAn() ? 'checked' : ''}> Debug-Modus einschalten – Programmfehler aus allen Modulen werden mitgeschrieben und sofort angezeigt</label>
       <div class="hint">Notiz mit Bildschirmfoto: <b>Strg + Umschalt + D</b> oder „🐞 Debug-Notiz“ unten in der Seitenleiste. Protokoll und Bilder liegen auf dem Desktop im Ordner <b>HTT Debug</b> – einfach in den Chat ziehen.</div>
@@ -365,7 +368,7 @@ async function renderSettings() {
   $('#sMagHier').onclick = async () => { if (!await confirmBox('Diesen PC als Magazin-PC verwenden?', (cfg.settings.kernPfad ? '<b>Auf diesem PC ist ein Datenkern eingestellt.</b> Ist das dein Büro-PC, dann brich hier ab.<br><br>' : '') + 'HTT Büro zeigt hier dann nur noch das Magazin. Zurück geht es oben rechts über ⚙.', 'Ja, Magazin-PC', !!cfg.settings.kernPfad)) return; cfg.settings.modus = 'magazin'; if (cfg.settings.kernPfad) { cfg.settings.kernPfadBuero = cfg.settings.kernPfad; delete cfg.settings.kernPfad; } await magSpeichern(); neuStart(); };
   $('#sSichJetzt').onclick = () => sicherungMachen(true);
   $('#sSichZurueck').onclick = () => sicherungZurueck(); $('#sAltDaten').onclick = () => HTT_BUERO.zeige('angebote', {ziel: 'uebernahme'});
-  $('#sSelf').onclick = () => selfUpdate(true);
+  $('#sSelf').onclick = () => selfUpdate(true); $('#sStart').onchange = e => START.setzen(e.target.checked);
   $('#sDebug').onchange = e => { cfg.settings.debug = e.target.checked; save(); if (e.target.checked) { dbgStart(); toast('Debug-Modus an – Notiz mit Strg + Umschalt + D', 'ok'); } seiteRender(); };
   $('#sDbgProt').onclick = dbgProtokoll; $('#sDbgOrd').onclick = dbgOrdner; $('#sDbgWeg').onclick = dbgLeeren;
   if (einTab === 'handy') handysZeigen();
@@ -373,7 +376,7 @@ async function renderSettings() {
 }
 
 // ------------------------------------------------------------------ Datenkern „HTT-Daten“ (Status der verbundenen Apps)
-const KERN_APPS = [['angebote', 'Angebote'], ['dico-manager', 'DiCo'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS'], ['elektroplan', 'Elektroplan'], ['badplaner', 'Badplaner']];   // Statusdateien in HTT-Daten\_status
+const KERN_APPS = [['angebote', 'Angebote'], ['dico-manager', 'DiCo'], ['hydraulikschema', 'Hydraulikschema'], ['stromlaufplan', 'Stromlaufplan'], ['jahresbilanz', 'Jahresbilanz'], ['pos', 'POS'], ['elektroplan', 'Elektroplan'], ['badplaner', 'Badplaner'], ['dachplaner', 'Dachplaner']];   // Statusdateien in HTT-Daten\_status
 let kern = {loaded: false, err: '', st: {}, n: {}};
 const kj = (...a) => a.map((x, i) => i ? String(x).replace(/^[\\/]+/, '') : String(x).replace(/[\\/]+$/, '')).join('\\');
 async function readJ(p) { if (!(await call('path_exists', {path: p}))) return null; return JSON.parse(await call('read_json_file', {path: p})); }
@@ -541,7 +544,7 @@ function htmlKunden() {
   ${L.length ? `<table><tr><th>Nr.</th><th>Name</th><th>Adresse</th><th>MwSt / StNr</th><th>Standorte</th><th>Projekte</th><th></th></tr>${L.map(k => `<tr><td class="v">${esc(k.id)}</td><td><b>${esc(k.name)}</b>${dop[k.id] ? ` <span class="badge" style="color:var(--warn);border-color:var(--warn)" title="gleicher Name oder gleiche Steuernummer wie ${esc([...dop[k.id]].join(', '))}">mögl. Doppel</span>` : ''}${k.von ? `<div class="muted" style="font-size:11.5px">zuletzt: ${esc(appName(k.von))}</div>` : ''}</td><td>${esc([k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td><td class="v">${esc(k.piva || k.cf || '')}</td><td class="v">${sto[k.id] || 0}</td><td class="v">${prj[k.id] || 0}</td>
    <td class="a"><button data-kseite="${k.id}">Kundenseite</button> <button data-kmerge="${k.id}" title="Diesen Kunden in einen anderen zusammenführen">Zusammenführen …</button></td></tr>`).join('')}</table>` : '<div class="empty">✓ Keine doppelten Kunden gefunden.</div>'}`;
 }
-const appName = id => ({'angebote': 'Angebote', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan', 'elektroplan': 'Elektroplan', 'badplaner': 'Badplaner', 'pos': 'POS'})[id] || id;
+const appName = id => ({'angebote': 'Angebote', 'dico-manager': 'DiCo', 'app-zentrale': 'HTT Büro', 'hydraulikschema': 'Hydraulikschema', 'jahresbilanz': 'Jahresbilanz', 'stromlaufplan': 'Stromlaufplan', 'elektroplan': 'Elektroplan', 'badplaner': 'Badplaner', 'dachplaner': 'Dachplaner', 'pos': 'POS'})[id] || id;
 
 function feldForm(felder, o, attr) { return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px">${felder.map(([k, l]) => `<div><label>${esc(l)}</label><input ${attr}="${k}" value="${esc(o[k] || '')}"></div>`).join('')}</div>`; }
 function formDialog(titel, inhalt, ok = 'Speichern') {
@@ -790,7 +793,7 @@ async function sucheIndex() {
   if (SUCHE.idx && Date.now() - SUCHE.zeit < 30000) return SUCHE.idx;
   const pf = cfg.settings.kernPfad, I = []; if (!pf) return (SUCHE.idx = I);
   const rd = async n => { try { return await readJ(kj(pf, ...n.split('/'))); } catch { return null; } };
-  const [ku, pr, so, dc, li, ar, sl, po, ep, bp, hy, an, pn, ek, ra, sh] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json'), rd('elektroplan/plaene.json'), rd('badplaner/plaene.json'), rd('hydraulikschema/plaene.json'), rd('angebote/daten.json'), rd('planung.json'), rd('einkauf/archiv.json'), rd('rechnungen/archiv.json'), rd('shm/liste.json')]);
+  const [ku, pr, so, dc, li, ar, sl, po, ep, bp, hy, an, pn, ek, ra, sh, da] = await Promise.all([rd('kunden.json'), rd('projekte.json'), rd('standorte.json'), rd('dico/daten.json'), rd('lieferanten.json'), rd('artikel.json'), rd('stromlaufplan/plaene.json'), rd('pos/pos.json'), rd('elektroplan/plaene.json'), rd('badplaner/plaene.json'), rd('hydraulikschema/plaene.json'), rd('angebote/daten.json'), rd('planung.json'), rd('einkauf/archiv.json'), rd('rechnungen/archiv.json'), rd('shm/liste.json'), rd('dachplaner/plaene.json')]);
   const eur = v => (+v || 0).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const kn = {}; ((ku && ku.eintraege) || []).filter(k => !k.geloescht).forEach(k => { kn[k.id] = k.name;
     I.push({ic: '👥', t: k.name, d: [k.strasse, [k.plz, k.ort].filter(Boolean).join(' '), k.piva || k.cf].filter(Boolean).join(' · '), art: 'Kunde', such: [k.name, k.ort, k.piva, k.cf, k.id, k.tel, k.email].join(' '), app: 'angebote', z: {ziel: 'kunde', kid: k.id}}); });
@@ -808,6 +811,7 @@ async function sucheIndex() {
   ((po && po.liste) || []).forEach(x => I.push({ic: '🦺', t: 'POS ' + x.nr, d: [x.projekt, x.baustelle && x.baustelle.name, x.status === 'fertig' ? 'fertig' : 'Entwurf'].filter(Boolean).join(' · '), art: 'Sicherheitsplan', such: ['pos sicherheitsplan', x.nr, x.projekt, x.baustelle && x.baustelle.name, x.bauherr && x.bauherr.name].join(' '), app: 'pos', z: {ziel: 'pos', id: x.id}}));
   ((ep && ep.liste) || []).forEach(x => I.push({ic: '💡', t: 'Elektroplan ' + x.nr + (x.name ? ' · ' + x.name : ''), d: [x.projekt, x.kunde, x.baustelle].filter(Boolean).join(' · '), art: 'Elektroplan', such: ['elektroplan installationsplan', x.nr, x.name, x.projekt, x.kunde, x.baustelle].join(' '), app: 'elektroplan', z: {ziel: 'plan', id2: x.id}}));
   ((bp && bp.liste) || []).forEach(x => I.push({ic: '🛁', t: 'Badplanung ' + x.nr + (x.name ? ' · ' + x.name : ''), d: [x.projekt, x.kunde, x.baustelle].filter(Boolean).join(' · '), art: 'Badplaner', such: ['badplaner badplanung bad', x.nr, x.name, x.projekt, x.kunde, x.baustelle].join(' '), app: 'badplaner', z: {ziel: 'plan', id2: x.id}}));
+  ((da && da.liste) || []).forEach(x => I.push({ic: '☀️', t: 'Dachplan ' + x.name, d: [x.projekt, x.kunde, x.ort, x.module ? x.module + ' Module' : ''].filter(Boolean).join(' · '), art: 'Dachplaner', such: ['dachplaner dachplan pv photovoltaik', x.name, x.projekt, x.kunde, x.ort, x.parzelle].join(' '), app: 'dachplaner', z: {ziel: 'plan', id2: x.id}}));
   ((hy && hy.eintraege) || []).forEach(x => I.push({ic: '🔥', t: x.titel || String(x.pfad).split(/[\\/]/).pop(), d: [x.pnr, x.kunde, x.projekt, (x.blaetter || []).join(', '), sDat(x.datum)].filter(Boolean).join(' · '), art: 'Hydraulikschema', such: ['hydraulikschema heizungsschema', x.titel, x.kunde, x.pnr, x.projekt, x.pfad].join(' '), app: 'hydraulikschema', z: {ziel: 'datei', pfad: x.pfad}}));
   if (an) { // Notizen, Wartungen und Werkverträge liegen beim Angebots-Modul
     const PN = an.pnr || {}, PR = Object.fromEntries(((pr && pr.eintraege) || []).map(p => [p.id, p])), AK = Object.fromEntries((an.kunden || []).map(k => [k.id, k])), PA = Object.fromEntries((an.pausch || []).map(p => [p.id, (p.n || {}).de || p.id]));
