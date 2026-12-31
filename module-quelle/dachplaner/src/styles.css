@@ -442,3 +442,14 @@ input.switch:checked::after { transform: translateX(16px); }
 }
 @media (max-width: 1500px) { .map-scaleinfo { bottom: 124px; } }
 .toast .btn { color: var(--ink); }
+/* Seriennummern */
+.ser { display: flex; gap: 20px; height: min(640px, 70vh); }
+.ser-list { flex: 1; min-width: 0; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.ser-row { display: grid; grid-template-columns: 10px 52px 190px 112px 1fr; gap: 10px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #F0F0EE; }
+.ser-row .dot { width: 10px; height: 10px; border-radius: 50%; }
+.ser-row img { width: 190px; max-height: 74px; object-fit: contain; border-radius: 4px; display: block; }
+.ser-row input { width: 100%; }
+.ser-kpi { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.ser-kpi b { font-size: 18px; }
+.ser-log { display: flex; flex-direction: column; gap: 6px; }
+.ser-log .btn { margin: 4px 6px 0 0; }

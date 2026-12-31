@@ -123,6 +123,12 @@ export interface Defaults extends ModuleSpec {
 export interface Drawing {
   /** Tigo-Codes je Modul (Schlüssel wie in der Nummerierung). */
   tigo?: Record<string, string>;
+  /** Seriennummern der PV-Module je Modul. */
+  serials?: Record<string, string>;
+  /** Seriennummer per Strichcode-Foto bestätigt (Wert = bestätigte Nummer). */
+  serialOk?: Record<string, string>;
+  /** Hinweis „bitte prüfen“ zur Seriennummer. */
+  serialNote?: Record<string, string>;
   areas: RoofArea[];
   lines: RoofLine[];
   openings: Opening[];
@@ -166,6 +172,7 @@ export function normalizeDrawing(raw: any): Drawing {
   if (raw.optimizer && typeof raw.optimizer === 'object') d.optimizer = raw.optimizer;
   if (Array.isArray(raw.optOff)) d.optOff = raw.optOff;
   if (raw.tigo && typeof raw.tigo === 'object') d.tigo = { ...raw.tigo };
+  for (const k of ['serials', 'serialOk', 'serialNote'] as const) if (raw[k] && typeof raw[k] === 'object') d[k] = { ...raw[k] };
   return d;
 }
 

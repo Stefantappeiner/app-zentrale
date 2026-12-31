@@ -15,13 +15,14 @@ import { parcelsInExtent, orthoImage } from '../map/geo';
 import {
   OutputOptions, defaultOutput, buildSheet, SERIES, FORMATS, fitFormat, smallestFitting, plankopfHeight,
   autoDenom, SCALES, drawingExtent, BgParcel, today, prepare, Prepared, backgroundExtent, overviewExtent,
-  OverviewData, planRegion, overviewBox, sheetSize, TEXT_LIMITS, anlageBox, materialSheet, fmtKwp, strBox, ExportChoice, defaultExport, defaultStr, PlanKind,
+  OverviewData, planRegion, overviewBox, sheetSize, TEXT_LIMITS, anlageBox, materialSheet, serialSheets, fmtKwp, strBox, ExportChoice, defaultExport, defaultStr, PlanKind,
 } from '../output/sheet';
 import { moduleCount, strings, optimizedModules } from '../drawing/model';
 import { showEditor } from './editor';
 import { showDocs } from './docs';
 import { showProjects } from './projects';
 import { appHeader, logoUrl } from './header';
+import { serialXlsx } from './serials';
 import { materialUebergeben, insProjekt } from '../htt/buero';
 
 export async function showOutput(project: Project) {
@@ -280,6 +281,7 @@ export async function showOutput(project: Project) {
           : check('Kasten Anlagendaten', opts.anlage.show, v => { opts.anlage = { ...opts.anlage, show: v }; }),
         check('Sparren', opts.showRafters, v => { opts.showRafters = v; }),
         isStr ? null : check('Tigo-Nummern anzeigen', !!opts.showTigo, v => { opts.showTigo = v; }),
+        isStr ? null : check('Seriennummern der Module anzeigen', !!opts.showSerial, v => { opts.showSerial = v; }),
         isStr ? null : check('Passmarken für Foto-Einlesen (Tigo-Codes)', !!opts.photoMarks, v => { opts.photoMarks = v; }),
         check('Modulnummern', opts.showNumbers, v => { opts.showNumbers = v; }),
         check('Eckmarken der Aufkleberfelder', opts.showStickers, v => { opts.showStickers = v; }),
@@ -359,12 +361,14 @@ export async function showOutput(project: Project) {
     const used = usedSheets(project, db);
     const docItems = project.docs?.items ?? [];
     const hasStrings = strings(project.drawing).some(x => x.kind === 'pv' && x.count);
+    const hasSer = Object.keys(project.drawing.serials ?? {}).length > 0 || Object.keys(project.drawing.tigo ?? {}).length > 0;
+    if (!hasSer) { ch.serPdf = false; ch.serXlsx = false; }
     const summaryEl = h('p', { class: 'muted', style: 'margin:0; line-height:1.5' });
     const goBtn: HTMLButtonElement = h('button', { class: 'btn primary', onclick: () => { close(); opts.export = ch; persist(); runExport(ch, pc.checked && !pc.disabled); } }, 'Exportieren');
     const upd = () => {
       const nDocs = docItems.filter(x => x.export).length;
-      const pdfParts = [ch.title && 'Titelblatt', ch.toc && 'Inhalt', ch.belegung && 'Modulbelegungsplan', ch.string && 'Stringplan', ch.matPdf && 'Materialliste', nDocs && `${nDocs} Zusatzdokument${nDocs > 1 ? 'e' : ''}`, ch.sheets && used.length && `${used.length} Datenblätter`].filter(Boolean);
-      const files = [pdfParts.length ? `1 PDF (${pdfParts.join(' + ')})` : '', ch.xlsx ? '1 Excel-Datei' : '', ch.xml ? '1 XML-Datei' : ''].filter(Boolean);
+      const pdfParts = [ch.title && 'Titelblatt', ch.toc && 'Inhalt', ch.belegung && 'Modulbelegungsplan', ch.string && 'Stringplan', ch.matPdf && 'Materialliste', ch.serPdf && 'Seriennummern', nDocs && `${nDocs} Zusatzdokument${nDocs > 1 ? 'e' : ''}`, ch.sheets && used.length && `${used.length} Datenblätter`].filter(Boolean);
+      const files = [pdfParts.length ? `1 PDF (${pdfParts.join(' + ')})` : '', +!!ch.xlsx + +!!ch.serXlsx ? `${+!!ch.xlsx + +!!ch.serXlsx} Excel-Datei${ch.xlsx && ch.serXlsx ? 'en' : ''}` : '', ch.xml ? '1 XML-Datei' : ''].filter(Boolean);
       summaryEl.textContent = files.length ? `Ergibt: ${files.join(', ')}.` : 'Bitte mindestens etwas auswählen.';
       goBtn.disabled = !files.length;
     };
@@ -387,6 +391,7 @@ export async function showOutput(project: Project) {
       cb('matPdf', 'als Seite im PDF'),
       cb('xlsx', 'als Excel (.xlsx)'),
       cb('xml', 'als XML', 'Artikelzeilen wie in der Würth-Rechnung (DettaglioLinee)'),
+      ...(hasSer ? [h('span', { class: 'sec', style: 'margin-top:8px' }, 'Seriennummern'), cb('serPdf', 'als Seite im PDF', 'Modul, Optimierer und Seriennummer'), cb('serXlsx', 'als Excel (.xlsx)')] : []),
       h('span', { class: 'sec', style: 'margin-top:8px' }, 'Anhänge'),
       cb('sheets', 'Datenblätter anhängen', used.length ? `${used.length} PDF${used.length > 1 ? 's' : ''}: ${used.map(u => u.label).join(', ')}` : 'Für die verwendeten Produkte sind keine Datenblätter hinterlegt', !used.length),
       ...(docItems.length ? [h('span', { class: 'sec', style: 'margin-top:8px' }, 'Zusatzdokumente'), ...docItems.map(dc => {
@@ -425,6 +430,7 @@ export async function showOutput(project: Project) {
       if (ch.belegung) { const sh = buildSheet({ ...base, kind: 'belegung' }); rememberPrint(sh); parts.push({ title: `${opts.planinhalt || 'Modulbelegungsplan'} ${opts.plannr}`, svg: { svg: sh.svg, w: sh.width, h: sh.height } }); }
       if (ch.string) { const sh = buildSheet({ ...base, kind: 'string' }); parts.push({ title: `${opts.str!.planinhalt || 'Stringplan'} ${opts.str!.plannr}`, svg: { svg: sh.svg, w: sh.width, h: sh.height } }); }
       if (ch.matPdf) { const ms = materialSheet(project, settings, mat, logo, opts.datum); parts.push({ title: 'Materialliste', svg: { svg: ms.svg, w: ms.width, h: ms.height } }); }
+      if (ch.serPdf) serialSheets(project, settings, logo, opts.datum).forEach((s, i) => parts.push({ title: i ? `Seriennummern (${i + 1})` : 'Seriennummern', svg: s }));
       const skipped: string[] = [];
       for (const dc of (project.docs?.items ?? []).filter(x => x.export)) {
         const b = await readProjectDoc(project, dc.file);
@@ -472,6 +478,7 @@ export async function showOutput(project: Project) {
         files.push({ name: pdfFileName(project, nrName + suffix), bytes, filter: 'PDF', ext: 'pdf', mime: 'application/pdf' });
       }
       if (ch.xlsx) files.push({ name: projectFileName(project, 'Materialliste', 'xlsx'), bytes: xlsxBytes(), filter: 'Excel', ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      if (ch.serXlsx) files.push({ name: projectFileName(project, 'Seriennummern', 'xlsx'), bytes: serialXlsx(project), filter: 'Excel', ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       if (ch.xml) {
         const m = moduleCount(project.drawing);
         const xml = buildMaterialXml(project, settings, mat, { kwp: kwp(project.drawing, m.pv), datum: opts.datum, plannr: opts.plannr });

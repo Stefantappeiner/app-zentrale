@@ -64,6 +64,8 @@ export interface OutputOptions {
   photoMarks?: boolean;
   /** Tigo-Nummern unter den Modulnummern anzeigen (Belegungsplan). */
   showTigo?: boolean;
+  /** Seriennummern der Module anzeigen (Belegungsplan). */
+  showSerial?: boolean;
   planinhalt: string;
   plannr: string;
   index: string;
@@ -71,7 +73,7 @@ export interface OutputOptions {
 }
 
 export type PlanKind = 'belegung' | 'string';
-export interface ExportChoice { title: boolean; toc: boolean; belegung: boolean; string: boolean; matPdf: boolean; xlsx: boolean; xml: boolean; sheets: boolean }
+export interface ExportChoice { serPdf?: boolean; serXlsx?: boolean; title: boolean; toc: boolean; belegung: boolean; string: boolean; matPdf: boolean; xlsx: boolean; xml: boolean; sheets: boolean }
 export const defaultStr = () => ({ planinhalt: 'Stringplan', plannr: 'PV-02', box: { show: true, pos: null as [number, number] | null } });
 export const defaultExport = (): ExportChoice => ({ title: false, toc: false, belegung: true, string: false, matPdf: false, xlsx: false, xml: false, sheets: true });
 
@@ -429,13 +431,13 @@ export function buildSheet(inp: SheetInput): SheetResult {
     { const q = st.ring.map(T), xs = q.map(p => p[0]), ys = q.map(p => p[1]);
       stickers.push({ key, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, s: Math.max(...xs) - Math.min(...xs) }); }
     const code = opts.showTigo ? d.tigo?.[key] : undefined;
-    if (opts.showNumbers && label) {
-      const [x, y] = T(st.label);
-      o.push(text(x, y + T_MOD * (code ? -0.1 : 0.34), T_MOD, label, `fill="${col.stroke}" text-anchor="middle" font-weight="bold"`));
-      if (code) o.push(text(x, y + T_MOD * 0.95, T_MOD * 0.72, code, `fill="${INK}" text-anchor="middle"`));
-    } else if (code) {
-      const [x, y] = T(st.label);
-      o.push(text(x, y + T_MOD * 0.3, T_MOD * 0.72, code, `fill="${INK}" text-anchor="middle"`));
+    // Modulnummer, Optimierer, Seriennummer untereinander, gemeinsam mittig im Streifen
+    const lines = [opts.showNumbers && label ? { t: label, s: T_MOD, a: `fill="${col.stroke}" text-anchor="middle" font-weight="bold"` } : null,
+      ...[code, opts.showSerial ? d.serials?.[key] : undefined].map(t => t ? { t, s: T_MOD * 0.72, a: `fill="${INK}" text-anchor="middle"` } : null)].filter(x => !!x);
+    if (lines.length) {
+      const [x, y] = T(st.label), g = T_MOD * 0.33;
+      let yy = y - (lines.reduce((a, l) => a + l.s * 0.72, 0) + g * (lines.length - 1)) / 2;
+      for (const l of lines) { yy += l.s * 0.72; o.push(text(x, yy, l.s, l.t, l.a)); yy += g; }
     }
   };
   const NO_STR = { stroke: '#8A918C', fill: '#F1F1EF' };
@@ -928,6 +930,36 @@ export function materialSheet(project: Project, settings: Settings, mat: Materia
   o.push(text(L, y + 6, 2.6, 'Mengen berechnet aus Modulbelegung, Sparrenabstand und Montage-Einstellungen (Datenbank). Kabel und Erdung sind geschätzt.', `fill="${MUTED}"`));
   o.push(text(L, y + 11, 2.6, 'Zwei Schienen je Modulreihe; Dachhaken nur auf Sparren, höchstens im eingestellten Abstand.', `fill="${MUTED}"`));
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">${o.join('')}</svg>`, width: W, height: H };
+}
+
+/** Tabelle Modul · Optimierer · Seriennummer, zweispaltig, so viele A4-Seiten wie nötig. */
+export function serialRows(project: Project) {
+  const d = project.drawing, lab = numbering(d);
+  return allModules(d).filter(m => m.kind === 'pv').map(m => ({ key: m.key, modul: lab.get(m.key) ?? '–', string: m.string, tigo: d.tigo?.[m.key] ?? '', serial: d.serials?.[m.key] ?? '', ok: !!d.serials?.[m.key] && d.serialOk?.[m.key] === d.serials[m.key], note: d.serialNote?.[m.key] ?? '' }))
+    .sort((a, b) => a.modul.localeCompare(b.modul, 'de', { numeric: true }));
+}
+export function serialSheets(project: Project, settings: Settings, logo: string | undefined, datum: string): { svg: string; w: number; h: number }[] {
+  const W = 210, H = 297, L = 20, R = 10, PER = 34, rows = serialRows(project), pages = Math.max(1, Math.ceil(rows.length / (PER * 2)));
+  return Array.from({ length: pages }, (_, pg) => {
+    const o = [`<rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF"/>`];
+    if (logo) o.push(`<image x="${L}" y="12" width="60" height="14" preserveAspectRatio="xMinYMid meet" href="${logo}"/>`);
+    o.push(text(W - R, 18, 3, settings.firma || '', `fill="${MUTED}" text-anchor="end"`), text(W - R, 23, 2.6, datum + (pages > 1 ? ` · ${pg + 1}/${pages}` : ''), `fill="${MUTED}" text-anchor="end"`));
+    o.push(text(L, 40, 6, 'Seriennummern', `font-weight="bold" fill="${INK}"`), text(L, 47, 3.2, [project.name, project.bauherr, project.gemeinde].filter(Boolean).join(' · '), `fill="${MUTED}"`));
+    const mod = project.drawing.pvModule, op = project.drawing.optimizer;
+    o.push(text(L, 52.5, 3.2, [`${rows.length} Module${mod ? ' ' + mod.hersteller + ' ' + mod.modell : ''}`, op ? `Optimierer ${op.hersteller} ${op.modell}` : ''].filter(Boolean).join(' · '), `fill="${MUTED}"`));
+    for (const c of [0, 1]) {
+      const part = rows.slice((pg * 2 + c) * PER, (pg * 2 + c + 1) * PER), x = L + c * 92;
+      if (!part.length) continue;
+      ['Modul', 'Optimierer', 'Seriennummer'].forEach((t, i) => o.push(text(x + [1, 18, 46][i], 64, 2.8, t, `fill="${MUTED}"`)));
+      o.push(`<line x1="${x}" y1="66" x2="${x + 86}" y2="66" stroke="${INK}" stroke-width="0.35"/>`);
+      part.forEach((r, i) => {
+        const y = 71 + i * 6.2;
+        if (i % 2 === 0) o.push(`<rect x="${x}" y="${n(y - 4.2)}" width="86" height="6.2" fill="#F5F5F4"/>`);
+        o.push(text(x + 1, y, 3, r.modul, `fill="${INK}" font-weight="bold"`), text(x + 18, y, 3, r.tigo || '–', `fill="${INK}"`), text(x + 46, y, 3, fit(r.serial || '–', 3, 39), `fill="${INK}"`));
+      });
+    }
+    return { svg: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">${o.join('')}</svg>`, w: W, h: H };
+  });
 }
 
 // ---------- Stringplan: Stringtabelle und Prinzipschaltbild ----------

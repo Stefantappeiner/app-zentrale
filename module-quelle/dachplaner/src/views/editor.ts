@@ -24,6 +24,7 @@ import { showOutput } from './output';
 import { appHeader, Mode } from './header';
 import { buildStringsPanel } from '../drawing/stringsPanel';
 import { buildOptPanel } from '../drawing/optPanel';
+import { openSerials, serialCount } from './serials';
 import { openTigoImport, editTigoCodes, exportTigoList, tigoCount } from './tigoImport';
 import { showDocs } from './docs';
 import { confirmDialog } from '../platform';
@@ -225,6 +226,8 @@ export function showEditor(project: Project, startMode: EdMode = 'roof') {
         read: () => { const p = { ...project, drawing: ctrl.d }; openTigoImport(p, () => { const t = p.drawing.tigo; ctrl.change(() => { ctrl.d.tigo = t; }); }); },
         edit: () => { const before = { ...(ctrl.d.tigo ?? {}) }; const p = { ...project, drawing: { ...ctrl.d, tigo: before } }; editTigoCodes(p, () => { const t = p.drawing.tigo; ctrl.change(() => { ctrl.d.tigo = t; }); }); },
         list: () => exportTigoList({ ...project, drawing: ctrl.d }),
+        serialCount: () => serialCount({ ...project, drawing: ctrl.d }),
+        serials: () => openSerials({ ...project, drawing: ctrl.d }, s => ctrl.change(() => { Object.assign(ctrl.d, s); })),
       }));
     } else if (mode === 'strings') {
       const a = ctrl.activeString;

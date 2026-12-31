@@ -4,7 +4,7 @@ import { DrawingController } from './controller';
 import { allModules, optimizedModules, setOptimizer, strings, stringColors, colorOf, hasOptimizer } from './model';
 import { Database, invName } from '../db';
 
-export interface TigoHooks { count: () => { have: number; total: number; prints: number }; read: () => void; edit: () => void; list: () => void }
+export interface TigoHooks { count: () => { have: number; total: number; prints: number }; read: () => void; edit: () => void; list: () => void; serials: () => void; serialCount: () => { have: number; total: number; ok: number } }
 
 export function buildOptPanel(c: DrawingController, db: Database, tigo?: TigoHooks): HTMLElement {
   const d = c.d;
@@ -19,6 +19,12 @@ export function buildOptPanel(c: DrawingController, db: Database, tigo?: TigoHoo
       prow('Gerät', psel(opts, cur?.id ?? '', v => { const o = db.optimierer.find(x => x.id === v); c.change(() => { if (o) d.optimizer = { ...o }; else delete d.optimizer; }); }, 'Optimierer aus Datenbank'),
         'Ohne Auswahl bekommt kein Modul einen Optimierer. Geräte verwalten: Projektliste → Datenbank → Optimierer.'),
     ]));
+  if (tigo && pv.length) {
+    const s = tigo.serialCount();
+    box.append(acc('o-serien', 'Seriennummern', `${s.have} / ${s.total}`, [
+      h('button', { class: 'btn primary small', onclick: tigo.serials }, 'Seriennummern …'),
+      h('p', { class: 'pnote' }, `Module und Optimierer aus Fotos oder einer Excel-Liste einlesen und prüfen.${s.ok ? ` ${s.ok} am Typenschild bestätigt.` : ''}`)]));
+  }
   if (!cur) return box;
 
   const strs = strings(d).filter(s => s.kind === 'pv');

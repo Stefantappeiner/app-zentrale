@@ -26,6 +26,12 @@ async function read(img: ImageData, tryHarder = true): Promise<ReadResult[]> {
   });
 }
 
+/** Alle Codes lesen: QR/DataMatrix der Optimierer und Strichcodes der Module. */
+export async function readCodes(img: ImageData): Promise<ReadResult[]> {
+  const m = await zx();
+  return m.readBarcodes(img, { formats: ['QRCode', 'DataMatrix', 'MicroQRCode', 'Code128', 'Code39', 'Code93', 'ITF'], tryHarder: true, tryRotate: true, tryInvert: true, tryDownscale: true, maxNumberOfSymbols: 255 });
+}
+
 /** Bilddatei (JPG, PNG oder HEIC vom iPhone) in ein Canvas laden. */
 export async function loadImage(file: File): Promise<HTMLCanvasElement> {
   let blob: Blob = file;
