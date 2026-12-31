@@ -62,6 +62,7 @@ const ANL = [
     ['Elektroplan', 'Räume anlegen oder einen Grundriss unterlegen, dann „⚡ Symbole in allen Räumen setzen“. Die Stromkreise gehen mit „→ Stromlaufplan-Assistent“ weiter.'],
     ['Badplaner', 'Raum und Einrichtung zeichnen. Mit „→ Materialliste ins Angebot“ kommt alles ins Angebot.'],
     ['Dachplaner', 'Parzelle suchen, Dachflächen zeichnen und Module setzen. Unter „Ausgabe“ gibt es den Plan als PDF, und bei der Materialliste „Ans Angebot übergeben“. Im Angebot dann „📥 Materialliste aus Dachplaner“.'],
+    ['Dachplan beim Projekt ablegen', 'Unter „Ausgabe“ auf „Exportieren“. Ist unten „Auch beim Projekt ablegen“ angehakt, kommt alles auch ins Projekt. Dort findest du es im Reiter „Dokumente“ und in der „Projekt-Mappe“. Fehlt die Verbindung, wähle das Projekt in der Zeichnung über den Stift neben dem Namen.'],
     ['POS', 'Im Projekt auf den Reiter „POS“ und „🦺 POS öffnen / anlegen“. Zum Schluss „📄 PDF erstellen (DE/IT)“.']],
     b: [['Werkzeuge öffnen', {seite: 'werkzeuge'}]]},
   {id: 'monat', ic: '📅', t: 'Monat für den Steuerberater', u: 'Unterlagen sammeln und schicken', v: 'Kontoauszug, Nexi-Auszug, Auslandsrechnungen und Belege ohne Rechnung.', s: [

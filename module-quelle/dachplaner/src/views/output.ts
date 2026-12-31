@@ -3,7 +3,7 @@ import { h, toast, segmented, modal, acc, prow } from '../ui';
 const fmtMm = (v: number) => String(v).replace('.', ',');
 import { icon } from '../icons';
 import { Project, Settings } from '../types';
-import { loadSettings, saveProject, openFile, pdfFileName, isTauri, loadDatabase, saveProjectFiles, projectFileName, readSheet, readProjectDoc } from '../platform';
+import { loadSettings, saveSettings, saveProject, openFile, pdfFileName, isTauri, loadDatabase, saveProjectFiles, projectFileName, readSheet, readProjectDoc } from '../platform';
 import { buildMaterialXml } from '../output/xml';
 import { coverSheet, tocSheet, addTocLinks, TocEntry } from '../output/cover';
 import { usedSheets } from './sendProject';
@@ -22,7 +22,7 @@ import { showEditor } from './editor';
 import { showDocs } from './docs';
 import { showProjects } from './projects';
 import { appHeader, logoUrl } from './header';
-import { materialUebergeben } from '../htt/buero';
+import { materialUebergeben, insProjekt } from '../htt/buero';
 
 export async function showOutput(project: Project) {
   const app = document.getElementById('app')!;
@@ -360,7 +360,7 @@ export async function showOutput(project: Project) {
     const docItems = project.docs?.items ?? [];
     const hasStrings = strings(project.drawing).some(x => x.kind === 'pv' && x.count);
     const summaryEl = h('p', { class: 'muted', style: 'margin:0; line-height:1.5' });
-    const goBtn: HTMLButtonElement = h('button', { class: 'btn primary', onclick: () => { close(); opts.export = ch; persist(); runExport(ch); } }, 'Exportieren');
+    const goBtn: HTMLButtonElement = h('button', { class: 'btn primary', onclick: () => { close(); opts.export = ch; persist(); runExport(ch, pc.checked && !pc.disabled); } }, 'Exportieren');
     const upd = () => {
       const nDocs = docItems.filter(x => x.export).length;
       const pdfParts = [ch.title && 'Titelblatt', ch.toc && 'Inhalt', ch.belegung && 'Modulbelegungsplan', ch.string && 'Stringplan', ch.matPdf && 'Materialliste', nDocs && `${nDocs} Zusatzdokument${nDocs > 1 ? 'e' : ''}`, ch.sheets && used.length && `${used.length} Datenblätter`].filter(Boolean);
@@ -373,6 +373,8 @@ export async function showOutput(project: Project) {
       c.addEventListener('change', () => { ch[key] = c.checked; upd(); });
       return h('label', { class: 'check menu-check', style: 'max-width:none; padding:6px 0' }, c, h('span', {}, h('span', {}, label), sub ? h('small', {}, sub) : null));
     };
+    const pc = h('input', { type: 'checkbox', checked: !!project.projekt && settings.projAblage !== false, disabled: !project.projekt });
+    pc.addEventListener('change', () => { settings.projAblage = pc.checked; saveSettings(settings).catch(() => {}); });
     const { denom, format } = current();
     const body = h('div', { class: 'stack', style: 'gap:6px; min-width:min(420px, 80vw); max-height:68vh; overflow-y:auto; padding-right:4px' },
       h('span', { class: 'sec' }, 'Titel'),
@@ -393,12 +395,14 @@ export async function showOutput(project: Project) {
         const catName = project.docs?.cats.find(x => x.id === dc.cat)?.name ?? '';
         return h('label', { class: 'check menu-check', style: 'max-width:none; padding:6px 0' }, c, h('span', {}, h('span', {}, dc.name), h('small', {}, catName)));
       })] : []),
-      h('div', { style: 'height:1px; background:#EEE; margin:6px 0' }),
       summaryEl);
+    const ablage = h('label', { class: 'check menu-check', style: 'max-width:none; padding:10px 0 0; margin-top:8px; border-top:1px solid var(--line)' }, pc, h('span', {},
+      h('span', {}, project.projekt ? `Auch beim Projekt ${project.projekt} ablegen` : 'Auch beim Projekt ablegen'),
+      h('small', {}, project.projekt ? 'Gleicher Name wird ersetzt' : 'Erst in der Zeichnung über den Stift neben dem Namen ein Projekt wählen')));
     if (!hasStrings) ch.string = false;
     if (!used.length) ch.sheets = false;
     upd();
-    const close = modal('Was willst du alles exportieren?', body, [h('button', { class: 'btn', onclick: () => close() }, 'Abbrechen'), goBtn]);
+    const close = modal('Was willst du alles exportieren?', h('div', {}, body, ablage), [h('button', { class: 'btn', onclick: () => close() }, 'Abbrechen'), goBtn]);
   }
 
   /** Belegungsplan mit Passmarken: Lage der Aufkleberfelder merken, damit Fotos später zugeordnet werden können. */
@@ -410,7 +414,7 @@ export async function showOutput(project: Project) {
     persist();
   }
 
-  async function runExport(ch: ExportChoice) {
+  async function runExport(ch: ExportChoice, projekt: boolean) {
     busy(true);
     try {
       const files: { name: string; bytes: Uint8Array; filter: string; ext: string; mime: string }[] = [];
@@ -477,7 +481,11 @@ export async function showOutput(project: Project) {
       const path = await saveProjectFiles(project, files);
       if (path) {
         persist();
-        const msg = files.length === 1 ? `${files[0].ext.toUpperCase()} gespeichert` : `${files.length} Dateien gespeichert`;
+        let msg = files.length === 1 ? `${files[0].ext.toUpperCase()} gespeichert` : `${files.length} Dateien gespeichert`;
+        if (projekt && project.projekt) {
+          try { await insProjekt(project.projekt, files); msg += `, auch beim Projekt ${project.projekt}`; }
+          catch (e: any) { toast(`Beim Projekt ${project.projekt} nicht abgelegt (ist die Datei dort noch geöffnet?): ` + (e?.message ?? e), 'error'); }
+        }
         if (isTauri) showSaved(path, msg); else toast(msg);
       }
     } catch (e: any) {

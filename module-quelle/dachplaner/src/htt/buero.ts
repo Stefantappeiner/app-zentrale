@@ -23,6 +23,12 @@ export async function planListe(L: Project[], dazu = false) {
   await F.mkdir(d, { recursive: true });
   await F.writeTextFile(jn(d, 'plaene.json'), JSON.stringify({ liste: [...neu, ...alt] }));
 }
+/** Exportierte Dateien zusätzlich nach HTT-Daten\\Projekte\\<Nr> legen; „Dachplan_“ vorne, damit Projektseite und Mappe sie erkennen. */
+export async function insProjekt(nr: string, files: { name: string; bytes: Uint8Array }[]): Promise<void> {
+  const F = (window as any).__TAURI__.fs, d = jn(await kernPfad(), 'Projekte', nr);
+  await F.mkdir(d, { recursive: true });
+  for (const f of files) await F.writeFile(jn(d, 'Dachplan_' + f.name), f.bytes);
+}
 export const firmaOeffnen = () => (window as any).HTT_BUERO?.einstellungen?.('firma');
 
 /** Module und Wechselrichter stehen im Original nicht in der Montageliste, gehören aber ins Angebot. */

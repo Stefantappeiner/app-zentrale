@@ -82,6 +82,8 @@ export interface Settings {
   exportDir?: string;
   /** 'fragen': Speichern-Fenster startet im Exportordner · 'direkt': ohne Rückfrage dort speichern. */
   exportMode: 'fragen' | 'direkt';
+  /** Export zusätzlich im Projektordner von HTT Büro ablegen (Standard: ja). */
+  projAblage?: boolean;
   openAfterExport: boolean;
   /** Projektordner; leer = Dokumente\PV-Dachplaner\Projekte. */
   projectDir?: string;
