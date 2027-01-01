@@ -624,11 +624,11 @@ function calc(S){
   R.zul={Ib:IbF,In:InQ,inAuto:Q.in==='auto',...fr,ikV,msgs:fm,st:worst(fm)};
 
   // Stromkreise
-  const phaseSum={L1:0,L2:0,L3:0};
+  const phaseSum={L1:0,L2:0,L3:0}, gross=[];
   for(const k of S.kreise){
     const V=VORLAGEN[k.vorlage]||VORLAGEN.frei, kp=+k.phasen===3?3:1, cos=Math.min(1,Math.max(.1,k.cos||.9));
     const eta=Math.min(1,Math.max(.3,+k.eta||1)), Ib=motorStrom(k.p*(k.gz??1),cos,eta,kp);
-    const In=k.in==='auto'?(STD_IN.find(x=>x>=Math.max(Ib,V.inMin||0,+k.inMin||0))||630):+k.in;
+    const In=k.in==='auto'?(STD_IN.find(x=>x>=Math.max(Ib,V.inMin||0,+k.inMin||0))||630):+k.in; if(In>InQ) gross.push(k.bez+' ('+In+' A)');
     const sMin=Math.max(V.sMin||1.5,1.5);
     const r=dimension({ph:kp,Ib,In,cos,kabel:k.kabel,posa:k.posa,temp:k.temp,haeufung:k.haeufung,laenge:k.laenge,s:k.s,par:k.par||'auto',sMin,duLimit:N.duMax-fr.du,ik:ikV});
     const duTot=r.du+fr.du, m=[];
@@ -682,6 +682,7 @@ function calc(S){
     R.gruppen[g.id]={sumIb,msgs:m,st:worst(m)};
   }
   R.phaseSum=phaseSum;
+  if(gross.length){ fm.push({l:'warn',t:`Hauptschalter ${Q.bez} (${InQ} A) ist kleiner als ${gross.join(', ')} – Vertragsleistung prüfen`}); R.zul.st=worst(fm); }
   R.err=Object.values(R.kreise).filter(r=>r.st==='err').length+(R.zul.st==='err'?1:0);
   R.warn=Object.values(R.kreise).filter(r=>r.st==='warn').length+(R.zul.st==='warn'?1:0)+Object.values(R.gruppen).filter(r=>r.st==='warn').length;
   return R;
@@ -736,21 +737,26 @@ function einPages(S){
 const ohneHaus=S=>!S.kreise.length&&!hrOn(S)&&((S.motoren||[]).length>0||hrDa(S)||(S.blaetter||[]).length>0);
 const nEin=S=>ohneHaus(S)?0:einPages(S).length;
 // Blattnummern aller Teile: Hauptverteiler, Steuerkreise, Heizraum, Motorschaltungen, eigene Blätter
-function blattPlan(S){ const solo=hrOn(S), e=nEin(S), d=detailPages(S).length, h=hrPagesCount(S), st=steuerPagesCount(S), M=S.motoren||[]; let n=e+1; const B={e,dSt:n}; if(solo){ B.h=n; n+=h; } else n+=d; B.s=n; n+=st; if(!solo&&h){ B.h=n; n+=h; } B.m={}; M.forEach(m=>{ B.m[m.id]=n; n+=3; }); B.f=n; B.N=n-1+(S.blaetter||[]).length; return B; }
+function blattPlan(S){ const solo=hrOn(S), e=nEin(S), d=detailPages(S).length, h=hrPagesCount(S), st=steuerPagesCount(S), M=S.motoren||[]; let n=e+1; const B={e,u:n}; n+=hrEinN(S); B.v=n; n+=msEinSeiten(M).length; B.dSt=n; if(solo){ B.h=n; n+=h; } else n+=d; B.s=n; n+=st; if(!solo&&h){ B.h=n; n+=h; } B.m={}; M.forEach(m=>{ B.m[m.id]=n; n+=3; }); B.f=n; B.N=n-1+(S.blaetter||[]).length; return B; }
 const abgang=(S,zu)=>S.kreise.find(k=>k.zu===zu);
-const zuBlatt=(S,k)=>!k.zu?0:k.zu==='heiz'?(hrDa(S)?blattPlan(S).h:0):blattPlan(S).m[k.zu.slice(2)]||0;
+// ein = Verweis innerhalb des Einlinienschemas, sonst auf die ausführlichen Blätter
+const zuBlatt=(S,k,ein)=>{ if(!k.zu||(k.zu==='heiz'&&!hrDa(S))) return 0; const B=blattPlan(S), id=k.zu.slice(2); if(k.zu==='heiz') return ein?B.u:B.h; if(!B.m[id]) return 0; return ein?B.v+Math.max(0,msEinSeiten(S.motoren).findIndex(p=>p.some(c=>c.M.id===id))):B.m[id]; };
+// Einlinienschema des Unterverteilers Heizraum: eigene Blätter, wenn er am Hauptverteiler hängt
+const hrEinSub=S=>{ const X={projekt:{...S.projekt},netz:{phasen:3},heizraum:S.heizraum}; hrApply(X); return X; };
+const hrEinN=S=>hrDa(S)&&!hrOn(S)?einPages(hrEinSub(S)).length:0;
 // „von F2 im Hauptverteiler (Blatt 3)“
-const vonText=(S,zu)=>{ const k=abgang(S,zu); return k?`von ${k.bez} im Hauptverteiler (Blatt ${1+nEin(S)+detailPageOf(S,k)})`:''; };
+const vonText=(S,zu)=>{ const k=abgang(S,zu); return k?`von ${k.bez} im Hauptverteiler (Blatt ${blattPlan(S).dSt+detailPageOf(S,k)})`:''; };
 /* Überspannungsschutz (SPD) im Verteiler bzw. am Hausanschluss */
 const SPDT={none:['kein','nessuno'],T2:['Typ 2','Tipo 2'],T12:['Typ 1+2','Tipo 1+2'],T1T2:['Typ 1 + Typ 2','Tipo 1 + Tipo 2']};
 const spdOn=S=>S.spd&&S.spd.typ&&S.spd.typ!=='none';
 const spdVert=(S,L)=>S.spd.typ==='T12'?(L==='it'?'Tipo 1+2':'Typ 1+2'):(L==='it'?'Tipo 2':'Typ 2');
 const TYP3=['m_server','klima','wp','wallbox','wallbox1','m_vrf','m_luft','m_abzug','m_kaffee'];
 const fed0=gs=>gs.some(G=>!G.cont);
-function buildSVG(S,R,NB,pi=0){
+function buildSVG(S,R,NB,pi=0,U=null){
+  const HR=U||hrOn(S);   // Heizraum: Schütze und Bezeichnungen wie auf den Heizraum-Blättern
   const DZ=zusDesig(S);
   const L=S.projekt.sprache==='it'?'it':'de', T=LBL[L], N=S.netz, ph=+N.phasen===3?3:1;
-  const CW=92, X0=190, XI=100, EP=einPages(S), first=pi===0, nr=pi+1;
+  const CW=92, X0=190, XI=100, EP=einPages(S), first=pi===0, nr=(U?U.nr:1)+pi;
   const groups=(EP[pi]||[]).map(x=>({...x}));
   let x=X0; for(const G of groups){ G.x0=x; G.n=Math.max(G.ks.length,1); x+=G.n*CW; G.x1=x; G.xc=(G.x0+G.x1)/2; }
   const xEnd=x;
@@ -763,7 +769,7 @@ function buildSVG(S,R,NB,pi=0){
     [T.fi,(k,r)=>r.fi?`${mA(r.fi.idn)} ${r.fi.typ}`:'–'],
     [T.kabel,(k)=>(KABEL[k.kabel]||{}).short],[T.form,(k,r)=>formation(k.kabel,+k.phasen,r.S,r.np)],
     [T.posa,(k)=>k.posa],[T.laenge,(k)=>fmt(k.laenge,0)],[T.p,(k)=>fmt(k.p*(k.gz??1),2)],
-    [T.ib,(k,r)=>fmt(r.Ib)],[T.iz,(k,r)=>fmt(r.Iz)],[T.du,(k,r)=>fmt(r.duTot,2)],
+    [T.ib,(k,r)=>fmt(r.Ib)],[T.iz,(k,r)=>fmt(r.Iz)],[T.du,(k,r)=>fmt(r.duTot+(U&&U.r?U.r.duTot:0),2)],
     [T.status,(k,r)=>r.st==='ok'?'✓':r.st==='warn'?'!':'✗','st']
   ];
   const RH=19, yT=730, hRows=rows.reduce((a,r)=>a+(r[3]?RH*1.6:RH),0);
@@ -771,7 +777,11 @@ function buildSVG(S,R,NB,pi=0){
   let g='', t='';
   g+=`<rect x="8" y="8" width="${W-16}" height="${H-16}" stroke-width="1.2"/>`;
   const Q=S.haupt, z=R.zul, Z=S.zuleitung;
-  if(first){
+  if(first&&U){ const a=U.k, ar=U.r;
+    g+=`<path d="M${XI-5} 40L${XI+5} 40L${XI} 50Z" fill="#111"/><line x1="${XI}" y1="24" x2="${XI}" y2="252"/>`+ticks(XI,222,5);
+    t+=txt(XI+20,38,U.von,'tb');
+    if(a) t+=txt(XI+20,54,`${a.geraet==='FI/LS'?'FI/LS':'LS'} ${a.char}${ar.In} 4P${a.geraet==='FI/LS'?` · IΔn ${mA(a.idn)} Typ ${a.fiTyp}`:' · ohne FI'}`)+txt(XI+20,178,T.zul,'tb')+txt(XI+20,191,`${KABEL[a.kabel].name}  ${formation(a.kabel,3,ar.S,ar.np)} mm²`)+txt(XI+20,204,`${fmt(a.laenge,0)} m · ${a.posa} · Iz ${fmt(ar.Iz)} A · ΔU ${fmt(ar.duTot,2)} %`);
+  } else if(first){
   // Netz + Zähler
   g+=`<line x1="${XI}" y1="22" x2="${XI}" y2="50"/><rect x="${XI-22}" y="50" width="44" height="26" fill="#fff"/><line x1="${XI}" y1="76" x2="${XI}" y2="96"/>`;
   t+=txt(XI,67,'kWh','tb','middle');
@@ -785,11 +795,11 @@ function buildSVG(S,R,NB,pi=0){
   t+=txt(XI+20,178,`${Z.bez} – ${T.zul}`,'tb')+txt(XI+20,191,`${KABEL[Z.kabel].name}  ${formation(Z.kabel,ph,z.S,z.np)} mm²`)+txt(XI+20,204,`${fmt(Z.laenge,0)} m · ${Z.posa} · Iz ${fmt(z.Iz)} A · ΔU ${fmt(z.du,2)} %`);
   }
   // Verteiler
-  g+=`<rect x="40" y="252" width="${Math.max(xEnd,XI+260)-16}" height="318" stroke-dasharray="7 4" stroke-width="1"/>`;
-  t+=txt(XI+20,268,`${T.verteiler} · Ik ≈ ${fmt(z.ikV,2)} kA`,'tb');
+  g+=`<rect x="40" y="252" width="${Math.max(xEnd,XI+260)-16}" height="${HR?332:318}" stroke-dasharray="7 4" stroke-width="1"/>`;
+  t+=txt(XI+20,268,`${U?U.name:T.verteiler} · Ik ≈ ${fmt(z.ikV,2)} kA`,'tb');
   if(!first&&fed0(groups)){ t+=txt(46,340,`← ${T.blattW} ${nr-1}`,'ts'); }
   else {
-  if(S.qg.aktiv){ const s2=sym(XI,282,'lt'); g+=s2.s+`<line x1="${XI}" y1="${282+s2.h}" x2="${XI}" y2="345"/>`; t+=txt(XI+20,298,S.qg.bez,'tb')+txt(XI+20,311,`${L==='it'?'Sezionatore':'Lasttrenner'} ${S.qg.in} A`); }
+  if(S.qg.aktiv){ const s2=sym(XI,282,'lt'); g+=s2.s+`<line x1="${XI}" y1="${282+s2.h}" x2="${XI}" y2="345"/>`; t+=txt(XI+20,298,U?'-Q0':S.qg.bez,'tb')+txt(XI+20,311,HR?`Hauptschalter${U?'':' (-Q0)'} 4P ${S.heizraum.hsIn||40} A`:`${L==='it'?'Sezionatore':'Lasttrenner'} ${S.qg.in} A`); }
   else g+=`<line x1="${XI}" y1="252" x2="${XI}" y2="345"/>`;
   }
   if(pi<EP.length-1&&(EP[pi+1]||[]).some(x=>!x.cont)) t+=txt(W-50,340,`${T.blattW} ${nr+1} →`,'ts','end');
@@ -802,7 +812,7 @@ function buildSVG(S,R,NB,pi=0){
       t+=txt(56,150,'FV0','tb','middle')+txt(56,162,'SPD '+(L==='it'?'Tipo 1':'Typ 1'),'ts','middle'); } }
   for(const G of groups){
     const gg=G.g, xc=G.xc;
-    t+=txt(G.x0+4,339,cut(gg.name,Math.floor(G.n*CW/5.2)),'ti');
+    t+=txt(G.x0+4,339,cut(gg.name,Math.floor(G.n*CW/6.2)),'ti');
     if(G.cont){ t+=txt(G.x0+4,456,`← ${gg.bez} (${T.blattW} ${nr-1})`,'ts'); g+=`<line x1="${G.x0+4}" y1="462" x2="${G.x0+CW/2}" y2="462" stroke-width="2"/>`; }
     else g+=`<line x1="${xc}" y1="345" x2="${xc}" y2="362"/>`;
     if(G.more) t+=txt(G.x1-4,456,`→ ${T.blattW} ${nr+1}`,'ts','end');
@@ -810,7 +820,7 @@ function buildSVG(S,R,NB,pi=0){
     else if(gg.typ==='FI'||gg.typ==='FI/LS'){
       const s3=sym(xc,362,gg.typ==='FI'?'fi':'fils'); g+=s3.s+`<line x1="${xc}" y1="${362+s3.h}" x2="${xc}" y2="462"/>`;
       const poles=usedPhases(G.allKs.length?G.allKs:G.ks,ph).length>1?'4P':'2P';
-      t+=txt(xc+14,378,gg.bez,'tb')+txt(xc+14,391,gg.typ==='FI'?`FI ${poles} ${gg.in} A`:`FI/LS C${gg.in}`,'ts')+txt(xc+14,403,`IΔn ${mA(gg.idn)}`,'ts')+txt(xc+14,415,`Typ ${gg.fiTyp}`,'ts');
+      t+=txt(xc+14,378,HR&&gg.bez==='Q1'?'F1':gg.bez,'tb')+txt(xc+14,391,gg.typ==='FI'?`FI ${poles} ${gg.in} A`:`FI/LS C${gg.in}`,'ts')+txt(xc+14,403,`IΔn ${mA(gg.idn)}`,'ts')+txt(xc+14,415,`Typ ${gg.fiTyp}`,'ts');
     } else g+=`<line x1="${xc}" y1="362" x2="${xc}" y2="462"/>`;
     if(G.ks.length>1||G.cont||G.more) g+=`<line x1="${G.cont?G.x0+4:G.x0+CW/2}" y1="462" x2="${G.more?G.x1-4:G.x1-CW/2}" y2="462" stroke-width="2"/>`;
     if(G!==groups[groups.length-1]) g+=[[352,478],[532,562]].map(([a,b])=>`<line x1="${G.x1}" y1="${a}" x2="${G.x1}" y2="${b}" stroke="#bbb" stroke-dasharray="2 4" stroke-width="1"/>`).join('');
@@ -819,13 +829,14 @@ function buildSVG(S,R,NB,pi=0){
       if(G.ks.length===1 && cx!==xc){}
       g+=`<line x1="${cx}" y1="462" x2="${cx}" y2="476"/>`;
       const s4=sym(cx,476,k.geraet==='FI/LS'?'fils':'ls'); g+=s4.s;
-      g+=`<line x1="${cx}" y1="${476+s4.h}" x2="${cx}" y2="660"/>`+ticks(cx,600,kp===3?5:3);
+      if(HR&&k.sch){ const yk=478+s4.h; g+=`<line x1="${cx}" y1="${476+s4.h}" x2="${cx}" y2="${yk}"/>`+mContact(cx,yk,'no','',''); t+=txt(cx+12,yk+24,k.sch,'tb'); g+=`<line x1="${cx}" y1="${yk+40}" x2="${cx}" y2="660"/>`+ticks(cx,604,kp===3?5:3); }
+      else g+=`<line x1="${cx}" y1="${476+s4.h}" x2="${cx}" y2="660"/>`+ticks(cx,600,kp===3?5:3);
       t+=txt(cx+12,490,k.bez,'tb')+txt(cx+12,502,`${k.char}${r.In} ${kp===3?'4P':'1P+N'}`,'ts')+txt(cx+12,514,`${fmt(k.icn,1)} kA`,'ts');
       if(k.geraet==='FI/LS') t+=txt(cx+12,526,`${mA(k.idn)} ${k.fiTyp}`,'ts');
       t+=`<text x="${cx-10}" y="652" class="ts" transform="rotate(-90 ${cx-10} 652)">${esc((KABEL[k.kabel]||{}).short)}</text>`;
       t+=`<text x="${cx+16}" y="652" class="ts" transform="rotate(-90 ${cx+16} 652)">${esc(formation(k.kabel,kp,r.S,r.np))} · ${fmt(k.laenge,0)} m</text>`;
       g+=load(cx,660,(VORLAGEN[k.vorlage]||VORLAGEN.frei).icon);
-      t+=txt(cx,705,cut(k.name,16),'ts','middle'); { const zb=zuBlatt(S,k); if(zb) t+=txt(cx,717,`→ ${T.blattW} ${zb}`,'ti','middle'); }
+      { const zb=zuBlatt(S,k,true), nz=zb?[cut(k.name,16)]:wrap2(k.name,16).slice(0,2); nz.forEach((z,i)=>t+=txt(cx,705+i*11,cut(z,19),'ts','middle')); if(zb) t+=txt(cx,717,`→ ${T.blattW} ${zb}`,'ti','middle'); }
     });
   }
   // Tabelle
@@ -845,9 +856,9 @@ function buildSVG(S,R,NB,pi=0){
   g+=`<line x1="${X0}" y1="${yT}" x2="${X0}" y2="${y}" stroke-width="1"/>`;
   for(const c of cols) g+=`<line x1="${c.cx+CW/2}" y1="${yT}" x2="${c.cx+CW/2}" y2="${y}" stroke-width="1"/>`;
   // Hinweise
-  t+=txt(22,H-110,T.norm,'ts')+txt(22,H-96,`ΔU max ${fmt(N.duMax,1)} % · RE = ${fmt(N.ra,0)} Ω · ${T.hin}`,'ts');
+  t+=txt(22,H-110,T.norm,'ts')+txt(22,H-96,`ΔU max ${fmt(U?U.duMax:N.duMax,1)} % · RE = ${fmt(N.ra,0)} Ω · ${T.hin}`,'ts');
   if(ph===3&&first) t+=txt(22,H-82,`Ib L1 ${fmt(R.phaseSum.L1)} A · L2 ${fmt(R.phaseSum.L2)} A · L3 ${fmt(R.phaseSum.L3)} A`,'ts');
-  const tb=titleBlock(S,T,W,H,T.titel,`${T.blattW} ${nr}/${NB||blattPlan(S).N}`); g+=tb.g; t+=tb.t;
+  const tb=titleBlock(S,T,W,H,U?U.titel:T.titel,`${T.blattW} ${nr}/${NB||blattPlan(S).N}`); g+=tb.g; t+=tb.t;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">
 <style>.t{font-size:11px;fill:#111}.ts{font-size:10px;fill:#111}.tb{font-size:11px;font-weight:bold;fill:#111}.th{font-size:16px;font-weight:bold;fill:#0f2a4a}.tl{font-size:8.5px;fill:#666}.ti{font-size:10px;font-style:italic;fill:#0f2a4a}</style>
 <rect width="${W}" height="${H}" fill="#fff"/>
@@ -1063,7 +1074,7 @@ function buildSteuer(S,R,N,start){
       const k=c.k, Z=ZUS[c.v], stv=c.stv, low=stv!=='230 V AC', yT=low?yL2:yL, yB=low?yN2:yN;
       g+=wire(x,yT,x,low?236:150,'St')+jdot(x,yT);
       const vy=low?236:150;
-      t+=txt(x+6,low?yL2+22:112,`${T.von} ${k.bez} (${T.blattW} ${1+nEin(S)+detailPageOf(S,k)})`,'ts','start',HALO)+txt(x+6,low?yL2+34:124,cut(k.name,18),'ts','start','style="fill:#555;font-size:9px"');
+      t+=txt(x+6,low?yL2+22:112,`${T.von} ${k.bez} (${T.blattW} ${blattPlan(S).dSt+detailPageOf(S,k)})`,'ts','start',HALO)+txt(x+6,low?yL2+34:124,cut(k.name,18),'ts','start','style="fill:#555;font-size:9px"');
       let inSym, inLbl;
       if(c.prev){ inSym=c.prev.v==='zr_an'?'k_ton':c.prev.v==='zr_ab'?'k_toff':'k_no'; inLbl=`${c.prev.d}`; }
       else if(Z.inp==='taster'){ inSym='taster_no'; inLbl='S'+(++sn); }
@@ -1079,7 +1090,7 @@ function buildSteuer(S,R,N,start){
       const nm=wrap2(Z[L==='it'?'it':'n'],18);
       t+=txt(x+32,352,c.d,'tb','start',HALO)+nm.map((l,i)=>txt(x+32,364+i*11,l,'ts','start',l.length>15?'style="font-size:9px;paint-order:stroke;stroke:#fff;stroke-width:3px"':HALO)).join('')+txt(x+32,364+nm.length*11,stv,'ts','start','style="font-size:9px;fill:#555"');
       g+=(low?`<line x1="${x}" y1="390" x2="${x}" y2="${yB}" stroke="${colOf('N')}" stroke-width="1.7" stroke-dasharray="8 4"/>`:wire(x,390,x,yB,'N'))+jdot(x,yB);
-      t+=txt(x+8,430,`→ ${T.leistung}: ${T.blattW} ${1+nEin(S)+detailPageOf(S,k)}`,'ts','start','style="font-size:9px;fill:#555"');
+      t+=txt(x+8,430,`→ ${T.leistung}: ${T.blattW} ${blattPlan(S).dSt+detailPageOf(S,k)}`,'ts','start','style="font-size:9px;fill:#555"');
     });
     const tb=titleBlock(S,T,W,H,T.titelS,`${T.blattW} ${nr}/${N}`); g+=tb.g; t+=tb.t;
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">${SVGSTYLE}<rect width="${W}" height="${H}" fill="#fff"/><g stroke="#111" stroke-width="1.4" fill="none">${g}</g>${t}</svg>`);
@@ -1101,6 +1112,9 @@ function sheetList(S,R){
   const B=blattPlan(S), N=B.N, nE=B.e, nH=hrPagesCount(S), list=[], dazu=(key,nr,titel,name,svg,x={})=>list.push({key,nr,titel,name:`${T.blattW} ${nr} – ${name}`,svg,...x});
   const heiz=()=>{ const H=hrSheets(S,B.h,N); H.forEach((s,i)=>dazu('h'+(i+1),B.h+i,'Heizraum','Heizraum '+H.names[i],s)); };
   for(let i=0;i<nE;i++) dazu('b'+(i+1),i+1,T.titel,T.einlinie,buildSVG(S,R,N,i));
+  const X=hrEinN(S)?hrSub(S,R):null; if(X){ const k=abgang(S,'heiz'), ti='Einlinienschema Heizraum';
+    einPages(X.S).forEach((_,i)=>dazu('h0'+(i||''),B.u+i,ti,ti,buildSVG(X.S,X.R,N,i,{nr:B.u,duMax:S.netz.duMax,titel:ti,name:'Unterverteiler Heizraum',k,r:k&&R.kreise[k.id],von:k?`von ${k.bez} im Hauptverteiler (Blatt ${1+Math.max(0,einPages(S).findIndex(p=>p.some(G=>G.ks.includes(k))))})`:'Einspeisung 3/N/PE 400 V'}))); }
+  msEinSeiten(S.motoren).forEach((p,i)=>dazu('e'+(i+1),B.v+i,'Einlinienschema Motorschaltungen','Einlinienschema Motorschaltungen',msFrame(msEin(S,R,B,p),'Einlinienschema Motorschaltungen',`${T.blattW} ${B.v+i}/${N}`)));
   if(hrOn(S)) heiz(); else if(!ohneHaus(S)) buildDetail(S,R,N,B.dSt).forEach((s,i)=>dazu('d'+(i+1),B.dSt+i,T.titelD,T.detail,s));
   buildSteuer(S,R,N,B.s).forEach((s,i)=>dazu('s'+(i+1),B.s+i,T.titelS,T.steuer,s));
   if(!hrOn(S)&&nH) heiz();
@@ -1472,7 +1486,7 @@ function hinzufuegen(a){ const S=state;
   if(a==='haus'){ hausDazu(S); step='kreise'; BLATT='b1'; renderEditor(); }
   if(a==='blatt'){ ensureDraw(S); step='zeichnen'; drawAct('newsheet'); } }
 function gruppeNeu(){ const S=state, g={id:uid(),bez:nextBez(S,'Q'),name:'Neue Gruppe',typ:'FI',in:40,fiTyp:'A',idn:.03,maxLS:vorgabe(S).maxLS}; S.gruppen.push(g); waehle('g',g.id); }
-function zeigeBlk(b){ if(b==='heiz') hrOpen(); else if(b.startsWith('m:')) msOpen(b.slice(2)); else { step=b; if(/^[hm]/.test(BLATT)) BLATT='b1'; renderEditor(); } }
+function zeigeBlk(b){ if(b==='heiz') hrOpen(); else if(b.startsWith('m:')) msOpen(b.slice(2)); else { step=b; if(/^[hme]/.test(BLATT)) BLATT='b1'; renderEditor(); } }
 document.addEventListener('click',e=>{ const q=s=>e.target.closest(s); let x;
   if(!q('#chkPop,#chkBtn')) $('#chkPop').hidden=true;
   if(x=q('[data-blk]')) return zeigeBlk(x.dataset.blk);
@@ -1487,7 +1501,7 @@ document.addEventListener('click',e=>{ const q=s=>e.target.closest(s); let x;
   if(q('#zurListe')) slpModus('liste'); });
 $('#blattBar').addEventListener('change',e=>blattWahl(e.target.value));
 // Blatt gewählt: links kommt der Teil, zu dem es gehört
-function blattWahl(k){ BLATT=draw.key=k; draw.sel=null; if(step==='zeichnen') return renderEditor(); const t=/^h\d/.test(k)?'heiz':/^m:/.test(k)?'motor':/^[bds]\d/.test(k)&&['heiz','motor'].includes(step)?'kreise':step; if(t==='motor') MOT=k.split(':')[1]; step=t; renderEditor(); }
+function blattWahl(k){ BLATT=draw.key=k; draw.sel=null; if(step==='zeichnen') return renderEditor(); const t=/^h\d/.test(k)?'heiz':/^(m:|e\d)/.test(k)?'motor':/^[bds]\d/.test(k)&&['heiz','motor'].includes(step)?'kreise':step; if(t==='motor'&&k[0]==='m') MOT=k.split(':')[1]; step=t; renderEditor(); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#chkPop').hidden=true; });
 document.querySelector('.pv-bar').addEventListener('click',e=>{ const z=e.target.dataset.z; if(z==null) return; zoom=z==='0'?1:Math.max(.5,Math.min(4,zoom*(z==='1'?1.25:.8))); applyZoom(); });
 
@@ -1678,7 +1692,7 @@ function applyProj(S,pd){
 function startFresh(){ try{ const l=document.getElementById('slpListe'); if(l&&!l.hidden) slpModus('edit'); }catch(e){} curPath=''; savedHash=''; try{ localStorage.setItem('slp-path',''); localStorage.setItem('slp-saved',''); }catch(e){} draw.key='b1'; draw.undo={}; }
 // Plan aus den gewählten Teilen zusammenstellen
 function planBauen(){ const t=NP.teile; let S; if(t.haupt) S=generate(AS.a); else { S=defaultState(); S.kreise=[]; }
-  if(t.heiz){ if(t.haupt){ S.heizraum=hrDefault(NP.hrv); S.heizraum.uv=true; } else S.heizraum=hrDefault(NP.hrv); if(NP.hrA) hrAngebotAnwenden(S.heizraum,NP.hrA); if(t.haupt) anbinden(S,'heiz').geraet=NP.hz; else hrApply(S); }
+  if(t.heiz){ if(t.haupt){ S.heizraum=hrDefault(NP.hrv); S.heizraum.uv=true; } else S.heizraum=hrDefault(NP.hrv); if(NP.hrA) hrAngebotAnwenden(S.heizraum,NP.hrA); if(t.haupt) anbinden(S,'heiz').geraet=NP.hz; else { hrApply(S); hrAnschluss(S); } }
   if(t.motor){ const M=motorNeu(S,{vorlage:NP.mv,bez:NP.mb||'Motor 1',p:NP.mp||'5,5',fi:t.haupt&&NP.mz==='LS'}), k=abgang(S,'m:'+M.id); if(k) k.geraet=NP.mz; }
   if(t.haupt&&(t.heiz||t.motor)) ordne(S);
   if(t.blatt){ ensureDraw(S); S.blaetter.push({id:uid(),name:'Eigenes Blatt 1'}); }
@@ -1995,13 +2009,13 @@ function msPlan(M){
   G=[{pre:mss?[{t:'Q',b:'Q1',I:I1}]:[{t:'F',b:'F1',I:I1},...(v==='wyd'?[{t:'th',b:'F2',I:Ip}]:[])],feeds}];
   const kd=v==='wyd'?'K3':'K3',ks=v==='wyd'?'K4':'K2';B=[{b:kd,I:Ip,from:T3,to:['W2','U2','V2'],txt:'Dreieck'}];ST=[{b:ks,I:I1*0.33,on:['U2','V2','W2'],txt:'Stern'}]}
  if(v==='dahl'||v==='dahly'){term=['U1','V1','W1','U2','V2','W2'];const lab=v==='dahly'?['Y langsam','YY schnell']:['Δ langsam','YY schnell'];
-  G=[{pre:pre(I2,'Q1'),feeds:[{b:'K1',I:I2,ports:T3,th:mss?'':'F2',txt:lab[0]}]},{pre:pre(I1,'Q2'),feeds:[{b:'K2',I:I1,ports:['U2','V2','W2'],th:mss?'':'F3',txt:lab[1]}]}];
+  G=[{pre:pre(I2,'Q1'),feeds:[{b:'K1',I:I2,ports:T3,th:mss?'':'F3',txt:lab[0]}]},{pre:pre(I1,'Q2'),feeds:[{b:'K2',I:I1,ports:['U2','V2','W2'],th:mss?'':'F4',txt:lab[1]}]}];
   ST=[{b:'K3',I:I1*0.5,on:T3,txt:'Sternbrücke'}]}
  if(v==='wdahl'){term=['U1','V1','W1','U2','V2','W2'];
-  G=[{pre:pre(I2,'Q1','F2'),feeds:[{b:'K1',I:I2,ports:T3,txt:'langsam rechts'},{b:'K2',I:I2,ports:T3r,txt:'langsam links'}]},{pre:pre(I1,'Q2','F3'),feeds:[{b:'K3',I:I1,ports:['U2','V2','W2'],txt:'schnell rechts'},{b:'K4',I:I1,ports:['W2','V2','U2'],txt:'schnell links'}]}];
+  G=[{pre:pre(I2,'Q1','F3'),feeds:[{b:'K1',I:I2,ports:T3,txt:'langsam rechts'},{b:'K2',I:I2,ports:T3r,txt:'langsam links'}]},{pre:pre(I1,'Q2','F4'),feeds:[{b:'K3',I:I1,ports:['U2','V2','W2'],txt:'schnell rechts'},{b:'K4',I:I1,ports:['W2','V2','U2'],txt:'schnell links'}]}];
   ST=[{b:'K5',I:I1*0.5,on:T3,txt:'Sternbrücke'}]}
  if(v==='getr'){term=['1U','1V','1W','2U','2V','2W'];
-  G=[{pre:pre(I2,'Q1'),feeds:[{b:'K1',I:I2,ports:['1U','1V','1W'],th:mss?'':'F2',txt:'langsam'}]},{pre:pre(I1,'Q2'),feeds:[{b:'K2',I:I1,ports:['2U','2V','2W'],th:mss?'':'F3',txt:'schnell'}]}]}
+  G=[{pre:pre(I2,'Q1'),feeds:[{b:'K1',I:I2,ports:['1U','1V','1W'],th:mss?'':'F3',txt:'langsam'}]},{pre:pre(I1,'Q2'),feeds:[{b:'K2',I:I1,ports:['2U','2V','2W'],th:mss?'':'F4',txt:'schnell'}]}]}
  // Thermokontakte (95-96) aller Schutzgeräte
  const prot=[];G.forEach(g=>{g.pre.forEach(d=>{if(d.t==='Q'||d.t==='th')prot.push(d.b)});g.feeds.forEach(f=>{if(f.th)prot.push(f.th)})});
  // Steuerpfade
@@ -2044,6 +2058,45 @@ function mCoil(x,y,lab,t,txt2){let s=`<rect x="${x-15}" y="${y}" width="30" heig
 function mLamp(x,y,lab,txt2,farbe){return `<circle cx="${x}" cy="${y+17}" r="13" fill="#fff" stroke="#111" stroke-width="1.4"/>`+mL(x-9,y+8,x+9,y+26)+mL(x+9,y+8,x-9,y+26)+mT(x-20,y+14,lab,'tb','end')+mT(x-20,y+27,(txt2||'')+(farbe?' ('+farbe+')':''),'tl','end')}
 function msFrame(inner,titel,blatt,M){const W=1680,H=1188,tb=titleBlock(state,LBL[state.projekt.sprache==='it'?'it':'de'],W,H,titel,blatt);
  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="background:#fff" font-family="Arial, Helvetica, sans-serif">${SVGSTYLE}<rect x="8" y="8" width="${W-16}" height="${H-16}" fill="none" stroke="#111" stroke-width="1.2"/>${inner}<g stroke="#111" stroke-width="1.2" fill="none">${tb.g}</g>${tb.t}</svg>`}
+/* ---------- Einlinienschema aller Motorschaltungen ---------- */
+// Jede Motorschaltung ist ein Block; so viele Blöcke je Blatt, wie nebeneinander passen
+const MSE=130;
+function msEinSeiten(MM){ const P=[]; let x=1e9; (MM||[]).forEach(M=>{ const R=msPlan(M), n=R.G.reduce((a,g)=>a+g.feeds.length,0)+R.B.length+R.ST.length, w=Math.max(290,n*MSE+60); if(x+w>1610){ P.push([]); x=50; } P.at(-1).push({M,R,x,w}); x+=w+20; }); return P; }
+function msEin(S,RC,B,blk){ let g=''; const SY=(x,y,k)=>{ const q=sym(x,y,k); g+=`<g stroke="#111" stroke-width="1.4" fill="none">${q.s}</g>`; return y+q.h; };
+ const TK=(x,y,n)=>g+=`<g stroke="#111" fill="none">${ticks(x,y,n)}</g>`, dot=(x,y)=>g+=mDot(x,y), L=(...a)=>g+=mL(...a);
+ blk.forEach(({M,R,x,w})=>{ const k=abgang(S,'m:'+M.id), r=k&&RC.kreise[k.id], x0=x+45, yTop=190;
+  // Einspeisung
+  g+=mT(x0+14,54,k?`von ${k.bez} im Hauptverteiler (Blatt ${1+Math.max(0,einPages(S).findIndex(p=>p.some(G=>G.ks.includes(k))))})`:'Einspeisung 3/PE ~ 50 Hz 400 V','tb');
+  if(k) g+=mT(x0+14,70,`${k.geraet} ${k.char}${r.In} 4P${k.geraet==='FI/LS'?` · IΔn ${mA(k.idn)} Typ ${k.fiTyp}`:' · ohne FI'}`)+mT(x0+14,86,`${KABEL[k.kabel].short} ${formation(k.kabel,3,r.S,r.np)} mm² · ${fmt(k.laenge,0)} m · ΔU ${fmt(r.duTot,2)} %`);
+  g+=`<path d="M${x0-5} 46L${x0+5} 46L${x0} 56Z" fill="#111"/>`; L(x0,40,x0,yTop+30); TK(x0,130,5);
+  g+=`<rect x="${x}" y="${yTop-35}" width="${w}" height="595" fill="none" stroke="#111" stroke-dasharray="7 4"/>`+mT(x0+14,yTop-18,`Schaltschrank ${M.bez||'Motor'}`,'tb')+mT(x0+14,yTop-4,MS_VORL[M.vorlage].n,'ti');
+  let y=yTop+30; if(M.fi){ g+=mT(x0+14,y+18,'-F0','tb')+mT(x0+14,y+30,`FI ${msFiT(M,R)}`,'ts'); y=SY(x0,y,'fi'); }
+  const y1=300; L(x0,y,x0,y1);
+  // Spalten: Schütze der Zweige, dann Brücken und Sternpunkte
+  let n=0; const cx={}, all=[]; R.G.forEach(G=>G.feeds.forEach(f=>{ cx[f.b]=x0+n++*MSE; all.push(f); })); R.B.concat(R.ST).forEach(b=>cx[b.b]=x0+n++*MSE);
+  const gx=R.G.map(G=>cx[G.feeds[0].b]); if(gx.length>1){ L(gx[0],y1,gx.at(-1),y1,2.4); dot(x0,y1); }
+  const aufA=f=>/^(1U|U1|1W|W1)$/.test(f.ports[0]), yA=580, yB=625, A=[], BB=[];
+  R.G.forEach((G,gi)=>{ const xg=gx[gi]; let yy=y1; G.pre.forEach(d=>{ const info=d.t==='F'?`LS 3P ${msLsC(M)}${msLSr(d.I)}`:`${msF(msRange(d.I)[0])}–${msF(msRange(d.I)[1])} A`;
+     if(d.t==='th'){ L(xg,yy,xg,yy+8); g+=`<rect x="${xg-9}" y="${yy+8}" width="18" height="20" fill="#fff" stroke="#111" stroke-width="1.3"/><path d="M${xg} ${yy+8}v5h-5v10h5v5" fill="none" stroke="#111" stroke-width="1.2"/>`+mT(xg+14,yy+17,'-'+d.b,'tb')+mT(xg+14,yy+28,info,'ts'); yy+=28; }
+     else { yy=SY(xg,yy,'ls'); if(d.t==='Q') g+=`<rect x="${xg+1}" y="${yy-16}" width="8" height="8" fill="#fff" stroke="#111"/>`; g+=mT(xg+14,yy-27,'-'+d.b,'tb')+mT(xg+14,yy-15,info,'ts'); } });
+   const yD=405; L(xg,yy,xg,yD); const xs=G.feeds.map(f=>cx[f.b]); if(xs.length>1){ L(xs[0],yD,xs.at(-1),yD,2); dot(xg,yD); }
+   G.feeds.forEach(f=>{ const xf=cx[f.b]; L(xf,yD,xf,yD+20); g+=mContact(xf,yD+20,'no','-'+f.b,'')+mT(xf+14,yD+50,`AC-3 ${msAC3(f.I)} A`,'ts')+mT(xf+14,yD+63,f.txt,'ti'); let ye=yD+60;
+     if(f.th){ const I=f.thI||f.I; L(xf,ye,xf,ye+18); ye+=18; g+=`<rect x="${xf-9}" y="${ye}" width="18" height="20" fill="#fff" stroke="#111" stroke-width="1.3"/><path d="M${xf} ${ye}v5h-5v10h5v5" fill="none" stroke="#111" stroke-width="1.2"/>`+mT(xf+14,ye+12,'-'+f.th,'tb')+mT(xf+14,ye+24,`${msF(msRange(I)[0])}–${msF(msRange(I)[1])} A`,'ts'); ye+=20; }
+     const a=aufA(f); L(xf,ye,xf,a?yA:yB); (a?A:BB).push(xf); }); });
+  const tapA=[], tapB=[], unten=(b,yy,aus)=>{ const xb=cx[b.b]; L(xb,yy,xb,yy+8); g+=mContact(xb,yy+8,'no','-'+b.b,'')+mT(xb+14,yy+38,`AC-3 ${msAC3(b.I)} A`,'ts')+mT(xb+14,yy+51,b.txt,'ti'); return yy+48; };
+  // Brücke: eigener Zweig vom Netzschütz zu den zweiten Motorklemmen
+  const yBr=R.B.length?660:yB;
+  R.B.forEach(b=>{ tapA.push(cx[b.b]); const ye=unten(b,yA,0); L(cx[b.b],ye,cx[b.b],yBr); BB.push(cx[b.b]); });
+  R.ST.forEach(b=>{ const a=/^U1$/.test(b.on[0]); (a?tapA:tapB).push(cx[b.b]); const ye=unten(b,a?yA:yBr,0), xb=cx[b.b]; L(xb,ye,xb,ye+10); L(xb-12,ye+10,xb+12,ye+10,2.4); });
+  const bus=(q,tap,yy)=>{ const X=[...q,...tap]; if(X.length>1) L(Math.min(...X),yy,Math.max(...X),yy,2); X.length>1&&X.forEach(v=>dot(v,yy)); };
+  bus(A,tapA,yA); bus(BB,tapB,yBr);
+  // Motorleitung und Motor
+  const xa=A[0], xb=BB.length?BB[0]:null, yM=845, xm=xb?(xa+xb)/2:xa; L(xa,yA,xa,xb?yM:yM-22); if(xb) L(xb,yBr,xb,yM);
+  TK(xa,775,3); g+=mT(xa+14,772,xb?(R.term[0]==='1U'?'1U 1V 1W':'U1 V1 W1'):`FG16OR16 4G${msF(msKab(R.I1,M))} · ${M.laenge||15} m`,'ts');
+  if(xb){ TK(xb,775,3); g+=mT(xb+14,772,R.term[0]==='1U'?'2U 2V 2W':'U2 V2 W2','ts'); L(xa,yM,xm-22,yM); L(xm+22,yM,xb,yM); g+=mT(xb+14,790,`FG16OR16 7G${msF(msKab(R.I1,M))} · ${M.laenge||15} m`,'ts'); }
+  g+=`<circle cx="${xm}" cy="${yM}" r="22" fill="#fff" stroke="#111" stroke-width="1.5"/>`+mT(xm,yM,'M','tb','middle')+mT(xm,yM+12,'3~','ts','middle');
+  g+=mT(x+20,900,`-M1 ${M.bez||''}`,'tb')+mT(x+20,916,R.two?`${msF(msZ(M.p2,0))} / ${msF(msZ(M.p,0))} kW · ${msF(R.I2)} / ${msF(R.I1)} A`:`${msF(msZ(M.p,0))} kW · In ${msF(R.I1)} A`)+mT(x+20,932,`→ Blatt ${B.m[M.id]}`,'ti'); });
+ return g; }
 /* ---------- Blatt 1: Hauptstromkreis ---------- */
 function msHaupt(M,R,b0=1,von=''){let g='';const yB=[70,90,110,130],X0=70,XE=1600,LC=['L1','L2','L3'],mW=(x1,y1,x2,y2,c)=>wire(x1,y1,x2,y2,c,1.6);
  // Farbe der Motorklemmen: U→L1, V→L2, W→L3; bei Stern-Dreieck nach der Phase, die in Dreieck anliegt
@@ -2344,14 +2397,16 @@ function hrSheets(S,start,N){const H=S.heizraum,Lg=hrLayout(H),nH=Lg.HPg.length,
  Lg.STg.forEach((cols,i)=>out.push(hrSteuerSvg(S,H,Lg,cols,i,stStart+i,N,start)));
  out.push(hrListeSvg(S,H,start+nH+Lg.STg.length,N));out.names=[...Lg.HPg.map((_,i)=>'Hauptstrom'+(nH>1?' '+(i+1):'')),...Lg.STg.map((_,i)=>'Steuerstrom'+(Lg.STg.length>1?' '+(i+1):'')),'Betriebsmittel'];return out}
 /* Stromkreise für Einlinienschema, Berechnung und Prüfprotokoll */
+// Plan nur mit Heizraum: Anschlussleistung so annehmen, dass der Hauptschalter zu Wärmepumpe und Pumpen passt (unter „Anlage“ änderbar)
+function hrAnschluss(S){ const H=S.heizraum; S.netz.kw=[3,4.5,6,10,15,20,25,30,40].find(kw=>{ S.netz.kw=kw; const R=calc(S); return R.zul.In>=Math.max(16,H.wpHaupt?(+H.wpIn||16)*1.25:0,R.phaseSum.L1,R.phaseSum.L2,R.phaseSum.L3); })||40; }
 function hrApply(S){const H=S.heizraum,C=hrPlan(H).HP;const gF={id:uid(),bez:'Q1',name:'Heizraum (FI -F1)',typ:'FI',in:+H.fiIn||40,fiTyp:H.fiTyp||'A',idn:+H.fiIdn||.03,maxLS:99};const G=[gF],K=[];
  const mk=(v,g,F,name,o={})=>{const k=newKreis(v,g.id,1,'de');Object.assign(k,{bez:F.replace('-',''),name,char:hrCh(H)},o);K.push(k)};
  if(H.wpHaupt){const g={id:uid(),bez:'Q2',name:'Wärmepumpe Hauptstrom',typ:'keiner',in:40,fiTyp:'A',idn:.3,maxLS:99};G.unshift(g);mk('wp',g,'-F2','Wärmepumpe Hauptstrom',{in:+H.wpIn||16,p:+String(H.wpKw||6).replace(',','.')||6,geraet:'FI/LS',fiTyp:H.wpFi||'A',idn:+H.wpIdn||.3,phasen:3})}
  C.forEach(c=>{if(c.typ==='stl')mk('frei',gF,c.F,'Steuerstrom 230 V AC',{in:c.In,p:.1});if(c.typ==='wps')mk('frei',gF,c.F,c.nm,{in:c.In,p:.2});
-  if(c.typ==='pumpe')mk('pumpe',gF,c.F,c.nm,{in:c.In,p:.1});if(c.typ==='mbus')mk('frei',gF,c.F,'M-Bus-Zentrale',{in:c.In,p:.05});if(c.typ==='gas')mk('frei',gF,c.F,'Gaskessel',{in:c.In,p:.2});if(c.typ==='zirk')mk('pumpe',gF,c.F,'Zirkulationspumpe',{in:c.In,p:.05});
+  if(c.typ==='pumpe')mk('pumpe',gF,c.F,c.nm,{in:c.In,p:.1,sch:c.K});if(c.typ==='mbus')mk('frei',gF,c.F,'M-Bus-Zentrale',{in:c.In,p:.05});if(c.typ==='gas')mk('frei',gF,c.F,'Gaskessel',{in:c.In,p:.2});if(c.typ==='zirk')mk('pumpe',gF,c.F,'Zirkulationspumpe',{in:c.In,p:.05,sch:c.K});
   if(c.typ==='fws')mk('frei',gF,c.F,'Frischwasserstation'+(c.n>1?' '+c.n:''),{in:c.In,p:.2});
   if(c.typ==='weitere')mk('pumpe',gF,c.F,'Pumpen/Ventile über Regler',{in:c.In,p:.2});if(c.typ==='regler')mk('frei',gF,c.F,'Regelung '+(H.regler||''),{in:c.In,p:.05})});
- const pc=C.filter(c=>c.typ==='patrone');if(pc.length){const g={id:uid(),bez:'Q3',name:'Heizpatrone',typ:'keiner',in:40,fiTyp:'A',idn:.3,maxLS:99};G.push(g);pc.forEach(c=>mk('frei',g,c.F,'Heizpatrone '+c.kw+' kW'+(pc.length>1?' '+c.E.slice(2):''),Object.assign({in:c.In,p:c.kwn,geraet:'FI/LS',fiTyp:H.patTyp||'A',idn:+H.patIdn||.3},c.ph===3?{phasen:3,kabel:'FG16OR16',posa:'B2'}:{})))}
+ const pc=C.filter(c=>c.typ==='patrone');if(pc.length){const g={id:uid(),bez:'Q3',name:'Heizpatrone',typ:'keiner',in:40,fiTyp:'A',idn:.3,maxLS:99};G.push(g);pc.forEach(c=>mk('frei',g,c.F,'Heizpatrone '+c.kw+' kW'+(pc.length>1?' '+c.E.slice(2):''),Object.assign({in:c.In,p:c.kwn,sch:c.reg?'':c.K||'',geraet:'FI/LS',fiTyp:H.patTyp||'A',idn:+H.patIdn||.3},c.ph===3?{phasen:3,kabel:'FG16OR16',posa:'B2'}:{})))}
  if(pc.some(c=>c.ph===3)||H.wpHaupt){S.netz.phasen=3}
  S.gruppen=G;S.kreise=K;S.projekt.anlage=S.projekt.anlage&&S.projekt.anlage!=='Wohnung'?S.projekt.anlage:'Heizraum'}
 /* ---------- Heizraum und Motorschaltungen als Teile des Plans: Abgang im Hauptverteiler ---------- */
@@ -2375,7 +2430,7 @@ function anschlussHtml(zu){ const S=state, k=abgang(S,zu), i=S.kreise.indexOf(k)
   return S.kreise.length&&!hrOn(S)?`<div class="box blue">Noch nicht am Hauptverteiler angeschlossen. <button data-teil="anbinden">Abgang anlegen</button></div>`:''; }
 function teilZu(){ return step==='heiz'?'heiz':'m:'+(msM()||{}).id; }
 function teilGeaendert(){ const S=state; if(step==='heiz'){ if(hrOn(S)) hrApply(S); else abgangAbgleichen(S,'heiz'); } else abgangAbgleichen(S,teilZu()); saveState(); renderEditor(); }
-function heizNeu(S,vorl){ S.heizraum=hrDefault(vorl); if(S.kreise.length||(S.motoren||[]).length){ S.heizraum.uv=true; anbinden(S,'heiz'); } else hrApply(S); }
+function heizNeu(S,vorl){ S.heizraum=hrDefault(vorl); if(S.kreise.length||(S.motoren||[]).length){ S.heizraum.uv=true; anbinden(S,'heiz'); } else { hrApply(S); hrAnschluss(S); } }
 function motorNeu(S,x={}){ const M={id:uid(),...msDefault(),bez:'Motor '+((S.motoren||[]).length+1),...x}; S.motoren=[...(S.motoren||[]),M]; MOT=M.id; if(S.kreise.length&&!hrOn(S)) anbinden(S,'m:'+M.id); return M; }
 // Reiner Heizraum-Plan bekommt einen Hauptverteiler davor
 function hausDazu(S){ S.heizraum.uv=true; S.kreise=[]; S.gruppen=[{id:uid(),bez:'Q1',name:'Licht + Steckdosen',typ:'FI',in:40,fiTyp:'A',idn:.03,maxLS:settings.maxLS}]; delete S.ordAlt; anbinden(S,'heiz'); }
