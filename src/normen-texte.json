@@ -1,0 +1,4059 @@
+{
+ "stand": "2027-01-01",
+ "texte": {
+  "CEI 64-8": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die CEI 64-8 gilt für elektrische Verbraucheranlagen bis 1000 V Wechselspannung und 1500 V Gleichspannung. Sie beantwortet drei Fragen: Wie schütze ich Menschen vor einem Stromschlag? Wie verhindere ich, dass eine Leitung zu heiß wird? Und wie weise ich nach, dass die Anlage in Ordnung ist?",
+      "Wer nach ihr baut, hält nach dem Gesetz (D.M. 37/2008) die Regeln der Technik ein. Darum steht sie in jeder DiCo für Elektroanlagen."
+     ]
+    },
+    {
+     "t": "Schutz gegen elektrischen Schlag",
+     "p": [
+      "Der Schutz hat zwei Ebenen. Erstens darf niemand spannungsführende Teile berühren können: Isolierung, Abdeckungen, geschlossene Dosen. Zweitens muss die Anlage auch dann sicher sein, wenn etwas kaputtgeht, zum Beispiel wenn der Außenleiter das Metallgehäuse der Waschmaschine berührt. Dann muss die Versorgung schnell abschalten.",
+      "Im TT-Netz, dem üblichen Netz bei Hausanschlüssen in Italien, fließt der Fehlerstrom über deine Erdung zurück. Er ist oft zu klein, um einen Leitungsschutzschalter auszulösen. Darum übernimmt der FI das Abschalten. Die Bedingung lautet: Erdungswiderstand × Auslösestrom des FI höchstens 50 V."
+     ],
+     "tab": {
+      "k": [
+       "FI-Auslösestrom",
+       "Höchster Erdungswiderstand (50 V ÷ Auslösestrom)"
+      ],
+      "z": [
+       [
+        "30 mA",
+        "rund 1660 Ω"
+       ],
+       [
+        "300 mA",
+        "rund 166 Ω"
+       ],
+       [
+        "500 mA",
+        "100 Ω"
+       ]
+      ]
+     },
+     "n": "Das sind Rechenwerte. In der Praxis willst du deutlich darunter liegen, weil der Widerstand bei trockenem oder gefrorenem Boden steigt."
+    },
+    {
+     "t": "Leitungen richtig bemessen",
+     "p": [
+      "Für jede Leitung prüfst du drei Dinge:"
+     ],
+     "l": [
+      "Überlast: Betriebsstrom ≤ Nennstrom des Schutzschalters ≤ zulässiger Strom der Leitung. Der zulässige Strom hängt von Querschnitt, Verlegeart, Häufung und Umgebungstemperatur ab.",
+      "Kurzschluss: Das Ausschaltvermögen des Schutzschalters muss mindestens so groß sein wie der höchste Kurzschlussstrom am Einbauort.",
+      "Spannungsfall: Vom Anfang der Anlage bis zum Gerät empfiehlt die Norm höchstens 4 %."
+     ]
+    },
+    {
+     "t": "Bad und Dusche (Teil 7, Abschnitt 701)",
+     "p": [
+      "Im Bad ist die Haut nass und der Körperwiderstand klein. Darum teilt die Norm den Raum in Bereiche ein:"
+     ],
+     "tab": {
+      "k": [
+       "Bereich",
+       "Wo",
+       "Was erlaubt ist"
+      ],
+      "z": [
+       [
+        "0",
+        "In der Wanne oder Duschtasse",
+        "Nur Geräte, die dafür gebaut sind (mind. IPX7), mit Schutzkleinspannung"
+       ],
+       [
+        "1",
+        "Senkrecht über Wanne oder Dusche bis 2,25 m Höhe",
+        "Mind. IPX4; fest angeschlossene Geräte wie Warmwasserbereiter. Keine Steckdosen"
+       ],
+       [
+        "2",
+        "0,60 m rund um Bereich 1",
+        "Mind. IPX4; geeignete Leuchten. Keine normalen Steckdosen"
+       ]
+      ]
+     },
+     "n": "Bei bodengleichen Duschen ohne Duschtasse gibt es keinen Bereich 2. Dafür reicht Bereich 1 dort bis 1,20 m um den festen Wasserauslass."
+    },
+    {
+     "t": "Ausstattung von Wohnungen (Teil 37)",
+     "p": [
+      "Teil 37 legt fest, was eine Wohnung mindestens haben muss. Stufe 1 ist das Minimum, Stufe 2 hat mehr Anschlüsse, Stufe 3 zusätzlich Gebäudeautomation. Die Stufe vereinbarst du mit dem Kunden. Mindestzahl der Stromkreise bei Stufe 1:"
+     ],
+     "tab": {
+      "k": [
+       "Wohnfläche",
+       "Stromkreise (Stufe 1)"
+      ],
+      "z": [
+       [
+        "bis 50 m²",
+        "2"
+       ],
+       [
+        "über 50 bis 75 m²",
+        "3"
+       ],
+       [
+        "über 75 bis 125 m²",
+        "4"
+       ],
+       [
+        "über 125 m²",
+        "5"
+       ]
+      ]
+     },
+     "n": "Dazu kommen mindestens zwei FI, damit bei einem Fehler nicht die ganze Wohnung dunkel ist, und Reserveplatz im Verteiler."
+    },
+    {
+     "t": "Prüfen vor der Übergabe (Teil 6)",
+     "p": [
+      "Zuerst die Sichtprüfung ohne Spannung, dann die Messungen:"
+     ],
+     "tab": {
+      "k": [
+       "Messung",
+       "Was gut ist"
+      ],
+      "z": [
+       [
+        "Durchgängigkeit Schutzleiter und Potentialausgleich",
+        "Durchgehend verbunden, kleiner Widerstand passend zu Länge und Querschnitt"
+       ],
+       [
+        "Isolationswiderstand (500 V DC)",
+        "Mindestens 1 MΩ je Stromkreis"
+       ],
+       [
+        "FI-Auslösung beim Nennfehlerstrom",
+        "Höchstens 300 ms (normaler FI)"
+       ],
+       [
+        "Erdungswiderstand (TT)",
+        "Bedingung aus dem Kapitel Schutz erfüllt"
+       ]
+      ]
+     }
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Stromkreis für ein Backrohr rechnen",
+     "lage": "Backrohr 3 kW an 230 V, Leitung 20 m, Kupfer 2,5 mm², im Rohr in der Wand.",
+     "s": [
+      "Betriebsstrom: 3000 W ÷ 230 V = 13,0 A.",
+      "Schutzschalter: Der nächste passende Wert ist 16 A.",
+      "Zulässiger Strom der Leitung: rund 24 A bei dieser Verlegeart, wenn die Leitung allein im Rohr liegt. 13,0 ≤ 16 ≤ 24, Überlast passt.",
+      "Spannungsfall: 2 × 20 m × 13,0 A × 0,0225 ÷ 2,5 mm² = 4,7 V. Das sind 2,0 % von 230 V und damit unter 4 %."
+     ],
+     "erg": "2,5 mm² mit 16 A passt. Liegen mehrere Stromkreise im selben Rohr, sinkt der zulässige Strom und du musst neu rechnen."
+    },
+    {
+     "t": "Erdung im TT-Netz beurteilen",
+     "lage": "Altes Wohnhaus, du misst 45 Ω Erdungswiderstand. Im Hauptverteiler sitzt ein selektiver FI mit 300 mA, in der Wohnung FI mit 30 mA.",
+     "s": [
+      "FI 300 mA: 45 Ω × 0,3 A = 13,5 V, also unter 50 V.",
+      "FI 30 mA: 45 Ω × 0,03 A = 1,35 V, also weit unter 50 V.",
+      "Du trägst 45 Ω und beide FI ins Messprotokoll ein."
+     ],
+     "erg": "Die Bedingung ist bei beiden FI erfüllt."
+    },
+    {
+     "t": "Bad sanieren",
+     "lage": "Neue Dusche mit Tasse, Waschtisch 50 cm neben der Dusche. Der Kunde will eine Steckdose neben dem Spiegel.",
+     "s": [
+      "Du zeichnest die Bereiche ein. Bereich 2 endet 60 cm neben der Dusche.",
+      "Die gewünschte Stelle liegt 55 cm neben der Dusche, also noch in Bereich 2. Dort ist die Steckdose nicht erlaubt.",
+      "Du setzt sie auf die andere Seite des Spiegels, 90 cm von der Dusche entfernt, und sicherst sie über den FI 30 mA.",
+      "Die Leuchte über der Dusche liegt auf 2,20 m, also in Bereich 1: mindestens IPX4 und vom Hersteller für diesen Bereich zugelassen."
+     ],
+     "erg": "Steckdose außerhalb der Bereiche, Leuchte passend. Beides steht im Plan, der zur DiCo kommt."
+    }
+   ],
+   "fehler": [
+    "Leitung nach Tabelle gewählt, aber die Häufung mehrerer Stromkreise im selben Rohr vergessen.",
+    "Nur ein FI für die ganze Wohnung.",
+    "FI nur mit der Prüftaste getestet. Die Taste ersetzt die Messung nicht.",
+    "Isolation mit angeschlossenen Geräten gemessen. Das verfälscht den Wert und kann Elektronik beschädigen."
+   ],
+   "check": [
+    "Stufe nach Teil 37 mit dem Kunden vereinbart",
+    "Alle Stromkreise gerechnet und im Verteiler beschriftet",
+    "Bereiche im Bad kontrolliert",
+    "Messprotokoll ausgefüllt",
+    "Schema und Messprotokoll als Anlage zur DiCo"
+   ]
+  },
+  "CEI 0-21": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die CEI 0-21 ist die Anschlussregel für das Niederspannungsnetz. Sie gilt für normale Verbraucher und für Anlagen, die selbst Strom erzeugen, also PV-Anlagen und Batteriespeicher.",
+      "Der Grundgedanke: Deine Anlage darf das Netz nicht stören. Fällt das Netz aus oder wird es abgeschaltet, darf sie nicht weiter einspeisen, weil sonst jemand, der an der Leitung arbeitet, in Gefahr ist."
+     ]
+    },
+    {
+     "t": "Die wichtigsten Geräte in der PV-Anlage",
+     "p": [
+      "Die Norm benutzt italienische Kürzel. Diese vier brauchst du für das Schema:"
+     ],
+     "tab": {
+      "k": [
+       "Kürzel",
+       "Name",
+       "Aufgabe"
+      ],
+      "z": [
+       [
+        "DG",
+        "dispositivo generale",
+        "Trennt die ganze Anlage des Kunden vom Netz"
+       ],
+       [
+        "DDI",
+        "dispositivo di interfaccia",
+        "Trennt die Erzeugungsanlage vom Netz"
+       ],
+       [
+        "SPI",
+        "sistema di protezione di interfaccia",
+        "Überwacht Spannung und Frequenz und löst das DDI aus"
+       ],
+       [
+        "DDG",
+        "dispositivo di generatore",
+        "Trennt den einzelnen Generator, z. B. den Wechselrichter"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Die Grenze von 11,08 kW",
+     "p": [
+      "Bei einer gesamten Erzeugungsleistung bis 11,08 kW darf der Schnittstellenschutz (SPI) im Wechselrichter sitzen. Darüber brauchst du ein eigenes Schutzrelais. Ein Batteriespeicher zählt als Generator, auch wenn er nur Strom aus der PV-Anlage speichert."
+     ],
+     "tab": {
+      "k": [
+       "",
+       "bis 11,08 kW",
+       "über 11,08 kW"
+      ],
+      "z": [
+       [
+        "SPI",
+        "Im Wechselrichter erlaubt",
+        "Eigenes Schutzrelais"
+       ],
+       [
+        "Regelmäßige Prüfung",
+        "Autotest jedes Jahr, Ergebnis ins Register",
+        "Prüfung mit Prüfkoffer alle 5 Jahre, Ergebnis an den Netzbetreiber"
+       ]
+      ]
+     },
+     "n": "Einphasig sind höchstens 6 kW Erzeugung erlaubt. Darüber wird dreiphasig angeschlossen."
+    },
+    {
+     "t": "Ladestationen und CIR",
+     "p": [
+      "Das CIR ist ein Steuergerät, das die Ladeleistung auf ein Signal von außen anpassen kann. Seine Anforderungen stehen im Allegato X.",
+      "Seit 01.01.2027 ist es für neue und ersetzte Ladepunkte bis 22 kW Pflicht, die nicht öffentlich zugänglich sind. Ein CIR je Anschluss (POD) reicht, auch für mehrere Ladestationen. Es darf in einem anderen Gerät eingebaut sein."
+     ],
+     "n": "Frag den Hersteller vor der Bestellung, ob die Ladestation das CIR enthält und welche Erklärung er dazu liefert."
+    },
+    {
+     "t": "Unterlagen für den Netzbetreiber",
+     "p": [
+      "Für die Inbetriebnahme brauchst du in der Regel:"
+     ],
+     "l": [
+      "Konformitätserklärung des Herstellers für Wechselrichter und Speicher nach CEI 0-21",
+      "Einpoliges Schema mit DG, DDI, SPI und DDG",
+      "Ergebnis des Autotests oder Prüfprotokoll des Schutzrelais",
+      "DiCo mit Anlagen",
+      "Unterschriebenes Regolamento di esercizio"
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "PV mit Speicher im Einfamilienhaus",
+     "lage": "9 kWp Module, dreiphasiger Hybrid-Wechselrichter mit 8 kW, Batterie hinter demselben Wechselrichter.",
+     "s": [
+      "Zählen muss die Leistung am Wechselrichter: 8 kW. Die Batterie hängt auf der DC-Seite am selben Gerät und erhöht sie nicht.",
+      "8 kW liegt unter 11,08 kW, also reicht der eingebaute SPI.",
+      "Du prüfst, ob genau dieses Modell mit dieser Batterie in der Herstellererklärung steht.",
+      "Nach der Inbetriebnahme startest du den Autotest und speicherst das Ergebnis."
+     ],
+     "erg": "Kein externes Schutzrelais. Das Autotest-Protokoll kommt zur DiCo."
+    },
+    {
+     "t": "Eine Anlage wird erweitert",
+     "lage": "Bestand: Wechselrichter mit 8 kW. Der Kunde will eine zweite Dachfläche mit eigenem 5-kW-Wechselrichter.",
+     "s": [
+      "Gesamtleistung: 8 + 5 = 13 kW.",
+      "13 kW liegt über 11,08 kW. Die eingebauten SPI der beiden Geräte reichen nicht mehr.",
+      "Du planst ein externes SPI mit DDI, das beide Wechselrichter gemeinsam trennt.",
+      "Die Änderung meldest du vorher beim Netzbetreiber an."
+     ],
+     "erg": "Die Erweiterung löst ein Schutzrelais und die Prüfung alle 5 Jahre aus. Das gehört schon ins Angebot."
+    }
+   ],
+   "fehler": [
+    "Batteriespeicher mit eigenem Wechselrichter nicht zur Leistung dazugerechnet.",
+    "Wechselrichter eingebaut, der für ein anderes Land eingestellt ist.",
+    "Autotest nicht gemacht oder das Ergebnis nicht gespeichert.",
+    "Den Kunden nicht auf die jährliche Kontrolle hingewiesen."
+   ],
+   "check": [
+    "Gesamte Erzeugungsleistung samt Speicher gerechnet",
+    "Herstellererklärung für genau dieses Modell vorhanden",
+    "Autotest bzw. Relaisprüfung gespeichert",
+    "Bei Ladestation: CIR geklärt",
+    "Unterlagen an den Netzbetreiber geschickt"
+   ]
+  },
+  "CEI EN IEC 61439-3": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Diese Norm gilt für Verteiler, die jeder bedienen darf: Wohnungsverteiler und kleine Verteiler in Büros oder Geschäften. Sie heißen DBO. Die Grenzen sind 250 A für den ganzen Verteiler und 125 A je Abgang.",
+      "Setzt du Geräte in ein leeres Gehäuse, bist du der Hersteller des fertigen Verteilers. Die CE-Kennzeichnung der einzelnen Geräte deckt den fertigen Verteiler nicht ab."
+     ]
+    },
+    {
+     "t": "Wärme im Verteiler",
+     "p": [
+      "Jedes Gerät gibt Wärme ab. Wird es im Gehäuse zu heiß, lösen Schutzschalter zu früh aus und altern schneller. Darum vergleichst du zwei Zahlen: die Verlustleistung aller Geräte und die Wärme, die das Gehäuse abgeben kann. Beide stehen in den Datenblättern."
+     ],
+     "n": "Rechnest du jedes Gerät mit vollem Nennstrom, liegst du auf der sicheren Seite."
+    },
+    {
+     "t": "Schutz vor Berührung",
+     "p": [
+      "Ein Laie öffnet die Tür und schaltet einen Automaten ein. Dabei darf er nichts Spannungsführendes erreichen:"
+     ],
+     "l": [
+      "Alle freien Plätze mit Blindabdeckungen schließen.",
+      "Abdeckung nur mit Werkzeug lösbar.",
+      "Schutzleiter mit allen Metallteilen des Gehäuses verbinden.",
+      "Schutzart passend zum Ort wählen, im Freien oder in der Garage höher als in der Wohnung."
+     ]
+    },
+    {
+     "t": "Stückprüfung und Typenschild",
+     "p": [
+      "Jeden Verteiler prüfst du einzeln, bevor er in Betrieb geht: Sichtkontrolle, Klemmen nachziehen, Verdrahtung, Schutzleiter und Isolation. Auf das Typenschild gehören:"
+     ],
+     "l": [
+      "dein Firmenname als Hersteller",
+      "Bezeichnung oder Nummer des Verteilers",
+      "Norm CEI EN IEC 61439-3",
+      "Herstellungsdatum",
+      "Nennstrom und Nennspannung, soweit nicht in den Unterlagen angegeben"
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Wärme nachrechnen",
+     "lage": "Gehäuse mit 40 W zulässiger Verlustleistung. Eingebaut: Hauptschalter 5 W, zwei FI zu je 4 W, acht Automaten zu je 2,5 W.",
+     "s": [
+      "FI: 2 × 4 = 8 W.",
+      "Automaten: 8 × 2,5 = 20 W.",
+      "Zusammen: 5 + 8 + 20 = 33 W.",
+      "33 W ist weniger als 40 W."
+     ],
+     "erg": "Das Gehäuse passt. Die Rechnung legst du zu den Unterlagen."
+    },
+    {
+     "t": "Einen Verteiler erweitern",
+     "lage": "Im selben Verteiler sollen sechs Automaten dazukommen. Platz wäre vorhanden.",
+     "s": [
+      "Zusätzlich: 6 × 2,5 = 15 W.",
+      "Neue Summe: 33 + 15 = 48 W.",
+      "48 W ist mehr als 40 W. Der freie Platz allein sagt also nichts aus.",
+      "Du nimmst ein größeres Gehäuse oder setzt einen zweiten Verteiler."
+     ],
+     "erg": "Die Erweiterung im alten Gehäuse ist nicht zulässig, obwohl Platz ist."
+    }
+   ],
+   "fehler": [
+    "Freie Plätze offen gelassen.",
+    "Typenschild vergessen oder nur das Schild des leeren Gehäuses belassen.",
+    "Bei einer Erweiterung nur den Platz geprüft, nicht die Wärme.",
+    "Automaten und FI verschiedener Hersteller mit einer Kammschiene verbunden, die dafür nicht freigegeben ist."
+   ],
+   "check": [
+    "Verlustleistung gerechnet",
+    "Alle Plätze abgedeckt",
+    "Klemmen nachgezogen",
+    "Schutzleiter und Isolation gemessen",
+    "Typenschild angebracht, Stromkreise beschriftet",
+    "Schaltplan im Verteiler und bei der DiCo"
+   ]
+  },
+  "CEI EN IEC 61439-1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Teil 1 enthält die Regeln, die für alle Niederspannungs-Verteiler gelten. Allein reicht er nie: Dazu kommt immer der passende Produktteil."
+     ],
+     "tab": {
+      "k": [
+       "Teil",
+       "Wofür"
+      ],
+      "z": [
+       [
+        "Teil 2",
+        "Leistungsverteiler, Hauptverteiler in Betrieben"
+       ],
+       [
+        "Teil 3",
+        "Verteiler, die Laien bedienen (DBO)"
+       ],
+       [
+        "Teil 4",
+        "Baustromverteiler"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Zwei Hersteller, zwei Aufgaben",
+     "p": [
+      "Die Norm unterscheidet den ursprünglichen Hersteller und den Hersteller des fertigen Verteilers. Der erste entwickelt das System (Gehäuse, Schienen, Einbausätze) und weist nach, dass die Bauart sicher ist. Der zweite baut daraus den konkreten Verteiler. Das bist du. Hältst du dich an seine Montagevorgaben, darfst du seine Nachweise verwenden. Weichst du ab, musst du den Nachweis selbst führen."
+     ]
+    },
+    {
+     "t": "Bauartnachweis",
+     "p": [
+      "Nachgewiesen werden unter anderem Erwärmung, Kurzschlussfestigkeit, Isolation, Schutzart, Schutzleiter und mechanische Festigkeit. Dafür gibt es drei Wege: Prüfung im Labor, Berechnung oder Vergleich mit einer geprüften Ausführung. Nicht jeder Weg ist für jeden Punkt erlaubt."
+     ]
+    },
+    {
+     "t": "Stücknachweis",
+     "p": [
+      "Diesen Teil machst du an jedem Verteiler selbst:"
+     ],
+     "l": [
+      "Schutzart, Luft- und Kriechstrecken kontrollieren",
+      "Schutzleiter prüfen: Der Widerstand zwischen Metallteilen und Schutzleiterklemme darf höchstens 0,1 Ω betragen",
+      "Einbau der Geräte, Verdrahtung und Klemmen kontrollieren",
+      "Isolation prüfen",
+      "Funktion testen und alles im Protokoll festhalten"
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Hauptverteiler für eine Werkstatt",
+     "lage": "Verteiler mit 125 A nach Teil 2. Der Planer gibt am Einbauort einen Kurzschlussstrom von 10 kA an.",
+     "s": [
+      "Du wählst ein System, das für mindestens 125 A und mehr als 10 kA nachgewiesen ist, z. B. 15 kA.",
+      "Du baust Schienen und Halter genau in den Abständen ein, die der Hersteller vorgibt.",
+      "Der Hauptschalter und die Abgänge haben ein Ausschaltvermögen von mindestens 10 kA.",
+      "Nach dem Zusammenbau machst du den Stücknachweis und füllst das Protokoll aus."
+     ],
+     "erg": "Bauartnachweis vom Systemhersteller, Stücknachweis von dir. Beides kommt in die Mappe."
+    },
+    {
+     "t": "Ein fremdes Gerät einbauen",
+     "lage": "Der vorgesehene Leistungsschalter ist nicht lieferbar. Ein anderer Hersteller hätte einen mit gleichem Nennstrom.",
+     "s": [
+      "Gleicher Nennstrom heißt nicht gleiche Wärme und gleiche Kurzschlussfestigkeit.",
+      "Der Nachweis des Systems gilt nur für die geprüften Geräte.",
+      "Du fragst beim Systemhersteller nach, ob er den Tausch freigibt."
+     ],
+     "erg": "Ohne schriftliche Freigabe wartest du auf das Originalgerät."
+    }
+   ],
+   "fehler": [
+    "Teil 1 allein in der DiCo angegeben, ohne Teil 2 oder Teil 3.",
+    "Geräte getauscht, ohne den Nachweis zu prüfen.",
+    "Den Kurzschlussstrom am Einbauort nicht ermittelt."
+   ],
+   "check": [
+    "Produktteil (2 oder 3) zusätzlich angegeben",
+    "Kurzschlussfestigkeit passt zum Einbauort",
+    "Montagevorgaben des Systems eingehalten",
+    "Stücknachweis ausgefüllt und abgelegt"
+   ]
+  },
+  "CEI EN IEC 62305-1÷4": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die vier Teile gehören zusammen. Teil 1 erklärt die Grundlagen, Teil 2 das Risiko, Teil 3 den Schutz des Gebäudes und Teil 4 den Schutz der elektrischen Anlage.",
+      "Ein Blitz ist auch ohne Treffer gefährlich. Schlägt er in der Nähe oder in die Zuleitung ein, entstehen Überspannungen, die Geräte zerstören und Brände auslösen können."
+     ]
+    },
+    {
+     "t": "Teil 2: Braucht das Gebäude Schutz?",
+     "p": [
+      "Das Risiko hängt von vier Dingen ab: wie oft es am Ort blitzt, wie groß und frei stehend das Gebäude ist, was darin ist und welche Leitungen hineinführen. Das berechnete Risiko wird mit dem zulässigen verglichen. Liegt es darüber, sind Maßnahmen nötig. Die Berechnung macht normalerweise ein Techniker mit eigenem Programm."
+     ]
+    },
+    {
+     "t": "Teil 3: Äußerer Blitzschutz",
+     "p": [
+      "Er besteht aus Fangeinrichtung am Dach, Ableitungen und Erdung. Je höher die Schutzklasse, desto dichter das Netz:"
+     ],
+     "tab": {
+      "k": [
+       "Schutzklasse",
+       "Radius der Blitzkugel",
+       "Maschenweite am Dach"
+      ],
+      "z": [
+       [
+        "I",
+        "20 m",
+        "5 × 5 m"
+       ],
+       [
+        "II",
+        "30 m",
+        "10 × 10 m"
+       ],
+       [
+        "III",
+        "45 m",
+        "15 × 15 m"
+       ],
+       [
+        "IV",
+        "60 m",
+        "20 × 20 m"
+       ]
+      ]
+     },
+     "n": "Metallteile und PV-Module brauchen einen Trennungsabstand zur Fangeinrichtung, sonst springt der Blitz über."
+    },
+    {
+     "t": "Teil 4: Überspannungsschutz",
+     "p": [
+      "Überspannungsschutzgeräte (SPD) setzt du in Stufen:"
+     ],
+     "tab": {
+      "k": [
+       "Typ",
+       "Wo",
+       "Wogegen"
+      ],
+      "z": [
+       [
+        "Typ 1",
+        "Hauptverteiler bei Gebäuden mit äußerem Blitzschutz",
+        "Teile des direkten Blitzstroms"
+       ],
+       [
+        "Typ 2",
+        "Haupt- und Unterverteiler",
+        "Überspannungen durch nahe Einschläge und Schalthandlungen"
+       ],
+       [
+        "Typ 3",
+        "Direkt beim Gerät",
+        "Restliche Spannungsspitzen"
+       ]
+      ]
+     },
+     "n": "Die Anschlussleitungen müssen kurz sein, zusammen möglichst höchstens 0,5 m. Jeder Meter mehr verschlechtert den Schutz."
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Hof mit PV-Anlage",
+     "lage": "Frei stehender Stadel mit 20 kWp, Freileitung, kein äußerer Blitzschutz. Die Berechnung verlangt Überspannungsschutz, aber keine Fangeinrichtung.",
+     "s": [
+      "Auf der AC-Seite kommt ein SPD in den Hauptverteiler, nach Vorgabe der Berechnung.",
+      "Auf der DC-Seite kommt ein SPD für PV-Anlagen in die Nähe des Wechselrichters. Seine Spannung muss zur höchsten Stringspannung passen.",
+      "Ist die DC-Leitung länger als 10 m, prüfst du einen zweiten SPD bei den Modulen.",
+      "Du hältst die Anschlussleitungen kurz und verbindest das Modulgestell mit dem Potentialausgleich."
+     ],
+     "erg": "In der DiCo stehen CEI 64-8 und CEI EN IEC 62305-4. Die Berechnung liegt bei."
+    },
+    {
+     "t": "PV auf einem Haus mit Blitzschutz",
+     "lage": "Auf dem Dach liegt schon eine Fangeinrichtung. Der Kunde will 24 Module.",
+     "s": [
+      "Die Module sollen im geschützten Bereich der Fangeinrichtung liegen.",
+      "Der nötige Trennungsabstand wird vom Blitzschutz-Techniker berechnet.",
+      "Lässt er sich nicht einhalten, ändert sich das Konzept: Gestell einbinden und Typ 1 auch auf der DC-Seite."
+     ],
+     "erg": "Ohne Abstimmung mit dem Blitzschutz-Techniker montierst du die Module nicht."
+    }
+   ],
+   "fehler": [
+    "SPD mit langen Anschlussleitungen eingebaut.",
+    "SPD auf der DC-Seite für zu kleine Spannung gewählt.",
+    "Module direkt neben der Fangleitung montiert.",
+    "Anzeige am SPD dem Kunden nicht erklärt. Ein defekter SPD schützt nicht mehr."
+   ],
+   "check": [
+    "Risikobewertung vorhanden",
+    "SPD-Typ und Spannung passen",
+    "Anschlussleitungen kurz",
+    "Trennungsabstand geklärt",
+    "Kunde kennt die Defektanzeige"
+   ]
+  },
+  "CEI 82-25": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die CEI 82-25 ist ein Leitfaden. Sie führt durch ein ganzes PV-Projekt und verweist für die verbindlichen Anforderungen auf andere Normen, vor allem CEI 64-8 Abschnitt 712, CEI 0-21 und CEI EN 62446-1. Für dich ist sie das Nachschlagewerk bei Planung und Montage."
+     ]
+    },
+    {
+     "t": "Standort und Ertrag",
+     "p": [
+      "Vor dem Angebot klärst du Ausrichtung, Neigung und Verschattung. In den Bergen zählt der Horizont: Steht im Winter ein Berg vor der Sonne, sinkt der Ertrag stark. Kamine, Gauben und Antennen verschatten oft nur einzelne Module. Dagegen helfen eine geschickte Aufteilung der Strings oder Optimierer."
+     ]
+    },
+    {
+     "t": "Strings auslegen",
+     "p": [
+      "Die Spannung eines Moduls steigt bei Kälte und sinkt bei Hitze. Darum prüfst du beide Enden:"
+     ],
+     "l": [
+      "Kältester Fall: Die Leerlaufspannung des Strings muss unter der höchsten DC-Spannung des Wechselrichters bleiben. Sonst geht er kaputt.",
+      "Heißester Fall: Die Arbeitsspannung des Strings muss im Arbeitsbereich des Wechselrichters bleiben. Sonst verliert die Anlage Ertrag.",
+      "Strom: Der höchste Strom der Module muss zum Eingang des Wechselrichters passen.",
+      "In einen String gehören nur Module mit gleicher Ausrichtung und Neigung, außer du verwendest Optimierer."
+     ]
+    },
+    {
+     "t": "Montage",
+     "p": [
+      "Auf dem Dach entscheidet die Sorgfalt:"
+     ],
+     "l": [
+      "Unterkonstruktion für Wind und Schnee am Ort berechnen lassen. Die Schneelast steigt mit der Höhe.",
+      "Stecker nur vom gleichen Typ und Hersteller zusammenstecken.",
+      "DC-Leitungen befestigen, nicht auf den Ziegeln liegen lassen und vor scharfen Kanten schützen.",
+      "Plus und Minus eng nebeneinander führen. Große Schleifen fangen Überspannungen ein.",
+      "Dachdurchführungen abdichten und fotografieren, bevor Module darüberliegen."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Kälteste und heißeste Spannung rechnen",
+     "lage": "20 Module je String. Ein Modul hat 41 V Leerlaufspannung (−0,27 % je Grad) und 34 V Arbeitsspannung (−0,34 % je Grad). Wechselrichter: höchstens 1000 V, Arbeitsbereich 200 bis 800 V.",
+     "s": [
+      "Kälte: −15 °C liegt 40 Grad unter den 25 °C des Datenblatts. 40 × 0,27 % = 10,8 % mehr.",
+      "41 V × 1,108 = 45,4 V je Modul, mal 20 = 909 V. Das ist unter 1000 V.",
+      "Hitze: 70 °C Modultemperatur liegt 45 Grad darüber. 45 × 0,34 % = 15,3 % weniger.",
+      "34 V × 0,847 = 28,8 V je Modul, mal 20 = 576 V. Das liegt im Arbeitsbereich."
+     ],
+     "erg": "20 Module passen. Mit 23 Modulen wären es bei Kälte 1045 V, das ist zu viel."
+    },
+    {
+     "t": "Ost-West-Dach",
+     "lage": "24 Module: 12 nach Osten, 12 nach Westen. Der Wechselrichter hat zwei getrennte Eingänge (MPP-Tracker).",
+     "s": [
+      "Jede Dachseite bekommt einen eigenen String an einem eigenen Eingang.",
+      "Du prüfst, ob 12 Module die Startspannung erreichen: bei Hitze 12 × 28,8 = 346 V.",
+      "Beide Strings beschriftest du an Modul, Leitung und Wechselrichter."
+     ],
+     "erg": "Beide Seiten arbeiten unabhängig. Alle 24 in einem String würden sich gegenseitig bremsen."
+    }
+   ],
+   "fehler": [
+    "Nur mit den Werten bei 25 °C gerechnet.",
+    "Stecker verschiedener Hersteller kombiniert. Das ist eine häufige Brandursache.",
+    "Stringplan nach der Montage nicht an die Wirklichkeit angepasst."
+   ],
+   "check": [
+    "Spannung bei Kälte und Hitze gerechnet",
+    "Statik für Wind und Schnee geklärt",
+    "Stecker und Leitungen kontrolliert",
+    "Stringplan entspricht der Montage",
+    "Seriennummern erfasst"
+   ]
+  },
+  "CEI EN 62446-1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Diese Norm legt fest, was du bei der Übergabe einer PV-Anlage prüfst und welche Unterlagen der Kunde bekommt. Mit ihr kannst du Jahre später zeigen, dass die Anlage in Ordnung war."
+     ]
+    },
+    {
+     "t": "Die Unterlagen",
+     "p": [
+      "Zur Mappe gehören:"
+     ],
+     "l": [
+      "Anlagendaten: Leistung, Module, Wechselrichter, Datum, Errichter",
+      "Schaltplan mit Strings, Leitungen, Schutz- und Trenneinrichtungen",
+      "Stringplan: welches Modul in welchem String liegt",
+      "Datenblätter und Angaben zur Unterkonstruktion",
+      "Hinweise für Betrieb, Störung und Notabschaltung",
+      "Prüfprotokolle"
+     ]
+    },
+    {
+     "t": "Die Prüfungen in der richtigen Reihenfolge",
+     "p": [
+      "Kategorie 1 machst du bei jeder Anlage:"
+     ],
+     "l": [
+      "Sichtprüfung der DC- und AC-Seite",
+      "Schutzleiter und Potentialausgleich auf Durchgang",
+      "Polarität jedes Strings",
+      "Leerlaufspannung jedes Strings",
+      "Kurzschlussstrom oder Betriebsstrom jedes Strings",
+      "Funktion von Schaltern und Wechselrichter",
+      "Isolation der DC-Seite"
+     ],
+     "n": "Die DC-Seite steht bei Licht immer unter Spannung. Stecker nie unter Last trennen, das zieht einen Lichtbogen."
+    },
+    {
+     "t": "Isolationswerte der DC-Seite",
+     "p": [
+      "Gemessen wird gegen Erde. Die Prüfspannung richtet sich nach der Spannung des Strings:"
+     ],
+     "tab": {
+      "k": [
+       "Stringspannung",
+       "Prüfspannung",
+       "Mindestwert"
+      ],
+      "z": [
+       [
+        "bis 120 V",
+        "250 V",
+        "0,5 MΩ"
+       ],
+       [
+        "120 bis 500 V",
+        "500 V",
+        "1 MΩ"
+       ],
+       [
+        "500 bis 1000 V",
+        "1000 V",
+        "1 MΩ"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Kategorie 2",
+     "p": [
+      "Kennlinienmessung und Thermografie sind zusätzliche Prüfungen. Sie lohnen sich bei größeren Anlagen, bei Verdacht auf einen Fehler oder wenn der Kunde sie verlangt."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Ein String fällt aus dem Rahmen",
+     "lage": "Zwei gleiche Strings mit je 20 Modulen (41 V Leerlaufspannung, −0,27 % je Grad), Modultemperatur 30 °C.",
+     "s": [
+      "Erwartung: 30 °C sind 5 Grad über 25 °C, also 1,35 % weniger. 20 × 41 × 0,9865 = 809 V.",
+      "Messung String 1: 805 V. Das passt.",
+      "Messung String 2: 765 V. Es fehlen gut 40 V, also die Spannung eines Moduls.",
+      "Du suchst im Stringplan und findest ein Modul, das nicht eingebunden ist.",
+      "Nach der Korrektur misst du noch einmal: 804 V."
+     ],
+     "erg": "Ohne den Vergleich mit dem Rechenwert wäre der Fehler erst am Ertrag aufgefallen."
+    },
+    {
+     "t": "Kurzschlussstrom beurteilen",
+     "lage": "Datenblatt: 13,5 A bei 1000 W/m². Du misst bei 600 W/m².",
+     "s": [
+      "Erwartung: 13,5 × 600 ÷ 1000 = 8,1 A.",
+      "Messung: 8,0 A und 7,9 A.",
+      "Beide Werte liegen nahe beieinander und nahe am Rechenwert."
+     ],
+     "erg": "Die Strings sind in Ordnung. Zur Messung gehört immer die Einstrahlung, sonst sagt der Strom nichts aus."
+    }
+   ],
+   "fehler": [
+    "Messwerte ohne Temperatur und Einstrahlung notiert.",
+    "Isolation gemessen, obwohl Überspannungsschutz oder Wechselrichter noch angeschlossen waren.",
+    "Nur die Werte des Wechselrichters abgelesen statt selbst gemessen."
+   ],
+   "check": [
+    "Alle Strings gemessen und verglichen",
+    "Temperatur und Einstrahlung notiert",
+    "Isolation gemessen",
+    "Mappe vollständig",
+    "Kunde kennt die Notabschaltung"
+   ]
+  },
+  "CEI 100-7": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Der Leitfaden beschreibt Empfangsanlagen für Fernsehen und Radio, über Antenne und Satellit. Das Ziel ist an jeder Dose ein Signal, das stark genug, aber nicht zu stark und möglichst ungestört ist. Er zeigt auch, wie du die Anlage sicher befestigst und erdest."
+     ]
+    },
+    {
+     "t": "Signal richtig verteilen",
+     "p": [
+      "Jedes Bauteil kostet Signal: Kabel, Verteiler, Multischalter und Dosen. Diese Dämpfung rechnest du vom Kopf der Anlage bis zur letzten Dose zusammen. Die Pegel an der Dose sollen in diesem Bereich liegen:"
+     ],
+     "tab": {
+      "k": [
+       "Signal",
+       "Pegel an der Dose"
+      ],
+      "z": [
+       [
+        "Digitales Antennenfernsehen (DVB-T)",
+        "45 bis 74 dBµV"
+       ],
+       [
+        "Satellit (SAT-ZF)",
+        "47 bis 77 dBµV"
+       ]
+      ]
+     },
+     "n": "Neben dem Pegel zählt die Qualität des Signals. Ein Verstärker hebt auch Störungen an und macht ein schlechtes Signal nicht besser."
+    },
+    {
+     "t": "Kopf der Anlage",
+     "p": [
+      "Die Antenne montierst du dort, wo freie Sicht zum Sender oder Satelliten besteht. In engen Tälern misst du zuerst, bevor du bohrst. Bei mehreren Wohnungen ist eine gemeinsame Anlage mit Multischalter sauberer als eine Schüssel je Balkon. Der Mast muss Wind und Schnee aushalten."
+     ]
+    },
+    {
+     "t": "Erdung und Potentialausgleich",
+     "p": [
+      "Hier gilt die CEI EN 60728-11. Die Kabelschirme verbindest du mit dem Potentialausgleich, üblich sind mindestens 4 mm² Kupfer. Muss der Mast selbst geerdet werden, sind es mindestens 16 mm² Kupfer. Hat das Gebäude einen äußeren Blitzschutz, stimmst du dich mit dem Blitzschutz-Techniker ab."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Pegel bis zur letzten Dose",
+     "lage": "SAT-Anlage, 75 dBµV am Ausgang des LNB. Längste Leitung 30 m, Kabel mit 0,28 dB je Meter, Multischalter 5 dB, Dose 1 dB.",
+     "s": [
+      "Kabel: 30 × 0,28 = 8,4 dB.",
+      "Zusammen: 8,4 + 5 + 1 = 14,4 dB.",
+      "Pegel an der Dose: 75 − 14,4 = 60,6 dBµV."
+     ],
+     "erg": "60,6 liegt zwischen 47 und 77. Ein Verstärker ist nicht nötig."
+    },
+    {
+     "t": "Eine Wohnung hat kein Bild",
+     "lage": "Kondominium, alle Wohnungen empfangen gut, nur eine nicht.",
+     "s": [
+      "Du misst an der Dose: 38 dBµV, zu wenig.",
+      "Am Ausgang des Multischalters für diese Wohnung: 68 dBµV, in Ordnung.",
+      "Der Fehler liegt also in der Leitung. In einer Zwischendose findest du einen schlecht montierten Stecker.",
+      "Neuer Stecker, neue Messung: 59 dBµV."
+     ],
+     "erg": "Von der Dose rückwärts messen spart das Tauschen von Teilen auf Verdacht."
+    }
+   ],
+   "fehler": [
+    "Verstärker eingebaut, statt die Dämpfung zu rechnen.",
+    "Nicht benutzte Ausgänge ohne Abschlusswiderstand gelassen.",
+    "Kabelschirm nicht mit dem Potentialausgleich verbunden."
+   ],
+   "check": [
+    "Pegel an jeder Dose gemessen und notiert",
+    "Mast fest und dicht montiert",
+    "Potentialausgleich hergestellt",
+    "Schema der Verteilung bei der DiCo"
+   ]
+  },
+  "CEI 64-100/2": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Dieser Teil behandelt die einzelne Wohnung. Er beschreibt die Infrastruktur unter Putz: Rohre, Dosen und Kästen für Strom, Elektronik und Kommunikation. Die Leitungen kommen später hinein und lassen sich tauschen. Ein gut geplantes Rohr hält länger als jede Technik, die man durchzieht."
+     ]
+    },
+    {
+     "t": "Sternförmig statt von Dose zu Dose",
+     "p": [
+      "Für Netzwerk und Fernsehen führt von jeder Dose ein eigener Weg zum Kommunikationsverteiler der Wohnung. So lässt sich jede Leitung einzeln tauschen. Der Verteiler liegt am besten in der Nähe des Elektroverteilers, braucht Platz für Router und Switch und eine Steckdose."
+     ]
+    },
+    {
+     "t": "Trennen",
+     "p": [
+      "Strom und Kommunikation bekommen getrennte Rohre und getrennte Dosen. Das schützt vor Störungen und vor gefährlicher Spannung auf einer Datenleitung. In gemeinsamen Kästen brauchst du eine Trennwand."
+     ]
+    },
+    {
+     "t": "Reserven einplanen",
+     "p": [
+      "Ein leeres Rohr kostet beim Rohbau wenig und später viel:"
+     ],
+     "l": [
+      "Rohre so groß wählen, dass sich Leitungen nachziehen lassen.",
+      "Enge Bögen vermeiden und lange Strecken mit Dosen unterteilen.",
+      "Mindestens ein leeres Rohr zum Dach für PV oder Antenne und eines zur Garage für eine Ladestation.",
+      "Leere Rohre beschriften und mit Zugdraht versehen."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Wohnung mit vier Zimmern",
+     "lage": "Komplette Sanierung, 95 m². Der Kunde will Netzwerk im Wohnzimmer, Büro und in zwei Schlafzimmern.",
+     "s": [
+      "Kommunikationsverteiler im Gang neben dem Elektroverteiler, mit Steckdose.",
+      "Je Zimmer ein eigenes Rohr zum Verteiler, im Wohnzimmer zwei.",
+      "In der Mitte der Wohnung eine Deckendose für einen WLAN-Zugangspunkt.",
+      "Ein leeres Rohr vom Elektroverteiler zum Dachboden.",
+      "Vor dem Verputzen alle Wände fotografieren."
+     ],
+     "erg": "Der Kunde bekommt Fotos und Rohrplan. Beides liegt auch im Projekt."
+    },
+    {
+     "t": "Später kommt Glasfaser",
+     "lage": "Fünf Jahre danach will derselbe Kunde Glasfaser bis ins Büro.",
+     "s": [
+      "Im Rohr zum Büro liegt ein Netzwerkkabel, es ist noch Platz.",
+      "Du ziehst mit dem vorhandenen Kabel eine Glasfaser nach.",
+      "Die Wand bleibt zu."
+     ],
+     "erg": "Eine Stunde Arbeit statt Stemmen, Verputzen und Malen."
+    }
+   ],
+   "fehler": [
+    "Datenleitung in dasselbe Rohr wie Strom gelegt.",
+    "Kommunikationsverteiler ohne Steckdose oder ohne Lüftung.",
+    "Leere Rohre nicht beschriftet, nach Jahren findet sie niemand mehr."
+   ],
+   "check": [
+    "Strom und Kommunikation getrennt",
+    "Alle Wege sternförmig",
+    "Reserverohre mit Zugdraht und Beschriftung",
+    "Fotos vor dem Verputzen",
+    "Rohrplan übergeben"
+   ]
+  },
+  "CEI 64-100/1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Teil 1 behandelt den gemeinsamen Teil eines Gebäudes mit mehreren Wohnungen: die Steigzonen. Durch sie laufen Strom, Telefon, Glasfaser, Fernsehen und Sprechanlage vom Hausanschluss in jeden Stock. Der Leitfaden richtet sich vor allem an Planer, weil der Platz schon im Rohbauplan stehen muss."
+     ]
+    },
+    {
+     "t": "Was eine gute Steigzone ausmacht",
+     "p": [
+      "Diese Punkte klärst du vor Baubeginn:"
+     ],
+     "l": [
+      "Lage im gemeinsamen Teil des Gebäudes, zugänglich ohne durch eine Wohnung zu gehen",
+      "Möglichst gerade von unten nach oben",
+      "Getrennte Wege für Strom und Kommunikation",
+      "In jedem Stock eine zugängliche Dose oder Nische",
+      "Platz für spätere Leitungen"
+     ]
+    },
+    {
+     "t": "Brandschutz nicht vergessen",
+     "p": [
+      "Eine Steigzone verbindet alle Stockwerke. Ohne Abschottung kann sich Feuer und Rauch darin ausbreiten. Geht sie durch Brandabschnitte, verschließt du die Öffnungen mit geprüften Systemen, siehe UNI EN 1366-3."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Neubau mit 6 Wohnungen",
+     "lage": "Drei Stockwerke mit je zwei Wohnungen, Technikraum im Keller.",
+     "s": [
+      "Du legst mit dem Planer eine Steigzone im Stiegenhaus fest, getrennt für Strom und Kommunikation.",
+      "Für jede Wohnung führt ein eigenes Rohr vom Zählerraum zum Wohnungsverteiler.",
+      "Für Kommunikation führt je Wohnung ein eigenes Rohr vom Technikraum, dazu ein leeres Reserverohr je Stock.",
+      "Die Durchbrüche in den Decken schottest du nach dem Einziehen ab."
+     ],
+     "erg": "In der DiCo stehen Teil 1 für die Steigzone und Teil 2 für die Wohnungen."
+    },
+    {
+     "t": "Altbau ohne Steigzone",
+     "lage": "Ein Kondominium aus den Siebzigern bekommt Glasfaser.",
+     "s": [
+      "Du suchst vorhandene Wege: alter Kamin außer Betrieb, Sprechanlagen-Rohr, Kellerdecke.",
+      "Der alte Kamin darf nur benutzt werden, wenn er sicher stillgelegt ist und kein Gerät mehr daran hängt.",
+      "Der Verwalter bestätigt das schriftlich. Dann ziehst du Rohre ein."
+     ],
+     "erg": "Ein Weg ist gefunden, ohne das Stiegenhaus aufzustemmen."
+    }
+   ],
+   "fehler": [
+    "Platz für die Steigzone zu spät angemeldet.",
+    "Strom und Datenleitungen im selben Rohr.",
+    "Deckendurchbrüche offen gelassen."
+   ],
+   "check": [
+    "Zugang in jedem Stock möglich",
+    "Wege getrennt und beschriftet",
+    "Reserve vorhanden",
+    "Brandabschottung gemacht und gekennzeichnet"
+   ]
+  },
+  "CEI 64-100/3": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Teil 3 gilt für Einfamilienhäuser, Reihenhäuser und Wohnanlagen. Anders als in einer Wohnung planst du hier auch den Weg über das Grundstück, mehrere Stockwerke, Garten und Garage."
+     ]
+    },
+    {
+     "t": "Vom Grundstück ins Haus",
+     "p": [
+      "Zwischen Grenze und Haus brauchst du getrennte Rohre für Strom und Kommunikation. Der Graben ist einmal offen, darum lohnen sich Reserven:"
+     ],
+     "l": [
+      "Schächte an der Grenze und bei Richtungsänderungen",
+      "Rohre mit leichtem Gefälle, damit Wasser nicht ins Haus läuft",
+      "Hauseinführung dicht gegen Wasser und Radon",
+      "Warnband über den Rohren",
+      "Lageplan mit Maßen ab Hausecke"
+     ]
+    },
+    {
+     "t": "Im Haus",
+     "p": [
+      "Ein Technikraum fasst Elektroverteiler, Kommunikationsverteiler und oft auch Wechselrichter und Speicher zusammen. Von dort führt ein senkrechter Weg in jedes Stockwerk. In größeren Häusern setzt du je Stock einen Unterverteiler."
+     ]
+    },
+    {
+     "t": "An später denken",
+     "p": [
+      "Die häufigsten Nachrüstungen sind PV, Speicher, Ladestation, Wärmepumpe, Kameras und Gartenbeleuchtung. Für jede davon legst du beim Neubau ein leeres Rohr."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Neues Einfamilienhaus",
+     "lage": "Zwei Stockwerke, Keller, Garage neben dem Haus. PV ist für später geplant.",
+     "s": [
+      "Von der Grenze: ein Rohr Strom, ein Rohr Kommunikation, ein Reserverohr.",
+      "Technikraum im Keller mit Platz für Wechselrichter und Speicher.",
+      "Leeres Rohr vom Technikraum zum Dach, groß genug für DC-Leitungen.",
+      "Leeres Rohr zur Garage für die Ladestation, dazu eine Datenleitung für die Steuerung.",
+      "Je Stock ein Weg für Strom und einer für Kommunikation."
+     ],
+     "erg": "PV und Ladestation lassen sich Jahre später ohne Stemmen anschließen."
+    },
+    {
+     "t": "Reihenhaus-Anlage",
+     "lage": "Vier Häuser mit gemeinsamer Zufahrt.",
+     "s": [
+      "Die Hauptleitung liegt im gemeinsamen Grund. Dort setzt du einen Schacht.",
+      "Von diesem Schacht führt zu jedem Haus ein eigenes Rohrpaar.",
+      "Im Lageplan markierst du, was gemeinsam ist und was zu welchem Haus gehört."
+     ],
+     "erg": "Bei einer Störung ist klar, wer zuständig ist."
+    }
+   ],
+   "fehler": [
+    "Kein Reserverohr im Graben.",
+    "Hauseinführung nicht abgedichtet.",
+    "Lageplan erst nach dem Zuschütten aus dem Gedächtnis gezeichnet."
+   ],
+   "check": [
+    "Rohre getrennt und mit Zugdraht",
+    "Einführung abgedichtet",
+    "Graben fotografiert und vermessen",
+    "Reserve zu Dach und Garage vorhanden"
+   ]
+  },
+  "CEI 306-2": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Der Leitfaden beschreibt die Verkabelung für Daten, Telefon und Fernsehen in Wohngebäuden. Er zeigt, wie du die Infrastruktur baust, die Art. 135-bis des DPR 380/2001 für Neubauten und umfassende Sanierungen verlangt.",
+      "Die Anlage fällt unter Buchstabe b des D.M. 37/2008 und braucht eine DiCo."
+     ]
+    },
+    {
+     "t": "Aufbau im Gebäude",
+     "p": [
+      "Der Weg des Signals vom Netz bis ins Zimmer:"
+     ],
+     "tab": {
+      "k": [
+       "Teil",
+       "Wo",
+       "Aufgabe"
+      ],
+      "z": [
+       [
+        "CSOE (optisches Gebäudezentrum)",
+        "Im gemeinsamen Teil, meist im Keller",
+        "Hier schließt der Netzbetreiber an"
+       ],
+       [
+        "Steigleitung",
+        "In der Steigzone",
+        "Glasfaser vom CSOE zu jeder Wohnung"
+       ],
+       [
+        "STOA (optische Abschlussdose)",
+        "In der Wohnung, im Kommunikationsverteiler",
+        "Übergang zur Wohnung"
+       ],
+       [
+        "Wohnungsnetz",
+        "In der Wohnung",
+        "Kupfer oder Glasfaser sternförmig zu den Dosen"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Verkabelung in der Wohnung",
+     "p": [
+      "Vom Verteiler führt zu jeder Dose eine eigene Leitung ohne Zwischenstück. Bei Kupfer sind fest verlegte Leitungen höchstens 90 m lang, mit den Anschlusskabeln zusammen 100 m. Für WLAN planst du die Zugangspunkte dort, wo sie gebraucht werden, mit einer Leitung bis zur Decke. Ein Router im Keller versorgt das Dachgeschoss nicht."
+     ]
+    },
+    {
+     "t": "Messen und dokumentieren",
+     "p": [
+      "Glasfaserstrecken misst du auf Dämpfung, Kupferstrecken auf Verdrahtung und Länge oder mit einem Zertifizierer. Jede Faser und jede Dose bekommt eine Nummer. Die Bescheinigung für ein ultrabreitband-fähiges Gebäude stellt ein für Buchstabe b befähigter Techniker aus."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Neubau mit 4 Wohnungen",
+     "lage": "Technikraum im Keller, Kommunikationsverteiler in jeder Wohnung.",
+     "s": [
+      "CSOE im Technikraum setzen und ein freies Rohr zum öffentlichen Grund legen.",
+      "Je Wohnung ein eigenes Glasfaserkabel vom CSOE zur STOA ziehen.",
+      "In der Wohnung zu jeder Dose eine eigene Leitung legen.",
+      "Alle Fasern messen, beschriften und im Plan eintragen.",
+      "DiCo für Buchstabe b ausstellen."
+     ],
+     "erg": "Jeder Netzbetreiber kann im Keller anschließen, ohne in die Wohnungen zu müssen."
+    },
+    {
+     "t": "WLAN reicht nicht",
+     "lage": "Haus mit drei Stockwerken und Stahlbetondecken, der Kunde hat oben keinen Empfang.",
+     "s": [
+      "Ein Verstärker in der Steckdose halbiert oft die Geschwindigkeit und löst das Problem nicht.",
+      "Du nutzt das leere Rohr und ziehst eine Netzwerkleitung in jedes Stockwerk.",
+      "Je Stock kommt ein Zugangspunkt an die Decke, versorgt über die Netzwerkleitung."
+     ],
+     "erg": "Gleichmäßiger Empfang im ganzen Haus."
+    }
+   ],
+   "fehler": [
+    "Dosen hintereinander statt sternförmig angeschlossen.",
+    "Glasfaser zu eng gebogen.",
+    "Fasern nicht beschriftet.",
+    "Kein freier Weg vom Keller zur Straße."
+   ],
+   "check": [
+    "CSOE zugänglich, Weg zur Straße frei",
+    "Jede Wohnung eigene Faser",
+    "Messwerte vorhanden",
+    "Alles nummeriert",
+    "DiCo Buchstabe b ausgestellt"
+   ]
+  },
+  "UNI EN 12828": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI EN 12828 regelt die Planung von Warmwasser-Heizungen mit höchstens 105 °C. Sie gilt für Wärmeerzeugung, Verteilung, Heizflächen und Regelung.",
+      "Für dich als Installateur ist die Sicherheit der wichtigste Teil. Wasser dehnt sich beim Erwärmen aus. In einer geschlossenen Anlage steigt dadurch der Druck. Die Norm verlangt Einrichtungen, die Temperatur und Druck in Grenzen halten, auch wenn die Regelung ausfällt."
+     ]
+    },
+    {
+     "t": "Die Sicherheitseinrichtungen und ihre Aufgabe",
+     "p": [
+      "Jede Einrichtung fängt einen bestimmten Fehler ab:"
+     ],
+     "tab": {
+      "k": [
+       "Einrichtung",
+       "Aufgabe",
+       "Darauf achten"
+      ],
+      "z": [
+       [
+        "Temperaturregler",
+        "Hält die gewünschte Temperatur",
+        "Arbeitet im normalen Betrieb"
+       ],
+       [
+        "Sicherheitstemperaturbegrenzer",
+        "Schaltet ab, wenn der Regler versagt",
+        "Wird von Hand entriegelt. Vorher Ursache suchen"
+       ],
+       [
+        "Sicherheitsventil",
+        "Lässt Wasser ab, wenn der Druck zu hoch wird",
+        "Keine Absperrung zum Wärmeerzeuger, Ablauf sichtbar und gefahrlos"
+       ],
+       [
+        "Ausdehnungsgefäß",
+        "Nimmt das zusätzliche Wasservolumen auf",
+        "Größe rechnen, Vordruck einstellen"
+       ],
+       [
+        "Wassermangelsicherung",
+        "Verhindert Betrieb ohne genug Wasser",
+        "Je nach Gerät eingebaut oder durch andere Einrichtung erfüllt"
+       ],
+       [
+        "Druckanzeige",
+        "Zeigt den Anlagendruck",
+        "Gut ablesbar, Betriebsbereich markieren"
+       ]
+      ]
+     },
+     "n": "Bei Wandgeräten sind viele Teile eingebaut. Prüfen musst du trotzdem, ob sie für deine Anlage reichen, vor allem das Ausdehnungsgefäß."
+    },
+    {
+     "t": "Ausdehnungsgefäß berechnen",
+     "p": [
+      "Du brauchst den Wasserinhalt der Anlage, die höchste Temperatur, die Höhe der Anlage über dem Gefäß und den Ansprechdruck des Sicherheitsventils. Dann in dieser Reihenfolge:"
+     ],
+     "l": [
+      "Ausdehnungsvolumen = Wasserinhalt × Ausdehnung in Prozent ÷ 100",
+      "Wasservorlage = 0,5 % des Wasserinhalts, mindestens 3 Liter",
+      "Vordruck = Anlagenhöhe in Metern ÷ 10 + rund 0,3 bar",
+      "Enddruck = Ansprechdruck des Sicherheitsventils − 0,5 bar (bei Ventilen bis 5 bar)",
+      "Gefäßgröße = (Ausdehnungsvolumen + Wasservorlage) × (Enddruck + 1) ÷ (Enddruck − Vordruck)"
+     ],
+     "tab": {
+      "k": [
+       "Höchste Temperatur",
+       "Ausdehnung (gefüllt mit 10 °C)"
+      ],
+      "z": [
+       [
+        "50 °C",
+        "rund 1,2 %"
+       ],
+       [
+        "70 °C",
+        "rund 2,2 %"
+       ],
+       [
+        "90 °C",
+        "rund 3,6 %"
+       ]
+      ]
+     },
+     "n": "Mit Frostschutz dehnt sich das Wasser stärker aus. Dann gelten die Werte des Frostschutz-Herstellers."
+    },
+    {
+     "t": "Was die Norm nicht regelt",
+     "p": [
+      "Bei Anlagen über 35 kW kommt die Raccolta R des INAIL dazu: Anzeige und eigene Vorgaben für die Sicherheitseinrichtungen. Die Wasserqualität regelt die UNI 8065. Die Druckprobe einer Fußbodenheizung steht in der UNI EN 1264. Diese Normen gibst du zusätzlich an, wenn sie zutreffen."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Ausdehnungsgefäß nach einem Kesseltausch",
+     "lage": "Wandkessel mit eingebautem 12-Liter-Gefäß, Fußbodenheizung und Heizkörper, 250 Liter Wasserinhalt, höchstens 70 °C, Anlagenhöhe 8 m, Sicherheitsventil 3 bar.",
+     "s": [
+      "Ausdehnungsvolumen: 250 × 2,2 ÷ 100 = 5,5 Liter.",
+      "Wasservorlage: 0,5 % von 250 wären 1,25 Liter, also gilt das Minimum von 3 Litern.",
+      "Vordruck: 8 ÷ 10 + 0,3 = 1,1 bar.",
+      "Enddruck: 3 − 0,5 = 2,5 bar.",
+      "Gefäßgröße: (5,5 + 3) × (2,5 + 1) ÷ (2,5 − 1,1) = 8,5 × 2,5 = 21,3 Liter."
+     ],
+     "erg": "Das eingebaute Gefäß mit 12 Litern ist zu klein. Es fehlen gut 9 Liter, du setzt ein zusätzliches Gefäß mit mindestens 12 Litern. Beide Gefäße stellst du auf 1,1 bar Vordruck ein, und zwar bei druckloser Anlage."
+    },
+    {
+     "t": "Das Sicherheitsventil tropft",
+     "lage": "Ein Kunde ruft an: Im Winter tropft das Sicherheitsventil, im Sommer muss er Wasser nachfüllen.",
+     "s": [
+      "Du machst die Anlage drucklos und misst den Vordruck am Gefäß: 0 bar. Die Gasfüllung ist verloren.",
+      "Ohne Gaspolster kann das Gefäß kein Wasser aufnehmen. Beim Aufheizen steigt der Druck bis 3 bar, und das Ventil öffnet.",
+      "Du tauschst das Gefäß, stellst den Vordruck ein und füllst kalt auf rund 0,3 bar über Vordruck.",
+      "Du prüfst, ob das Ventil wieder dicht schließt. Schmutz am Sitz macht einen Tausch nötig."
+     ],
+     "erg": "Ursache war das Gefäß, das Ventil hat nur seine Arbeit getan. Ein stärkeres Ventil wäre gefährlich gewesen."
+    }
+   ],
+   "fehler": [
+    "Das eingebaute Gefäß ohne Rechnung übernommen, obwohl die Anlage viel Wasser enthält.",
+    "Vordruck ab Werk gelassen, statt ihn an die Anlagenhöhe anzupassen.",
+    "Absperrhahn zwischen Wärmeerzeuger und Sicherheitsventil eingebaut.",
+    "Vordruck gemessen, während die Anlage unter Druck steht. Der Wert ist dann falsch."
+   ],
+   "check": [
+    "Wasserinhalt ermittelt und Gefäß gerechnet",
+    "Vordruck eingestellt und notiert",
+    "Sicherheitsventil ohne Absperrung, Ablauf sichtbar",
+    "Begrenzer und Regler getestet",
+    "Über 35 kW: Anzeige beim INAIL geklärt"
+   ]
+  },
+  "UNI 10412-1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 10412-1 ergänzt die UNI EN 12828 um italienische Sicherheitsanforderungen. Sie gilt für Warmwasser-Heizungen mit Erzeugern für Öl, Gas oder pulverförmige Brennstoffe und für elektrische Erzeuger. Für häusliche Geräte mit Festbrennstoff und eingebautem Kessel gibt es einen eigenen Teil 2."
+     ]
+    },
+    {
+     "t": "Drei Gruppen von Einrichtungen",
+     "p": [
+      "Jede Gruppe greift später ein als die vorige:"
+     ],
+     "tab": {
+      "k": [
+       "Gruppe",
+       "Beispiele",
+       "Wann sie wirkt"
+      ],
+      "z": [
+       [
+        "Regelung",
+        "Kesselregler, Raumregler",
+        "Im normalen Betrieb"
+       ],
+       [
+        "Schutz",
+        "Sicherheitstemperaturbegrenzer, Druckbegrenzer, Wassermangelsicherung",
+        "Wenn die Regelung versagt: schaltet die Wärmezufuhr ab"
+       ],
+       [
+        "Sicherheit",
+        "Sicherheitsventil, Ausdehnungsgefäß",
+        "Mechanisch, auch ohne Strom"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Einbau am Vorlauf",
+     "p": [
+      "Die Einrichtungen sitzen nah am Wärmeerzeuger, damit sie seine wirkliche Temperatur und seinen Druck messen:"
+     ],
+     "l": [
+      "Keine Absperrung zwischen Erzeuger und Sicherheitsventil",
+      "Ausdehnungsgefäß gegen versehentliches Absperren sichern",
+      "Ablauf des Sicherheitsventils sichtbar und so geführt, dass niemand verbrüht wird",
+      "Thermometer, Manometer und Anschluss für das Kontrollmanometer vorsehen"
+     ]
+    },
+    {
+     "t": "Über 35 kW: Raccolta R",
+     "p": [
+      "Hat die Anlage mehr als 35 kW, gilt zusätzlich die Raccolta R des INAIL. Dann braucht es ein Projekt, die Anzeige beim INAIL vor dem Einbau und zugelassene Einrichtungen mit Prüfbescheinigung. Die Bescheinigungen von Sicherheitsventil und Begrenzern hebst du auf."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Heizzentrale mit 60 kW",
+     "lage": "Kondominium, Gas-Brennwertkessel mit 60 kW ersetzt einen alten Kessel.",
+     "s": [
+      "60 kW liegt über 35 kW: Der Planer erstellt das Projekt und reicht es beim INAIL ein.",
+      "Du wartest mit dem Einbau auf die Freigabe.",
+      "Sicherheitsventil, Druckbegrenzer, Temperaturbegrenzer und Messstellen baust du nach Projekt am Vorlauf ein.",
+      "Die Prüfbescheinigungen der Teile sammelst du für die Mappe."
+     ],
+     "erg": "INAIL-Unterlagen und Bescheinigungen liegen bei der DiCo."
+    },
+    {
+     "t": "Der Begrenzer löst immer wieder aus",
+     "lage": "Kleiner Kessel mit 24 kW. Der Kunde entriegelt den Sicherheitstemperaturbegrenzer jede Woche.",
+     "s": [
+      "Der Begrenzer meldet Übertemperatur. Ihn zu tauschen würde nur die Warnung entfernen.",
+      "Du prüfst den Wasserumlauf: Pumpe läuft, aber der Filter im Rücklauf ist voll Schlamm.",
+      "Filter reinigen, Wasser prüfen, Temperatur beim Aufheizen beobachten."
+     ],
+     "erg": "Ursache war zu wenig Durchfluss. Dem Kunden sagst du, dass er bei einer Auslösung anruft und nicht einfach entriegelt."
+    }
+   ],
+   "fehler": [
+    "Kugelhahn zwischen Kessel und Sicherheitsventil.",
+    "Ablauf des Sicherheitsventils mit Stopfen verschlossen, weil es tropft.",
+    "Mit dem Einbau begonnen, bevor die INAIL-Freigabe da war."
+   ],
+   "check": [
+    "Leistung geklärt, über 35 kW INAIL-Anzeige",
+    "Alle Schutzeinrichtungen getestet",
+    "Ablauf sichtbar und frei",
+    "Bescheinigungen gesammelt"
+   ]
+  },
+  "UNI EN 16798-1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die Norm liefert die Eingangsgrößen, mit denen ein Gebäude geplant wird: Temperatur, Luftqualität, Licht und Geräusche. Für Lüftungsanlagen ist sie seit dem Rückzug der UNI 10339 die übliche Grundlage. In Italien gilt dazu der nationale Anhang von 2025."
+     ]
+    },
+    {
+     "t": "Kategorien statt fester Werte",
+     "p": [
+      "Die alte Norm nannte für jeden Raum eine feste Luftmenge. Heute wählt der Planer zuerst eine Kategorie und rechnet dann. Je besser die Kategorie, desto mehr Außenluft."
+     ],
+     "tab": {
+      "k": [
+       "Kategorie",
+       "Anspruch",
+       "Typisch für"
+      ],
+      "z": [
+       [
+        "I",
+        "hoch",
+        "Empfindliche Personen, z. B. Kranke"
+       ],
+       [
+        "II",
+        "mittel",
+        "Neubauten und Sanierungen, üblicher Fall"
+       ],
+       [
+        "III",
+        "mäßig",
+        "Bestehende Gebäude"
+       ],
+       [
+        "IV",
+        "niedrig",
+        "Nur für begrenzte Zeit"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Luftmenge berechnen",
+     "p": [
+      "Ein Teil der Luft ist für die Menschen, ein Teil für Ausdünstungen von Möbeln und Baustoffen: Luftmenge = Personen × Wert je Person + Fläche × Wert je m². Die Werte hängen von Kategorie und Gebäude ab. Maßgeblich sind die Zahlen des nationalen Anhangs."
+     ]
+    },
+    {
+     "t": "Deine Aufgabe als Installateur",
+     "p": [
+      "Die Luftmengen legt der Planer fest. Du sorgst dafür, dass sie ankommen:"
+     ],
+     "l": [
+      "Kanäle dicht und mit wenig Widerstand verlegen",
+      "Anlage an jedem Ventil einregulieren und messen",
+      "Filter zugänglich einbauen",
+      "Geräusch in Schlafräumen prüfen",
+      "Messwerte ins Protokoll schreiben"
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Kleines Geschäft",
+     "lage": "60 m², im Mittel 5 Personen, Kategorie II. Der Planer rechnet mit 7 l/s je Person und 0,7 l/s je m² (europäische Standardwerte).",
+     "s": [
+      "Personen: 5 × 7 = 35 l/s.",
+      "Fläche: 60 × 0,7 = 42 l/s.",
+      "Zusammen: 77 l/s. Mal 3,6 ergibt das 277 m³/h.",
+      "Du stellst die Anlage ein und misst an den Ventilen zusammen 285 m³/h."
+     ],
+     "erg": "Die Menge wird erreicht. Das Messprotokoll liegt bei der DiCo."
+    },
+    {
+     "t": "Wohnraumlüftung ist zu laut",
+     "lage": "Im Schlafzimmer hört der Kunde die Anlage.",
+     "s": [
+      "Du misst am Ventil mehr Luft als geplant, in einem anderen Raum zu wenig.",
+      "Die Anlage war nicht einreguliert.",
+      "Du stellst alle Ventile ein und senkst die Drehzahl des Geräts."
+     ],
+     "erg": "Die Luftmengen stimmen und das Geräusch ist weg."
+    }
+   ],
+   "fehler": [
+    "UNI 10339 in neuen Erklärungen angegeben. Sie ist zurückgezogen.",
+    "Anlage eingebaut, aber nie einreguliert.",
+    "Die Norm in jede Heizungs-DiCo geschrieben, obwohl keine Lüftung gebaut wurde."
+   ],
+   "check": [
+    "Luftmengen vom Planer vorhanden",
+    "Alle Ventile gemessen",
+    "Filter zugänglich, Kunde kennt den Wechsel",
+    "Protokoll beigelegt"
+   ]
+  },
+  "UNI 8065": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Das Wasser entscheidet, wie lange eine Heizung hält. Kalk setzt sich am Wärmetauscher ab, Sauerstoff lässt Stahl rosten, und der Schlamm verstopft Pumpe und Ventile. Die UNI 8065 legt fest, wie das Wasser sein soll und wie du es behandelst."
+     ]
+    },
+    {
+     "t": "Was vorgeschrieben ist",
+     "p": [
+      "Seit 03.06.2026 schreibt das D.M. 28.10.2025 für den Heizkreis die chemische Konditionierung vor, wenn er vom Trinkwarmwasser getrennt ist. Für das Trinkwarmwasser ist sie nicht mehr Pflicht."
+     ],
+     "tab": {
+      "k": [
+       "Leistung",
+       "Behandlung des Heizungswassers"
+      ],
+      "z": [
+       [
+        "bis 100 kW",
+        "Filter und Konditionierung, keine Grenze für die Härte"
+       ],
+       [
+        "über 100 kW",
+        "Zusätzlich Enthärtung, wenn das Wasser härter als 15 °f ist. Ziel: 5 bis 15 °f"
+       ]
+      ]
+     },
+     "n": "Viele Hersteller verlangen auch unter 100 kW weicheres Wasser. Hältst du das nicht ein, kann die Garantie verloren gehen."
+    },
+    {
+     "t": "Grenzwerte für das Heizungswasser",
+     "p": [
+      "Diese Werte kontrollierst du bei Übergabe und Wartung:"
+     ],
+     "tab": {
+      "k": [
+       "Wert",
+       "Soll",
+       "Was eine Abweichung bedeutet"
+      ],
+      "z": [
+       [
+        "Aussehen",
+        "klar",
+        "Trüb oder schwarz: Korrosion"
+       ],
+       [
+        "pH",
+        "6,5 bis 9,5; mit Aluminium 7 bis 8,5",
+        "Zu tief: Stahl rostet. Zu hoch: Aluminium löst sich auf"
+       ],
+       [
+        "Eisen",
+        "unter 0,5 mg/l",
+        "Höher: Stahl korrodiert"
+       ],
+       [
+        "Kupfer",
+        "unter 0,1 mg/l",
+        "Höher: Kupfer korrodiert"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Ablauf beim Kesseltausch",
+     "p": [
+      "Die Reihenfolge ist wichtig:"
+     ],
+     "l": [
+      "Wasserprobe aus der alten Anlage nehmen",
+      "Anlage mit Reiniger spülen, solange der alte Kessel noch hängt oder ohne Kessel",
+      "Mit klarem Wasser nachspülen, bis es sauber ist",
+      "Neuen Wärmeerzeuger und Abscheider im Rücklauf einbauen",
+      "Füllen und Inhibitor in der Menge des Herstellers zugeben",
+      "Werte messen und ins Anlagenbuch eintragen"
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Kesseltausch im Altbau",
+     "lage": "Alte Radiatorenanlage mit 250 Litern, neuer Kessel mit 24 kW. Die Probe ist schwarz, Eisen 2,1 mg/l.",
+     "s": [
+      "2,1 liegt weit über 0,5 mg/l: Die Anlage ist voll Magnetit.",
+      "Du spülst jeden Heizkörper einzeln mit Reiniger, dann mit klarem Wasser.",
+      "Im Rücklauf setzt du einen Magnetitabscheider.",
+      "Inhibitor laut Hersteller 1 Liter je 100 Liter: 250 ÷ 100 = 2,5 Liter.",
+      "Neue Messung: klar, pH 8,0, Eisen 0,2 mg/l."
+     ],
+     "erg": "Beide Messungen stehen im Anlagenbuch. Bei einem späteren Schaden kannst du zeigen, dass das Wasser passte."
+    },
+    {
+     "t": "Der Kunde füllt ständig nach",
+     "lage": "Alle zwei Wochen fehlt Druck, er füllt mit Leitungswasser nach.",
+     "s": [
+      "Jedes Nachfüllen bringt Sauerstoff und Kalk und verdünnt den Inhibitor.",
+      "Du suchst zuerst das Leck und prüfst das Ausdehnungsgefäß.",
+      "Erst danach ergänzt du den Inhibitor und misst die Werte."
+     ],
+     "erg": "Die Ursache wird behoben, nicht nur der Druck."
+    }
+   ],
+   "fehler": [
+    "Neuen Kessel an ungespülte alte Anlage gehängt.",
+    "Inhibitor dazugegeben, ohne die Wassermenge zu kennen.",
+    "Mittel verwendet, das Aluminium angreift."
+   ],
+   "check": [
+    "Anlage gespült",
+    "Abscheider eingebaut",
+    "Mittel und Menge notiert",
+    "Werte im Anlagenbuch",
+    "Herstellervorgaben geprüft"
+   ]
+  },
+  "UNI EN 378-1÷4": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die vier Teile behandeln Kälteanlagen, Klimageräte und Wärmepumpen vom Entwurf bis zur Entsorgung. Die Norm schützt Menschen vor Kältemittel, das austritt: Es kann brennen, giftig sein oder den Sauerstoff verdrängen."
+     ]
+    },
+    {
+     "t": "Kältemittel einordnen",
+     "p": [
+      "Der Buchstabe steht für die Giftigkeit (A gering, B höher), die Zahl für die Brennbarkeit:"
+     ],
+     "tab": {
+      "k": [
+       "Klasse",
+       "Bedeutung",
+       "Beispiel"
+      ],
+      "z": [
+       [
+        "A1",
+        "Nicht brennbar",
+        "R410A"
+       ],
+       [
+        "A2L",
+        "Schwer entflammbar",
+        "R32"
+       ],
+       [
+        "A3",
+        "Leicht entflammbar",
+        "R290 (Propan)"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Füllmenge und Raum",
+     "p": [
+      "Je leichter ein Kältemittel brennt und je kleiner der Raum ist, desto weniger darf drin sein. Ausgangspunkt ist die untere Explosionsgrenze. Bei R290 liegt sie bei nur 0,038 kg je m³ Luft. Steht das Gerät im Freien, geht es nicht mehr um den Raum, sondern um den Schutzbereich rund um das Gerät."
+     ]
+    },
+    {
+     "t": "Schutzbereich bei R290 im Freien",
+     "p": [
+      "Propan ist schwerer als Luft und sammelt sich unten. Im Schutzbereich, den der Hersteller angibt, dürfen deshalb nicht liegen:"
+     ],
+     "l": [
+      "Kellerfenster, Lichtschächte und Türen",
+      "Abläufe, Regenwasserschächte und Gruben",
+      "Zündquellen wie Steckdosen, Schalter oder Lampen",
+      "Luftansaugungen von Lüftungsanlagen"
+     ]
+    },
+    {
+     "t": "Wer darf was",
+     "p": [
+      "Arbeiten am Kältekreis mit fluorierten Kältemitteln (z. B. R32, R410A) darf nur, wer die F-Gas-Zertifizierung hat. R290 ist kein F-Gas, verlangt aber Schulung für brennbare Kältemittel. Bei einer Monoblock-Wärmepumpe bleibt der Kältekreis geschlossen. Du schließt nur Wasser und Strom an."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Standort für eine Monoblock-Wärmepumpe",
+     "lage": "R290-Gerät, der Hersteller verlangt 1 m Schutzbereich um das Gerät. Der Kunde will es neben dem Lichtschacht.",
+     "s": [
+      "Der Lichtschacht liegt 60 cm neben dem geplanten Platz, also im Schutzbereich.",
+      "Austretendes Propan würde in den Keller fallen.",
+      "Du verschiebst das Gerät um 1,5 m und prüfst auch den Regenwasserschacht.",
+      "Den Kondensatablauf führst du so, dass kein Gas ins Abwasser kommt, nach Anleitung des Herstellers."
+     ],
+     "erg": "Du zeichnest Schutzbereich und Abstände im Plan ein und legst ihn zur DiCo."
+    },
+    {
+     "t": "Muss das Klimagerät auf Dichtheit kontrolliert werden?",
+     "lage": "Gerät mit 2,5 kg R410A (Treibhauspotential 2088), nicht werksseitig dicht verschlossen.",
+     "s": [
+      "2,5 × 2088 = 5220 kg, also 5,2 Tonnen CO₂-Äquivalent.",
+      "Die Schwelle für regelmäßige Kontrollen liegt bei 5 Tonnen.",
+      "Zum Vergleich mit R32 (675) und 1,5 kg: rund 1 Tonne, keine Pflicht."
+     ],
+     "erg": "Das R410A-Gerät braucht regelmäßige Kontrollen durch einen zertifizierten Techniker."
+    }
+   ],
+   "fehler": [
+    "R290-Gerät ohne Blick auf Schächte und Kellerfenster aufgestellt.",
+    "Steckdose oder Lampe im Schutzbereich montiert.",
+    "Kältekreis ohne Zertifizierung geöffnet."
+   ],
+   "check": [
+    "Kältemittel und Füllmenge notiert",
+    "Schutzbereich eingehalten und eingezeichnet",
+    "Kondensat richtig abgeleitet",
+    "Kunde weiß, dass der Schutzbereich frei bleiben muss"
+   ]
+  },
+  "UNI EN 1264": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die Norm behandelt Heizen und Kühlen über Boden, Wand und Decke. Sie sagt, wie viel Wärme eine Fläche abgibt, wie sie aufgebaut wird und was vor und nach dem Estrich zu tun ist."
+     ]
+    },
+    {
+     "t": "Wie warm der Boden werden darf",
+     "p": [
+      "Die Oberfläche hat Grenzen, damit die Füße nicht unangenehm warm werden:"
+     ],
+     "tab": {
+      "k": [
+       "Bereich",
+       "Höchste Oberflächentemperatur"
+      ],
+      "z": [
+       [
+        "Aufenthaltsbereich",
+        "29 °C"
+       ],
+       [
+        "Bad",
+        "33 °C"
+       ],
+       [
+        "Randzone, z. B. vor großen Fenstern",
+        "35 °C"
+       ]
+      ]
+     },
+     "n": "Aus 29 °C Boden und 20 °C Raum ergeben sich höchstens rund 100 W je m². Braucht ein Raum mehr, reicht die Bodenheizung allein nicht."
+    },
+    {
+     "t": "Aufbau und Verlegung",
+     "p": [
+      "Von unten nach oben: Dämmung, Folie oder Systemplatte, Rohr, Estrich, Belag."
+     ],
+     "l": [
+      "Randdämmstreifen an allen Wänden und Säulen. Ohne ihn reißt der Estrich und der Schall geht durchs Haus.",
+      "Engerer Rohrabstand gibt mehr Wärme bei niedrigerer Vorlauftemperatur. Das hilft der Wärmepumpe.",
+      "Kreise möglichst gleich lang, bei üblichen Rohren meist höchstens rund 100 m.",
+      "Keine Rohrverbindungen im Estrich, außer sie sind zugelassen und im Plan eingezeichnet.",
+      "Dehnfugen nicht mit Rohren kreuzen, außer mit Schutzrohr."
+     ]
+    },
+    {
+     "t": "Druckprobe und Aufheizen",
+     "p": [
+      "Vor dem Estrich prüfst du jeden Kreis mit 4 bis 6 bar. Der Druck bleibt beim Einbringen des Estrichs auf dem Rohr, so fällt eine Beschädigung sofort auf. Danach heißt es warten: Zementestrich frühestens nach 21 Tagen aufheizen, Anhydritestrich frühestens nach 7 Tagen oder nach Angabe des Herstellers. Dann 3 Tage mit 20 bis 25 °C Vorlauf, danach 4 Tage mit der höchsten geplanten Temperatur."
+     ],
+     "n": "Dieses Funktionsheizen prüft die Heizung. Ob der Estrich trocken genug für den Belag ist, misst der Bodenleger."
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Wohnzimmer auslegen",
+     "lage": "18 m², Wärmebedarf 50 W je m², Rohrabstand 15 cm.",
+     "s": [
+      "Rohr je m²: 1 ÷ 0,15 = 6,7 m.",
+      "18 × 6,7 = 120 m. Das ist für einen Kreis zu lang.",
+      "Du machst zwei Kreise mit je 60 m plus Zuleitung.",
+      "Für 50 W je m² braucht der Boden knapp 25 °C. Das liegt weit unter 29 °C."
+     ],
+     "erg": "Zwei etwa gleich lange Kreise, kleiner Widerstand, niedrige Vorlauftemperatur."
+    },
+    {
+     "t": "Druck fällt beim Estrichlegen",
+     "lage": "Die Kreise stehen auf 5 bar. Während der Estrich kommt, fällt das Manometer auf 2 bar.",
+     "s": [
+      "Arbeit sofort stoppen, der Estrich ist noch weich.",
+      "Feuchte Stelle suchen, Estrich dort entfernen.",
+      "Rohr mit zugelassener Kupplung reparieren, Stelle einmessen und fotografieren.",
+      "Neue Druckprobe, dann weiterarbeiten."
+     ],
+     "erg": "Eine Stunde Verzögerung statt eines aufgestemmten Bodens."
+    }
+   ],
+   "fehler": [
+    "Druck vor dem Estrichlegen abgelassen.",
+    "Zu früh oder zu heiß aufgeheizt, der Estrich reißt.",
+    "Kreise sehr verschieden lang, kurze Kreise werden zu warm.",
+    "Frostschutz bei Winterbaustellen vergessen."
+   ],
+   "check": [
+    "Druckprobe protokolliert",
+    "Verlegeplan mit Kreislängen und Fotos",
+    "Aufheizprotokoll ausgefüllt und übergeben",
+    "Durchfluss je Kreis eingestellt"
+   ]
+  },
+  "UNI 10683": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 10683 gilt für Wärmeerzeuger mit Scheitholz, Pellets oder anderen festen Biobrennstoffen bis 35 kW: Öfen, Kamine, Herde und kleine Kessel. Sie regelt Einbau, Kontrolle und Wartung. Die größte Gefahr ist der Brand: Rauchrohr und Kamin werden sehr heiß, und Ruß im Kamin kann sich entzünden."
+     ]
+    },
+    {
+     "t": "Verbrennungsluft",
+     "p": [
+      "Ein Ofen braucht Luft. In dichten Häusern fehlt sie, und Abgas kann in den Raum zurückströmen:"
+     ],
+     "l": [
+      "Eigene Öffnung ins Freie oder direkter Luftanschluss am Gerät, Größe nach Hersteller, üblich sind mindestens 100 cm².",
+      "Luft nicht aus der Garage oder aus einem Lager mit brennbaren Stoffen nehmen.",
+      "Dunstabzug, Lüftungsanlage oder andere Feuerstellen können Unterdruck erzeugen. Das prüfst du mit laufenden Geräten."
+     ]
+    },
+    {
+     "t": "Rauchrohr und Kamin",
+     "p": [
+      "Die Bezeichnung am Kamin sagt, was er aushält. Beispiel T400 N1 D 3 G50:"
+     ],
+     "tab": {
+      "k": [
+       "Teil",
+       "Bedeutung"
+      ],
+      "z": [
+       [
+        "T400",
+        "Bis 400 °C Abgastemperatur"
+       ],
+       [
+        "N1",
+        "Für Unterdruck (Naturzug)"
+       ],
+       [
+        "D",
+        "Trockener Betrieb"
+       ],
+       [
+        "3",
+        "Korrosionsklasse"
+       ],
+       [
+        "G50",
+        "Hält Rußbrand aus, 50 mm Abstand zu brennbaren Teilen"
+       ]
+      ]
+     },
+     "n": "Pelletöfen blasen das Abgas mit einem Ventilator aus. Ihr Rauchrohr muss für Überdruck geeignet sein (P1)."
+    },
+    {
+     "t": "Mündung über dem Dach",
+     "p": [
+      "Das Abgas wird über Dach abgeleitet, nicht durch die Außenwand. Die Mündung muss außerhalb der Zone liegen, in der der Wind das Abgas zurückdrückt. Wie hoch das ist, hängt von Dachneigung und Abstand zum First ab. Der Kaminkopf braucht mindestens den doppelten freien Querschnitt des Kamins."
+     ]
+    },
+    {
+     "t": "Wartung",
+     "p": [
+      "Gerät, Rauchrohr und Kamin werden regelmäßig gereinigt, in den Abständen von Hersteller und örtlicher Vorschrift. Bei einem täglich benutzten Ofen heißt das mindestens einmal im Jahr. Jede Arbeit wird schriftlich festgehalten."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Pelletofen in der Stube",
+     "lage": "Ofen mit 8 kW, holzverkleidete Wand, bestehender Kamin. Laut Schild T400 N1 D 3 G50.",
+     "s": [
+      "Querschnitt und Höhe des Kamins lässt du nach EN 13384-1 für diesen Ofen nachrechnen.",
+      "Du kontrollierst, dass kein anderes Gerät am selben Kamin hängt.",
+      "Kamin: 50 mm Abstand zu Holz. Am Durchgang durch die Decke ist das eingehalten.",
+      "Ofen: Der Hersteller verlangt 20 cm zur Seitenwand. Du rückst ihn ab und baust einen Schutz aus nicht brennbarem Material.",
+      "Luftanschluss direkt von außen am Gerät."
+     ],
+     "erg": "Fotos von Abständen und Durchführung liegen bei der DiCo."
+    },
+    {
+     "t": "Rauch in der Küche",
+     "lage": "Der Holzherd raucht, aber nur manchmal.",
+     "s": [
+      "Du schaltest den Dunstabzug ein: Rauch tritt aus der Herdtür.",
+      "Der Abzug saugt mehr Luft ab, als durch die Öffnung nachkommt.",
+      "Lösung: Umluftabzug oder ein Schalter, der den Abzug nur bei offenem Fenster freigibt."
+     ],
+     "erg": "Abgas im Raum ist lebensgefährlich. Bis zur Lösung bleiben Herd und Abzug nicht gleichzeitig in Betrieb."
+    }
+   ],
+   "fehler": [
+    "Abstand zu Holz im nicht sichtbaren Deckendurchgang nicht geprüft.",
+    "Zwei Geräte an einem Kamin.",
+    "Rauchrohr ohne Dichtungen für einen Pelletofen verwendet.",
+    "Luftöffnung im Winter vom Kunden zugeklebt, weil es zieht."
+   ],
+   "check": [
+    "Kamin geprüft und gerechnet",
+    "Abstände eingehalten und fotografiert",
+    "Verbrennungsluft gesichert, mit laufendem Abzug getestet",
+    "Kaminschild angebracht",
+    "Wartung mit dem Kunden besprochen"
+   ]
+  },
+  "UNI 9182": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 9182 behandelt Anlagen für kaltes und warmes Trinkwasser: Bemessung, Warmwasserbereitung, Zirkulation, Inbetriebnahme und Nutzung von Nicht-Trinkwasser. Sie gilt für neue Anlagen und für Änderungen an bestehenden. Du wendest sie immer zusammen mit der UNI EN 806 an."
+     ]
+    },
+    {
+     "t": "Leitungen bemessen",
+     "p": [
+      "Nicht alle Wasserhähne laufen gleichzeitig. Darum bekommt jede Entnahmestelle Belastungseinheiten (unità di carico). Du zählst sie zusammen und liest aus der Tabelle die Wassermenge ab, mit der du rechnest. Dann wählst du das Rohr so, dass das Wasser nicht zu schnell fließt. Über 2 m/s wird es laut, und das Rohr verschleißt."
+     ]
+    },
+    {
+     "t": "Temperatur und Legionellen",
+     "p": [
+      "Legionellen vermehren sich vor allem zwischen 25 und 45 °C. Deshalb gilt:"
+     ],
+     "l": [
+      "Warmwasserspeicher mit mindestens 60 °C betreiben.",
+      "Zirkulation so einstellen, dass auch der Rücklauf heiß bleibt, mindestens rund 50 °C.",
+      "Kaltwasser kühl halten, höchstens 25 °C. Nicht neben warmen Leitungen ohne Dämmung verlegen.",
+      "Tote Leitungsstücke entfernen. Ein stillgelegter Anschluss wird direkt am Abzweig getrennt.",
+      "Verbrühschutz am Hahn vorsehen, wo Kinder oder ältere Menschen duschen."
+     ]
+    },
+    {
+     "t": "Dämmung",
+     "p": [
+      "Warmwasser dämmst du gegen Wärmeverlust, Kaltwasser gegen Erwärmung und Tauwasser. Die Mindeststärken für Warmwasser stehen in den Energievorschriften, nicht in dieser Norm."
+     ]
+    },
+    {
+     "t": "Inbetriebnahme",
+     "p": [
+      "Reihenfolge: Druckprobe, Spülen, falls nötig Desinfektion, noch einmal spülen, füllen. Zwischen Befüllen und Nutzung soll wenig Zeit liegen. Steht Wasser wochenlang in neuen Leitungen, spülst du vor der Übergabe noch einmal."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Leitung für ein Bad",
+     "lage": "Kaltwasser für Waschtisch (0,75), Bidet (0,75), Dusche (1,5) und WC mit Spülkasten (3).",
+     "s": [
+      "Belastungseinheiten: 0,75 + 0,75 + 1,5 + 3 = 6.",
+      "Aus der Tabelle: 0,30 l/s.",
+      "Mehrschichtrohr 20 × 2 hat innen 16 mm. Die Geschwindigkeit beträgt 1,5 m/s.",
+      "1,5 liegt unter 2 m/s."
+     ],
+     "erg": "20 × 2 passt für die Zuleitung dieses Bades. Bei einer langen Strecke rechnest du zusätzlich den Druckverlust."
+    },
+    {
+     "t": "Warmwasser kommt spät",
+     "lage": "Im Dachgeschoss dauert es eine Minute, bis warmes Wasser kommt.",
+     "s": [
+      "Die Leitung ist 22 m lang und hat keine Zirkulation.",
+      "Du legst einen Rücklauf mit kleiner Pumpe und Zeitsteuerung.",
+      "Beide Leitungen dämmst du. Am Rücklauf misst du 52 °C."
+     ],
+     "erg": "Warmes Wasser in wenigen Sekunden, und die Leitung bleibt außerhalb des gefährlichen Bereichs."
+    }
+   ],
+   "fehler": [
+    "Speicher auf 45 °C gestellt, um Energie zu sparen.",
+    "Alte Leitung blind im Mauerwerk gelassen.",
+    "Kaltwasser direkt neben der Heizungsleitung verlegt.",
+    "Neue Leitungen nicht gespült, Späne verstopfen die Armaturen."
+   ],
+   "check": [
+    "Bemessung gerechnet",
+    "Druckprobe und Spülung protokolliert",
+    "Speicher 60 °C, Rücklauf gemessen",
+    "Keine toten Leitungen",
+    "Leitungen gedämmt"
+   ]
+  },
+  "UNI EN 806-1÷5": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI EN 806 ist die europäische Norm für Trinkwasserinstallationen vom Hausanschluss bis zum Hahn. Ihre fünf Teile folgen dem Ablauf auf der Baustelle:"
+     ],
+     "tab": {
+      "k": [
+       "Teil",
+       "Inhalt"
+      ],
+      "z": [
+       [
+        "1",
+        "Begriffe und Allgemeines"
+       ],
+       [
+        "2",
+        "Planung: Material, Druck, Temperatur, Geräusche"
+       ],
+       [
+        "3",
+        "Vereinfachte Bemessung der Rohre"
+       ],
+       [
+        "4",
+        "Einbau, Druckprobe, Spülen, Desinfektion"
+       ],
+       [
+        "5",
+        "Betrieb und Wartung"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Planung (Teil 2)",
+     "p": [
+      "Übliche Anlagen werden für 10 bar ausgelegt. Ist der Druck im Haus zu hoch, kommt ein Druckminderer hinter den Zähler. 30 Sekunden nach dem Öffnen soll Kaltwasser höchstens 25 °C und Warmwasser mindestens 60 °C haben, wo nichts anderes vorgeschrieben ist."
+     ]
+    },
+    {
+     "t": "Vereinfachte Bemessung (Teil 3)",
+     "p": [
+      "Das Verfahren gilt für normale Wohngebäude. 1 Belastungseinheit entspricht 0,1 l/s am Hahn:"
+     ],
+     "tab": {
+      "k": [
+       "Entnahmestelle",
+       "Belastungseinheiten"
+      ],
+      "z": [
+       [
+        "Waschtisch, Bidet, WC-Spülkasten",
+        "1"
+       ],
+       [
+        "Küchenspüle, Waschmaschine, Dusche",
+        "2"
+       ],
+       [
+        "Badewanne",
+        "4"
+       ]
+      ]
+     },
+     "n": "Die Einheiten der UNI 9182 haben andere Werte. Bleib bei einer Methode und mische sie nicht."
+    },
+    {
+     "t": "Druckprobe (Teil 4)",
+     "p": [
+      "Geprüft wird mit dem 1,1-fachen Auslegungsdruck, bei 10 bar also mit 11 bar. Die Leitung ist noch sichtbar, Armaturen und Geräte sind nicht angeschlossen. Kunststoffrohre dehnen sich unter Druck, darum ist das Verfahren bei ihnen länger als bei Metall. Den Ablauf gibt auch der Rohrhersteller vor."
+     ],
+     "n": "Mit Wasser prüfst du nur, wenn die Anlage danach bald in Betrieb geht. Sonst entstehen Keime, und im Winter droht Frost. Die Alternative ist Luft oder Stickstoff mit niedrigem Druck nach Herstellerangabe."
+    },
+    {
+     "t": "Spülen und Betrieb (Teil 4 und 5)",
+     "p": [
+      "Gespült wird mit sauberem Wasser, Abschnitt für Abschnitt, bis es klar ist. Dem Kunden erklärst du: Nach längerer Abwesenheit alle Hähne einige Minuten laufen lassen, Filter und Druckminderer regelmäßig warten."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Druckprobe in einem neuen Bad",
+     "lage": "Mehrschichtrohr, alle Verbindungen sichtbar, Auslegung 10 bar.",
+     "s": [
+      "Enden mit Baustopfen schließen, Leitung langsam füllen und entlüften.",
+      "Alle Verbindungen ansehen. Unverpresste Fittings tropfen oft schon bei kleinem Druck.",
+      "Druck auf 11 bar bringen und nach Anleitung des Rohrherstellers mehrmals nachpumpen, weil sich das Rohr dehnt.",
+      "Nach der vorgegebenen Zeit ablesen. Anfangsdruck, Enddruck, Zeit und Temperatur notieren."
+     ],
+     "erg": "Kein Druckverlust über den erlaubten Wert, keine feuchte Stelle. Jetzt darf die Wand geschlossen werden."
+    },
+    {
+     "t": "Druck schwankt im Haus",
+     "lage": "Beim Kunden schlagen die Leitungen, das Sicherheitsventil am Boiler tropft jede Nacht.",
+     "s": [
+      "Du misst am Abend 4 bar, in der Nacht 7,5 bar. Das Netz liefert nachts mehr Druck.",
+      "Du setzt hinter den Zähler einen Druckminderer und stellst ihn auf 3,5 bar.",
+      "Am Boiler prüfst du das Ausdehnungsgefäß."
+     ],
+     "erg": "Der Druck bleibt gleichmäßig, das Ventil ist ruhig."
+    }
+   ],
+   "fehler": [
+    "Druckprobe mit angeschlossenem Boiler gemacht.",
+    "Wand geschlossen, bevor geprüft wurde.",
+    "Nach der Probe wochenlang Wasser in der Leitung stehen gelassen."
+   ],
+   "check": [
+    "Druck im Haus gemessen",
+    "Druckprobe mit Werten protokolliert",
+    "Anlage gespült",
+    "Filter und Druckminderer zugänglich",
+    "Kunde eingewiesen"
+   ]
+  },
+  "UNI EN 12056": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Diese Norm gilt für Abwasser, das im Gebäude von selbst durch Gefälle abfließt, und für Regenwasser vom Dach. Eine gute Abwasserleitung erfüllt drei Dinge: Sie verstopft nicht, sie ist leise, und sie lässt keinen Kanalgeruch in die Wohnung."
+     ]
+    },
+    {
+     "t": "Warum Lüftung so wichtig ist",
+     "p": [
+      "Fällt Wasser durch das Rohr, zieht es Luft mit. Kann keine Luft nachströmen, saugt es die Siphons leer. Dann riecht es, und es gluckert. Darum führt die Fallleitung offen über das Dach. Belüftungsventile helfen an einzelnen Stellen, ersetzen die Lüftung über Dach aber nicht vollständig."
+     ]
+    },
+    {
+     "t": "Schmutzwasser bemessen (Teil 2)",
+     "p": [
+      "Jeder Gegenstand hat einen Anschlusswert DU. Die Wassermenge ist K × √(Summe DU). In Wohnungen ist K = 0,5."
+     ],
+     "tab": {
+      "k": [
+       "Gegenstand",
+       "DU in l/s"
+      ],
+      "z": [
+       [
+        "Waschtisch, Bidet",
+        "0,5"
+       ],
+       [
+        "Dusche",
+        "0,6"
+       ],
+       [
+        "Küchenspüle, Geschirrspüler, Waschmaschine, Badewanne",
+        "0,8"
+       ],
+       [
+        "WC mit 6-Liter-Spülung",
+        "2,0"
+       ]
+      ]
+     },
+     "n": "Ist das Ergebnis kleiner als der größte einzelne DU-Wert, gilt der einzelne Wert."
+    },
+    {
+     "t": "Gefälle",
+     "p": [
+      "Liegende Leitungen brauchen gleichmäßiges Gefälle, mindestens 1 %, besser 1,5 bis 2 %. Zu wenig lässt Feststoffe liegen. Richtungsänderungen machst du mit zwei 45°-Bögen statt einem 90°-Bogen. Vor langen Strecken und am Fuß der Fallleitung setzt du eine Putzöffnung."
+     ]
+    },
+    {
+     "t": "Unter der Rückstauebene (Teil 4)",
+     "p": [
+      "Die Rückstauebene ist meist die Straßenoberkante. Ist der Kanal voll, steigt das Wasser im Haus bis dorthin. Räume darunter entwässerst du mit einer Hebeanlage. Ihre Druckleitung führt in einer Schleife über die Rückstauebene, dann kann nichts zurückfließen."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Fallleitung für 8 Wohnungen",
+     "lage": "Je Wohnung: WC 2,0, Waschtisch 0,5, Bidet 0,5, Dusche 0,6, Küche 0,8, Geschirrspüler 0,8, Waschmaschine 0,8.",
+     "s": [
+      "Je Wohnung: 2,0 + 0,5 + 0,5 + 0,6 + 0,8 + 0,8 + 0,8 = 6,0.",
+      "Acht Wohnungen: 48.",
+      "0,5 × √48 = 3,5 l/s.",
+      "Eine DN-100-Fallleitung mit Lüftung über Dach schafft 4,0 l/s."
+     ],
+     "erg": "DN 100 reicht. Für eine einzelne Wohnung ergäbe die Formel 1,2 l/s, dort gilt aber der WC-Wert von 2,0."
+    },
+    {
+     "t": "Bad im Keller",
+     "lage": "Neues Bad 1,2 m unter Straßenniveau.",
+     "s": [
+      "Der Boden liegt unter der Rückstauebene. Gefälle zum Kanal wäre vorhanden, schützt aber nicht.",
+      "Du setzt eine Hebeanlage für fäkalienhaltiges Abwasser.",
+      "Die Druckleitung führst du bis über Straßenniveau und dann zum Kanal.",
+      "Die Anlage bekommt einen eigenen Stromkreis, einen Alarm und eine Lüftung über Dach."
+     ],
+     "erg": "Auch bei vollem Kanal bleibt das Bad trocken."
+    }
+   ],
+   "fehler": [
+    "Fallleitung im Dachboden enden lassen.",
+    "Waschmaschine ohne eigenen Siphon angeschlossen.",
+    "Im Keller nur eine Rückstauklappe für das WC verwendet und nie gewartet.",
+    "Zu viele Gegenstände an eine lange Leitung ohne Lüftung gehängt."
+   ],
+   "check": [
+    "Bemessung gerechnet",
+    "Gefälle kontrolliert",
+    "Lüftung über Dach",
+    "Putzöffnungen zugänglich",
+    "Dichtheit mit Wasser geprüft",
+    "Hebeanlage getestet, Alarm erklärt"
+   ]
+  },
+  "UNI EN 1717": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Trinkwasser kann rückwärts fließen. Das passiert, wenn der Druck im Netz fällt, zum Beispiel bei einem Rohrbruch in der Straße. Dann saugt die Leitung an, was am anderen Ende hängt: Heizungswasser, Poolwasser oder Dünger aus dem Gartenschlauch. Die UNI EN 1717 verhindert das mit passenden Sicherungsarmaturen."
+     ]
+    },
+    {
+     "t": "Schritt 1: Flüssigkeit einordnen",
+     "p": [
+      "Entscheidend ist, was im schlimmsten Fall zurückfließen könnte:"
+     ],
+     "tab": {
+      "k": [
+       "Kategorie",
+       "Gefahr",
+       "Beispiel"
+      ],
+      "z": [
+       [
+        "1",
+        "Trinkwasser",
+        "Kaltes Wasser aus der Leitung"
+       ],
+       [
+        "2",
+        "Nur Geschmack oder Temperatur verändert",
+        "Warmes Trinkwasser"
+       ],
+       [
+        "3",
+        "Geringe Gesundheitsgefahr",
+        "Heizungswasser ohne Zusätze"
+       ],
+       [
+        "4",
+        "Giftige Stoffe",
+        "Heizungswasser mit Inhibitor oder Frostschutz"
+       ],
+       [
+        "5",
+        "Krankheitserreger",
+        "Regenwasser, Poolwasser, Abwasser"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Schritt 2: Armatur wählen",
+     "p": [
+      "Die Armatur muss mindestens die Kategorie der Flüssigkeit abdecken:"
+     ],
+     "tab": {
+      "k": [
+       "Armatur",
+       "Schützt bis",
+       "Arbeitsweise"
+      ],
+      "z": [
+       [
+        "EA, Rückflussverhinderer",
+        "Kategorie 2",
+        "Feder drückt einen Kegel zu"
+       ],
+       [
+        "CA, Systemtrenner",
+        "Kategorie 3",
+        "Kammer entleert sich bei Druckabfall"
+       ],
+       [
+        "BA, Systemtrenner prüfbar",
+        "Kategorie 4",
+        "Wie CA, mit Messstutzen zur Kontrolle"
+       ],
+       [
+        "AA, freier Auslauf",
+        "Kategorie 5",
+        "Luftstrecke, keine Verbindung"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Einbau und Wartung",
+     "p": [
+      "Systemtrenner lassen bei Druckabfall Wasser ab. Darum brauchen sie einen Ablauf und einen Platz, der nicht überflutet wird und nicht einfriert. Davor gehört ein Filter. Einen BA lässt du jährlich prüfen. Tropft er dauernd, ist meist ein Kegel verschmutzt."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Heizung mit Inhibitor füllen",
+     "lage": "Nach UNI 8065 enthält das Heizungswasser einen Inhibitor.",
+     "s": [
+      "Mit Inhibitor ordnest du es in Kategorie 4 ein, außer der Hersteller des Mittels weist eine geringere nach.",
+      "Ein CA reicht nur bis Kategorie 3.",
+      "Du baust eine Füllkombination mit BA ein und führst den Ablauf zum Siphon."
+     ],
+     "erg": "BA statt CA. Bei einem Austausch alter Füllhähne sprichst du den Kunden darauf an."
+    },
+    {
+     "t": "Regenwasser für WC und Garten",
+     "lage": "Der Kunde hat eine Zisterne. Im Sommer soll bei leerer Zisterne Trinkwasser nachlaufen.",
+     "s": [
+      "Regenwasser ist Kategorie 5.",
+      "Keine Armatur in der Leitung reicht dafür, nur der freie Auslauf.",
+      "Das Trinkwasser läuft offen in einen Trichter über der Zisterne. Der Luftabstand beträgt mindestens das Doppelte des Rohrdurchmessers und mindestens 20 mm.",
+      "Die Regenwasserleitungen kennzeichnest du mit „Kein Trinkwasser“."
+     ],
+     "erg": "Eine direkte Verbindung mit Absperrhahn ist verboten, auch wenn der Hahn immer zu ist."
+    }
+   ],
+   "fehler": [
+    "Füllschlauch dauerhaft zwischen Trinkwasser und Heizung gelassen.",
+    "Rückflussverhinderer für eine Anlage mit Frostschutz verwendet.",
+    "Systemtrenner ohne Ablauf montiert.",
+    "Gartenschlauch in den Pool gehängt, ohne passende Sicherung am Hahn."
+   ],
+   "check": [
+    "Jede Verbindung zum Trinkwasser eingeordnet",
+    "Passende Armatur eingebaut",
+    "Ablauf vorhanden",
+    "Prüftermin für BA notiert",
+    "Nicht-Trinkwasser gekennzeichnet"
+   ]
+  },
+  "UNI 7129-1÷5": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 7129 ist die Grundnorm für Gasanlagen in Wohnungen und ähnlichen Räumen, die am Gasnetz hängen. Sie gilt, wenn jedes einzelne Gerät höchstens 35 kW hat.",
+      "Die Leistungen der Geräte zählst du dafür nicht zusammen. Eine Wohnung mit Kessel 28 kW, Herd 8 kW und Gasofen 6 kW kommt auf 42 kW und bleibt trotzdem bei der UNI 7129. Hat ein Gerät mehr als 35 kW oder arbeiten mehrere Kessel als Kaskade mit zusammen mehr als 35 kW, gilt die UNI 11528."
+     ]
+    },
+    {
+     "t": "Teil 1: Die Gasleitung",
+     "p": [
+      "Teil 1 beginnt am Zähler und endet am Anschluss des Geräts. Die wichtigsten Punkte:"
+     ],
+     "l": [
+      "Querschnitt so wählen, dass bei Erdgas zwischen Zähler und Gerät höchstens 1 mbar Druck verloren geht.",
+      "Nur Rohre und Verbindungen verwenden, die für Gas zugelassen sind, und jedes System mit seinen eigenen Verbindern verarbeiten.",
+      "Vor jedem Gerät ein zugänglicher Absperrhahn, dazu eine Absperrung für die ganze Wohnung.",
+      "Keine Gasleitung in Kaminen, Lüftungsschächten oder Aufzugschächten.",
+      "Die Leitung nie als Erdung für elektrische Geräte benutzen."
+     ]
+    },
+    {
+     "t": "Die Dichtheitsprüfung",
+     "p": [
+      "Geprüft wird die neue Leitung, bevor sie an Zähler und Geräte angeschlossen und bevor sie verdeckt wird:"
+     ],
+     "l": [
+      "Alle Enden dicht verschließen.",
+      "Mit Luft oder Stickstoff auf mindestens 100 mbar bringen, nie mit Sauerstoff.",
+      "Mindestens 15 Minuten warten, bis sich die Temperatur ausgeglichen hat.",
+      "Druck ablesen, weitere 15 Minuten warten und noch einmal ablesen.",
+      "Zwischen den beiden Ablesungen darf der Druck nicht fallen."
+     ],
+     "n": "Für erdverlegte Abschnitte gelten höhere Prüfdrücke. Die genauen Werte stehen im Normtext. Undichte Stellen suchst du mit Lecksuchspray, nie mit einer Flamme."
+    },
+    {
+     "t": "Teil 2: Geräte und Raumluft",
+     "p": [
+      "Entscheidend ist, woher das Gerät die Luft zum Verbrennen nimmt und wohin das Abgas geht."
+     ],
+     "tab": {
+      "k": [
+       "Typ",
+       "Luft und Abgas",
+       "Folge für den Raum"
+      ],
+      "z": [
+       [
+        "A, z. B. Herd ohne Abzug",
+        "Luft aus dem Raum, Abgas in den Raum",
+        "Lüftungsöffnung nötig"
+       ],
+       [
+        "B, offene Kammer",
+        "Luft aus dem Raum, Abgas in den Kamin",
+        "Lüftungsöffnung nötig, nicht in Bad und Schlafzimmer"
+       ],
+       [
+        "C, geschlossene Kammer",
+        "Luft von außen, Abgas nach außen",
+        "Keine Lüftungsöffnung für die Verbrennung nötig"
+       ]
+      ]
+     },
+     "n": "Größe der Lüftungsöffnung: 6 cm² je kW, mindestens 100 cm² freier Querschnitt. Gitter und Insektenschutz verkleinern den freien Querschnitt. Hat ein Herd keine Flammenüberwachung, gilt ein höherer Wert."
+    },
+    {
+     "t": "Teil 3: Abgas",
+     "p": [
+      "Teil 3 behandelt Abgasleitungen und Kamine: Material, Gefälle, Mündung und Abstände. Grundsatz ist die Ableitung über Dach. Eine Mündung an der Fassade ist nur in den gesetzlich erlaubten Ausnahmen möglich und braucht Abstände zu Fenstern und Lüftungsöffnungen. Kommt das neue Gerät an einen alten Kamin, prüfst du ihn zusätzlich nach UNI 10845."
+     ]
+    },
+    {
+     "t": "Teil 4 und 5: Inbetriebnahme und Kondensat",
+     "p": [
+      "Teil 4 beschreibt die Inbetriebnahme: Leitung mit Gas füllen und entlüften, Dichtheit kontrollieren, Lüftung und Abgasabzug prüfen, Gerät nach Anleitung einstellen. Erst wenn alles passt, bleibt die Anlage in Betrieb.",
+      "Teil 5 regelt das Kondensat von Brennwertgeräten. Es ist sauer, darum brauchst du beständige Rohre (zum Beispiel PP), Gefälle und einen Geruchsverschluss."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Lüftungsöffnung für eine Küche",
+     "lage": "In der Küche stehen ein Gasherd mit Flammenüberwachung (8 kW) und ein alter Kessel mit offener Kammer (24 kW).",
+     "s": [
+      "Zusammen nehmen 8 + 24 = 32 kW ihre Luft aus dem Raum.",
+      "32 × 6 cm² = 192 cm² freier Querschnitt.",
+      "Das Gitter hat laut Datenblatt 150 cm² frei. Das reicht nicht, du brauchst ein größeres Gitter oder eine zweite Öffnung.",
+      "Später kommt statt des alten Kessels ein Brennwertgerät Typ C. Es zählt nicht mehr mit. Für den Herd allein wären 8 × 6 = 48 cm², also gilt das Minimum von 100 cm²."
+     ],
+     "erg": "Mit dem alten Kessel 192 cm², nach dem Tausch 100 cm². Ganz zumauern darfst du die Öffnung nicht, solange der Gasherd bleibt."
+    },
+    {
+     "t": "Kesseltausch vom Anfang bis zur DiCo",
+     "lage": "Wohnung am Gasnetz, neuer Brennwertkessel Typ C mit 28 kW, die Gasleitung in der Küche wird um 4 m verlängert.",
+     "s": [
+      "Querschnitt der ganzen Strecke vom Zähler bis zum Kessel nachrechnen, nicht nur der neuen 4 m.",
+      "Neue Leitung verlegen, offen lassen und mit 100 mbar prüfen. Ergebnis ins Prüfprotokoll eintragen.",
+      "Die bestehende Leitung, an die du anschließt, auf Dichtheit prüfen. Dafür gilt die UNI 11137.",
+      "Alten Kamin nach UNI 10845 prüfen und ein für Brennwert zugelassenes Abgasrohr einziehen.",
+      "Kondensat mit Geruchsverschluss ins Abwasser leiten.",
+      "Inbetriebnahme nach Teil 4, Abgaswerte ins Anlagenbuch."
+     ],
+     "erg": "In der DiCo stehen UNI 7129, UNI 11137 und UNI 10845. Prüfprotokoll, Schema der Gasleitung und Materialliste liegen bei."
+    }
+   ],
+   "fehler": [
+    "Leistungen zusammengezählt und wegen 42 kW die UNI 11528 angegeben, obwohl jedes Gerät unter 35 kW liegt.",
+    "Nach dem Einbau eines Typ-C-Kessels die Lüftungsöffnung geschlossen, obwohl ein Gasherd bleibt.",
+    "Bei der Dichtheitsprüfung die Wartezeit übersprungen. Temperaturänderungen täuschen dann eine undichte oder dichte Leitung vor.",
+    "Leitung verputzt, bevor sie geprüft war."
+   ],
+   "check": [
+    "Kein Gerät über 35 kW, keine Kaskade über 35 kW",
+    "Querschnitt für die ganze Strecke gerechnet",
+    "Dichtheitsprüfung mit Druck und Zeiten im Protokoll",
+    "Freier Querschnitt der Lüftung kontrolliert",
+    "Abgas und Kondensat geprüft",
+    "Schema und Materialliste bei der DiCo"
+   ]
+  },
+  "UNI 11137": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 7129 gilt für neue Leitungen. Für Leitungen, die schon in Betrieb sind, gibt es die UNI 11137. Sie berücksichtigt, dass alte Gewindeverbindungen minimal Gas verlieren können, und legt fest, wie viel noch vertretbar ist und wann sofort abgesperrt wird."
+     ]
+    },
+    {
+     "t": "Wann du prüfst",
+     "p": [
+      "Typische Anlässe:"
+     ],
+     "l": [
+      "Gasgeruch",
+      "Neuer Anschluss oder Wiedereröffnung des Zählers",
+      "Tausch eines Geräts oder Änderung an der Leitung",
+      "Wechsel der Gasart",
+      "Auf Verlangen des Netzbetreibers oder bei regelmäßiger Kontrolle"
+     ]
+    },
+    {
+     "t": "Wie du das Ergebnis beurteilst",
+     "p": [
+      "Gemessen wird der Gasverlust in Litern je Stunde (dm³/h):"
+     ],
+     "tab": {
+      "k": [
+       "Ergebnis",
+       "Erdgas",
+       "Flüssiggas (GPL)",
+       "Folge"
+      ],
+      "z": [
+       [
+        "Geeignet",
+        "bis 1",
+        "bis 0,4",
+        "Betrieb erlaubt"
+       ],
+       [
+        "Vorübergehend geeignet",
+        "über 1 bis 5",
+        "über 0,4 bis 2",
+        "Instandsetzung innerhalb von 30 Tagen"
+       ],
+       [
+        "Nicht geeignet",
+        "über 5",
+        "über 2",
+        "Sofort außer Betrieb"
+       ]
+      ]
+     },
+     "n": "Liegt das Leck nur im Freien und kann sich dort kein Gas sammeln, gelten für „vorübergehend“ bis 10 (Erdgas) und bis 4 (GPL). Gasgeruch im Haus heißt immer: absperren, lüften, Ursache suchen."
+    },
+    {
+     "t": "Messen",
+     "p": [
+      "Die direkte Methode misst den Verlust mit einem Leckmengenmessgerät. Die indirekte Methode misst den Druckabfall und rechnet ihn mit dem Volumen der Leitung um. Vorher alle Geräte schließen und warten, bis sich die Temperatur ausgeglichen hat."
+     ]
+    },
+    {
+     "t": "Dicht machen",
+     "p": [
+      "Meist sind es Gewinde, Hähne oder Anschlüsse. Du tauschst das Teil oder machst die Verbindung neu. Es gibt auch Verfahren, die alte Leitungen von innen abdichten. Sie brauchen zugelassene Mittel und geschulte Betriebe. Danach prüfst du wieder."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Kesseltausch an alter Leitung",
+     "lage": "Stahlleitung aus den Achtzigern, Erdgas. Messung: 2,3 dm³/h.",
+     "s": [
+      "2,3 liegt zwischen 1 und 5: vorübergehend geeignet.",
+      "Du suchst mit Lecksuchspray und findest eine undichte Verschraubung am Herdhahn.",
+      "Hahn getauscht, neue Messung: 0,3 dm³/h."
+     ],
+     "erg": "Geeignet. Du übergibst dem Kunden den Prüfbericht mit beiden Werten."
+    },
+    {
+     "t": "Gasgeruch im Keller",
+     "lage": "Kunde ruft an, es riecht nach Gas. Messung: 8 dm³/h.",
+     "s": [
+      "Hahn am Zähler schließen, lüften, kein Licht schalten.",
+      "8 liegt über 5: nicht geeignet, die Anlage bleibt außer Betrieb.",
+      "Du informierst den Kunden schriftlich und lässt den Hahn geschlossen und gesichert.",
+      "Ein Leitungsstück im feuchten Mauerwerk ist durchgerostet. Du verlegst es neu und sichtbar."
+     ],
+     "erg": "Für das neue Stück gilt UNI 7129, für die Prüfung der alten Leitung UNI 11137. Beide stehen in der DiCo."
+    }
+   ],
+   "fehler": [
+    "Alte Leitung nur mit Lecksuchspray geprüft, ohne zu messen.",
+    "Vorübergehend geeignete Anlage ohne Termin für die Reparatur verlassen.",
+    "Geräte bei der Messung nicht abgesperrt."
+   ],
+   "check": [
+    "Messgerät geprüft",
+    "Messwert und Methode im Bericht",
+    "Ergebnis dem Kunden schriftlich gegeben",
+    "Nach der Reparatur neu gemessen"
+   ]
+  },
+  "UNI 11528": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 11528 gilt, wenn ein einzelnes Gerät mehr als 35 kW hat oder wenn mehrere Geräte als Kaskade zusammen mehr als 35 kW haben. Der Gasdruck darf bis 0,5 bar betragen. Typisch sind Heizzentralen in Kondominien, Hotels und Betrieben."
+     ]
+    },
+    {
+     "t": "Was anders ist als bei der UNI 7129",
+     "p": [
+      "Mehr Leistung bedeutet mehr Gas und mehr Vorschriften rundherum:"
+     ],
+     "tab": {
+      "k": [
+       "Thema",
+       "Was dazukommt"
+      ],
+      "z": [
+       [
+        "Brandschutz",
+        "D.M. 08.11.2019 für den Aufstellraum"
+       ],
+       [
+        "Feuerwehr",
+        "Verfahren über 116 kW (DPR 151/2011)"
+       ],
+       [
+        "Druckseite der Heizung",
+        "Raccolta R und INAIL über 35 kW"
+       ],
+       [
+        "Projekt",
+        "Fachplaner nötig bei Gasanlagen über 50 kW (D.M. 37/2008, Art. 5)"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Gasleitung",
+     "p": [
+      "Die Leitung führt meist im Freien zum Heizraum. Vor dem Eintritt sitzt der Absperrhahn, sichtbar und gekennzeichnet. Im Heizraum kommen je nach Anlage Filter, Druckregler, Manometer, Schwingungsdämpfer und Magnetventil dazu. Die Leitung wird vor der Inbetriebnahme auf Dichtheit geprüft. Prüfdruck und Dauer richten sich nach Betriebsdruck und Verlegung."
+     ]
+    },
+    {
+     "t": "Abgas von Kaskaden",
+     "p": [
+      "Mehrere Brennwertkessel hängen oft an einer gemeinsamen Abgasleitung. Steht einer still, darf kein Abgas durch ihn in den Raum gedrückt werden. Dafür gibt es Rückströmklappen. Das System aus Kesseln, Klappen und Sammler muss vom Hersteller zusammen freigegeben sein."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Zwei Kessel mit je 50 kW",
+     "lage": "Kondominium, Kaskade mit zusammen 100 kW ersetzt einen Kessel mit 90 kW.",
+     "s": [
+      "Die Kaskade hat über 35 kW: UNI 11528.",
+      "Über 50 kW: Ein Fachplaner macht das Gasprojekt.",
+      "Unter 116 kW: kein Verfahren bei der Feuerwehr, das D.M. 08.11.2019 gilt trotzdem.",
+      "INAIL-Anzeige für die Heizungsseite.",
+      "Neue Abgasanlage mit Rückströmklappen aus dem System des Kesselherstellers."
+     ],
+     "erg": "In der DiCo stehen UNI 11528, D.M. 08.11.2019, UNI EN 12828 und UNI 10412-1. Das Projekt liegt bei."
+    },
+    {
+     "t": "Welche Norm gilt?",
+     "lage": "Gasthaus: Kessel 30 kW im Technikraum, Küche mit Großherd 42 kW.",
+     "s": [
+      "Kessel allein: unter 35 kW.",
+      "Der Herd hat über 35 kW, also gilt für die Gasanlage UNI 11528.",
+      "Für gewerbliche Küchen gibt es zusätzliche Regeln: UNI 8723 und das D.M. 08.11.2019."
+     ],
+     "erg": "Die 30 kW des Kessels täuschen. Maßgeblich ist das größte Gerät."
+    }
+   ],
+   "fehler": [
+    "UNI 7129 für eine Kaskade angegeben, weil jeder Kessel unter 35 kW hat.",
+    "Alten Kamin für Brennwert weiterverwendet.",
+    "Gashahn nur im Heizraum statt außen."
+   ],
+   "check": [
+    "Gesamtleistung ermittelt",
+    "Projekt vorhanden",
+    "Absperrhahn außen gekennzeichnet",
+    "Dichtheitsprüfung protokolliert",
+    "INAIL und Feuerwehr geklärt"
+   ]
+  },
+  "UNI 7131": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 7131 gilt für Flüssiggas im Haushalt, das aus Flaschen oder einem eigenen Tank kommt. Das ist bei Berghöfen, Almen und Ferienhäusern ohne Gasnetz üblich. Ab dem Druckregler ähnelt vieles der UNI 7129. Der große Unterschied ist das Gas selbst."
+     ]
+    },
+    {
+     "t": "Flüssiggas verhält sich anders",
+     "p": [
+      "Erdgas steigt auf und verflüchtigt sich. Flüssiggas ist schwerer als Luft, sinkt zu Boden und sammelt sich in Vertiefungen. Daraus folgt:"
+     ],
+     "l": [
+      "Keine Geräte und Flaschen in Kellern und Räumen unter dem Gelände.",
+      "Lüftungsöffnungen am Boden, nicht nur oben.",
+      "Abstand zu Schächten, Abläufen und Kellerfenstern.",
+      "Gaswarngerät unten montieren, nicht an der Decke."
+     ]
+    },
+    {
+     "t": "Flaschen",
+     "p": [
+      "Flaschen stehen aufrecht, geschützt vor Sonne und Hitze, am besten im Freien. Im Haus ist die Menge je Raum begrenzt. In Räumen unter 10 m³, in Schlafzimmern, Bädern und Kellern haben Flaschen nichts verloren. Den Schlauch wechselst du nach dem aufgedruckten Datum."
+     ]
+    },
+    {
+     "t": "Tank",
+     "p": [
+      "Für den Tank selbst gelten eigene Brandschutzregeln und Abstände zu Gebäuden, Grenzen und Öffnungen. Aufstellung und Genehmigung macht meist der Gaslieferant. Dein Teil beginnt nach der Übergabestelle. Der Druck wird in zwei Stufen gesenkt: am Tank und vor dem Haus, bis auf die üblichen 30 mbar am Gerät."
+     ]
+    },
+    {
+     "t": "Geräte umstellen",
+     "p": [
+      "Ein Gerät für Erdgas läuft nicht einfach mit Flüssiggas. Du brauchst den Umbausatz des Herstellers, stellst Düsen und Druck ein, misst das Abgas und änderst das Schild am Gerät."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Berghof mit Tank",
+     "lage": "Neuer Kessel mit 24 kW. Aufstellung im Erdgeschoss, Tank 15 m entfernt im Garten.",
+     "s": [
+      "Der Raum liegt nicht unter dem Gelände, das ist zulässig.",
+      "Erdleitung aus zugelassenem Rohr mit Warnband verlegen, zweite Druckstufe außen am Haus.",
+      "Absperrhahn außen setzen. Die Leitung tritt über dem Gelände ins Haus ein.",
+      "Kessel mit dem Umbausatz auf GPL stellen, Abgas messen.",
+      "Dichtheit prüfen und protokollieren."
+     ],
+     "erg": "In der DiCo steht UNI 7131 und als Gasart Flüssiggas aus festem Tank."
+    },
+    {
+     "t": "Der Kunde will den Kessel im Keller",
+     "lage": "Der alte Ölkessel stand im Keller. Der neue GPL-Kessel soll an denselben Platz.",
+     "s": [
+      "Der Keller liegt unter dem Gelände. Austretendes Gas könnte nicht abfließen.",
+      "Du schlägst einen Platz im Erdgeschoss vor.",
+      "Die Heizungsleitungen verlängerst du vom Keller aus."
+     ],
+     "erg": "Der Aufstellort ändert sich. Das gehört in das Angebot, nicht in die Baustelle."
+    }
+   ],
+   "fehler": [
+    "Flüssiggas-Gerät im Keller aufgestellt.",
+    "Lüftungsöffnung nur unter der Decke.",
+    "Umbau auf GPL ohne neues Schild und ohne Abgasmessung.",
+    "Flaschenschlauch nie gewechselt."
+   ],
+   "check": [
+    "Aufstellraum nicht unter Gelände",
+    "Öffnung am Boden frei",
+    "Druck am Gerät gemessen",
+    "Gerät auf GPL umgestellt und gekennzeichnet",
+    "Dichtheit protokolliert"
+   ]
+  },
+  "UNI 10845": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Bei fast jedem Kesseltausch stellt sich die Frage: Darf der alte Kamin bleiben? Die UNI 10845 beschreibt, wie du bestehende Abgasanlagen für Gasgeräte prüfst und wie du sie sanierst, wenn sie nicht mehr passen."
+     ]
+    },
+    {
+     "t": "Was du prüfst",
+     "p": [
+      "Der Reihe nach:"
+     ],
+     "l": [
+      "Verlauf: Wo beginnt und endet der Kamin, wie viele Geräte hängen daran?",
+      "Sichtprüfung von innen, am besten mit Kamera: Risse, Versatz, Ruß, alte Anschlüsse",
+      "Querschnitt und Höhe",
+      "Zug bei Naturzug-Geräten, Dichtheit bei Überdruck",
+      "Kaminkopf und Abstand zu Fenstern",
+      "Abstand zu brennbaren Bauteilen"
+     ]
+    },
+    {
+     "t": "Passt das Gerät zum Kamin?",
+     "p": [
+      "Alte Kessel geben heißes, trockenes Abgas in einen gemauerten Kamin. Brennwertkessel geben kühles, nasses Abgas mit Überdruck ab. Das gemauerte Rohr saugt sich voll, und der Zug reicht nicht. Darum ist beim Wechsel auf Brennwert fast immer eine neue Abgasleitung nötig."
+     ]
+    },
+    {
+     "t": "Sanieren",
+     "p": [
+      "Drei Wege:"
+     ],
+     "tab": {
+      "k": [
+       "Weg",
+       "Wann"
+      ],
+      "z": [
+       [
+        "Rohr einziehen (intubamento)",
+        "Schacht ist frei und groß genug"
+       ],
+       [
+        "Innen beschichten oder auskleiden",
+        "Schacht ist eng, das Verfahren ist für das Gerät zugelassen"
+       ],
+       [
+        "Neue Abgasanlage außen oder innen",
+        "Schacht ist unbrauchbar"
+       ]
+      ]
+     },
+     "n": "Beim Einziehen bleibt rund um das Rohr ein Luftspalt, der oben und unten offen ist. Im selben Schacht dürfen keine anderen Leitungen liegen."
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Brennwertkessel am alten Kamin",
+     "lage": "Gemauerter Kamin 20 × 20 cm, 9 m hoch, bisher ein Kessel mit Naturzug. Neu: Brennwert mit Abgasrohr 80 mm.",
+     "s": [
+      "Kamera: Der Schacht ist gerade und frei, oben fehlt etwas Mörtel.",
+      "Gemauert ist er für Kondensat und Überdruck nicht geeignet.",
+      "Kunststoffrohr 80 mm passt mit Luftspalt in den Schacht. Die zulässige Länge laut Kesselhersteller ist größer als 9 m plus Bögen.",
+      "Rohr mit Abstandhaltern einziehen, Kondensatablauf unten, Schachtabdeckung mit Lüftung oben.",
+      "Dichtheit des Rohrs prüfen."
+     ],
+     "erg": "Kaminschild angebracht. Kamerabilder und Prüfung liegen bei der DiCo."
+    },
+    {
+     "t": "Sammelkamin im Kondominium",
+     "lage": "In einer Wohnung im zweiten Stock soll ein Brennwertkessel an den gemeinsamen Kamin.",
+     "s": [
+      "Am Kamin hängen noch zwei alte Kessel mit Naturzug.",
+      "Ein Brennwertgerät mit Überdruck würde Abgas in die anderen Wohnungen drücken.",
+      "Der Anschluss ist nicht möglich. Du sprichst mit dem Verwalter über eine Sanierung für alle."
+     ],
+     "erg": "Kein Anschluss, auch nicht vorübergehend. Abgas in der Nachbarwohnung ist lebensgefährlich."
+    }
+   ],
+   "fehler": [
+    "Neues Gerät ohne Kontrolle an den alten Kamin angeschlossen.",
+    "Luftspalt beim Einziehen oben oder unten verschlossen.",
+    "Alte Anschlussöffnungen in anderen Stockwerken offen gelassen."
+   ],
+   "check": [
+    "Kamin mit Kamera geprüft",
+    "Eignung für Kondensat und Druck geklärt",
+    "Länge laut Hersteller eingehalten",
+    "Alte Öffnungen verschlossen",
+    "Kaminschild angebracht"
+   ]
+  },
+  "UNI EN ISO 8100-1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die Norm enthält die Sicherheitsregeln für Bau und Einbau neuer Personen- und Lastenaufzüge. Sie löst die UNI EN 81-20 ab, mit einer Übergangszeit. Bestehende Aufzüge betrifft sie nicht automatisch. Angegeben wird sie von der Aufzugsfirma, nicht von dir."
+     ]
+    },
+    {
+     "t": "Was die Norm abdeckt",
+     "p": [
+      "Schacht, Kabine, Türen, Antrieb, Steuerung, Schutz gegen Absturz und Einklemmen, Notruf und Befreiung. Auch Beleuchtung und Steckdosen im Schacht gehören dazu."
+     ]
+    },
+    {
+     "t": "Wo deine Arbeit beginnt und endet",
+     "p": [
+      "Auf der Baustelle trefft ihr euch an der Stromversorgung. Kläre vorher schriftlich, wer was macht:"
+     ],
+     "tab": {
+      "k": [
+       "Arbeit",
+       "Wer"
+      ],
+      "z": [
+       [
+        "Zuleitung und Absicherung im Gebäude",
+        "Du, nach CEI 64-8"
+       ],
+       [
+        "Hauptschalter beim Aufzug",
+        "Nach Absprache, Vorgabe der Aufzugsfirma"
+       ],
+       [
+        "Schachtbeleuchtung und Steckdose",
+        "Nach Absprache, Anforderungen aus dieser Norm"
+       ],
+       [
+        "Steuerung, Antrieb, Türen",
+        "Aufzugsfirma"
+       ],
+       [
+        "Leitung für den Notruf",
+        "Du, nach Vorgabe der Aufzugsfirma"
+       ]
+      ]
+     }
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Aufzug in einem Kondominium",
+     "lage": "Die Aufzugsfirma liefert die Anlage und gibt dir Leistung, Anlaufstrom und Art des FI vor.",
+     "s": [
+      "Du verlegst eine eigene Zuleitung vom Zählerraum, bemessen nach Anlaufstrom und Spannungsfall.",
+      "Antriebe mit Frequenzumrichter brauchen oft einen besonderen FI. Du nimmst den Typ, den die Aufzugsfirma nennt.",
+      "Kabinen- und Schachtlicht bekommen einen eigenen Stromkreis, damit das Licht bei abgeschaltetem Antrieb brennt.",
+      "Du verlegst die Leitung für den Notruf."
+     ],
+     "erg": "Deine DiCo nennt die CEI 64-8 und beschreibt die Zuleitung. Die UNI EN ISO 8100-1 steht in den Unterlagen der Aufzugsfirma."
+    },
+    {
+     "t": "Fremde Leitung im Schacht",
+     "lage": "Der Bauleiter will ein Datenkabel durch den Aufzugsschacht führen.",
+     "s": [
+      "Im Schacht dürfen nur Leitungen liegen, die zum Aufzug gehören.",
+      "Du schlägst die Steigzone oder ein Rohr im Stiegenhaus vor."
+     ],
+     "erg": "Kein fremdes Kabel im Schacht."
+    }
+   ],
+   "fehler": [
+    "Die Aufzugsnorm in die eigene Elektro-DiCo geschrieben.",
+    "Falschen FI-Typ für den Frequenzumrichter gewählt.",
+    "Im Schacht gearbeitet, ohne dass die Aufzugsfirma die Anlage gesichert hat."
+   ],
+   "check": [
+    "Aufgaben schriftlich aufgeteilt",
+    "Vorgaben der Aufzugsfirma erhalten",
+    "Eigener Stromkreis für Licht",
+    "Zuleitung geprüft und in der DiCo"
+   ]
+  },
+  "UNI EN ISO 8100-2": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Teil 2 gehört fest zu Teil 1. Er beschreibt, wie die Bauteile eines Aufzugs berechnet und geprüft werden. Er löst die UNI EN 81-50 ab und richtet sich an Hersteller, Prüfstellen und Aufzugsfirmen."
+     ]
+    },
+    {
+     "t": "Was geprüft wird",
+     "p": [
+      "Im Mittelpunkt stehen Bauteile, die im Notfall Leben retten:"
+     ],
+     "l": [
+      "Fangvorrichtung: hält die Kabine, wenn sie zu schnell fällt",
+      "Geschwindigkeitsbegrenzer: löst die Fangvorrichtung aus",
+      "Puffer am Boden des Schachts",
+      "Türverriegelungen",
+      "Elektronische Sicherheitsschaltungen",
+      "Führungsschienen und Tragmittel (Berechnung)"
+     ]
+    },
+    {
+     "t": "Was das für dich heißt",
+     "p": [
+      "Mit Teil 2 arbeitest du nicht selbst. Du solltest aber wissen: Die Sicherheitsbauteile haben eine eigene Prüfbescheinigung, und niemand außer der Aufzugsfirma darf sie tauschen oder überbrücken."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Aufzug steht nach Stromausfall",
+     "lage": "Nach deinen Arbeiten am Verteiler fährt der Aufzug nicht mehr.",
+     "s": [
+      "Du prüfst Spannung und Drehfeld an der Zuleitung. Nach Arbeiten am Verteiler können zwei Phasen vertauscht sein.",
+      "Die Zuleitung ist in Ordnung, das Drehfeld stimmt.",
+      "An Steuerung und Sicherheitskontakten arbeitest du nicht. Du rufst die Aufzugsfirma."
+     ],
+     "erg": "Du dokumentierst deine Messwerte. Damit ist klar, dass die Versorgung passt."
+    },
+    {
+     "t": "Unterlagen für den Verwalter",
+     "lage": "Ein Verwalter bittet dich um die Unterlagen für den neuen Aufzug.",
+     "s": [
+      "Von dir kommt die DiCo für die elektrische Zuleitung.",
+      "EU-Konformitätserklärung, Prüfbescheinigungen und Wartungsheft kommen von der Aufzugsfirma."
+     ],
+     "erg": "Jeder gibt ab, was er gebaut hat."
+    }
+   ],
+   "fehler": [
+    "Sicherheitskontakt zum Testen überbrückt.",
+    "Teil 2 in einer Elektro-DiCo angegeben."
+   ],
+   "check": [
+    "Nur an der eigenen Zuleitung gearbeitet",
+    "Drehfeld nach Arbeiten geprüft",
+    "Aufzugsfirma informiert"
+   ]
+  },
+  "UNI 10779": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 10779 gilt für Hydrantennetze: fest verlegte Leitungen, aus denen im Brandfall Löschwasser kommt. Dazu gehören Wandhydranten mit flachem Schlauch, Schlauchhaspeln mit formstabilem Schlauch und Hydranten im Freien. Ob ein Gebäude ein Netz braucht und in welcher Stufe, legt der Brandschutztechniker fest."
+     ]
+    },
+    {
+     "t": "Gefahrenstufen",
+     "p": [
+      "Die Stufe bestimmt, wie viele Anschlüsse gleichzeitig laufen müssen und wie lange. Für den inneren Schutz mit Wandhydranten:"
+     ],
+     "tab": {
+      "k": [
+       "Stufe",
+       "Gleichzeitig in Betrieb",
+       "Je Hydrant",
+       "Dauer"
+      ],
+      "z": [
+       [
+        "1",
+        "2 Hydranten",
+        "120 l/min bei 2 bar",
+        "30 Minuten"
+       ],
+       [
+        "2",
+        "3 Hydranten",
+        "120 l/min bei 2 bar",
+        "60 Minuten"
+       ],
+       [
+        "3",
+        "4 Hydranten",
+        "120 l/min bei 2 bar",
+        "120 Minuten"
+       ]
+      ]
+     },
+     "n": "Schlauchhaspeln haben eigene Werte. Gerechnet wird immer mit den ungünstigsten Anschlüssen, also den höchsten und am weitesten entfernten."
+    },
+    {
+     "t": "Leitungen und Einbau",
+     "p": [
+      "Das Netz ist vom Trinkwasser getrennt und hat eigene Absperrungen, die in offener Stellung gesichert sind. Leitungen in kalten Bereichen schützt du vor Frost. In einer Tiefgarage heißt das oft: Begleitheizung oder Trockenanlage. Jeder Anschluss bekommt ein Schild, der Zugang bleibt frei."
+     ]
+    },
+    {
+     "t": "Abnahme",
+     "p": [
+      "Die Leitung wird mit dem 1,5-fachen Betriebsdruck geprüft, mindestens mit 14 bar, 2 Stunden lang. Danach misst du Druck und Durchfluss an den ungünstigsten Anschlüssen, und zwar an so vielen gleichzeitig, wie die Stufe verlangt."
+     ]
+    },
+    {
+     "t": "Kontrolle im Betrieb",
+     "p": [
+      "Mindestens zweimal im Jahr wird kontrolliert. Einmal im Jahr kommt die Wartung dazu, alle fünf Jahre die Druckprüfung der Schläuche (UNI EN 671-3)."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Wasservorrat rechnen",
+     "lage": "Stufe 2, drei Hydranten, 60 Minuten. Das öffentliche Netz liefert zu wenig.",
+     "s": [
+      "3 × 120 = 360 l/min.",
+      "360 × 60 = 21 600 Liter, also 21,6 m³.",
+      "Dazu kommt Wasser, das die Pumpe nicht ansaugen kann."
+     ],
+     "erg": "Der Tank braucht mehr als 21,6 m³ nutzbaren Inhalt. Tank und Pumpe plant der Fachplaner."
+    },
+    {
+     "t": "Tiefgarage erweitern",
+     "lage": "Zwei neue Hydranten am Ende der Garage.",
+     "s": [
+      "Die neuen Hydranten sind die entferntesten, also jetzt die ungünstigsten.",
+      "Der Planer rechnet das Netz neu. Ein Teil der Leitung muss größer werden.",
+      "Druckprobe der neuen Leitung mit 14 bar, 2 Stunden.",
+      "Messung mit zwei Hydranten gleichzeitig: je 125 l/min bei 2,3 bar."
+     ],
+     "erg": "Werte erreicht. In der DiCo stehen UNI 10779, Projekt und Messprotokoll."
+    }
+   ],
+   "fehler": [
+    "Nur einen Hydranten gemessen statt der geforderten Anzahl.",
+    "Leitung an der Garageneinfahrt ohne Frostschutz.",
+    "Absperrung nicht gesichert, jemand dreht sie zu.",
+    "Hydranten mit Autos oder Regalen verstellt."
+   ],
+   "check": [
+    "Projekt mit Stufe vorhanden",
+    "Druckprobe 2 Stunden protokolliert",
+    "Durchfluss und Druck gemessen",
+    "Schilder montiert",
+    "Betreiber kennt die Kontrollen"
+   ]
+  },
+  "UNI 9795": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 9795 regelt Planung und Einbau von Brandmeldeanlagen: Melder, Handtaster, Zentrale, Sirenen und Leitungen. Ob ein Gebäude eine Anlage braucht, sagt nicht die Norm, sondern das Brandschutzprojekt oder die Vorschrift für die Tätigkeit. Die Wartung steht in der UNI 11224."
+     ]
+    },
+    {
+     "t": "Melder auswählen",
+     "p": [
+      "Der Melder muss zum Raum passen:"
+     ],
+     "tab": {
+      "k": [
+       "Melder",
+       "Gut für",
+       "Nicht geeignet für"
+      ],
+      "z": [
+       [
+        "Rauchmelder",
+        "Büros, Gänge, Zimmer, Lager",
+        "Küchen, staubige oder dampfige Räume"
+       ],
+       [
+        "Wärmemelder",
+        "Küchen, Werkstätten, Garagen",
+        "Räume, in denen es auf frühe Warnung ankommt"
+       ],
+       [
+        "Linienmelder",
+        "Hohe, große Hallen",
+        "Verstellte Räume"
+       ],
+       [
+        "Handtaster",
+        "Fluchtwege und Ausgänge",
+        "Ersatz für automatische Melder"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Wie viele Melder",
+     "p": [
+      "Jeder Punkt der Decke muss im Überwachungsradius eines Melders liegen. Bei ebener Decke und üblicher Höhe sind das 6,5 m für Rauchmelder und 4,5 m für Wärmemelder. Hohe Räume, schräge Decken und Unterzüge ändern die Werte. Auch Hohlräume in Decken und Böden können Melder brauchen."
+     ]
+    },
+    {
+     "t": "Zonen, Handtaster, Alarm",
+     "p": [
+      "Die Anlage wird in Zonen geteilt, damit man den Brand schnell findet. Eine Zone geht nicht über mehrere Stockwerke (außer Stiegenhäuser, Schächte und kleine Gebäude) und hat höchstens 1600 m²."
+     ],
+     "l": [
+      "Mindestens zwei Handtaster je Zone, von jedem Punkt in höchstens 30 m erreichbar, bei hoher Gefahr 15 m.",
+      "Montagehöhe 1,0 bis 1,6 m.",
+      "Sirenen mindestens 65 dB(A) und 5 dB über dem Umgebungsgeräusch. Wo Menschen schlafen, 75 dB(A) am Kopfende."
+     ]
+    },
+    {
+     "t": "Leitungen und Strom",
+     "p": [
+      "Die Leitungen sind feuerbeständig und getrennt von anderen verlegt. Die Zentrale hat einen eigenen Stromkreis. Fällt der Strom aus, hält die Batterie die Anlage am Leben und reicht danach noch für 30 Minuten Alarm."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Melder für eine Werkstatt-Ausstellung",
+     "lage": "Raum 12 × 18 m, ebene Decke, 3,5 m hoch, Rauchmelder mit 6,5 m Radius.",
+     "s": [
+      "Versuch mit 2 × 2 Meldern: Jeder deckt ein Feld von 6 × 9 m.",
+      "Weitester Punkt im Feld ist die Ecke: √(3² + 4,5²) = 5,4 m.",
+      "5,4 liegt unter 6,5 m.",
+      "Je ein Handtaster an den beiden Ausgängen, eine Sirene im Raum."
+     ],
+     "erg": "Vier Rauchmelder reichen. Die Positionen trägst du in den Plan ein."
+    },
+    {
+     "t": "Ständig Fehlalarm",
+     "lage": "Im Frühstücksraum einer Pension löst der Rauchmelder jeden Morgen aus.",
+     "s": [
+      "Er hängt zwei Meter neben dem Toaster und der Küchentür.",
+      "Der Planer genehmigt an dieser Stelle einen Wärmemelder. Der Rauchmelder wandert in den Gang.",
+      "Die neuen Radien werden nachgerechnet."
+     ],
+     "erg": "Kein Fehlalarm mehr, und niemand gewöhnt sich an, die Sirene zu ignorieren."
+    }
+   ],
+   "fehler": [
+    "Melder direkt neben Lüftungsauslass oder Lampe montiert.",
+    "Leitungen ohne Feuerbeständigkeit verwendet.",
+    "Lautstärke der Sirenen hinter geschlossenen Türen nicht gemessen.",
+    "Melder ausgeschaltet, weil sie stören."
+   ],
+   "check": [
+    "Projekt und Melderplan vorhanden",
+    "Jeder Melder und Taster ausgelöst",
+    "Lautstärke gemessen",
+    "Batterie getestet",
+    "Zonenplan bei der Zentrale",
+    "Erstprüfung nach UNI 11224"
+   ]
+  },
+  "UNI EN 12845": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Eine Sprinkleranlage löscht von selbst. Unter der Decke liegt ein Rohrnetz mit Düsen. Wird es an einer Stelle heiß, platzt dort die Glasampulle, und nur diese Düse öffnet. Die Norm regelt Bemessung, Wasserversorgung, Einbau und Wartung. Planung und Bau machen Spezialfirmen."
+     ]
+    },
+    {
+     "t": "Brandgefahr einteilen",
+     "p": [
+      "Alles beginnt mit der Gefahrenklasse. Sie bestimmt Wassermenge und Fläche:"
+     ],
+     "tab": {
+      "k": [
+       "Klasse",
+       "Beispiel",
+       "Wasser",
+       "Fläche"
+      ],
+      "z": [
+       [
+        "LH, klein",
+        "Büros, Schulen",
+        "2,25 mm/min",
+        "84 m²"
+       ],
+       [
+        "OH1, mittel",
+        "Hotels",
+        "5 mm/min",
+        "72 m²"
+       ],
+       [
+        "OH2, mittel",
+        "Garagen, Werkstätten",
+        "5 mm/min",
+        "144 m²"
+       ],
+       [
+        "OH3, mittel",
+        "Geschäfte, Lager bis zu bestimmten Höhen",
+        "5 mm/min",
+        "216 m²"
+       ],
+       [
+        "HH, hoch",
+        "Hohe Lager, gefährliche Fertigung",
+        "eigene Berechnung",
+        "eigene Berechnung"
+       ]
+      ]
+     },
+     "n": "Die Werte stammen aus der bisherigen Ausgabe 2020. Für eine neue Planung nimmt der Fachplaner die Werte der Ausgabe 2026."
+    },
+    {
+     "t": "Arten von Anlagen",
+     "p": [
+      "Nassanlagen haben immer Wasser im Rohr und reagieren am schnellsten. Trockenanlagen haben Druckluft im Rohr und sind für Räume mit Frostgefahr gedacht, etwa Tiefgaragen. Vorgesteuerte Anlagen brauchen zusätzlich ein Signal der Brandmeldeanlage."
+     ]
+    },
+    {
+     "t": "Was dich betrifft",
+     "p": [
+      "Auch wenn du die Anlage nicht baust, arbeitest du in Gebäuden mit Sprinklern:"
+     ],
+     "l": [
+      "Keine Kabel, Rohre oder Lampen an Sprinklerrohre hängen.",
+      "Abstand unter den Düsen freihalten, damit sich das Wasser verteilt. Kabeltrassen und Lüftungskanäle können den Sprühbereich verdecken.",
+      "Nicht in der Nähe der Düsen schweißen oder heizen.",
+      "Die Pumpe braucht eine gesicherte Stromversorgung, die auch bei abgeschaltetem Gebäude bleibt."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Wassermenge für eine Garage",
+     "lage": "Klasse OH2, Betrieb 60 Minuten, Werte aus der Ausgabe 2020.",
+     "s": [
+      "5 mm je Minute sind 5 Liter je m² und Minute.",
+      "5 × 144 m² = 720 l/min.",
+      "720 × 60 = 43 200 Liter, also rund 43 m³."
+     ],
+     "erg": "So groß ist der Wasservorrat mindestens. Das zeigt, warum Tank und Pumpenraum früh geplant werden."
+    },
+    {
+     "t": "Kabeltrasse unter den Düsen",
+     "lage": "In einer Halle mit Sprinklern sollst du eine 40 cm breite Kabeltrasse montieren.",
+     "s": [
+      "Die Trasse läge 20 cm unter den Düsen und würde Wasser abhalten.",
+      "Du fragst die Sprinklerfirma. Sie gibt dir einen Verlauf zwischen zwei Düsenreihen vor.",
+      "Die Freigabe lässt du dir schriftlich geben."
+     ],
+     "erg": "Trasse verlegt, Schutz bleibt wirksam."
+    }
+   ],
+   "fehler": [
+    "Lampe oder Kabel am Sprinklerrohr befestigt.",
+    "Ware bis knapp unter die Düsen gestapelt.",
+    "Pumpe am normalen Hauptschalter angeschlossen.",
+    "Düsen überstrichen."
+   ],
+   "check": [
+    "Sprinklerfirma bei Umbauten gefragt",
+    "Sprühbereich frei",
+    "Stromversorgung der Pumpe gesichert",
+    "Anlage nach Arbeiten wieder in Betrieb"
+   ]
+  },
+  "Leitlinie VVF PV DCPREV 14030/2025": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die Leitlinie der Feuerwehr gilt für PV-Anlagen bis 1500 V DC auf oder an Gebäuden, in denen es eine Tätigkeit mit Brandschutzkontrolle gibt (DPR 151/2011). Beispiele sind größere Garagen, Hotels, Heizzentralen über 116 kW und viele Betriebe.",
+      "Nicht erfasst sind unter anderem Anlagen unter 800 W, Steckersolargeräte und Freiflächenanlagen ohne Gebäude. Für ein normales Einfamilienhaus ist sie nicht verpflichtend."
+     ]
+    },
+    {
+     "t": "Aufteilung am Dach",
+     "p": [
+      "Die Feuerwehr muss sich am Dach bewegen und den Rauch abführen können:"
+     ],
+     "tab": {
+      "k": [
+       "Punkt",
+       "Vorgabe"
+      ],
+      "z": [
+       [
+        "Größe eines Modulfelds",
+        "Höchstens 20 m Kantenlänge"
+       ],
+       [
+        "Weg zwischen zwei Feldern",
+        "Mindestens 2 m frei"
+       ],
+       [
+        "Rand des Daches",
+        "Mindestens 1 m frei"
+       ],
+       [
+        "Lichtkuppeln, Rauchabzüge, Öffnungen, Dachtechnik",
+        "Mindestens 1 m Abstand"
+       ],
+       [
+        "Brandwand unter dem Dach",
+        "1 m Abstand zur Linie der Wand, außer die Decke hat genug Feuerwiderstand"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Dach und Unterlage",
+     "p": [
+      "Ein Brand der Module soll nicht ins Haus gelangen. Möglich sind eine nicht brennbare Dachfläche (Klasse A1), eine Zwischenschicht mit mindestens EI 30 samt nicht brennbarer Lage oder ein geprüfter Dachaufbau mit passenden Modulen. Welche Lösung gilt, entscheidet der Brandschutztechniker."
+     ]
+    },
+    {
+     "t": "Wechselrichter, Leitungen, Notabschaltung",
+     "p": [
+      "Hier liegt dein Teil der Arbeit:"
+     ],
+     "l": [
+      "Wechselrichter im Freien oder in einem eigenen Brandabschnitt mit mindestens EI 30, nie in einem kleinen Raum ohne Luft",
+      "DC-Leitungen geschützt und nicht direkt auf dem Dach führen",
+      "Notabschaltung gut erkennbar und für die Feuerwehr leicht erreichbar",
+      "Schilder mit Hinweis auf Spannung bei Tageslicht und Spannungsangabe, UV-beständig, entlang der DC-Leitungen alle 10 m"
+     ]
+    },
+    {
+     "t": "Betrieb und Verfahren",
+     "p": [
+      "Alle zwei Jahre und nach jeder Änderung werden Verbindungen, Klemmen und heiße Stellen kontrolliert. Die Kontrollen kommen ins Register. Für Betriebe mit Brandschutzkontrolle ist eine neue PV-Anlage immer eine Änderung, die der Brandschutztechniker beurteilt und bei Bedarf meldet."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "40 kWp auf einem Hotel",
+     "lage": "Flachdach 30 × 15 m, zwei Lichtkuppeln, eine Brandwand quer unter dem Dach, Tiefgarage.",
+     "s": [
+      "Hotel und Garage unterliegen der Kontrolle, die Leitlinie gilt.",
+      "Vom Dachrand bleibt rundum 1 m frei: 28 × 13 m.",
+      "28 m sind länger als 20 m. Du machst zwei Felder mit 13 m Länge und 2 m Weg dazwischen.",
+      "Lichtkuppeln und Linie der Brandwand bekommen je 1 m Abstand.",
+      "Wechselrichter außen an der Nordwand, Notabschaltung beim Haupteingang, Schilder alle 10 m."
+     ],
+     "erg": "Der Brandschutztechniker prüft den Plan und meldet die Änderung, bevor du montierst."
+    },
+    {
+     "t": "Einfamilienhaus mit 6 kWp",
+     "lage": "Kein Betrieb, Garage für zwei Autos.",
+     "s": [
+      "Keine Tätigkeit nach DPR 151/2011, die Leitlinie ist nicht verpflichtend.",
+      "Trotzdem setzt du den Wechselrichter nicht in den Holzschuppen und beschilderst den Verteiler."
+     ],
+     "erg": "In der DiCo gibst du die Leitlinie nicht an. CEI 64-8 und CEI 82-25 genügen."
+    }
+   ],
+   "fehler": [
+    "Module bis an den Dachrand oder direkt an die Lichtkuppel gelegt.",
+    "Anlage auf einem Betrieb montiert, ohne den Brandschutztechniker zu fragen.",
+    "Notabschaltung am Dachboden versteckt.",
+    "Papierschilder, die nach einem Jahr verblasst sind."
+   ],
+   "check": [
+    "Geklärt, ob DPR 151/2011 gilt",
+    "Felder, Wege und Abstände im Plan",
+    "Freigabe des Brandschutztechnikers",
+    "Notabschaltung getestet",
+    "Schilder montiert",
+    "Termin für die Kontrolle nach 2 Jahren"
+   ]
+  },
+  "D.M. 08.11.2019": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Das Dekret ist Gesetz, keine freiwillige Norm. Es regelt den Brandschutz für Gas-Heizanlagen mit zusammen mehr als 35 kW. Geräte im selben Raum oder in direkt verbundenen Räumen werden zusammengezählt. In einer Wohnung zählen Haushaltsgeräte bis 35 kW nicht mit. Es gilt für neue Anlagen, für bestehende gibt es Übergangsregeln."
+     ]
+    },
+    {
+     "t": "Wo die Anlage stehen darf",
+     "p": [
+      "Im Freien, in einem eigenen Gebäude oder in einem eigenen Raum im Haus. Im Haus ist der Raum ein eigener Brandabschnitt:"
+     ],
+     "tab": {
+      "k": [
+       "Anforderung im Haus",
+       "bis 116 kW",
+       "über 116 kW"
+      ],
+      "z": [
+       [
+        "Wände und Decke",
+        "REI/EI 60",
+        "REI/EI 120"
+       ],
+       [
+        "Tür ohne direkten Zugang von außen",
+        "EI 30",
+        "EI 60"
+       ],
+       [
+        "Öffnungsrichtung der Tür",
+        "frei (unter 116 kW)",
+        "nach außen"
+       ],
+       [
+        "Mindesthöhe",
+        "2,00 m",
+        "2,30 m bis 350 kW, darüber mehr"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Lüftungsöffnung",
+     "p": [
+      "Die Öffnung führt direkt ins Freie und lässt sich nicht schließen. Die Fläche ist k × z × Leistung in kW:"
+     ],
+     "tab": {
+      "k": [
+       "Lage des Raums",
+       "k",
+       "z ohne Gaswarnanlage",
+       "z mit Gaswarnanlage und Magnetventil"
+      ],
+      "z": [
+       [
+        "Über dem Gelände",
+        "0,0010",
+        "1,0",
+        "0,8"
+       ],
+       [
+        "Halb oder ganz unter dem Gelände, Typ A",
+        "0,0015",
+        "1,0",
+        "0,9"
+       ],
+       [
+        "Unter dem Gelände, Typ B",
+        "0,0020",
+        "1,0",
+        "1,0"
+       ]
+      ]
+     },
+     "n": "Für einen Raum im Haus gilt mindestens 0,3 m², bei Flüssiggas 0,5 m². Bei Flüssiggas müssen zwei Drittel der Fläche am Boden liegen."
+    },
+    {
+     "t": "Absperren und Löschen",
+     "p": [
+      "Diese Dinge kontrolliert die Feuerwehr zuerst:"
+     ],
+     "l": [
+      "Gashahn außerhalb des Raums, sichtbar, mit einer Vierteldrehung zu schließen",
+      "Elektrischer Hauptschalter, gut erreichbar und beschildert",
+      "Mindestens ein Feuerlöscher 34A 144B beim Ausgang",
+      "Schilder für Gashahn und Schalter"
+     ]
+    },
+    {
+     "t": "Ab wann die Feuerwehr dazukommt",
+     "p": [
+      "Über 116 kW unterliegt die Anlage der Brandschutzkontrolle nach DPR 151/2011. Das Verfahren führt ein Brandschutztechniker. Zwischen 35 und 116 kW gibt es kein Verfahren, die Regeln des Dekrets gelten trotzdem."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Heizraum mit 90 kW",
+     "lage": "Raum im Erdgeschoss eines Kondominiums, Erdgas, Zugang von außen.",
+     "s": [
+      "Lüftung: 0,0010 × 1,0 × 90 = 0,09 m². Das Minimum ist 0,3 m², also gilt 0,3 m².",
+      "Vorhanden ist ein Gitter mit 60 × 40 cm, frei sind 0,18 m². Das ist zu wenig.",
+      "Du lässt eine zweite Öffnung machen.",
+      "Gashahn außen neben der Tür, Hauptschalter außen, Schilder, Feuerlöscher.",
+      "Die Wände sind aus 25 cm Ziegel. Den Nachweis für REI 60 macht der Techniker."
+     ],
+     "erg": "Unter 116 kW, kein Verfahren bei der Feuerwehr. Die Fotos von Lüftung, Hahn und Schildern liegen bei der DiCo."
+    },
+    {
+     "t": "Derselbe Raum mit 400 kW",
+     "lage": "Hotel, neue Zentrale über dem Gelände.",
+     "s": [
+      "Lüftung: 0,0010 × 1,0 × 400 = 0,4 m², also mehr als das Minimum.",
+      "Mit Gaswarnanlage und Magnetventil: 0,8 × 0,4 = 0,32 m².",
+      "Über 116 kW: Wände REI 120, Tür nach außen, Verfahren bei der Feuerwehr."
+     ],
+     "erg": "Ohne Brandschutztechniker beginnst du hier nicht."
+    }
+   ],
+   "fehler": [
+    "Lüftungsgitter nach Außenmaß gerechnet statt nach freier Fläche.",
+    "Heizraum als Abstellraum benutzt.",
+    "Gashahn im Raum statt außen.",
+    "Im Winter Öffnung mit Karton verschlossen."
+   ],
+   "check": [
+    "Leistung zusammengezählt",
+    "Freie Lüftungsfläche nachgemessen",
+    "Gashahn und Schalter außen beschildert",
+    "Feuerlöscher vorhanden",
+    "Über 116 kW: Verfahren abgeschlossen"
+   ]
+  },
+  "UNI 11224:2026": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Eine Brandmeldeanlage muss funktionieren, auch wenn jahrelang nichts passiert. Die UNI 11224 legt fest, wie sie bei der Übergabe geprüft und danach kontrolliert wird. Die Ausgabe 2026 hat vor allem Fristen und Qualifikation verschärft."
+     ]
+    },
+    {
+     "t": "Die Prüfungen im Überblick",
+     "p": [
+      "Vier Stufen, mit verschiedenen Zuständigen:"
+     ],
+     "tab": {
+      "k": [
+       "Prüfung",
+       "Wann",
+       "Wer"
+      ],
+      "z": [
+       [
+        "Erstprüfung",
+        "Bei Übergabe oder wenn ein neuer Betrieb die Wartung übernimmt",
+        "Qualifizierter Wartungstechniker"
+       ],
+       [
+        "Überwachung",
+        "Laufend",
+        "Betreiber"
+       ],
+       [
+        "Regelmäßige Kontrolle",
+        "Mindestens alle 6 Monate",
+        "Qualifizierter Wartungstechniker"
+       ],
+       [
+        "Allgemeine Prüfung",
+        "Mindestens alle 12 Jahre",
+        "Qualifizierter Wartungstechniker"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Wie viele Melder je Kontrolle",
+     "p": [
+      "Bei konventionellen Anlagen werden bei jeder Kontrolle alle Melder ausgelöst. Bei Anlagen mit einzeln adressierten Meldern reicht ein Teil, der mit dem Alter der Anlage wächst. Spätestens ab 24 Jahren ist es bei jedem Besuch die Hälfte."
+     ]
+    },
+    {
+     "t": "Was 2026 neu ist",
+     "p": [
+      "Das solltest du Kunden sagen:"
+     ],
+     "l": [
+      "Bei der allgemeinen Prüfung werden Melder beim Hersteller überarbeitet oder ersetzt. Dafür sind jetzt 3 Jahre Zeit, vorher 6.",
+      "Eine Prüfung mit echtem Feuer als Ersatz gibt es nicht mehr.",
+      "Die Arbeiten macht ein qualifizierter Wartungstechniker nach D.M. 01.09.2021, mit Nachweis für Brandmeldeanlagen. Es gibt eine Übergangsregelung bis 31.03.2027."
+     ],
+     "n": "Hast du diesen Nachweis nicht, übergibst du Kontrolle und Wartung an einen Betrieb, der ihn hat."
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Übergabe einer neuen Anlage",
+     "lage": "Werkstatt mit 12 Meldern, 3 Handtastern und 2 Sirenen, konventionelle Zentrale.",
+     "s": [
+      "Jeden Melder mit Prüfgas auslösen und die angezeigte Zone vergleichen.",
+      "Jeden Handtaster auslösen, Sirenen in allen Räumen messen.",
+      "Netz abschalten: Die Zentrale läuft mit Batterie weiter und meldet die Störung.",
+      "Prüfliste ausfüllen, Techniker und Betreiber unterschreiben.",
+      "Register anlegen und die erste Kontrolle in 6 Monaten eintragen."
+     ],
+     "erg": "Bei der nächsten Kontrolle werden wieder alle 12 Melder geprüft, weil die Anlage konventionell ist."
+    },
+    {
+     "t": "Alte Anlage im Hotel",
+     "lage": "Die Anlage ist 13 Jahre alt, die allgemeine Prüfung wurde nie gemacht.",
+     "s": [
+      "12 Jahre sind überschritten, die Prüfung ist fällig.",
+      "Der Wartungsbetrieb macht einen Plan: Alle Melder werden innerhalb von 3 Jahren ersetzt, Stock für Stock.",
+      "Der Betreiber bekommt Kosten und Termine schriftlich."
+     ],
+     "erg": "Aus einer großen Überraschung wird ein planbarer Austausch."
+    }
+   ],
+   "fehler": [
+    "Melder nur mit der Testtaste geprüft.",
+    "Register nicht geführt.",
+    "Anlage nach der Prüfung im Testbetrieb gelassen.",
+    "Wartung ohne den nötigen Nachweis angeboten."
+   ],
+   "check": [
+    "Qualifikation geklärt",
+    "Alle Elemente bei der Erstprüfung ausgelöst",
+    "Batterie geprüft",
+    "Liste unterschrieben",
+    "Anlage wieder scharf",
+    "Nächster Termin eingetragen"
+   ]
+  },
+  "UNI 9994-1": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Die UNI 9994-1 regelt die Kontrolle und Wartung von Feuerlöschern. Lieferst du einen mit, etwa für einen Heizraum, solltest du dem Kunden sagen können, was danach zu tun ist. Die Wartung selbst macht ein qualifizierter Techniker."
+     ]
+    },
+    {
+     "t": "Wer macht was und wann",
+     "p": [
+      "Die Stufen nach der Ausgabe 2024:"
+     ],
+     "tab": {
+      "k": [
+       "Arbeit",
+       "Abstand",
+       "Wer"
+      ],
+      "z": [
+       [
+        "Überwachung: da, erreichbar, unbeschädigt, Druck im grünen Bereich",
+        "Nach Risiko des Betriebs",
+        "Betreiber"
+       ],
+       [
+        "Kontrolle",
+        "6 Monate",
+        "Wartungstechniker"
+       ],
+       [
+        "Revision Pulver und CO₂",
+        "60 Monate",
+        "Wartungstechniker"
+       ],
+       [
+        "Druckprüfung Pulver und CO₂",
+        "120 Monate",
+        "Wartungstechniker"
+       ],
+       [
+        "Revision auf Wasserbasis",
+        "24, 48 oder 60 Monate je nach Typ",
+        "Wartungstechniker"
+       ],
+       [
+        "Druckprüfung auf Wasserbasis",
+        "72 oder 120 Monate je nach Typ",
+        "Wartungstechniker"
+       ]
+      ]
+     },
+     "n": "Pulverlöscher mussten früher alle 36 Monate zur Revision. Ältere Merkblätter stimmen deshalb nicht mehr."
+    },
+    {
+     "t": "Den richtigen Löscher wählen",
+     "p": [
+      "Die Buchstaben zeigen, was er löschen kann:"
+     ],
+     "tab": {
+      "k": [
+       "Klasse",
+       "Brand",
+       "Geeignet"
+      ],
+      "z": [
+       [
+        "A",
+        "Feste Stoffe wie Holz und Papier",
+        "Pulver, Wasser, Schaum"
+       ],
+       [
+        "B",
+        "Flüssigkeiten wie Öl",
+        "Pulver, Schaum, CO₂"
+       ],
+       [
+        "C",
+        "Gase",
+        "Pulver; zuerst Gas absperren"
+       ],
+       [
+        "F",
+        "Speisefett in Küchen",
+        "Speziallöscher, nie Wasser"
+       ]
+      ]
+     },
+     "n": "Bei elektrischen Anlagen nimmst du CO₂ oder einen Löscher, der laut Aufschrift für Spannung geeignet ist."
+    },
+    {
+     "t": "Montage",
+     "p": [
+      "Gut sichtbar, mit Schild, Griff in erreichbarer Höhe und nahe beim Ausgang. Der Weg zum Löscher soll auch bei Rauch zu finden sein."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Löscher für einen Heizraum",
+     "lage": "Gas-Heizraum mit 90 kW, das D.M. 08.11.2019 verlangt mindestens 34A 144B.",
+     "s": [
+      "Du nimmst einen 6-kg-Pulverlöscher mit dieser oder einer höheren Angabe.",
+      "Montage beim Ausgang, mit Schild.",
+      "Herstellungsdatum notieren: 12/2026.",
+      "Dem Verwalter erklärst du: Kontrolle alle 6 Monate, Revision spätestens 12/2031, Druckprüfung spätestens 12/2036."
+     ],
+     "erg": "Die Termine stehen im Übergabeprotokoll."
+    },
+    {
+     "t": "Alter Löscher im Technikraum",
+     "lage": "Bei einer Wartung siehst du einen Löscher mit Schild von 2019 und Zeiger im roten Bereich.",
+     "s": [
+      "Er funktioniert vielleicht nicht mehr.",
+      "Du meldest es dem Kunden schriftlich und lässt ihn prüfen oder ersetzen."
+     ],
+     "erg": "Eine Zeile im Bericht genügt und schützt dich."
+    }
+   ],
+   "fehler": [
+    "Löscher hinter Tür oder Regal gehängt.",
+    "CO₂ in einem sehr kleinen Raum ohne Hinweis auf Erstickungsgefahr.",
+    "Dem Kunden die alte Frist von 36 Monaten genannt."
+   ],
+   "check": [
+    "Klasse passt zum Raum",
+    "Sichtbar montiert und beschildert",
+    "Datum notiert",
+    "Betreiber kennt die Fristen"
+   ]
+  },
+  "UNI EN 671-3": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Diese Norm beschreibt die Wartung von Wandhydranten und Schlauchhaspeln. Sie ergänzt die UNI 10779, die das ganze Netz behandelt. Die Arbeiten macht ein qualifizierter Techniker. Du brauchst sie, um dem Betreiber nach deinem Einbau die Termine zu nennen."
+     ]
+    },
+    {
+     "t": "Die Termine",
+     "p": [
+      "Beide Normen zusammen ergeben diesen Plan:"
+     ],
+     "tab": {
+      "k": [
+       "Arbeit",
+       "Abstand",
+       "Wer"
+      ],
+      "z": [
+       [
+        "Sichtkontrolle: Zugang, Schrank, Schild",
+        "Regelmäßig",
+        "Betreiber"
+       ],
+       [
+        "Kontrolle",
+        "Mindestens 2-mal im Jahr",
+        "Wartungstechniker"
+       ],
+       [
+        "Wartung von Hydrant oder Haspel",
+        "Jährlich",
+        "Wartungstechniker"
+       ],
+       [
+        "Druckprüfung des Schlauchs",
+        "Alle 5 Jahre",
+        "Wartungstechniker"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Was bei der jährlichen Wartung geprüft wird",
+     "p": [
+      "Der Techniker rollt den Schlauch ganz aus und setzt ihn unter Druck:"
+     ],
+     "l": [
+      "Schlauch ohne Risse, Scheuerstellen und undichte Kupplungen",
+      "Strahlrohr lässt sich leicht bedienen",
+      "Haspel dreht frei, Schwenkarm beweglich",
+      "Ventil öffnet und schließt ganz",
+      "Druck und Durchfluss ausreichend",
+      "Schild, Anleitung und Zugang in Ordnung"
+     ]
+    },
+    {
+     "t": "Nach der Kontrolle",
+     "p": [
+      "Der Schlauch wird trocken und richtig gerollt eingelegt, das Ventil geschlossen, der Schrank versiegelt. Das Ergebnis kommt auf das Schild und ins Register. Was nicht sofort repariert wird, bekommt ein Schild „Außer Betrieb“."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Übergabe an den Verwalter",
+     "lage": "Du hast in einer Tiefgarage zwei Hydranten ergänzt, Inbetriebnahme im Jänner 2027.",
+     "s": [
+      "Kontrolle: Juli 2027 und Jänner 2028.",
+      "Im Jänner 2028 zugleich die erste jährliche Wartung.",
+      "Druckprüfung der Schläuche: spätestens Jänner 2032.",
+      "Liste mit Nummer und Standort jedes Hydranten übergeben."
+     ],
+     "erg": "Der Verwalter unterschreibt, dass er den Plan bekommen hat."
+    },
+    {
+     "t": "Schlauch mit Schimmel",
+     "lage": "Beim Öffnen eines Schranks riecht es muffig, der Schlauch ist fleckig.",
+     "s": [
+      "Er wurde nach dem letzten Test nass eingelegt.",
+      "Das Gewebe kann unter Druck platzen.",
+      "Der Wartungstechniker ersetzt den Schlauch und trägt den Tausch ein."
+     ],
+     "erg": "Ein Schlauch kostet wenig. Ein geplatzter Schlauch im Brandfall kostet viel."
+    }
+   ],
+   "fehler": [
+    "Nur den Schrank kontrolliert, Schlauch nie ausgerollt.",
+    "Schlauch nass eingelegt.",
+    "Nur die jährliche Wartung genannt und die halbjährliche Kontrolle vergessen."
+   ],
+   "check": [
+    "Alle Hydranten nummeriert",
+    "Terminplan übergeben",
+    "Register angelegt",
+    "Zugang überall frei"
+   ]
+  },
+  "UNI 11292": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Eine Löschpumpe muss im Brandfall laufen, auch wenn das Gebäude brennt und der Strom abgeschaltet ist. Die UNI 11292 beschreibt den Raum, in dem sie steht. Als Elektriker und Heizungsbauer hast du dort oft mehr zu tun als an der Pumpe selbst."
+     ]
+    },
+    {
+     "t": "Lage und Bauweise",
+     "p": [
+      "Am besten ist ein eigenes Gebäude. Steht der Raum im Haus, ist er durch Wände mit Feuerwiderstand getrennt, mindestens REI 60, und von außen oder über einen geschützten Weg erreichbar. Der Raum dient nur der Löschanlage. Er ist kein Lager."
+     ]
+    },
+    {
+     "t": "Was im Raum vorhanden sein muss",
+     "p": [
+      "Die üblichen Richtwerte. Maßgeblich sind Norm und Projekt:"
+     ],
+     "tab": {
+      "k": [
+       "Einrichtung",
+       "Richtwert"
+      ],
+      "z": [
+       [
+        "Platz um die Pumpen",
+        "Rund 0,80 m zum Arbeiten"
+       ],
+       [
+        "Temperatur",
+        "Über 4 °C, mit Dieselpumpe über 10 °C"
+       ],
+       [
+        "Beleuchtung",
+        "Rund 200 Lux"
+       ],
+       [
+        "Notbeleuchtung",
+        "Rund 25 Lux für mindestens 60 Minuten"
+       ],
+       [
+        "Lüftung",
+        "Immer; bei Dieselpumpe genug Luft für Motor und Kühlung"
+       ],
+       [
+        "Entwässerung",
+        "Bodenablauf oder Pumpe"
+       ],
+       [
+        "Steckdose",
+        "Für Arbeiten und Entfeuchter"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "Stromversorgung der Pumpe",
+     "p": [
+      "Die elektrische Pumpe hat eine eigene Leitung, die vor dem Hauptschalter des Gebäudes abzweigt. Schaltet die Feuerwehr das Haus ab, läuft die Pumpe weiter. Der Schalter ist beschriftet und gegen versehentliches Ausschalten gesichert. Die Leitung ist vor Feuer geschützt."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Pumpenraum im Kondominium",
+     "lage": "Neuer Raum neben der Tiefgarage, eine elektrische Hauptpumpe und eine kleine Druckhaltepumpe.",
+     "s": [
+      "Eigene Leitung vom Zähler, feuergeschützt verlegt, Schalter beschriftet.",
+      "Frostschutz: Elektroheizkörper mit Thermostat auf 8 °C.",
+      "Licht, Notlicht und Steckdose am getrennten Stromkreis.",
+      "Bodenablauf geprüft. Er liegt unter der Rückstauebene, also Hebepumpe mit Alarm.",
+      "Alarme für Pumpe läuft, Stromausfall und tiefe Temperatur zu einem besetzten Ort führen."
+     ],
+     "erg": "Deine DiCo umfasst Elektroanlage und Heizung des Raums. Die Pumpenanlage erklärt die Brandschutzfirma."
+    },
+    {
+     "t": "Der Raum ist ein Abstellraum",
+     "lage": "Bei einer Störung findest du im Pumpenraum Winterreifen und Farbkübel.",
+     "s": [
+      "Brandlast und verstellter Zugang gefährden die Anlage.",
+      "Du meldest es dem Verwalter schriftlich mit Foto."
+     ],
+     "erg": "Der Raum wird geräumt, ein Schild kommt an die Tür."
+    }
+   ],
+   "fehler": [
+    "Pumpe am Hauptschalter des Gebäudes angeschlossen.",
+    "Keine Überwachung der Temperatur.",
+    "Alarm nur im Pumpenraum, wo ihn niemand hört."
+   ],
+   "check": [
+    "Strom vor dem Hauptschalter",
+    "Frostschutz getestet",
+    "Licht und Notlicht vorhanden",
+    "Ablauf funktioniert",
+    "Alarme kommen an"
+   ]
+  },
+  "UNI EN 1366-3 / UNI EN 13501-2": {
+   "kap": [
+    {
+     "t": "Worum es geht",
+     "p": [
+      "Eine Brandwand ist nur so gut wie ihr schwächstes Loch. Jedes Rohr und jedes Kabel, das du durchführst, macht eine Öffnung. Die UNI EN 1366-3 beschreibt, wie Abschottungen im Ofen geprüft werden. Die UNI EN 13501-2 teilt das Ergebnis in Klassen ein. Du selbst prüfst nichts, sondern baust ein geprüftes System ein."
+     ]
+    },
+    {
+     "t": "Die Klassen lesen",
+     "p": [
+      "Beispiel EI 90: E heißt, Flammen und heiße Gase kommen nicht durch. I heißt, die andere Seite wird nicht zu heiß. 90 sind die Minuten. Die Abschottung muss mindestens so lange halten, wie es für die Wand gefordert ist. Bei Rohren steht dahinter, ob die Enden beim Test offen (U) oder geschlossen (C) waren, zum Beispiel U/C."
+     ]
+    },
+    {
+     "t": "Das passende System",
+     "p": [
+      "Jedes Material verhält sich anders:"
+     ],
+     "tab": {
+      "k": [
+       "Was geht durch",
+       "Problem",
+       "Übliche Lösung"
+      ],
+      "z": [
+       [
+        "Kunststoffrohr",
+        "Schmilzt und lässt ein Loch",
+        "Manschette, die aufquillt und das Loch schließt"
+       ],
+       [
+        "Metallrohr",
+        "Leitet Wärme auf die andere Seite",
+        "Nicht brennbare Dämmung und Kitt"
+       ],
+       [
+        "Mehrschichtrohr",
+        "Schmilzt innen",
+        "Band oder Dämmung nach Nachweis"
+       ],
+       [
+        "Kabel und Trassen",
+        "Mantel brennt",
+        "Kitt, Platten, Mörtel oder Kissen"
+       ]
+      ]
+     }
+    },
+    {
+     "t": "So liest du den Nachweis",
+     "p": [
+      "Die Zulassung (ETA) oder der Prüfbericht gilt nur für das, was dort steht:"
+     ],
+     "l": [
+      "Wand oder Decke: Material und Mindestdicke",
+      "Rohr: Material, Durchmesser, Wandstärke",
+      "Größter Spalt und größte Öffnung",
+      "Abstand zu anderen Durchführungen",
+      "Erste Befestigung des Rohrs",
+      "Erreichte Klasse"
+     ],
+     "n": "Passt ein Punkt nicht, ist der Nachweis für deine Stelle nicht gültig. Dann hilft der Hersteller mit einer technischen Beurteilung."
+    },
+    {
+     "t": "Dokumentieren",
+     "p": [
+      "Für die Abschottung stellst du keine DiCo aus, sondern die Erklärung über den korrekten Einbau. Dazu gehören Nachweis des Systems, Lageplan mit Nummern und Fotos vor und nach dem Verschließen. An jede Abschottung kommt ein Schild."
+     ]
+    }
+   ],
+   "bsp": [
+    {
+     "t": "Abwasserrohr durch die Garagendecke",
+     "lage": "Decke EI 90, 20 cm Beton. PP-Rohr mit 110 mm und daneben zwei Stromkabel.",
+     "s": [
+      "In der ETA der Manschette suchst du: Betondecke ab 15 cm, PP bis 110 mm, EI 90 oder besser. Alles passt.",
+      "Bei Decken sitzt die Manschette an der Unterseite, weil das Feuer von unten kommt.",
+      "Spalt mit dem Kitt oder Mörtel aus der ETA schließen.",
+      "Kabel: Der Abstand zum Rohr muss der ETA entsprechen. Du bohrst ein eigenes Loch und verwendest Brandschutzkitt in der geforderten Tiefe.",
+      "Schild mit Nummer, System, Klasse, Datum und Firma anbringen. Fotos machen."
+     ],
+     "erg": "Erklärung über den Einbau, Lageplan und ETA gehen an den Brandschutztechniker."
+    },
+    {
+     "t": "Nachträglich ein Kabel",
+     "lage": "Ein Jahr später ziehst du ein Datenkabel durch dieselbe Abschottung.",
+     "s": [
+      "Du öffnest den Kitt nur so weit wie nötig.",
+      "Nach dem Einziehen verschließt du mit demselben System.",
+      "Schild und Lageplan ergänzt du mit dem neuen Datum."
+     ],
+     "erg": "Die Abschottung bleibt gültig. Ein offen gelassenes Loch hätte die ganze Decke wertlos gemacht."
+    }
+   ],
+   "fehler": [
+    "Loch mit normalem Bauschaum geschlossen. Er brennt.",
+    "Systeme verschiedener Hersteller gemischt.",
+    "Manschette an der falschen Seite montiert. Bei Wänden braucht es meist eine auf jeder Seite.",
+    "Abschottung verkleidet, bevor fotografiert wurde."
+   ],
+   "check": [
+    "Klasse der Wand bekannt",
+    "Nachweis passt Punkt für Punkt",
+    "Nach Anleitung eingebaut",
+    "Schild an jeder Stelle",
+    "Fotos und Lageplan",
+    "Erklärung über den Einbau ausgestellt"
+   ]
+  }
+ }
+}

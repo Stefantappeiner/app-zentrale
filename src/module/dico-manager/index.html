@@ -238,7 +238,7 @@ function angPruef(d){if(!d.projekt||wegOf(d)==='el'||(d.mess&&d.mess.angAus))ret
  const an=((P.dokumente||[]).filter(x=>/^AN/.test(x.typ)).pop()||{}).nr||P.id;return rows.length||w?{rows,w,an}:null}
 const PRESS_VORL={tw:{sect:'Trinkwasser kalt/warm',medium:'Wasser',ptest:'10 bar',dur:'30',maxDrop:'0,2'},hz:{sect:'Heizkreis',medium:'Wasser',ptest:'6 bar',dur:'120',maxDrop:'0,2'},fbh:{sect:'Fußbodenheizung',medium:'Wasser',ptest:'6 bar',dur:'1440',maxDrop:'0,2'},gas:{sect:'Gasleitung (UNI 7129)',medium:'Luft',ptest:'100 mbar',dur:'15',maxDrop:'0'},ab:{sect:'Abwasser (Wasserprobe)',medium:'Wasser',ptest:'–',dur:'15',maxDrop:'0'}};
 const NORMS_URL='https://raw.githubusercontent.com/Stefantappeiner/app-zentrale/main/normen.json';
-const NORM_DEF = {a:'CEI 64-8:2024; CEI 0-21:2026; CEI EN 61439-3',b:'CEI 100-7; CEI 64-100/2',c:'UNI EN 12828:2014; UNI 10412-1; UNI 10339',d:'UNI 9182:2014; UNI EN 806-1÷5; UNI EN 12056',e:'UNI 7129-1÷5:2015; UNI 11137:2019',f:'UNI EN 81-20; UNI EN 81-50',g:'UNI 10779; UNI 9795; UNI EN 12845'};
+const NORM_DEF = {a:'CEI 64-8:2024; CEI 0-21:2026; CEI EN IEC 61439-3',b:'CEI 100-7; CEI 64-100/2',c:'UNI EN 12828:2014; UNI 10412-1',d:'UNI 9182:2014; UNI EN 806-1÷5; UNI EN 12056',e:'UNI 7129-1÷5:2015; UNI 11137:2019',f:'UNI EN ISO 8100-1:2026; UNI EN ISO 8100-2:2026',g:'UNI 10779; UNI 9795; UNI EN 12845'};
 const ART = [['neu','neue Anlage','nuovo impianto'],['umbau','Umbau','trasformazione'],['erw','Erweiterung','ampliamento'],['wart','außerordentliche Instandhaltung','manutenzione straordinaria'],['andere','andere','altro']];
 const USE = [['ind','Industrie','industriale'],['civ','Wohn-/Zivilbau','civile'],['com','Handel','commercio'],['alt','andere Nutzung','altri usi']];
 const ALLEG = [

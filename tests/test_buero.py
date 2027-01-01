@@ -700,7 +700,11 @@ async def anleitung(b, U):
     t = await g.evaluate("nrmEintraege().every(x=>{nrmWahl=x.id;nrmListeZeichnen();const r=$('#nrmR').innerText;return r.includes(x.titel)&&r.includes('Beispiel aus der Praxis')&&!/undefined/.test(r)})"); R('Jede Norm wird vollständig angezeigt', t)
     await g.click('[data-nrmgw="g"]'); await g.wait_for_selector('#nrmL .anl-t'); t = await g.evaluate("[...document.querySelectorAll('#nrmL .anl-t')].every(x=>nrmListe.info[x.dataset.nrm].gw==='g')"); R('Filter nach Gewerk', t)
     await g.click('[data-nrmgw=""]'); await g.fill('#nrmQ', 'blitzschutz'); t = await g.evaluate("[...document.querySelectorAll('#nrmL .anl-t')].map(x=>x.dataset.nrm)"); R('Suche findet die passende Norm', 'CEI EN IEC 62305-1÷4' in t, t)
-    await g.fill('#nrmQ', ''); await g.click('[data-nrmdico]'); await g.wait_for_timeout(600); t = await g.evaluate("tab!=='normen'||!!aktivModul"); R('„DiCo öffnen“ führt weiter', t)
+    await g.fill('#nrmQ', ''); tj = json.loads(lies('normen-texte.json')); R('Normentexte gleich wie auf GitHub, jede Norm hat einen', tj == json.loads(lies('src/normen-texte.json')) and set(tj['texte']) == set(nj['info']))
+    t = await g.evaluate("Object.keys(nrmTexte).filter(id=>{nrmWahl=id;nrmLeseseite();const r=$('#tab-normen').innerText;return !(r.includes(nrmTexte[id].bsp[0].t)&&r.includes('Kontrolle vor der Übergabe')&&!/undefined|\\[object/.test(r))})"); R('Jeder ausführliche Text wird vollständig angezeigt', not t, t)
+    await g.evaluate("nrmWahl='CEI 64-8';renderNormen()"); await g.wait_for_selector('[data-nrmlesen]'); await g.click('[data-nrmlesen]'); ok = await g.locator('.nrm-art').count() == 1; await g.click('[data-nrmkap="2"]'); await g.click('[data-nrmzurueck]'); await g.wait_for_selector('#nrmL .anl-t'); R('„Ausführlich lesen“ öffnet den Text, „Zurück“ führt zur Übersicht', ok)
+    R('Standardnormen in DiCo gleich wie in der Normenliste', all(f"{k}:'{v}'" in lies('src/module/dico-manager/index.html') for k, v in nj['normen'].items()))
+    await g.click('[data-nrmdico]'); await g.wait_for_timeout(600); t = await g.evaluate("tab!=='normen'||!!aktivModul"); R('„DiCo öffnen“ führt weiter', t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
 async def main():

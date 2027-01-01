@@ -2,18 +2,18 @@
   "stand": "2027-01-01",
   "hinweis": "Liste der Normen je Gewerk für die Konformitätserklärung (D.M. 37/2008). „normen“ = Standardnormen (kommen in jede Erklärung des Gewerks), „zusatz“ = Zusatznormen zum Auswählen bei Bedarf, „info“ = Beschreibung für die Seite „Normen“ in HTT Büro. Wird beim Start abgerufen.",
   "normen": {
-    "a": "CEI 64-8:2024; CEI 0-21:2026; CEI EN 61439-3",
+    "a": "CEI 64-8:2024; CEI 0-21:2026; CEI EN IEC 61439-3",
     "b": "CEI 100-7; CEI 64-100/2",
-    "c": "UNI EN 12828:2014; UNI 10412-1; UNI 10339",
+    "c": "UNI EN 12828:2014; UNI 10412-1",
     "d": "UNI 9182:2014; UNI EN 806-1÷5; UNI EN 12056",
     "e": "UNI 7129-1÷5:2015; UNI 11137:2019",
-    "f": "UNI EN 81-20; UNI EN 81-50",
+    "f": "UNI EN ISO 8100-1:2026; UNI EN ISO 8100-2:2026",
     "g": "UNI 10779; UNI 9795; UNI EN 12845"
   },
   "zusatz": {
     "a": "CEI EN IEC 61439-1; CEI EN IEC 62305-1÷4:2025; CEI 82-25; CEI EN 62446-1; Leitlinie VVF PV DCPREV 14030/2025",
-    "b": "CEI 64-100/1; CEI 64-100/3; CEI 306-2:2026; CEI 306-22",
-    "c": "UNI 8065:2019; UNI EN 378-1÷4; UNI EN 1264; UNI 10683:2022",
+    "b": "CEI 64-100/1; CEI 64-100/3; CEI 306-2:2026",
+    "c": "UNI 8065:2019; UNI EN 378-1÷4; UNI EN 1264; UNI 10683:2022; UNI EN 16798-1:2019",
     "d": "UNI EN 1717:2026",
     "e": "UNI 11528:2022; UNI 7131:2023; UNI 10845:2018; D.M. 08.11.2019",
     "g": "UNI 11224:2026; UNI 9994-1; UNI EN 671-3; UNI 11292; UNI EN 1366-3 / UNI EN 13501-2"
@@ -34,7 +34,7 @@
         "Teil 37: Ausstattungsstufen 1 bis 3 für Wohnungen (Mindestanzahl Steckdosen, Lichtpunkte, Stromkreise)",
         "Teil 6: Prüfungen vor Inbetriebnahme – Sichtprüfung, Durchgängigkeit des Schutzleiters, Isolationswiderstand, FI-Auslöseprüfung, Erdungswiderstand bzw. Schleifenimpedanz"
       ],
-      "beispiel": "Du machst die Elektroanlage einer neuen Wohnung: Nach Teil 37 planst du mindestens Stufe 1 (Steckdosen und Stromkreise je Raum). Im Bad setzt du keine Steckdose in Bereich 1 oder 2, die Leuchte über der Dusche hat mindestens IPX4. Alle Stromkreise hängen an FI 30 mA. Vor der Übergabe misst du Isolation, Schutzleiter, FI und Erdung und trägst die Werte ins Messprotokoll ein – dieses Protokoll ist Pflichtanlage der DiCo."
+      "beispiel": "Du machst die Elektroanlage einer neuen Wohnung: Nach Teil 37 planst du mindestens Stufe 1 (Steckdosen und Stromkreise je Raum). Im Bad setzt du keine Steckdose in Bereich 1 oder 2, die Leuchte über der Dusche hat mindestens IPX4. Alle Stromkreise hängen an FI 30 mA. Vor der Übergabe misst du Isolation, Schutzleiter, FI und Erdung und trägst die Werte ins Messprotokoll ein. Das Protokoll legst du der DiCo bei."
     },
     "CEI 0-21": {
       "gw": "a",
@@ -48,12 +48,12 @@
         "Schnittstellenschutz (SPI): trennt die Erzeugungsanlage bei Netzstörungen vom Netz; bis 11,08 kW darf er im Wechselrichter integriert sein, darüber braucht es ein externes SPI",
         "Wechselrichter und Speicher nur mit Konformitätserklärung nach CEI 0-21 (Liste des Herstellers)",
         "Blindleistung, Frequenz- und Spannungsverhalten der Erzeuger",
-        "Allegato X (Variante V1:2026-08): Steuergerät für Ladestationen (CIR)",
+        "Allegato X (Variante V1:2026-08): Steuergerät für Ladestationen (CIR). Seit 01.01.2027 Pflicht für neue oder ersetzte, nicht öffentlich zugängliche Ladepunkte bis 22 kW (D.Lgs. 199/2021, Art. 45-bis)",
         "Regolamento di esercizio und Unterlagen für die Anmeldung beim Netzbetreiber"
       ],
       "beispiel": "Du baust eine PV-Anlage mit 9 kWp und Batteriespeicher im Einfamilienhaus. Du wählst einen Hybrid-Wechselrichter, der in der CEI-0-21-Liste des Herstellers steht; weil die Leistung unter 11,08 kW liegt, reicht der im Wechselrichter integrierte Schnittstellenschutz. Du lieferst dem Netzbetreiber die Konformitätserklärung des Wechselrichters, das Einpolige Schema und die DiCo, in der die CEI 0-21 als angewandte Norm steht."
     },
-    "CEI EN 61439-3": {
+    "CEI EN IEC 61439-3": {
       "gw": "a",
       "art": "standard",
       "titel": "Verteiler für die Bedienung durch Laien (DBO)",
@@ -66,7 +66,8 @@
         "Typenschild mit Name des Errichters, Bemessungsstrom, Norm und Baujahr",
         "Unterlagen: Schaltplan und Angaben für den Betreiber"
       ],
-      "beispiel": "Du baust einen neuen Wohnungsverteiler mit 12 Geräten: Du addierst die Verlustleistung der Leitungsschutzschalter und FI (aus den Datenblättern) und vergleichst sie mit der zulässigen Verlustleistung des Gehäuses. Dann prüfst du Schutzleiter und Isolation, klebst das Typenschild mit deinem Firmennamen in den Verteiler und legst den Schaltplan der DiCo bei."
+      "beispiel": "Du baust einen neuen Wohnungsverteiler mit 12 Geräten: Du addierst die Verlustleistung der Leitungsschutzschalter und FI (aus den Datenblättern) und vergleichst sie mit der zulässigen Verlustleistung des Gehäuses. Dann prüfst du Schutzleiter und Isolation, klebst das Typenschild mit deinem Firmennamen in den Verteiler und legst den Schaltplan der DiCo bei.",
+      "ausgabe": "Neue Ausgabe, gültig seit 02.2025 (die alte CEI EN 61439-3:2012 ist noch bis 30.11.2027 anwendbar)"
     },
     "CEI EN IEC 61439-1": {
       "gw": "a",
@@ -85,7 +86,7 @@
     "CEI EN IEC 62305-1÷4": {
       "gw": "a",
       "art": "zusatz",
-      "ausgabe": "3. Ausgabe 2025 (ersetzt die Ausgabe 2013)",
+      "ausgabe": "3. Ausgabe 2025, gültig seit 01.03.2025 (die Ausgabe 2013 ist noch bis 31.10.2027 anwendbar)",
       "titel": "Blitzschutz",
       "d": "Die Normenserie zum Blitzschutz. Sie beantwortet zwei Fragen: Braucht ein Gebäude Blitzschutz (Risikobewertung)? Und wenn ja: Wie wird er gebaut? Blitzschutzanlagen fallen unter Buchstabe a des D.M. 37/2008, brauchen also eine DiCo.",
       "wann": "Wenn du eine Blitzschutzanlage errichtest oder änderst, oder wenn die Risikobewertung Überspannungsschutz verlangt.",
@@ -101,7 +102,7 @@
       "gw": "a",
       "art": "zusatz",
       "ausgabe": "Leitfaden in 6 Teilen; Teil 1 Ausgabe 2026-03",
-      "titel": "Leitfaden für PV-Anlagen am Mittel- und Niederspannungsnetz",
+      "titel": "Leitfaden für Planung, Bau und Betrieb von PV-Anlagen",
       "d": "Der italienische Leitfaden für PV-Anlagen, die am Mittel- oder Niederspannungsnetz angeschlossen sind. Er sammelt alles, was du für Planung, Installation und Betrieb brauchst, und verweist auf die einschlägigen Normen (CEI 64-8, CEI 0-21, CEI EN 62446-1).",
       "wann": "Bei jeder PV-Anlage.",
       "punkte": [
@@ -146,11 +147,11 @@
     "CEI 64-100/2": {
       "gw": "b",
       "art": "standard",
-      "titel": "Vorbereitung von Gebäuden für Kommunikationsanlagen – Wohngebäude",
-      "d": "Regelt die Vorbereitung von Wohngebäuden für Kommunikationsanlagen (Telefon, Daten, Fernsehen, Gebäudeautomation, Gegensprechanlage). Ziel: Die Leerrohre und Dosen sind schon da, damit Anlagen später ohne Stemmarbeiten nachgerüstet werden können.",
-      "wann": "Bei Kommunikationsanlagen in Wohngebäuden.",
+      "titel": "Vorbereitung der Infrastruktur in Wohngebäuden – Wohnungen",
+      "d": "Leitfaden für die Unterputz-Infrastruktur in der einzelnen Wohnung: Rohre, Dosen und Verteiler für Elektro-, Elektronik- und Kommunikationsanlagen. Ziel: Die Leerrohre und Dosen sind schon da, damit Anlagen später ohne Stemmarbeiten nachgerüstet werden können.",
+      "wann": "Bei Kommunikationsanlagen in Wohnungen.",
       "punkte": [
-        "Leerrohre vom Hausanschluss bis in jede Wohnung (Steigzonen)",
+        "Rohre und Dosen innerhalb der Wohnung (die Steigzonen behandelt Teil 1)",
         "Wohnungsverteiler für Kommunikation (eigener Kasten neben dem Elektroverteiler)",
         "Mindestanzahl der Anschlussdosen je Raum",
         "Trennung von Stark- und Schwachstromleitungen"
@@ -160,57 +161,44 @@
     "CEI 64-100/1": {
       "gw": "b",
       "art": "zusatz",
-      "titel": "Vorbereitung von Gebäuden für Kommunikationsanlagen – Allgemeiner Teil",
-      "d": "Der allgemeine Teil der Serie 64-100 mit Begriffen und den Anforderungen, die für alle Gebäudearten gelten. Er wird immer zusammen mit Teil 2 (Wohngebäude) oder Teil 3 (Büro und Gewerbe) angewendet.",
-      "wann": "Zusammen mit Teil 2 oder Teil 3.",
+      "titel": "Vorbereitung der Infrastruktur in Wohngebäuden – Steigzonen",
+      "d": "Teil 1 der Serie 64-100 behandelt die Steigzonen (montanti) von Wohngebäuden: die gemeinsamen Schächte und Rohre, über die Elektro-, Elektronik- und Kommunikationsleitungen vom Hausanschluss zu den einzelnen Wohnungen kommen.",
+      "wann": "Bei Gebäuden mit mehreren Wohnungen, wenn du Steigzonen baust oder änderst.",
       "punkte": [
-        "Begriffe: Steigzone, Verteiler, Leerrohr, Anschlussdose",
-        "Allgemeine Anforderungen an Leerrohre (Durchmesser, Biegeradien, Zugänglichkeit)",
-        "Räume und Schächte für die Technik"
+        "Lage und Platzbedarf der Steigzonen",
+        "Rohre und Schächte vom Hausanschluss bis zu jeder Wohnung",
+        "Zugänglichkeit für spätere Erweiterungen"
       ],
-      "beispiel": "Du gibst Teil 1 zusammen mit Teil 2 an, wenn du in einem Neubau die gesamte Kommunikations-Vorbereitung machst."
+      "beispiel": "In einem Kondominium mit 6 Wohnungen planst du mit dem Bauleiter die Steigzone: getrennte Rohre für Elektro und Kommunikation, auf jedem Stock eine zugängliche Dose. In der DiCo gibst du Teil 1 für die Steigzone und Teil 2 für die Wohnungen an."
     },
     "CEI 64-100/3": {
       "gw": "b",
       "art": "zusatz",
-      "titel": "Vorbereitung von Gebäuden für Kommunikationsanlagen – Bürogebäude",
-      "d": "Wie Teil 2, aber für Büro- und Gewerbegebäude. Dort braucht es meist mehr Anschlüsse je Arbeitsplatz und einen eigenen Technikraum oder -schrank.",
-      "wann": "Bei Kommunikationsanlagen in Büros und Betrieben.",
+      "titel": "Vorbereitung der Infrastruktur in Wohngebäuden – Ein- und Reihenhäuser",
+      "d": "Teil 3 der Serie 64-100 gilt für Einfamilienhäuser, Reihenhäuser und Wohnanlagen. Hier gehören auch der Weg vom Grundstück ins Haus, Garten, Garage und Nebenräume dazu.",
+      "wann": "Bei Ein- und Reihenhäusern.",
       "punkte": [
-        "Anschlüsse je Arbeitsplatz",
-        "Technikraum bzw. Netzwerkschrank",
-        "Leerrohre und Kabelkanäle für spätere Änderungen"
+        "Leitungsweg von der Grundstücksgrenze ins Haus",
+        "Verteilung über mehrere Stockwerke",
+        "Garage, Garten und Nebenräume"
       ],
-      "beispiel": "Bei einem neuen Büro mit 6 Arbeitsplätzen planst du je Arbeitsplatz Datendosen, einen Netzwerkschrank und Kabelkanäle, damit später Plätze verschoben werden können."
+      "beispiel": "Bei einem neuen Einfamilienhaus verlegst du vom Schacht an der Grundstücksgrenze getrennte Leerrohre für Strom und Glasfaser bis in den Technikraum und von dort weiter in jedes Stockwerk und in die Garage."
     },
     "CEI 306-2": {
       "gw": "b",
       "art": "zusatz",
-      "ausgabe": "Ausgabe 2026-09 (ersetzt die Ausgabe 2020)",
+      "ausgabe": "Ausgabe 2026-09 (ersetzt die Ausgabe 2020; die CEI 306-22 ist darin aufgegangen)",
       "titel": "Leitfaden zur Verkabelung für elektronische Kommunikation in Wohngebäuden",
       "d": "Leitfaden für die Verkabelung der elektronischen Kommunikation in Wohngebäuden. Er beschreibt die passive Infrastruktur, die Art. 135-bis des DPR 380/2001 bei Neubauten und umfassenden Sanierungen verlangt (Gebäude „vorbereitet für Ultrabreitband“), und die Verkabelung in der Wohnung – auch für WLAN.",
       "wann": "Bei Neubauten und umfassenden Sanierungen mit Kommunikationsverkabelung.",
       "punkte": [
+        "Gebäudeinterne Multiservice-Infrastruktur nach Art. 135-bis DPR 380/2001 (früher CEI 306-22)",
         "Glasfaser vom Gebäudeeingang bis in jede Wohnung",
         "Verteiler im Gebäude und Abschlussdose in der Wohnung",
         "Verkabelung in der Wohnung (Kupfer/Glasfaser) und Lage der WLAN-Zugangspunkte",
         "Prüfung und Dokumentation"
       ],
       "beispiel": "Bei einem Neubau mit 4 Wohnungen verlegst du Leerrohre und Glasfaser vom Technikraum bis zur Abschlussdose in jeder Wohnung und von dort ein sternförmiges Netz in die Zimmer."
-    },
-    "CEI 306-22": {
-      "gw": "b",
-      "art": "zusatz",
-      "titel": "Infrastruktur von Gebäuden für elektronische Kommunikation (Multiservice-Anlage)",
-      "d": "Regelt die gebäudeinterne Multiservice-Anlage nach Art. 135-bis DPR 380/2001. Für Neubauten und umfassende Sanierungen ist sie Pflicht; ohne sie bekommt das Gebäude das Etikett „edificio predisposto alla banda ultralarga“ nicht.",
-      "wann": "Bei Neubauten und umfassenden Sanierungen.",
-      "punkte": [
-        "Optisches Gebäudezentrum (CSOE) im gemeinsamen Teil des Gebäudes",
-        "Steigleitungen mit Glasfaser bis in jede Wohnung",
-        "Optische Abschlussdose in der Wohnung (STOA)",
-        "Zugang für alle Netzbetreiber"
-      ],
-      "beispiel": "Für ein saniertes Kondominium baust du im Keller das optische Gebäudezentrum und ziehst durch die Steigzone Glasfasern bis zur Abschlussdose jeder Wohnung – das ist die Voraussetzung, dass der Techniker das Gebäude als „ultrabreitband-vorbereitet“ bestätigen kann."
     },
     "UNI EN 12828": {
       "gw": "c",
@@ -232,27 +220,29 @@
       "gw": "c",
       "art": "standard",
       "titel": "Warmwasser-Heizungsanlagen – Sicherheitsanforderungen",
-      "d": "Die italienischen Sicherheitsanforderungen für Warmwasser-Heizungen. Sie ergänzt die UNI EN 12828 und beschreibt genau, welche Sicherheits-, Schutz- und Regeleinrichtungen je Art des Wärmeerzeugers nötig sind. Bei Anlagen über 35 kW kommt zusätzlich die Raccolta R des INAIL dazu (Anzeige beim INAIL).",
+      "d": "Die italienischen Sicherheitsanforderungen für Warmwasser-Heizungen mit Wärmeerzeugern für flüssige, gasförmige oder pulverförmige feste Brennstoffe und mit elektrischen Wärmeerzeugern. Sie ergänzt die UNI EN 12828. Bei Anlagen über 35 kW kommt zusätzlich die Raccolta R des INAIL dazu (Anzeige beim INAIL).",
       "wann": "In jeder Erklärung für Heizungsanlagen.",
       "punkte": [
-        "Einrichtungen je Erzeugerart (Gas, Öl, Holz, Wärmepumpe)",
+        "Einrichtungen je Erzeugerart (Öl, Gas, pulverförmige Brennstoffe, elektrisch)",
         "Anordnung und Prüfung der Sicherheitseinrichtungen",
         "Anlagen über 35 kW: Projekt und Anzeige nach Raccolta R beim INAIL"
       ],
-      "beispiel": "Bei einer Heizzentrale mit 60 kW für ein Kondominium baust du die Sicherheitseinrichtungen nach UNI 10412-1 bzw. Raccolta R ein, und die Anlage wird beim INAIL angezeigt."
+      "beispiel": "Bei einer Heizzentrale mit 60 kW für ein Kondominium baust du die Sicherheitseinrichtungen nach UNI 10412-1 bzw. Raccolta R ein, und die Anlage wird beim INAIL angezeigt.",
+      "ausgabe": "Ausgabe 2006"
     },
-    "UNI 10339": {
+    "UNI EN 16798-1": {
       "gw": "c",
-      "art": "standard",
-      "titel": "Lüftungs- und Klimaanlagen – Anforderungen",
-      "d": "Legt die Anforderungen an Lüftungs- und Klimaanlagen fest: wie viel Außenluft je Person oder Fläche zugeführt wird, welche Filter nötig sind und wie die Anlage angeboten, bestellt und abgenommen wird.",
-      "wann": "Bei Lüftungs- und Klimaanlagen.",
+      "art": "zusatz",
+      "titel": "Raumklima und Lüftung – Eingangsgrößen für die Planung",
+      "d": "Europäische Norm für das Raumklima: Luftqualität, Temperatur, Licht und Lärm. Für dich wichtig ist der Teil zur Luftqualität, also wie viel Außenluft ein Raum braucht. Seit dem Rückzug der UNI 10339 ist sie die übliche Grundlage für die Luftmengen. Der nationale Anhang legt die Werte für Italien fest.",
+      "wann": "Nur wenn du eine Lüftungs- oder Klimaanlage mit Außenluft baust.",
       "punkte": [
-        "Außenluftmenge je nach Nutzung (Wohnung, Büro, Geschäft, Restaurant)",
-        "Filterklassen",
-        "Angaben im Angebot und Abnahme der Anlage"
+        "Außenluftmenge nach Personen, Fläche und gewählter Kategorie",
+        "Kategorien der Raumluftqualität",
+        "Nationaler Anhang mit den italienischen Werten (seit 13.11.2025)"
       ],
-      "beispiel": "Für ein kleines Geschäft mit Lüftungsanlage legst du die Außenluftmenge nach der Anzahl der Personen fest und gibst die UNI 10339 in der DiCo an."
+      "beispiel": "Für ein kleines Geschäft mit Lüftungsanlage legt der Planer Kategorie und Außenluftmenge fest. Du stellst die Anlage auf diese Mengen ein, misst nach und gibst die UNI EN 16798-1 in der DiCo an.",
+      "ausgabe": "Ausgabe 2019 mit nationalem Anhang NA:2025 (die UNI 10339 wurde am 04.07.2024 ersatzlos zurückgezogen)"
     },
     "UNI 8065": {
       "gw": "c",
@@ -368,19 +358,19 @@
       "wann": "Bei Heizungsbefüllung, Gartenanschlüssen, Regenwassernutzung und Geräten mit Anschluss an das Trinkwasser.",
       "punkte": [
         "Kategorie 1: Trinkwasser; 2: Trinkwasser mit Geschmacks- oder Temperaturänderung; 3: geringe Gefahr (z. B. Heizungswasser ohne Zusätze); 4: Gefahr durch giftige Stoffe; 5: Gefahr durch Keime",
-        "Sicherungsarmaturen: Rückflussverhinderer (EA), Systemtrenner (CA, BA), freier Auslauf (AA)",
+        "Sicherungsarmaturen, z. B. Rückflussverhinderer (EA, nur bis Kategorie 2), Systemtrenner (CA bis Kategorie 3, BA bis Kategorie 4), freier Auslauf (AA bis Kategorie 5)",
         "Auswahl der Armatur nach Kategorie",
         "Einbau und regelmäßige Wartung der Armaturen"
       ],
-      "beispiel": "Für die Befüllung einer Heizungsanlage setzt du eine Füllkombination mit Systemtrenner zwischen Trinkwasser und Heizkreis. Enthält das Heizungswasser Frostschutz oder Zusätze der Kategorie 4, braucht es einen Systemtrenner Typ BA. Einen Gartenwasserhahn sicherst du mindestens mit einem Rückflussverhinderer."
+      "beispiel": "Für die Befüllung einer Heizungsanlage setzt du eine Füllkombination mit Systemtrenner zwischen Trinkwasser und Heizkreis. Enthält das Heizungswasser Frostschutz oder Zusätze der Kategorie 4, braucht es einen Systemtrenner Typ BA. Bei einem Gartenwasserhahn mit Schlauchanschluss reicht ein einfacher Rückflussverhinderer nicht für jede Verwendung: Wähle die Armatur nach der Flüssigkeit, die zurückfließen könnte."
     },
     "UNI 7129-1÷5": {
       "gw": "e",
       "art": "standard",
       "ausgabe": "Ausgabe 2015",
-      "titel": "Gasanlagen für Haushalt und Ähnliches am Verteilnetz bis 35 kW",
-      "d": "Die Grundnorm für Gasanlagen in Haushalten, die am Gasnetz hängen und zusammen höchstens 35 kW haben. Sie begleitet dich vom Zähler bis zum Kamin.",
-      "wann": "In jeder Erklärung für Gasanlagen am Netz bis 35 kW.",
+      "titel": "Gasanlagen für Haushalt und Ähnliches am Verteilnetz, jedes Gerät bis 35 kW",
+      "d": "Die Grundnorm für Gasanlagen in Haushalten, die am Gasnetz hängen. Sie gilt, wenn jedes einzelne Gerät höchstens 35 kW hat. Die Leistungen von Herd, Kessel und Ofen werden dafür nicht zusammengezählt. Sie begleitet dich vom Zähler bis zum Kamin.",
+      "wann": "In jeder Erklärung für Gasanlagen am Netz, wenn kein Gerät mehr als 35 kW hat.",
       "punkte": [
         "Teil 1: Innenleitung vom Zähler zu den Geräten – Material, Verlegung, Dichtheitsprüfung",
         "Teil 2: Aufstellung der Geräte, Belüftung und Entlüftung der Räume (bei Geräten mit offener Kammer Lüftungsöffnung mind. 6 cm² je kW, mindestens 100 cm²)",
@@ -388,7 +378,7 @@
         "Teil 4: Inbetriebnahme – Prüfungen vor dem Einschalten",
         "Teil 5: Ableitung des Kondensats von Brennwertgeräten"
       ],
-      "beispiel": "Du tauschst einen alten Gasherd und einen Kessel mit offener Kammer gegen einen raumluftunabhängigen Brennwertkessel (Typ C). Du machst die Dichtheitsprüfung der Leitung (Teil 1), der Kessel braucht keine Lüftungsöffnung mehr, der Herd aber schon (Teil 2), das Kondensat leitest du ins Abwasser (Teil 5) und prüfst vor dem Einschalten alles nach Teil 4."
+      "beispiel": "Du tauschst einen Kessel mit offener Kammer gegen einen raumluftunabhängigen Brennwertkessel (Typ C), der Gasherd bleibt. Du machst die Dichtheitsprüfung der Leitung (Teil 1), der Kessel braucht keine Lüftungsöffnung mehr, der Herd aber schon (Teil 2), das Kondensat leitest du ins Abwasser (Teil 5) und prüfst vor dem Einschalten alles nach Teil 4."
     },
     "UNI 11137": {
       "gw": "e",
@@ -409,8 +399,8 @@
       "art": "zusatz",
       "ausgabe": "Ausgabe 2022",
       "titel": "Gasanlagen mit einer Wärmebelastung über 35 kW",
-      "d": "Wie die UNI 7129, aber für Gasanlagen mit mehr als 35 kW, zum Beispiel Heizzentralen in Kondominien oder Betrieben. Dazu kommen die Brandschutzregeln für Heizräume (D.M. 08.11.2019).",
-      "wann": "Wenn die Gasanlage mehr als 35 kW hat.",
+      "d": "Wie die UNI 7129, aber für Gasanlagen, bei denen ein einzelnes Gerät mehr als 35 kW hat oder mehrere Geräte als Batterie bzw. Kaskade zusammen mehr als 35 kW haben, zum Beispiel Heizzentralen in Kondominien oder Betrieben. Dazu kommen die Brandschutzregeln für Heizräume (D.M. 08.11.2019).",
+      "wann": "Wenn ein Gerät über 35 kW hat oder eine Kaskade zusammen über 35 kW.",
       "punkte": [
         "Leitung, Aufstellungsraum und Lüftung bei großen Leistungen",
         "Abgasanlage und Inbetriebnahme",
@@ -448,7 +438,7 @@
       ],
       "beispiel": "Du schließt einen neuen Brennwertkessel an einen alten gemauerten Kamin an. Nach der Prüfung nach UNI 10845 ist der Kamin nicht für Kondensat geeignet, also ziehst du ein Kunststoff-Abgasrohr ein und dokumentierst die Sanierung."
     },
-    "UNI EN 81-20": {
+    "UNI EN ISO 8100-1": {
       "gw": "f",
       "art": "standard",
       "titel": "Aufzüge für Personen und Lasten – Bau und Einbau",
@@ -459,19 +449,21 @@
         "Schutz gegen Absturz, Einklemmen und unkontrollierte Bewegung",
         "Notruf und Notbefreiung"
       ],
-      "beispiel": "Wird in einem Kondominium ein Aufzug eingebaut, gibt die Aufzugsfirma diese Norm an. Machst du nur die Stromzuleitung zum Aufzug, gehört sie in deine Elektro-DiCo nicht."
+      "beispiel": "Wird in einem Kondominium ein Aufzug eingebaut, gibt die Aufzugsfirma diese Norm an. Machst du nur die Stromzuleitung zum Aufzug, gehört sie in deine Elektro-DiCo nicht.",
+      "ausgabe": "Ausgabe 2026, gültig seit 23.07.2026 (löst die UNI EN 81-20 ab, Übergangszeit 36 Monate)"
     },
-    "UNI EN 81-50": {
+    "UNI EN ISO 8100-2": {
       "gw": "f",
       "art": "standard",
       "titel": "Aufzüge – Prüfung und Berechnung der Bauteile",
-      "d": "Regelt die Prüfungen und Berechnungen für die Bauteile von Aufzügen (z. B. Fangvorrichtung, Puffer, Türverriegelung). Gilt zusammen mit der UNI EN 81-20.",
+      "d": "Regelt die Prüfungen und Berechnungen für die Bauteile von Aufzügen (z. B. Fangvorrichtung, Puffer, Türverriegelung). Gilt zusammen mit der UNI EN ISO 8100-1.",
       "wann": "Bei Aufzügen.",
       "punkte": [
         "Prüfverfahren für Sicherheitsbauteile",
         "Berechnung von Führungsschienen und Tragmitteln"
       ],
-      "beispiel": "Wird zusammen mit der UNI EN 81-20 von der Aufzugsfirma angegeben."
+      "beispiel": "Wird zusammen mit der UNI EN ISO 8100-1 von der Aufzugsfirma angegeben.",
+      "ausgabe": "Ausgabe 2026 (löst die UNI EN 81-50 ab, Übergangszeit 36 Monate)"
     },
     "UNI 10779": {
       "gw": "g",
@@ -484,7 +476,8 @@
         "Wasserversorgung und Druck an den Hydranten",
         "Abnahme und halbjährliche Kontrolle"
       ],
-      "beispiel": "In einer Tiefgarage eines Kondominiums verlängerst du das Hydrantennetz um zwei Schlauchhaspeln. Du prüfst Druck und Durchfluss an der ungünstigsten Stelle und gibst die UNI 10779 in der DiCo an."
+      "beispiel": "In einer Tiefgarage eines Kondominiums verlängerst du das Hydrantennetz um zwei Schlauchhaspeln. Du prüfst Druck und Durchfluss an der ungünstigsten Stelle und gibst die UNI 10779 in der DiCo an.",
+      "ausgabe": "Ausgabe 2021"
     },
     "UNI 9795": {
       "gw": "g",
@@ -497,7 +490,8 @@
         "Verkabelung und Zentrale",
         "Alarmierung und Inbetriebnahme, regelmäßige Wartung"
       ],
-      "beispiel": "Für einen kleinen Betrieb baust du eine Brandmeldeanlage mit Rauchmeldern und Handmeldern ein und legst die Anordnung der Melder nach UNI 9795 fest."
+      "beispiel": "Für einen kleinen Betrieb baust du eine Brandmeldeanlage mit Rauchmeldern und Handmeldern ein und legst die Anordnung der Melder nach UNI 9795 fest.",
+      "ausgabe": "Ausgabe 2021"
     },
     "UNI EN 12845": {
       "gw": "g",
@@ -536,13 +530,13 @@
       "art": "zusatz",
       "ausgabe": "Dekret vom 08.11.2019 (ersetzt das D.M. 12.04.1996)",
       "titel": "Brandschutzregel für Gas-Heizanlagen über 35 kW",
-      "d": "Die staatliche Brandschutzregel für Anlagen, die mit Gas (oder anderen gasförmigen Brennstoffen) Wärme erzeugen und zusammen mehr als 35 kW haben. Sie legt fest, wie der Heizraum gebaut sein muss. Ab 116 kW unterliegt die Anlage außerdem der Brandschutzkontrolle der Feuerwehr (DPR 151/2011).",
+      "d": "Die staatliche Brandschutzregel für Anlagen, die mit Gas (oder anderen gasförmigen Brennstoffen) Wärme erzeugen und zusammen mehr als 35 kW haben. Sie legt fest, wie der Heizraum gebaut sein muss. Über 116 kW unterliegt die Anlage außerdem der Brandschutzkontrolle der Feuerwehr (DPR 151/2011).",
       "punkte": [
         "Aufstellung: im Freien, in einem eigenen Heizraum oder in einem Container",
-        "Wände und Decke des Heizraums mit Feuerwiderstand, Tür nach außen aufgehend",
+        "Im Haus: eigener Brandabschnitt, REI/EI 60 bis 116 kW, darüber REI/EI 120",
         "Lüftungsöffnungen direkt ins Freie, je nach Leistung",
         "Absperrventil der Gasleitung außerhalb des Heizraums, gut sichtbar gekennzeichnet",
-        "Ab 116 kW: Brandschutzverfahren bei der Feuerwehr"
+        "Über 116 kW: Brandschutzverfahren bei der Feuerwehr"
       ],
       "beispiel": "Für ein Kondominium setzt du eine Heizzentrale mit 90 kW. Du prüfst, ob der bestehende Heizraum die Lüftungsöffnungen und die Feuerwiderstandsklasse hat, setzt das Gas-Absperrventil außen an die Wand und beschilderst es. Weil die Anlage unter 116 kW bleibt, braucht es kein Verfahren bei der Feuerwehr.",
       "wann": "Bei Gasanlagen über 35 kW, zusammen mit UNI 11528."
@@ -556,8 +550,8 @@
       "punkte": [
         "Erstprüfung bei der Übergabe der Anlage",
         "Überwachung durch den Betreiber",
-        "Regelmäßige Kontrolle (halbjährlich) mit Prüfung eines Teils der Melder",
-        "Allgemeine Prüfung aller Melder, jetzt innerhalb von drei Jahren",
+        "Kontrolle mindestens alle 6 Monate; bei konventionellen Anlagen alle Melder, sonst ein Teil",
+        "Allgemeine Prüfung mindestens alle 12 Jahre; Melder dabei innerhalb von 3 Jahren überarbeiten oder ersetzen",
         "Prüflisten und Wartungsregister"
       ],
       "beispiel": "Nach dem Einbau einer Brandmeldeanlage in einer Werkstatt machst du die Erstprüfung nach UNI 11224: Jeder Melder löst aus, die Zentrale zeigt die richtige Zone an, die Sirenen sind überall hörbar. Das Protokoll kommt ins Wartungsregister.",
@@ -575,19 +569,20 @@
         "Ersatz am Ende der Lebensdauer, Wartungsschild am Gerät"
       ],
       "beispiel": "Stellst du bei einer neuen Heizzentrale einen Feuerlöscher auf, muss der Betreiber ihn ab dann halbjährlich nach UNI 9994-1 kontrollieren lassen. Das sagst du ihm bei der Übergabe.",
-      "wann": "Nur wenn du Feuerlöscher lieferst oder wartest."
+      "wann": "Nur wenn du Feuerlöscher lieferst oder wartest.",
+      "ausgabe": "Ausgabe 2024 (ersetzt die Ausgabe 2013)"
     },
     "UNI EN 671-3": {
       "gw": "g",
       "art": "zusatz",
       "titel": "Hydranten und Schlauchhaspeln – Wartung",
-      "d": "Regelt die Wartung von Wandhydranten und Schlauchhaspeln: jährliche Kontrolle und alle fünf Jahre Druckprüfung der Schläuche.",
+      "d": "Regelt die Wartung von Wandhydranten und Schlauchhaspeln: jährliche Wartung und alle fünf Jahre Druckprüfung der Schläuche. Zusätzlich verlangt die UNI 10779 mindestens zwei Kontrollen im Jahr.",
       "punkte": [
-        "Jährliche Kontrolle: Zugänglichkeit, Schrank, Schlauch, Strahlrohr, Druck",
+        "Jährliche Wartung: Zugänglichkeit, Schrank, Schlauch, Strahlrohr, Druck",
         "Alle 5 Jahre Druckprüfung des Schlauchs mit dem höchsten Betriebsdruck",
         "Wartungsschild und Register"
       ],
-      "beispiel": "Nach der Erweiterung des Hydrantennetzes in einer Tiefgarage erklärst du dem Verwalter, dass die Hydranten ab jetzt jährlich nach UNI EN 671-3 zu kontrollieren sind.",
+      "beispiel": "Nach der Erweiterung des Hydrantennetzes in einer Tiefgarage erklärst du dem Verwalter: halbjährliche Kontrolle nach UNI 10779, dabei einmal im Jahr die Wartung nach UNI EN 671-3 und alle fünf Jahre die Druckprüfung der Schläuche.",
       "wann": "Bei Wartung von Hydranten und Schlauchhaspeln."
     },
     "UNI 11292": {
@@ -620,11 +615,12 @@
     }
   },
   "aenderungen": {
-    "a": "Zusatznormen neu: Blitzschutz CEI EN IEC 62305-1÷4:2025, PV-Leitfaden CEI 82-25, PV-Prüfung CEI EN 62446-1, CEI EN IEC 61439-1, Brandschutz-Leitlinie der Feuerwehr für PV (DCPREV 14030/2025)",
-    "b": "Zusatznormen neu: CEI 64-100/1 und /3, CEI 306-2:2026, CEI 306-22",
-    "c": "Zusatznormen neu: Wasseraufbereitung UNI 8065:2019, Wärmepumpen UNI EN 378, Flächenheizung UNI EN 1264, Holz/Pellet UNI 10683:2022",
+    "a": "Verteilernorm jetzt CEI EN IEC 61439-3 (die alte CEI EN 61439-3 gilt noch bis 30.11.2027)",
+    "b": "CEI 306-22 entfernt (in der CEI 306-2 aufgegangen)",
+    "c": "UNI 10339 entfernt (am 04.07.2024 ersatzlos zurückgezogen). Für Lüftungsanlagen neu als Zusatznorm: UNI EN 16798-1",
     "d": "Zusatznorm neu: UNI EN 1717:2026 (Rückflussschutz)",
     "e": "Zusatznormen neu: über 35 kW UNI 11528:2022, Flüssiggas UNI 7131:2023, Kamine UNI 10845:2018, Brandschutzregel D.M. 08.11.2019 für Gas über 35 kW",
-    "g": "Zusatznormen neu: Wartung Brandmeldeanlagen UNI 11224:2026, Feuerlöscher UNI 9994-1, Hydranten UNI EN 671-3, Pumpenräume UNI 11292, Brandschutzabschottungen UNI EN 1366-3 / UNI EN 13501-2"
+    "g": "Zusatznormen neu: Wartung Brandmeldeanlagen UNI 11224:2026, Feuerlöscher UNI 9994-1, Hydranten UNI EN 671-3, Pumpenräume UNI 11292, Brandschutzabschottungen UNI EN 1366-3 / UNI EN 13501-2",
+    "f": "UNI EN ISO 8100-1/-2:2026 lösen UNI EN 81-20/-50 ab"
   }
 }
