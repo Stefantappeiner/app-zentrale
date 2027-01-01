@@ -495,7 +495,8 @@ function onField(e){
   }else if(el.type==='radio'){if(!el.checked)return;v=el.value}
   else v=el.value;
   if(el.dataset.sel==='resp'){if(e.type!=='change')return;const f=el.dataset.f;if(v==='__other'){setPath(o,f,'');setPath(o,f+'Other',true)}else{setPath(o,f,v);setPath(o,f+'Other',false)}saveLater(store,o);rerender();return}
-  if(el.dataset.f==='customerId'&&String(v).startsWith('k:')){if(e.type!=='change')return;kCustFrom(String(v).slice(2)).then(c=>{if(c){o.customerId=c.id;o.objectId='';saveLater(store,o);rerender();toast('Kunde „'+c.name+'“ aus dem Datenkern übernommen')}});return}
+  if(el.dataset.f==='customerId'&&String(v).startsWith('k:')){if(e.type!=='change')return;kCustFrom(String(v).slice(2)).then(c=>{if(c){standortLoesen(o,c.id);o.customerId=c.id;saveLater(store,o);rerender();toast('Kunde „'+c.name+'“ aus dem Datenkern übernommen')}});return}
+  if(el.dataset.f==='customerId'&&scEl.dataset.scope==='decl')standortLoesen(o,v);
   setPath(o,el.dataset.f,v);
   if(scEl.dataset.scope.startsWith('c:')&&e.type==='change')kAfterCustEdit(o);
   if(e.type==='change'&&(scEl.dataset.scope.startsWith('c:')||scEl.dataset.scope.startsWith('o:')))kAutoBald();
@@ -519,6 +520,8 @@ function rerender(){
 }
 
 /* Feld-Bausteine */
+// Auftraggeber gewechselt: ein Standort des bisherigen Auftraggebers gilt nicht weiter, einer von einem anderen Kunden bleibt
+function standortLoesen(d,neu){const o=objById(d.objectId);if(d.customerId!==neu&&o&&o.customerId===d.customerId)d.objectId=''}
 function inp(f,label,o,opt={}){const v=getPath(o,f)??'';return `<label class="fld ${opt.cls||''}"><span>${label}</span><input data-f="${f}" value="${esc(v)}" ${opt.ro?'readonly tabindex="-1" class="ro"':''} ${opt.type?`type="${opt.type}"`:''} ${opt.ph?`placeholder="${esc(opt.ph)}"`:''} ${opt.rr?'data-rr':''} ${opt.list?`list="${opt.list}"`:''}></label>`}
 function txa(f,label,o,opt={}){const v=getPath(o,f)??'';return `<label class="fld ${opt.cls||'full'}"><span>${label}</span><textarea data-f="${f}" rows="${opt.rows||3}" ${opt.ph?`placeholder="${esc(opt.ph)}"`:''}>${esc(v)}</textarea></label>`}
 function sel(f,label,o,options,opt={}){const v=getPath(o,f)??'';return `<label class="fld ${opt.cls||''}"><span>${label}</span><select data-f="${f}" ${opt.rr?'data-rr':''}>${options.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
@@ -638,7 +641,7 @@ async function act(name,ds,ev,el){
   /* Kunden */
   case 'custNew':{const c={id:uid(),name:'Neuer Kunde',street:'',zip:'',city:'',prov:'BZ',tax:'',phone:'',email:'',notes:''};S.customers.push(c);await DB.put('customers',c);S.custSel=c.id;render();break}
   case 'custSel':S.custSel=ds.id;render();break;
-  case 'custDel':{const c=custById(ds.id);const used=S.decls.filter(x=>x.customerId===c.id).length;
+  case 'custDel':{const c=custById(ds.id);const used=S.decls.filter(x=>x.customerId===c.id||objById(x.objectId)?.customerId===c.id).length;
     if(used){alert(`Kunde wird in ${used} Erklärung(en) verwendet und kann nicht gelöscht werden.`);return}
     if(!confirm(c.kid?`Kunde „${c.name}“ aus DiCo entfernen?\n(Im Angebots-Modul und in den Stammdaten bleibt er erhalten.)`:`Kunde „${c.name}“ mit allen Objekten löschen?`))return;
     if(c.kid){const k=KC();k.kIgn=[...new Set([...(k.kIgn||[]),c.kid])];saveLater('settings',S.company,10)}
@@ -755,9 +758,14 @@ function naechsteDico(d){if(!d||!d.projekt)return;const alle=S.decls.filter(x=>x
   ${fehlt.length?`<div class="row" style="align-items:center;border-top:1px solid var(--line);padding:8px 0"><div><b>Noch keine Erklärung für:</b> ${esc(fehlt.map(g=>GEW[g].s).join(', '))}</div><div class="spacer"></div><button class="btn ${offen.length?'':'pri'}" data-act="naechsteAnlegen" data-p="${esc(d.projekt)}">Entwurf anlegen</button></div>`:''}
   <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn" onclick="closeModal()">Später</button></div>`)}
 
+// Standort unabhängig vom Auftraggeber (z. B. als Subunternehmer): zuerst die eigenen Standorte, dann die aller anderen Kunden
+function standortWahl(d){
+  const adr=o=>[o.label,o.street,o.nr,o.comune].filter(Boolean).join(' ')||'(ohne Bezeichnung)',kn=o=>custById(o.customerId)?.name||'ohne Kunde';
+  const opt=(o,t)=>`<option value="${esc(o.id)}" ${o.id===d.objectId?'selected':''}>${esc(t)}</option>`;
+  const eig=S.objects.filter(o=>d.customerId&&o.customerId===d.customerId),and=S.objects.filter(o=>!eig.includes(o)).map(o=>[o,kn(o)+' – '+adr(o)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  return `<label class="fld w2"><span>Objekt / Anlagenstandort</span><select data-f="objectId" data-rr><option value="">– bitte wählen –</option>${eig.length?`<optgroup label="Standorte des Auftraggebers">${eig.map(o=>opt(o,adr(o))).join('')}</optgroup>`:''}${and.length?`<optgroup label="${d.customerId?'Standorte anderer Kunden':'Standorte aller Kunden'}">${and.map(x=>opt(...x)).join('')}</optgroup>`:''}</select></label>`}
 function tAllg(d){
-  const objs=S.objects.filter(o=>o.customerId===d.customerId);
-  const o=objById(d.objectId);
+  const o=objById(d.objectId),fremd=o&&o.customerId!==d.customerId?custById(o.customerId):null;
   return `<div class="card"><h3 style="margin-top:0">Grunddaten</h3><div class="grid">
     <div class="fld"><span>Erklärungs-Nr.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input data-f="nr" value="${esc(d.nr)}"><button class="btn sm" data-act="renum" title="Nächste freie Nummer nach dem eingestellten Nummernkreis vergeben">neu vergeben</button></div></div>${inp('date','Datum',d,{type:'date'})}
     ${sel('lang','Sprache des Dokuments',d,[['both','Zweisprachig DE / IT'],['de','Deutsch'],['it','Italiano']])}
@@ -773,9 +781,9 @@ function tAllg(d){
   <div class="row" style="margin-top:10px"><button class="btn sm" data-act="quickCust">+ Neuer Kunde mit Objekt</button><button class="btn sm nur-einzel" data-nav="customers">Kunden verwalten</button>${custById(d.customerId)&&custById(d.customerId).kid?`<button class="btn sm nur-buero" data-act="kundenseite" data-id="${esc(custById(d.customerId).kid)}">Kundenseite (Standorte ändern)</button>`:''}
 </div></div>
   <div class="card"><h3 style="margin-top:0">Standort der Anlage</h3><div class="grid">
-    ${sel('objectId','Objekt / Anlagenstandort',d,[['','– bitte wählen –'],...objs.map(o=>[o.id,[o.label,o.street,o.nr,o.comune].filter(Boolean).join(' ')])],{rr:1,cls:'w2'})}
+    ${standortWahl(d)}
   </div>
-  <div class="row" style="margin-top:10px">${o?`<span class="hint">Eigentümer: <b>${esc(o.owner||'–')}</b> · Nutzung: ${esc(USE.find(u=>u[0]===o.usage)?.[1]||'')}</span>`:''}</div></div>
+  <div class="row" style="margin-top:10px">${o?`<span class="hint">${fremd?`Standort von Kunde <b>${esc(fremd.name)}</b> · `:''}Eigentümer: <b>${esc(o.owner||'–')}</b> · Nutzung: ${esc(USE.find(u=>u[0]===o.usage)?.[1]||'')}</span>`:''}</div></div>
   <div class="card"><h3 style="margin-top:0">Anlage</h3><div class="grid">
     ${txa('desc','Kurzbeschreibung der Anlage (descrizione schematica)',d,{rows:3,ph:'z. B. Elektroanlage Wohnung im 2. OG, Verteiler mit 3 FI-Gruppen, 14 Stromkreise'})}
     ${sel('art','Art der Arbeiten',d,ART.map(a=>[a[0],a[1]+' / '+a[2]]),{rr:1})}
@@ -1138,7 +1146,7 @@ function custDublette(c,selfId){const t=String(c.tax||'').toUpperCase().replace(
   return S.customers.find(k=>k.id!==selfId&&((t.length>=8&&String(k.tax||'').toUpperCase().replace(/[\s.]/g,'').replace(/^IT/,'')===t)||(n.length>=4&&n!=='neuer kunde'&&dubName(k.name)===n&&(!ort||!k.city||dubOrt(k.city)===ort))))}
 const DUB_OK=new Set();
 async function custDubPruef(c){if(!c||c.kid||DUB_OK.has(c.id)||!custById(c.id))return;const dup=custDublette(c,c.id);if(!dup)return;
-  const frei=!S.decls.some(d=>d.customerId===c.id);
+  const frei=!S.decls.some(d=>d.customerId===c.id||objById(d.objectId)?.customerId===c.id);
   if(confirm(`„${dup.name}“${dup.city?', '+dup.city:''} gibt es schon.\n\nOK = zu diesem Kunden wechseln${frei?' (der neue Eintrag wird entfernt)':''}\nAbbrechen = trotzdem als eigenen Kunden behalten`)){
     if(frei){for(const o of S.objects.filter(o=>o.customerId===c.id))await DB.del('objects',o.id);S.objects=S.objects.filter(o=>o.customerId!==c.id);S.customers=S.customers.filter(x=>x.id!==c.id);if(pending[c.id]){clearTimeout(pending[c.id].t);delete pending[c.id]}await DB.del('customers',c.id)}
     S.custSel=dup.id;render();toast('Bestehender Kunde gewählt')}else DUB_OK.add(c.id)}
@@ -1246,7 +1254,7 @@ async function buildPrint(d){
   p+=tbl([
     row2([TH('Gemeinde (Prov.)','Comune (prov.)'),VAL(ob?[ob.comune,ob.prov&&`(${ob.prov})`].filter(Boolean).join(' '):'')],[TH('Straße, Nr.','Via, n.'),VAL(ob?[ob.street,ob.nr].filter(Boolean).join(' '):'')]),
     row2([TH('Stiege / Stock / Wohnung','Scala / piano / interno'),VAL(ob?[ob.scala,ob.piano,ob.interno].map(x=>x||'–').join(' / '):'')],[TH('Kataster','Dati catastali'),VAL(ob?.kataster)]),
-    row1([TH('Eigentümer','Proprietario'),VAL(ob?.owner||cu?.name)])
+    row1([TH('Eigentümer','Proprietario'),VAL(ob?.owner||(ob&&cu&&ob.customerId!==cu.id&&custById(ob.customerId)||cu)?.name)])
   ]);
 
   p+=SEC(5,'Erklärung','Dichiarazione');

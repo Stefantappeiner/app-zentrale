@@ -1,6 +1,6 @@
 {
   "name": "app-zentrale",
-  "version": "2.58.1",
+  "version": "2.58.2",
   "private": true,
   "scripts": {
     "tauri": "tauri"
