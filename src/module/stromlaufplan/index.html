@@ -2088,7 +2088,7 @@ function msHaupt(M,R,b0=1,von=''){let g='';const yB=[70,90,110,130],X0=70,XE=160
  ['L1','L2','L3','PE'].forEach((n,i)=>{g+=wire(X0,yB[i],XE,yB[i],n,1.8)+mT(X0-8,yB[i]+4,n,'tb','end')});
  g+=mT(X0,52,'3/PE ~ 50 Hz 400 V'+(von?' · '+von:''),'t');
  const pol=(x0,lab,T2,fi)=>{[0,1,2].forEach(i=>{const y=yB[i];g+=`<line x1="${x0+8}" y1="${y}" x2="${x0+28}" y2="${y}" stroke="#fff" stroke-width="5"/>`+mL(x0+8,y,x0+27,y-9,1.5)+(fi?'':`<circle cx="${x0+28}" cy="${y}" r="2.4" fill="#fff" stroke="#111"/>`)});g+=mL(x0+17,yB[0]-5,x0+17,yB[2]-3,1,'3 2')+(fi?`<ellipse cx="${x0+36}" cy="${yB[1]}" rx="4" ry="28" fill="none" stroke="#111" stroke-width="1.2"/>`:'')+`<rect x="${x0}" y="${yB[0]-14}" width="${fi?44:36}" height="62" fill="none" stroke="#111" stroke-dasharray="4 3"/>`+mT(x0,146,lab,'tb')+T2.map((t,i)=>mT(x0,158+i*12,t,'ts')).join('')};
- pol(80,'-Q0',[msHsIn(M,R)+' A']);if(M.fi)pol(126,'-F0',msFiT(M,R).split(', '));
+ pol(80,'-Q0',[msHsIn(M,R)+' A']);if(M.fi)pol(126,'-F0',msFiT(M,R).split(', '),true);
  g+=mT(480,52,'-Q0 Hauptschalter '+msHsIn(M,R)+' A'+(M.fi?'  ·  -F0 FI '+msFiT(M,R):''),'t');
  let x=M.fi?195:150;const feedPos={};let yPre0=150;
  R.G.forEach(gr=>{const x1=x;let y=yPre0;
