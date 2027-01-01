@@ -980,12 +980,15 @@ async function slpInsProjekt(d){if(!d||!d.slp||!d.projekt||!kernOn())return;try{
 // Wurde der Plan inzwischen im Stromlaufplan-Modul geändert? Dann diese Fassung übernehmen
 async function slpVonDatei(d){if(!d||!d.slpDatei||!kernOn())return;try{if(!(await kEx(d.slpDatei.pfad)))return;const txt=await KF().readTextFile(d.slpDatei.pfad);
  if(slpHash(txt)===d.slpDatei.h||txt===JSON.stringify(d.slp,null,1))return;const st=JSON.parse(txt);if(!st.kreise||!st.netz)return;
- if(confirm('Der Stromlaufplan dieser Erklärung wurde im Stromlaufplan-Modul geändert. Diese neuere Fassung übernehmen?')){d.slp=st;d.slpDatei.h=slpHash(txt);saveLater('decls',d)}}catch(e){}}
+ if(confirm('Der Stromlaufplan dieser Erklärung wurde im Stromlaufplan-Modul geändert. Diese neuere Fassung übernehmen?')){messMitziehen(d,d.slp,st);d.slp=st;d.slpDatei.h=slpHash(txt);saveLater('decls',d)}}catch(e){}}
+// Stromkreis im Plan umbenannt oder neu nummeriert → die Zeile im Messprotokoll behält ihre Messwerte und bekommt den neuen Namen
+function messMitziehen(d,alt,neu){const R=d.mess&&d.mess.elec&&d.mess.elec.rows;if(!R||!R.length||!alt||!neu)return;const n=k=>`${k.bez} ${k.name}`,N=new Map((neu.kreise||[]).map(k=>[k.id,n(k)])),M=new Map(),dop=new Set();
+ (alt.kreise||[]).forEach(k=>{const a=n(k);if(M.has(a))dop.add(a);M.set(a,N.get(k.id))});R.forEach(r=>{const z=M.get(r.circ);if(z&&!dop.has(r.circ))r.circ=z})}
 window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m.type!=='string'||!m.type.startsWith('slp-')||!S.slpOpen)return;
   const d=S.decls.find(x=>x.id===S.slpOpen.id);if(!d)return;
   if(m.type==='slp-ready'){S.slpReady=true;const w=$('#slpWait');if(w)w.remove()}
   if(m.type==='slp-ready')e.source.postMessage({type:'slp-load',mode:S.slpOpen.mode,state:d.slp||null,boards:S.slpOpen.mode==='convert'?d.boards:null,ctx:slpCtx(d)},'*');
-  if(m.type==='slp-change'){if(!d.slp&&d.alleg)d.alleg.schema=true;d.slp=m.state;d.slpSheets=m.sheets;d.slpCheck=m.check;d.boards=m.boards||[];saveLater('decls',d,600)}
+  if(m.type==='slp-change'){if(!d.slp&&d.alleg)d.alleg.schema=true;messMitziehen(d,d.slp,m.state);d.slp=m.state;d.slpSheets=m.sheets;d.slpCheck=m.check;d.boards=m.boards||[];saveLater('decls',d,600)}
   if(m.type==='slp-done')closeSlp();
 });
 // Erklärung nur für Heizung/Klima, Sanitär oder Gas (ohne Elektro) → Hydraulikschema statt Schaltschema
