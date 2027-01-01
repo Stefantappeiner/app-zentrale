@@ -331,7 +331,7 @@ function schrittOk(i){if(i===1)return !!(P.name&&P.pts.length>2);if(i===2)return
 function vPlan(){const st=SCHRITTE.map((t,i)=>`<button class="${ST===i+1?'on':schrittOk(i+1)?'ok':''}" onclick="schritt(${i+1})">${i+1} ${t}${schrittOk(i+1)&&ST!==i+1?' ✓':''}</button>`).join('');
  const body=[s1,s2,s3,s4,s5][ST-1]();const M=material();
  return `<div class="row"><h1>🛁 ${esc(P.name||'Neues Bad')}</h1>${P.nr?`<span class="chip">${esc(P.nr)}</span>`:''}${P.projekt?`<span class="chip b">📁 ${esc(P.projekt)}${P.kunde?' · '+esc(P.kunde):''}</span>`:''}<span class="sp"></span>
-  ${ST>1?`<button class="btn sec" onclick="zurueck()" title="Rückgängig (Strg+Z)">↶</button><button class="btn sec" onclick="pdfMachen()">📄 PDF auf Desktop</button>${P.projekt?`<button class="btn" onclick="angebotUebergeben()">→ Angebot (${M.length} Positionen)</button>`:''}`:''}</div>
+  ${ST>1?`<button class="btn sec" onclick="zurueck()" title="Rückgängig (Strg+Z)">↶</button><button class="btn sec" onclick="pdfMachen()">📄 PDF speichern</button>${P.projekt?`<button class="btn" onclick="angebotUebergeben()">→ Angebot (${M.length} Positionen)</button>`:''}`:''}</div>
  <div class="steps">${st}</div>${body}
  <div class="row" style="margin-top:14px">${ST>1?`<button class="btn sec" onclick="schritt(${ST-1})">← Zurück</button>`:`<button class="btn sec" onclick="zeige('liste')">Abbrechen</button>`}<span class="sp"></span>${ST<5?`<button class="btn" onclick="weiter()">Weiter: ${SCHRITTE[ST]} →</button>`:''}</div>`}
 async function schritt(n){if(n>1&&!D.liste.includes(P)){if(!P.name){toast('Bitte zuerst einen Namen eingeben');return}await planSichern()}if(ST===3)P.fl.ok=true;if(ST===4)P.angesehen=true;ST=n;SEL=null;PLATZ=null;VW.ok=false;render();window.scrollTo(0,0)}
@@ -611,7 +611,7 @@ function s5(){const M=material(P,true);const F=fliesen();const pr=pruefung().fil
   ${P.fl.mit?'':`<div class="mut" style="margin-top:8px">Fliesen sind nicht in der Liste (Schritt 3: „Fliesen in die Materialliste übernehmen“).</div>`}
   <div class="row" style="margin-top:12px;gap:8px"><span class="sp"></span>${P.projekt?`<button class="btn" onclick="angebotUebergeben()">→ Materialliste ins Angebot</button>`:`<span class="mut">Für die Übergabe ans Angebot in Schritt 1 ein Projekt wählen.</span>`}</div>
   ${P.uebergeben?`<div class="note" style="background:#ecfdf3;border-color:#a6e3bf;color:#166534">Zuletzt gemeldet am ${datDE(P.uebergeben.slice(0,10))} (Rev. ${P.rev}). Im Angebot: „📥 Materialliste aus Badplaner“.</div>`:''}</div>
- <div><div class="card"><h2>Ausgabe</h2><div class="row" style="gap:8px"><button class="btn" onclick="pdfMachen()">📄 PDF auf Desktop</button><select onchange="D.einst.format=this.value;speichern()"><option value="A4" ${D.einst.format!=='A3'?'selected':''}>A4 quer</option><option value="A3" ${D.einst.format==='A3'?'selected':''}>A3 quer</option></select></div>
+ <div><div class="card"><h2>Ausgabe</h2><div class="row" style="gap:8px"><button class="btn" onclick="pdfMachen()">📄 PDF speichern</button><select onchange="D.einst.format=this.value;speichern()"><option value="A4" ${D.einst.format!=='A3'?'selected':''}>A4 quer</option><option value="A3" ${D.einst.format==='A3'?'selected':''}>A3 quer</option></select></div>
   <div class="mut" style="margin-top:6px">Grundriss mit Maßen, 3D-Ansicht, Objekt- und Fliesenliste – zum Abstimmen mit dem Kunden.</div></div>
   <div class="card"><h2>Zusammenfassung</h2><table><tr><td>Raum</td><td>${f1(F.A,2)} m² · Höhe ${f1(P.raum.H/100,2)} m</td></tr><tr><td>Objekte</td><td>${P.obj.length}</td></tr><tr><td>Bodenfliesen</td><td>${f1(F.bodenV,2)} m² ${esc(P.fl.boden.f)}</td></tr><tr><td>Wandfliesen</td><td>${f1(F.wandV,2)} m² ${esc(P.fl.wand.f)}</td></tr></table>
   ${pr.length?`<h3>Noch offen</h3>${pr.map(prChip).join('')}`:'<div style="margin-top:8px">'+prChip({a:'ok',t:'Prüfung ohne Befund'})+'</div>'}</div>
@@ -855,13 +855,11 @@ function druckHtml(bild){const A3=D.einst.format==='A3';const [W,H]=A3?[420,297]
   <div style="position:absolute;left:${W*0.6+18}mm;top:12mm;right:12mm;bottom:${A3?50:46}mm;overflow:hidden;font-size:8pt"><table><tr><th>Leistung / Prestazione</th><th style="width:20mm;text-align:right">Menge</th></tr>${M.map(r=>`<tr><td>${esc(r.n)}</td><td style="text-align:right">${f1(r.menge,r.e==='Stk'?0:2)} ${esc(r.e)}</td></tr>`).join('')}</table>
    ${pr.filter(x=>x.a==='err'||x.a==='warn').length?`<div style="margin-top:3mm;font-weight:700">Hinweise / Note</div>${pr.filter(x=>x.a==='err'||x.a==='warn').map(x=>`<div>• ${esc(x.t)}</div>`).join('')}`:''}</div>${kopf}</div>`;
  return {html:`<style>@page{size:${W}mm ${H}mm;margin:0}</style>`+s1+s2,W,H}}
+async function ablage(pnr,art,name){let d='';try{d=pnr&&window.HTT_BUERO&&HTT_BUERO.projDir?await HTT_BUERO.projDir(pnr,art):''}catch(e){}return d?{p:J(d,name),t:'Projektordner '+pnr+' · '+art}:{p:await desk(name),t:'Desktop'}}
 async function pdfMachen(){await planSichern();await unterlageLaden();toast('PDF wird erstellt …');const bild=await drei3Bild(1500,1050);const {html,W,H}=druckHtml(bild);$('#druck').innerHTML=html;
  const name=('Badplan_'+[P.nr,P.projekt,P.name].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
  if(!TAU){window.print();return}
- try{const pfad=await desk(name);if(!await HTT_PDF({path:pfad,breite:W/25.4,hoehe:H/25.4,ziel:P.projekt&&K.pfad&&D.einst.projPdf?'auch beim Projekt '+P.projekt:''}))return;let extra='';
-  if(P.projekt&&K.pfad){let ok=D.einst.projPdf;if(ok==null){ok=await frage('Projektordner',`Das Bad gehört zu Projekt ${P.projekt}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer','Nein');D.einst.projPdf=ok;await speichern()}
-   if(ok){try{await inv('make_dir',{path:J(K.pfad,'Projekte',P.projekt)}).catch(()=>{});await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra=' + Kopie im Projektordner '+P.projekt}catch(e){}}}
-  toast('PDF auf dem Desktop gespeichert'+extra)}catch(e){toast('PDF nicht gespeichert: '+e)}}
+ try{const z=await ablage(P.projekt,'Planung',name);if(!await HTT_PDF({path:z.p,breite:W/25.4,hoehe:H/25.4,ziel:z.t}))return;toast('PDF gespeichert: '+z.t)}catch(e){toast('PDF nicht gespeichert: '+e)}}
 
 async function start(){await laden();render();if(K.pfad&&TAU){try{await inv('make_dir',{path:J(K.pfad,'_status')});await inv('write_text',{path:J(K.pfad,'_status','badplaner.json'),data:JSON.stringify({app:'badplaner',name:'Badplaner',an:true,last:new Date().toISOString()})})}catch(e){}}}
 window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(V==='plan'&&P){VW.ok=false;render()}},250)});

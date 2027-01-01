@@ -156,7 +156,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             modul::list_dir, modul::read_text, modul::write_text, modul::write_b64, modul::read_b64,
             modul::make_dir, modul::move_file, modul::copy_file, modul::remove_backup, modul::open_path,
-            modul::ocr_image, modul::save_pdf, modul::save_pdf_html, modul::pdf_zusammenfuegen, modul::mappe_tmpdir, modul::desktop_verknuepfung, modul::copy_dir, modul::sicherung_pruefen, modul::list_subdirs, modul::remove_sicherung_dir,
+            modul::ocr_image, modul::save_pdf, modul::save_pdf_html, modul::pdf_zusammenfuegen, modul::mappe_tmpdir, modul::desktop_verknuepfung, modul::copy_dir, modul::spiegeln, modul::sicherung_pruefen, modul::list_subdirs, modul::remove_sicherung_dir,
             load_config,
             save_config,
             write_json_file,

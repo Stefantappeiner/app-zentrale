@@ -1508,7 +1508,7 @@ document.querySelector('.pv-bar').addEventListener('click',e=>{ const z=e.target
 // Im Entwurf: Download. In der .exe-Version: Speichern direkt auf dem Desktop.
 // Dateien: in der Windows-App immer mit dem Desktop als Speicherort
 const TAU=window.__TAURI__||(()=>{ try{ return window.parent!==window?window.parent.__TAURI__:undefined; }catch(e){ return undefined; } })();
-async function desk(name){ try{ const d=await TAU.path.desktopDir(); return name?await TAU.path.join(d,name):d; }catch(e){ return name||undefined; } }
+async function desk(name){ try{ const pj=name&&!EMBED&&await HTT.projDir(state.projekt.pnr,'Planung'); if(pj) return HTT.j(pj,name); const d=await TAU.path.desktopDir(); return name?await TAU.path.join(d,name):d; }catch(e){ return name||undefined; } }
 function rueckgaengig(msg,fn){ const S=state, d=document.createElement('div'); d.className='toast'; d.textContent=msg+' '; const b=document.createElement('button'); b.textContent='Rückgängig'; b.style.marginLeft='8px'; b.onclick=()=>{ d.remove(); if(state===S) fn(); }; d.appendChild(b); $('#toasts').appendChild(d); setTimeout(()=>d.remove(),8000); }
 function toast(msg,kind=''){ const d=document.createElement('div'); d.className='toast '+kind; d.textContent=msg; $('#toasts').appendChild(d); setTimeout(()=>d.remove(),kind==='err'?7000:3500); }
 const FILT={'.slp':{name:'Stromlaufplan-Projekt',extensions:['slp']},'.svg':{name:'SVG-Grafik',extensions:['svg']}};
@@ -1712,7 +1712,8 @@ let NEU_HASH=null;   // Stand ohne Datei, der beim Öffnen schon da war – erst
 async function saveProject(as=false){
   syncProj(state); const txt=JSON.stringify(state,null,1);
   if(TAU&&TAU.dialog&&TAU.fs){ try{ let p=curPath; if(!as&&!p) p=await freierPfad('.slp'); if(as){ p=await TAU.dialog.save({defaultPath:await desk(fname('.slp')),filters:[FILT['.slp']]}); if(!p) return false; if(!/\.slp$/i.test(p)) p+='.slp'; }
-      const neu=!curPath&&!as; await TAU.fs.writeTextFile(p,txt); curPath=p; markSaved(); toast((neu?'Auf dem Desktop gespeichert: ':'Gespeichert: ')+p.split(/[\\/]/).pop()); slpMelden(p); }catch(e){ toast('Speichern fehlgeschlagen: '+e,'err'); return false; } }
+      const neu=!curPath&&!as; let alt=''; if(!neu&&!as&&state.projekt.pnr&&await HTT.aufDesktop(p)){ const z=await freierPfad('.slp'); if(!await HTT.aufDesktop(z)){ await TAU.fs.rename(p,z); alt=p; p=z; } }
+      await TAU.fs.writeTextFile(p,txt); curPath=p; markSaved(); toast((neu?(state.projekt.pnr?'Im Projektordner gespeichert: ':'Auf dem Desktop gespeichert: '):'Gespeichert: ')+p.split(/[\\/]/).pop()); slpMelden(p,alt); if(alt) toast('Der Plan liegt jetzt im Projektordner '+state.projekt.pnr); }catch(e){ toast('Speichern fehlgeschlagen: '+e,'err'); return false; } }
   else { if(!(await saveFile(fname('.slp'),txt,'application/json'))) return false; markSaved(); }
   rememberKunde();
   return true;
@@ -1727,17 +1728,17 @@ async function slpPlanOeffnen(e){ if(!(await guardDirty())) return;
   try{ loadProject(await TAU.fs.readTextFile(f),f); }catch(x){ toast('Datei nicht lesbar','err'); return; }
   try{ const pf=await HTT.kernPfad(); const pp=HTT.j(pf,'stromlaufplan','plaene.json'); if(await HTT.fs.exists(pp)){ const o=JSON.parse(await HTT.fs.read(pp)); o.eintraege=(o.eintraege||[]).filter(x=>x.pfad!==e.pfad); await HTT.fs.write(pp,JSON.stringify(o,null,1)); } }catch(x){}
   await slpMelden(f); toast('Plan neu zugeordnet'); }
-async function slpMelden(pfad){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return; const d=HTT.j(pf,'stromlaufplan'),f=HTT.j(d,'plaene.json'); await HTT.fs.mkdir(d);
+async function slpMelden(pfad,alt){ if(EMBED||!TAU) return; try{ const pf=await HTT.kernPfad(); if(!pf) return; const d=HTT.j(pf,'stromlaufplan'),f=HTT.j(d,'plaene.json'); await HTT.fs.mkdir(d);
   let o={app:'stromlaufplan',eintraege:[]}; try{ if(await HTT.fs.exists(f)) o=JSON.parse(await HTT.fs.read(f)); }catch(e){}
   const P=state.projekt,e={pfad,kunde:(P.kd&&P.kd.name)||P.kunde||'',anlage:P.anlage||'',planNr:P.planNr||'',pnr:P.pnr||'',datum:HTT_HEUTE()};
   if(hrDa(state)){ try{ e.heizraum=hrOn(state); e.material=hrMaterial(state.heizraum); }catch(er){} }
   if((state.motoren||[]).length&&!state.kreise.length) e.motor=true;
-  o.eintraege=(o.eintraege||[]).filter(x=>x.pfad!==pfad);o.eintraege.unshift(e);o.eintraege=o.eintraege.slice(0,500);o.geaendert=new Date().toISOString(); await HTT.fs.write(f,JSON.stringify(o,null,1)); }catch(e){} }
+  o.eintraege=(o.eintraege||[]).filter(x=>x.pfad!==pfad&&x.pfad!==alt);o.eintraege.unshift(e);o.eintraege=o.eintraege.slice(0,500);o.geaendert=new Date().toISOString(); await HTT.fs.write(f,JSON.stringify(o,null,1)); }catch(e){} }
 
 /* ===== HTT Büro 2.28: Kopfzeile mit ＋ Neu / ⋯, automatisches Speichern, Plan-Übersicht ===== */
 document.addEventListener('click',e=>{const k=e.target.closest('[data-nk]');if(k){const b=document.getElementById(k.dataset.nk);if(b)b.click()}
  document.querySelectorAll('details.hmehr[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.hmenu button'))d.removeAttribute('open')})});
-function saveStZeigen(){const el=$('#saveSt');if(!el||EMBED)return;if(!curPath){el.textContent='noch nicht gespeichert';el.className='';el.title='Wird bei der ersten Änderung automatisch auf dem Desktop gespeichert';return}
+function saveStZeigen(){const el=$('#saveSt');if(!el||EMBED)return;if(!curPath){el.textContent='noch nicht gespeichert';el.className='';el.title='Wird bei der ersten Änderung automatisch gespeichert';return}
  const d=isDirty();el.textContent=d?'wird gespeichert …':'✓ gespeichert';el.className=d?'':'ok';el.title=curPath}
 let AUTO_LAUF=false,MELD_T=0;
 async function autoSpeichern(zu){const M=!zu&&document.querySelector('.modal-bg');if(!EMBED&&TAU&&TAU.fs&&!curPath&&!AUTO_LAUF&&!M&&NEU_HASH!==null&&isDirty()&&hashState()!==NEU_HASH){AUTO_LAUF=true;try{await saveProject(false)}finally{AUTO_LAUF=false;saveStZeigen()}return}
@@ -1785,14 +1786,11 @@ function doPrint(){
   slpDruck();
 }
 
-/* In HTT Büro: PDF direkt auf den Desktop; gehört der Plan zu einem Projekt, nach einmaliger Frage auch in den Projektordner */
+/* In HTT Büro: PDF direkt auf den Desktop; gehört der Plan zu einem Projekt, stattdessen in den Projektordner */
 function askJN(t,txt,ja){ return new Promise(res=>{ const r=$('#askRoot'); r.innerHTML=`<div class="modal-bg"><div class="modal" style="width:min(460px,94vw)"><h2>${esc(t)}</h2><p class="sub" style="margin:6px 0 0">${esc(txt)}</p><div class="mfoot"><button data-ask="0">Nein</button><span class="sp"></span><button class="pri" data-ask="1">${esc(ja||'Ja')}</button></div></div></div>`; r.onclick=e=>{ const a=e.target.dataset.ask; if(a==null) return; r.innerHTML=''; r.onclick=null; res(a==='1'); }; }); }
 async function slpDruck(){ const W=window.__TAURI__; if(!W||!W.core){ window.print(); return; }
   const P=state.projekt, name=('Stromlaufplan_'+[(P.kd&&P.kd.name)||P.kunde,P.anlage,P.planNr].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').trim()+'.pdf';
-  try{ const p=await desk(name); if(!await HTT_PDF({path:p,ziel:P.pnr&&settings.projPdf?'auch beim Projekt '+P.pnr:''})) return; let extra='';
-    if(P.pnr){ const pf=await HTT.kernPfad(); if(pf){ let ok=settings.projPdf; if(ok===undefined){ ok=await askJN('Projektordner',`Der Plan gehört zu Projekt ${P.pnr}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer'); settings.projPdf=ok; saveSettings(); }
-      if(ok){ try{ await W.core.invoke('copy_file',{from:p,to:HTT.j(pf,'Projekte',P.pnr,name)}); extra=' + Projektordner '+P.pnr; }catch(e){} } } }
-    toast('PDF gespeichert: Desktop'+extra); }
+  try{ const z=await HTT.ziel(P.pnr,'Planung',name); if(!await HTT_PDF({path:z.p,ziel:z.t})) return; toast('PDF gespeichert: '+z.t); }
   catch(e){ toast('PDF nicht direkt gespeichert – Druckdialog','err'); window.print(); } }
 
 /* ================= Assistent ================= */

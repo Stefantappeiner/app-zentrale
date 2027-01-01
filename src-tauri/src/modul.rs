@@ -377,6 +377,33 @@ pub async fn copy_dir(from: String, to: String, ohne: Vec<String>, ganz: Option<
         .map_err(err("Sicherung"))?
 }
 
+/// Neue und geänderte Dateien nach `b` nachtragen (Projektordner am zweiten Sicherungsort); gelöscht wird dort nie etwas.
+/// Rückgabe: Dateien, die sich nicht kopieren ließen – die übrigen werden trotzdem gesichert.
+pub fn spiegel(a: &Path, b: &Path) -> Result<Vec<String>, String> {
+    let mut f = Vec::new();
+    for r in dateien_unter(a, &[])? {
+        let name = r.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        if name.starts_with("~$") || name.eq_ignore_ascii_case("desktop.ini") || name.eq_ignore_ascii_case("thumbs.db") { continue; }
+        let (q, z) = (a.join(&r), b.join(&r));
+        let gleich = match (std::fs::metadata(&q), std::fs::metadata(&z)) {
+            (Ok(x), Ok(y)) => x.len() == y.len() && match (x.modified(), y.modified()) {
+                (Ok(s), Ok(t)) => s <= t + std::time::Duration::from_secs(2),
+                _ => true,
+            },
+            _ => false,
+        };
+        if gleich { continue; }
+        if let Some(d) = z.parent() { std::fs::create_dir_all(d).map_err(err("Ordner konnte nicht angelegt werden"))?; }
+        if datei_sichern(&q, &z).is_err() { f.push(r.to_string_lossy().to_string()); }
+    }
+    Ok(f)
+}
+
+#[tauri::command]
+pub async fn spiegeln(from: String, to: String) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || spiegel(Path::new(&from), Path::new(&to))).await.map_err(err("Sicherung"))?
+}
+
 /// Dateien unter `d` (relativer Pfad); Zwischendateien und die Namen in `ohne` (oberste Ebene) bleiben draußen
 fn dateien_unter(d: &Path, ohne: &[String]) -> Result<Vec<PathBuf>, String> {
     fn lauf(basis: &Path, d: &Path, ohne: &[String], v: &mut Vec<PathBuf>) -> Result<(), String> {
@@ -570,6 +597,23 @@ pub fn pdf_merge(dateien: &[String], ziel: &str) -> Result<u32, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn projektordner_spiegeln() {
+        let w = std::env::temp_dir().join(format!("htt-spiegel-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&w);
+        let (a, b) = (w.join("HTT Projekte"), w.join("zweit").join("HTT-Projekte"));
+        std::fs::create_dir_all(a.join("Gruber/P-1 Bad/Planung")).unwrap();
+        std::fs::write(a.join("Gruber/P-1 Bad/Planung/x.slp"), "eins").unwrap();
+        std::fs::write(a.join("Gruber/~$offen.docx"), "x").unwrap();
+        assert!(spiegel(&a, &b).unwrap().is_empty());
+        assert!(b.join("Gruber/P-1 Bad/Planung/x.slp").exists() && !b.join("Gruber/~$offen.docx").exists());
+        std::fs::write(a.join("Gruber/P-1 Bad/Planung/x.slp"), "geaendert").unwrap();
+        std::fs::write(b.join("alt.txt"), "bleibt").unwrap();
+        assert!(spiegel(&a, &b).unwrap().is_empty());
+        assert_eq!(std::fs::read_to_string(b.join("Gruber/P-1 Bad/Planung/x.slp")).unwrap(), "geaendert");
+        assert!(b.join("alt.txt").exists());
+        std::fs::remove_dir_all(&w).unwrap();
+    }
     #[test]
     fn sicherung_ganz() {
         let w = std::env::temp_dir().join(format!("htt-test-{}", std::process::id()));

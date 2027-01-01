@@ -238,6 +238,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 <script src="module/_normen.js"></script>
 <script src="module/_vorschau.js"></script>
 <script src="planung.js"></script>
+<script src="projektordner.js"></script>
 <script src="pruefhandy.js"></script>
 <script src="normen.js"></script>
 <script src="anleitung.js"></script>
@@ -350,6 +351,7 @@ async function renderSettings() {
       <div class="hint" style="margin-bottom:8px">${cfg.settings.sichLetzt ? 'Letzte Sicherung: ' + esc(new Date(cfg.settings.sichLetzt).toLocaleString('de-DE')) + (cfg.settings.sichInfo ? ' · ' + esc(cfg.settings.sichInfo) : '') : 'Noch keine Sicherung.'}${cfg.settings.sichFehler ? `<br><b style="color:#b42318">Nicht in Ordnung: ${esc(cfg.settings.sichFehler)}. Bitte „Jetzt sichern“ drücken. Bleibt die Meldung, HTT Büro neu starten und nochmals versuchen.</b>` : ''}</div>
       <div style="display:flex;gap:8px;align-items:center"><input id="sZweit" style="flex:1" value="${esc(cfg.settings.sichZweit || '')}" placeholder="Zweiter Ort (optional)" readonly><button id="sZweitPick">Ordner wählen …</button>${cfg.settings.sichZweit ? '<button id="sZweitWeg">entfernen</button>' : ''}</div>
       <div style="margin-top:10px;display:flex;gap:8px"><button id="sSichJetzt" class="primary">Jetzt sichern</button><button id="sSichZurueck">Sicherung zurückholen …</button></div></div>
+    ${poBox()}
     <div class="box" data-sec="sicherung"><h3>📥 Alte Daten</h3>
       <p class="muted" style="margin:0 0 10px">Daten aus SHM, Lieferscheine der Lieferanten und die Zählung vom Magazin übernehmen. Du kannst das wiederholen, es wird nichts doppelt angelegt.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="sAltDaten" class="primary">Alte Daten übernehmen …</button></div></div>
@@ -363,6 +365,7 @@ async function renderSettings() {
       <div class="hint" style="margin-top:10px">Am Magazin-PC HTT Büro installieren, hier denselben Ordner wählen und dann:</div>
       <button id="sMagHier" style="margin-top:8px" ${cfg.settings.magOrdner ? '' : 'disabled'}>Diesen PC als Magazin-PC verwenden …</button></div>
   </div>`;
+  poBoxAn();
   $('#sKern').onchange = e => { cfg.settings.kernPfad = e.target.value.trim(); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); };
   $('#sKernPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { $('#sKern').value = String(p); cfg.settings.kernPfad = String(p); save(); htCfgSchreiben(); kern.loaded = false; loadKern(true); } } catch (e) { toast(String(e), 'err'); } };
   $('#sZweitPick').onclick = async () => { if (DEMO) return toast('Nur in der Windows-App'); try { const p = await T.dialog.open({directory: true, multiple: false}); if (p) { cfg.settings.sichZweit = String(p); delete cfg.settings.sichZweitSeit; heute.loaded = false; save(); render(); } } catch (e) { toast(String(e), 'err'); } };
@@ -895,7 +898,7 @@ async function sichZweitKopie(ziel, tag, behalten) {
   const ort = cfg.settings.sichZweit;
   try { await call('copy_dir', {from: ziel, to: kj(ort, 'HTT-Sicherung ' + tag), ohne: [], ganz: true}); const p = await sichPruefen(kj(ort, 'HTT-Sicherung ' + tag), ziel, [], 'inhalt'); if (p) throw p; }
   catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
-  try { await belegeAbgleichen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); const p = await belegePruefen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); if (p) throw p; } catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
+  try { await belegeAbgleichen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); const p = await belegePruefen(kj(cfg.settings.kernPfad, 'belege'), kj(ort, 'HTT-Belege')); if (p) throw p; const q = await poSichern(ort); if (q) throw q; } catch (e) { if (!cfg.settings.sichZweitSeit) cfg.settings.sichZweitSeit = tag; return String(e && e.message || e); }
   delete cfg.settings.sichZweitSeit; if (behalten) return '';
   try { const L = (await call('list_subdirs', {dir: ort})).filter(x => /^HTT-Sicherung \d{4}-\d{2}-\d{2}$/.test(x)); for (const alt of sichAlt(L)) await call('remove_sicherung_dir', {path: kj(ort, alt)}); } catch {}
   return '';
@@ -1185,6 +1188,7 @@ async function modulAuftrag(app, a) {
 const SYNC_FN = {'angebote': 'kernSync', 'dico-manager': 'kernSyncD'};
 const syncT = {}, syncLetzt = {};
 function kernMelden(von) {
+  poBald();
   for (const [app, fn] of Object.entries(SYNC_FN)) {
     if (app === von || !IFR[app]) continue;
     clearTimeout(syncT[app]);
@@ -1339,6 +1343,7 @@ window.HTT_BUERO = {
   einplanen: p => planEinplanen(p),
   planVomHandy: (j, von) => planVomHandy(j, von),
   handyWeg: id => hyWegName(id), handyGesehen: (id, t) => hyGesehen(id, t),
+  projDir: (p, art, info) => projDir(p, art, info), projAuf: f => projAuf(f),
   name: 'HTT Büro'
 };
 document.addEventListener('click', e => { const sm = e.target.closest('[data-schmal]'); if (sm) { schmal = !schmal; try { localStorage.setItem('buero-schmal', schmal ? '1' : '0'); } catch {} seiteRender(); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
@@ -1521,6 +1526,7 @@ function magBuero() { if (!cfg.settings.magOrdner || cfg.settings.modus === 'mag
   verknuepfungPruefen().catch(() => {});
   if (!cfg.settings.kernPfad && !DEMO) { try { const d = kj(await T.path.documentDir(), 'HTT-Daten'); if (await call('path_exists', {path: d})) { cfg.settings.kernPfad = d; save(); } } catch {} }
   if (cfg.settings.kernPfad) htCfgSchreiben();
+  poAbgleich(true);
   loadKern(false);
   if (cfg.settings.kernPfad) loadHeute().catch(() => {});
   setTimeout(magBuero, 3000);

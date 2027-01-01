@@ -7,6 +7,10 @@ const HTT={fs:null,
  async cfgDatei(){return HTT.j(await HTT.fs.home(),'.htt','einstellungen.json')},
  async cfg(){try{if(!HTT.fs)return null;const p=await HTT.cfgDatei();if(!(await HTT.fs.exists(p)))return null;return JSON.parse(await HTT.fs.read(p))}catch(e){return null}},
  async kernPfad(){const c=await HTT.cfg();return(c&&c.kernPfad)||''},
+ // Projektdateien gehören in den Projektordner (HTT Büro, projektordner.js), alles andere auf den Desktop
+ async projDir(pnr,art){try{return pnr&&window.HTT_BUERO&&HTT_BUERO.projDir?(await HTT_BUERO.projDir(pnr,art))||'':''}catch(e){return ''}},
+ async aufDesktop(p){const T=window.__TAURI__;try{return String(p).replace(/[\\/][^\\/]*$/,'').toLowerCase()===String(await T.path.desktopDir()).replace(/[\\/]+$/,'').toLowerCase()}catch(e){return false}},
+ async ziel(pnr,art,name){const d=await HTT.projDir(pnr,art);if(d)return{p:HTT.j(d,name),t:'Projektordner '+pnr+' · '+art};const T=window.__TAURI__;return{p:await T.path.join(await T.path.desktopDir(),name),t:'Desktop'}},
  async zentrale(){return !!(await HTT.cfg())},
  // Sperre: nur eine App schreibt gleichzeitig in den Datenkern (max. 3 s warten, Sperre verfällt nach 15 s)
  async sperre(pfad,fn){const d=HTT.j(pfad,'_lock'),lk=HTT.j(d,'kern.lock');

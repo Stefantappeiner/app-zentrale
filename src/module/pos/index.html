@@ -562,16 +562,15 @@ function druckHtml(p){const C=kat(),F=D.firma,fi=K.firma||{};const adr=o=>[o.str
  <table>${beilagen(p).map(([t])=>`<tr><td>☐ ${esc(t)}</td></tr>`).join('')}</table>
  <div class="klein" style="margin-top:8px">${esc(fi.firma||'')} · ${esc(p.nr)} · ${dz('erstellt mit HTT Büro','redatto con HTT Büro')}</div>`}
 async function desk(name){try{const d=await TAU.path.desktopDir();return await TAU.path.join(d,name)}catch(e){return name}}
+async function ablage(pnr,art,name){let d='';try{d=pnr&&window.HTT_BUERO&&HTT_BUERO.projDir?await HTT_BUERO.projDir(pnr,art):''}catch(e){}return d?{p:J(d,name),t:'Projektordner '+pnr+' · '+art}:{p:await desk(name),t:'Desktop'}}
 async function pdfMachen(){
  await posSichern(true);
  $('#druck').innerHTML=druckHtml(P);
  const name=('POS_'+[P.nr,P.projekt,P.baustelle.name].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
  if(!TAU){window.print();return}
- try{const pfad=await desk(name);let extra='';const BL=P.beilagenAnh===false?[]:beilageDateien(P);const beil=async pf=>{if(BL.length){try{const fehl=await beilagenAnhaengen(pf,BL);extra+=` mit ${BL.length-fehl.length} Beilage${BL.length-fehl.length===1?'':'n'}`;if(fehl.length)setTimeout(()=>toast('Nicht lesbar: '+fehl.join(', ')),2800)}catch(e){setTimeout(()=>toast('Beilagen konnten nicht angehängt werden: '+e),2800)}}};
-  if(!await HTT_PDF({path:pfad,vor:beil,ziel:P.projekt&&K.pfad&&D.firma.projPdf?'auch beim Projekt '+P.projekt:''}))return;
-  if(P.projekt&&K.pfad){let ok=D.firma.projPdf;if(ok==null){ok=await frage('Projektordner',`Der POS gehört zu Projekt ${P.projekt}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer','Nein');D.firma.projPdf=ok;await speichern()}
-   if(ok){try{await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra+=' + Kopie im Projektordner '+P.projekt}catch(e){}}}
-  toast('PDF auf dem Desktop gespeichert'+extra);return pfad}catch(e){toast('PDF nicht gespeichert: '+e)}}
+ try{const z=await ablage(P.projekt,'Dokumente',name),pfad=z.p;let extra='';const BL=P.beilagenAnh===false?[]:beilageDateien(P);const beil=async pf=>{if(BL.length){try{const fehl=await beilagenAnhaengen(pf,BL);extra+=` mit ${BL.length-fehl.length} Beilage${BL.length-fehl.length===1?'':'n'}`;if(fehl.length)setTimeout(()=>toast('Nicht lesbar: '+fehl.join(', ')),2800)}catch(e){setTimeout(()=>toast('Beilagen konnten nicht angehängt werden: '+e),2800)}}};
+  if(!await HTT_PDF({path:pfad,vor:beil,ziel:z.t}))return;
+  toast('PDF gespeichert: '+z.t+extra);return pfad}catch(e){toast('PDF nicht gespeichert: '+e)}}
 
 /* ---------------- Mitarbeiter & Kurse ---------------- */
 function vPersonen(){const L=personen();

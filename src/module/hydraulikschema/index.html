@@ -271,7 +271,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bor
 'use strict';
 const T = window.__TAURI__;
 // Speicherort: Dialoge öffnen immer auf dem Desktop
-async function desk(name) { try { const d = await T.path.desktopDir(); return name ? await T.path.join(d, name) : d; } catch (e) { return name || undefined; } }
+async function desk(name, art) { try { const pj = name && art && await HTT.projDir(doc.meta.pnr, art); if (pj) return HTT.j(pj, name); const d = await T.path.desktopDir(); return name ? await T.path.join(d, name) : d; } catch (e) { return name || undefined; } }
 const fname = p => String(p || '').split(/[\\/]/).pop();
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1958,7 +1958,7 @@ async function exportCsv() {
   const txt = '﻿' + lines.join('\r\n');
   const name = baseName() + ' - Materialliste.csv';
   try {
-    if (T && T.dialog && T.fs) { const p = await T.dialog.save({defaultPath:await desk(name), filters:[{name:'CSV (Excel)', extensions:['csv']}]}); if (!p) return; await T.fs.writeTextFile(p, txt); toast('Materialliste gespeichert'); }
+    if (T && T.dialog && T.fs) { const p = await T.dialog.save({defaultPath:await desk(name, 'Material'), filters:[{name:'CSV (Excel)', extensions:['csv']}]}); if (!p) return; await T.fs.writeTextFile(p, txt); toast('Materialliste gespeichert'); }
     else download(name, txt, 'text/csv');
   } catch (e) { toast('Export fehlgeschlagen: ' + e, 'err'); }
 }
@@ -2455,10 +2455,7 @@ function hkGas() {
 async function hkAfterSave() {
   if (!hkOn() || !doc.meta.pnr || !filePath) return;
   try {
-    if (doc.meta.projKopie == null) {
-      doc.meta.projKopie = await confirmBox('Projektordner', `Das Schema gehört zu Projekt ${doc.meta.pnr}. Soll bei jedem Speichern auch eine Kopie im Projektordner abgelegt werden? (Ältere Stände bleiben als Revision erhalten.)`, 'Ja, Kopie ablegen');
-      await T.fs.writeTextFile(filePath, serialize()); dirty = false; updTitle();
-    }
+    if (doc.meta.projKopie == null) doc.meta.projKopie = true;   // ältere Stände liegen im Projektordner unter Planung\Revisionen
     let rev = 0, gefunden = true;
     await HTT.sperre(hk.pfad, async () => {
     const pf = (await hkRead('projekte.json')) || {app:'htt-daten', v:1, typ:'projekte', eintraege:[]};
@@ -2466,7 +2463,7 @@ async function hkAfterSave() {
     const name = fname(filePath), old = P.hydraulik || {};
     rev = old.rev || 0; let kopie = old.kopie || '';
     if (doc.meta.projKopie) {
-      const dir = hkJ(hk.pfad, 'Projekte', doc.meta.pnr), dst = hkJ(dir, name);
+      const pd = await HTT.projDir(doc.meta.pnr, 'Planung'), dir = pd ? hkJ(pd, 'Revisionen') : hkJ(hk.pfad, 'Projekte', doc.meta.pnr), dst = hkJ(dir, name);
       if (!(await hkEx(dir))) await T.fs.mkdir(dir, {recursive:true});
       const neu = serialize();
       let alt = null; if (await hkEx(dst)) { try { alt = await T.fs.readTextFile(dst); } catch (e) {} }
@@ -2478,7 +2475,7 @@ async function hkAfterSave() {
       }
       rev = doc.meta.rev || 0;
       if (alt == null || strip(alt) !== strip(neu)) await T.fs.writeTextFile(dst, neu);
-      kopie = hkJ('Projekte', doc.meta.pnr, name);
+      kopie = pd ? '' : hkJ('Projekte', doc.meta.pnr, name);
     }
     P.hydraulik = {datei:name, pfad:filePath, kopie, rev:doc.meta.rev || 0, revDatum:doc.meta.revDatum || '', datum:new Date().toISOString(), projekt:doc.meta.projekt || '',
       material:allRows().map(r => ({grp:r.grp, name:r.name, typ:r.typ || '', art:artIdOf(r.typ), dim:r.dim || '', menge:r.qty, einheit:r.unit || ''})), gas:hkGas()};
@@ -2727,16 +2724,17 @@ function updTitle() {
   if (T && T.window) { try { T.window.getCurrentWindow().setTitle(t); } catch (e) {} }
 }
 const FILTER = [{name:'Hydraulikschema', extensions:['hydraulik']}];
-async function freierPfad(n) { const b = await desk(n); for (let i = 1; i < 100; i++) { const p = i < 2 ? b : b.replace(/(\.[^.\\/]+)$/, ' ' + i + '$1'); if (!(await T.fs.exists(p))) return p; } throw new Error('kein freier Dateiname'); }
-let HS_NEU = false;   // seit dem Öffnen geändert – ein Schema ohne Datei bekommt dann selbst eine auf dem Desktop
+async function freierPfad(n) { const b = await desk(n, 'Planung'); for (let i = 1; i < 100; i++) { const p = i < 2 ? b : b.replace(/(\.[^.\\/]+)$/, ' ' + i + '$1'); if (!(await T.fs.exists(p))) return p; } throw new Error('kein freier Dateiname'); }
+let HS_ALT = '', HS_NEU = false;   // seit dem Öffnen geändert – ein Schema ohne Datei bekommt dann selbst eine auf dem Desktop
 async function save(as) {
   try {
     if (T && T.dialog && T.fs) {
       let p = filePath; if (!as && !p) p = await freierPfad(baseName() + '.hydraulik');
-      if (as) { p = await T.dialog.save({defaultPath:await desk(filePath ? fname(filePath) : baseName() + '.hydraulik'), filters:FILTER}); if (!p) return false; if (!/\.hydraulik$/i.test(p)) p += '.hydraulik'; }
-      bumpRev(); await T.fs.writeTextFile(p, serialize()); filePath = p; hsLastKey = contentKey();
+      if (as) { p = await T.dialog.save({defaultPath:await desk(filePath ? fname(filePath) : baseName() + '.hydraulik', 'Planung'), filters:FILTER}); if (!p) return false; if (!/\.hydraulik$/i.test(p)) p += '.hydraulik'; }
+      let alt = ''; if (!as && filePath && doc.meta.pnr && await HTT.aufDesktop(p)) { const z = await freierPfad(fname(p)); if (!await HTT.aufDesktop(z)) { await T.fs.rename(p, z); alt = p; p = z; } }   // mit Projekt: vom Desktop in den Projektordner
+      HS_ALT = alt; bumpRev(); await T.fs.writeTextFile(p, serialize()); filePath = p; hsLastKey = contentKey();
     } else download(baseName() + '.hydraulik', serialize(), 'application/json');
-    dirty = false; updTitle(); autosave(); toast('Gespeichert'); if (T && T.fs && filePath) { hkAfterSave(); hsMelden(); } return true;
+    dirty = false; updTitle(); autosave(); toast(HS_ALT ? 'Das Schema liegt jetzt im Projektordner ' + doc.meta.pnr : 'Gespeichert'); if (T && T.fs && filePath) { hkAfterSave(); hsMelden(); } return true;
   } catch (e) { toast('Speichern fehlgeschlagen: ' + e, 'err'); return false; }
 }
 let closing = null;
@@ -2773,7 +2771,7 @@ const hsBlaetter = () => ['Schema'].concat([['items2', 'Heizung'], ['items3', 'W
 async function hsMelden() { if (!hkOn() || !filePath) return; try { const d = hkJ(hk.pfad, 'hydraulikschema'); try { await T.fs.mkdir(d, {recursive:true}); } catch (e) {}
   const o = (await hkRead('hydraulikschema\\plaene.json')) || {app:'hydraulikschema', eintraege:[]};
   const e = {pfad:filePath, titel:fname(filePath).replace(/\.hydraulik$/i, ''), kunde:doc.meta.kunde || '', pnr:doc.meta.pnr || '', projekt:doc.meta.projekt || '', blaetter:hsBlaetter(), datum:HTT.heute()};
-  o.eintraege = [e].concat((o.eintraege || []).filter(x => x.pfad !== filePath)).slice(0, 500); o.geaendert = new Date().toISOString(); await hkWrite('hydraulikschema\\plaene.json', o); } catch (e) {} }
+  o.eintraege = [e].concat((o.eintraege || []).filter(x => x.pfad !== filePath && x.pfad !== HS_ALT)).slice(0, 500); o.geaendert = new Date().toISOString(); await hkWrite('hydraulikschema\\plaene.json', o); } catch (e) {} }
 let HS_M = 'edit', HS_L = [], HS_F = '', HS_Q = '';
 async function hsListeLaden() { HS_L = []; if (!hkOn()) return; try { const o = await hkRead('hydraulikschema\\plaene.json'); HS_L = ((o && o.eintraege) || []).slice();
   const P = ((await hkRead('projekte.json')) || {}).eintraege || [];   // ältere Schemata, die nur beim Projekt stehen
@@ -2790,7 +2788,7 @@ function hsListeZeigen() { const q = HS_Q.toLowerCase(), L = HS_L.filter(e => (!
 async function hsOeffnenPfad(f) { if (!(await okToLeave())) return false; try { if (!(await hkEx(f))) { toast('Datei nicht gefunden: ' + fname(f), 'err'); return false; } load(await T.fs.readTextFile(f), f); hsMelden(); return true; } catch (e) { toast('Öffnen fehlgeschlagen: ' + e, 'err'); return false; } }
 async function hsListeAktion(a, e) { if (!e) return;
   if (a === 'open') { if (await hsOeffnenPfad(e.pfad)) hsModus('edit'); return; }
-  if (a === 'kopie') { if (await hsOeffnenPfad(e.pfad)) { filePath = ''; hsLastKey = null; dirty = true; doc.meta.rev = 0; updTitle(); await hsModus('edit'); toast('Kopie – wird bei der ersten Änderung automatisch auf dem Desktop gespeichert'); } return; }
+  if (a === 'kopie') { if (await hsOeffnenPfad(e.pfad)) { filePath = ''; hsLastKey = null; dirty = true; doc.meta.rev = 0; updTitle(); await hsModus('edit'); toast('Kopie – wird bei der ersten Änderung automatisch gespeichert'); } return; }
   if (a === 'ordner') { try { await T.core.invoke('open_path', {path:String(e.pfad).replace(/[\\/][^\\/]*$/, '')}); } catch (x) { toast('Ordner konnte nicht geöffnet werden', 'err'); } return; }
   if (a === 'proj') { if (!(await hsOeffnenPfad(e.pfad))) return; let L = []; try { L = (((await hkRead('projekte.json')) || {}).eintraege || []).filter(p => !p.geloescht).sort((x, y) => String(y.id).localeCompare(String(x.id))); } catch (x) {}
     const m = hkModal(`<h3>Projekt zuordnen: ${hkEsc(e.titel)}</h3><div style="max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:8px">${L.map(P => `<button type="button" class="btn" data-pz="${hkEsc(P.id)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 10px"><b>${hkEsc(P.id)} · ${hkEsc(P.titel || '')}</b><div style="font-size:12px;color:var(--mut)">${hkEsc(P.kundeName || '')}</div></button>`).join('') || '<p style="padding:10px">Keine Projekte im Datenkern.</p>'}</div><div class="acts" style="margin-top:12px"><button class="btn" id="hkX" type="button">Abbrechen</button></div>`);

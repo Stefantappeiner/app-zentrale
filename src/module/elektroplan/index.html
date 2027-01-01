@@ -750,13 +750,11 @@ function druckHtml(){const fmt=D.einst.format==='A4'?[297,210]:[420,297];const [
   <div style="font-size:11pt;font-weight:700;margin:6mm 0 2mm">Räume <span class="it" style="font-weight:400">/ Locali</span> · Ausstattungsstufe ${P.stufe} (CEI 64-8 Kap. 37)</div>${raeume}
   <div style="margin-top:4mm;font-size:7.5pt;color:#555">Querschnitte und Absicherungen sind Planungswerte; maßgeblich sind Stromlaufplan und Bemessung nach CEI 64-8.</div></div>`;
  return {html:`<style>@page{size:${W}mm ${H}mm;margin:0}</style>`+seiten+s2,W,H}}
+async function ablage(pnr,art,name){let d='';try{d=pnr&&window.HTT_BUERO&&HTT_BUERO.projDir?await HTT_BUERO.projDir(pnr,art):''}catch(e){}return d?{p:J(d,name),t:'Projektordner '+pnr+' · '+art}:{p:await desk(name),t:'Desktop'}}
 async function pdfMachen(){await planSichern();await Promise.all(P.geschosse.map(unterlageLaden));const {html,W,H}=druckHtml();$('#druck').innerHTML=html;
  const name=('Elektroplan_'+[P.nr,P.projekt,P.name].filter(Boolean).join('_')).replace(/[^\wäöüÄÖÜß .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
  if(!TAU){window.print();return}
- try{const pfad=await desk(name);if(!await HTT_PDF({path:pfad,breite:W/25.4,hoehe:H/25.4,ziel:P.projekt&&K.pfad&&D.einst.projPdf?'auch beim Projekt '+P.projekt:''}))return;let extra='';
-  if(P.projekt&&K.pfad){let ok=D.einst.projPdf;if(ok==null){ok=await frage('Projektordner',`Der Plan gehört zu Projekt ${P.projekt}. Soll das PDF ab jetzt immer auch im Projektordner abgelegt werden?`,'Ja, immer','Nein');D.einst.projPdf=ok;await speichern()}
-   if(ok){try{await inv('make_dir',{path:J(K.pfad,'Projekte',P.projekt)}).catch(()=>{});await inv('copy_file',{from:pfad,to:J(K.pfad,'Projekte',P.projekt,name)});extra=' + Kopie im Projektordner '+P.projekt}catch(e){}}}
-  toast('PDF auf dem Desktop gespeichert'+extra)}catch(e){toast('PDF nicht gespeichert: '+e)}}
+ try{const z=await ablage(P.projekt,'Planung',name);if(!await HTT_PDF({path:z.p,breite:W/25.4,hoehe:H/25.4,ziel:z.t}))return;toast('PDF gespeichert: '+z.t)}catch(e){toast('PDF nicht gespeichert: '+e)}}
 
 /* ---------------- Ausstattung & Regeln ---------------- */
 function vRegeln(){const R=REG;const inp=(pfad,v)=>`<input class="n" style="width:44px" value="${v}" onchange="regelSet('${pfad}',this.value)">`;

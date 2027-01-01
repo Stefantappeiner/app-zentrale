@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); SRC = os.path.join(W, 'src')
 K = 'C:\\Users\\Test\\Documents\\HTT-Daten'
 MODULE = {'angebote': 'projekte', 'dico-manager': 'dico', 'hydraulikschema': 'hs', 'stromlaufplan': 'slp', 'badplaner': 'bp', 'dachplaner': 'dp', 'elektroplan': 'ep', 'pos': 'pos', 'jahresbilanz': 'jb'}
-WAHL = [a for a in sys.argv[1:] if a in MODULE] or ([] if 'schliessen' in sys.argv[1:] else list(MODULE))
+WAHL = [a for a in sys.argv[1:] if a in MODULE] or ([] if {'schliessen', 'projektordner'} & set(sys.argv[1:]) else list(MODULE))
 ERG = []
 def R(name, ok, info=''):
     ERG.append(bool(ok)); print(('  OK      ' if ok else '  FEHLER  ') + name + (f' – {info}' if info and not ok else ''), flush=True)
@@ -149,13 +149,13 @@ async def dachplaner(b, U):
     await q.get_by_role('button', name='Abbrechen').click(); await q.get_by_text('Alter Plan').click(); await q.get_by_title('Projektdaten bearbeiten').click(); await q.locator('.dialog select').select_option(nr); v = await q.locator('.dialog input').first.input_value(); await q.get_by_role('button', name='Speichern', exact=True).click(); await g.wait_for_timeout(300)
     R('Alten Plan nachträglich mit einem Projekt verbinden, Name bleibt', v == 'Alter Plan', v)
     await q.get_by_role('button', name='Ausgabe', exact=True).click(); await q.get_by_role('button', name='Exportieren').click(); await q.get_by_role('button', name='Exportieren').last.click()
-    pdf = await warte(g, "__LOG__.some(x=>/^schreiben .*Desktop.*\\.pdf$/i.test(x))", 15000); R('PDF landet auf dem Desktop, Firma steht im Plankopf', pdf and 'Testfirma' in await q.evaluate("document.body.innerHTML"), pdf)
+    pdf = await warte(g, "__LOG__.some(x=>/^schreiben .*HTT Projekte.*Planung.*\\.pdf$/i.test(x))", 15000); R('PDF landet im Projektordner, Firma steht im Plankopf', pdf and 'Testfirma' in await q.evaluate("document.body.innerHTML"), pdf)
     t = await q.evaluate("document.body.innerText.includes('Nicht angehängt')"); R('Beilage wird ans PDF angehängt', not t, t)
-    P = K + '\\Projekte\\' + nr + '\\'; liste = "p=>Object.values(__DATEIEN__).map(x=>x.p).filter(x=>x.toLowerCase().startsWith(p.toLowerCase())).map(x=>x.slice(p.length))"
-    await warte(g, "/auch beim Projekt/.test(IFR.dachplaner.contentDocument.body.innerText)"); t = await g.evaluate(liste, P); R('Export liegt auch beim Projekt', len(t) == 1 and t[0].startswith('Dachplan_') and t[0].endswith('.pdf'), t)
-    await g.evaluate("p=>{for(const k in __DATEIEN__)if(k.startsWith(p.toLowerCase()))delete __DATEIEN__[k];__LOG__.length=0}", P); await q.get_by_role('button', name='Exportieren').click(); hk = q.locator('label', has_text='Auch beim Projekt').locator('input'); an = await hk.is_checked(); await hk.uncheck(); await q.get_by_role('button', name='Exportieren').last.click()
+    P = (await g.evaluate("n=>projDir(n,'Planung')", nr)) + '\\'; liste = "p=>Object.values(__DATEIEN__).map(x=>x.p).filter(x=>x.toLowerCase().startsWith(p.toLowerCase())&&!x.endsWith('.ordner')).map(x=>x.slice(p.length))"
+    await warte(g, "/im Projektordner/.test(IFR.dachplaner.contentDocument.body.innerText)"); t = await g.evaluate(liste, P); R('Export liegt im Projektordner unter Planung, nicht zusätzlich auf dem Desktop', len(t) == 1 and t[0].startswith('Dachplan_') and t[0].endswith('.pdf') and not await g.evaluate("__LOG__.some(x=>/^schreiben .*Desktop.[^\\\\]*\\.pdf$/i.test(x))"), t)
+    await g.evaluate("p=>{for(const k in __DATEIEN__)if(k.startsWith(p.toLowerCase()))delete __DATEIEN__[k];__LOG__.length=0}", P); await q.get_by_role('button', name='Exportieren').click(); hk = q.locator('label', has_text='Im Projektordner').locator('input'); an = await hk.is_checked(); await hk.uncheck(); await q.get_by_role('button', name='Exportieren').last.click()
     await warte(g, "__LOG__.some(x=>/^schreiben .*Desktop.*\\.pdf$/i.test(x))", 15000); await g.wait_for_timeout(500); t = await g.evaluate(liste, P); await q.get_by_role('button', name='Exportieren').click(); aus = not await hk.is_checked(); await hk.check(); await q.locator('label', has_text='als XML').locator('input').check(); await g.evaluate("()=>{const d=__TAURI__.dialog;window.__open=d.open;d.open=async()=>'C:\\\\Users\\\\Test\\\\Desktop'}"); await q.get_by_role('button', name='Exportieren').last.click()
-    await warte(g, "__LOG__.some(x=>/Projekte.*Dachplan_.*\\.xml$/i.test(x))", 15000); await g.wait_for_timeout(300); await g.evaluate("()=>{__TAURI__.dialog.open=window.__open}"); t2 = sorted(x[-4:] for x in await g.evaluate(liste, P)); R('Ohne Häkchen keine Kopie, Auswahl gemerkt, PDF und XML zusammen', [an, t, aus, t2] == [True, [], True, ['.pdf', '.xml']], [an, t, aus, t2])
+    await warte(g, "__LOG__.some(x=>/HTT Projekte.*Dachplan_.*\\.xml$/i.test(x))", 15000); await g.wait_for_timeout(300); await g.evaluate("()=>{__TAURI__.dialog.open=window.__open}"); t2 = sorted(x[-4:] for x in await g.evaluate(liste, P)); R('Ohne Häkchen keine Kopie, Auswahl gemerkt, PDF und XML zusammen', [an, t, aus, t2] == [True, [], True, ['.pdf', '.xml']], [an, t, aus, t2])
     await q.get_by_role('button', name='ansehen').click(); await q.get_by_role('button', name='Ans Angebot übergeben').click(); await warte(g, "Object.values(__DATEIEN__).some(x=>/projekte\\.json$/.test(x.p)&&x.d.includes('dachGeaendert'))")
     await g.evaluate("seiteKlick('projekte')"); ok = await warte(g, "IFR.angebote.contentWindow.dachOf&&true", 100); await f.evaluate("async()=>{for(let i=0;i<40&&!dachOf(__an);i++)await new Promise(r=>setTimeout(r,250))}")
     t = await f.evaluate("""()=>{const o=dachOf(__an);if(!o)return null;editDoc(__an);dachImport();const m=/30 Stk/.test(document.body.innerText);closeModal();dachEinfuegen();const p=()=>W.doc.pos.filter(x=>x.dach&&x.kind==='f');const n=p().length;p()[0].ep=99;dachEinfuegen();return [o.module,o.kwp,m,p()[0].text,p()[0].menge,p()[0].ep,p().length===n,n>5]}""")
@@ -586,8 +586,8 @@ async def uebernahme(b, U):
     t = await f.evaluate("async()=>{shProj('P24-0001','ueb');let a=$('#main').innerText;shProj('P24-0001','ls');a+=$('#main').innerText;await shBeleg('U24-0001');const b=$('#mbody');return [/U24-0001/.test(a)&&/4711/.test(a)&&!/4712/.test(a),/Tür weiß/.test(b.innerText),b.querySelectorAll('.shu[hidden]').length,b.querySelectorAll('input,textarea,select').length]}"); R('Projekt mit Belegen und Lieferscheinen, nur lesbar', t == [True, True, 1, 0], t)
     t = await g.evaluate("async()=>{SUCHE.idx=null;await sucheIndex();const q=x=>sucheTreffer(x).map(e=>e.art);return [q('A24-0001'),q('4711')]}"); R('Suche Strg+K findet SHM-Belege und Lieferscheine', t == [['SHM-Angebot'], ['Lieferschein Lieferant']], t)
     await f.evaluate("shProj('P24-0001','ueb')"); await f.set_input_files('#shF', [D_('DiCo 2024-01.pdf', b'%PDF1'), D_('POS Muster.pdf', b'%PDF2'), D_('Auftrag unterschrieben.pdf', b'%PDF3'), D_('DiCo 2024-01.pdf', b'%PDF1')]); await g.wait_for_timeout(500)
-    t = await f.evaluate("()=>{const d=shmP('P24-0001').dok,o=[d.map(x=>x.k),d[0].f,S.docs.length];shProj('P24-0001','ueb');return [...o,/DiCo 2024-01/.test($('#main').innerText),seiteJetzt()]}"); da = await g.evaluate("()=>Object.values(window.__DATEIEN__).filter(x=>/belege.Projekte.P24-0001/.test(x.p)).length")
-    R('Eigene Dokumente beim SHM-Projekt, Art erkannt, doppelte nur einmal', t == [['dico', 'pos', 'auftrag'], 'belege\\Projekte\\P24-0001\\DiCo 2024-01.pdf', n0[0], True, 'projekt'] and da == 3, [t, da])
+    t = await f.evaluate("()=>{const d=shmP('P24-0001').dok,o=[d.map(x=>x.k),d[0].f,S.docs.length];shProj('P24-0001','ueb');return [...o,/DiCo 2024-01/.test($('#main').innerText),seiteJetzt()]}"); da = await g.evaluate("()=>Object.values(window.__DATEIEN__).filter(x=>/HTT Projekte.*P24-0001.*Dokumente.[^.]/.test(x.p)).length")
+    R('Eigene Dokumente beim SHM-Projekt, Art erkannt, doppelte nur einmal', t == [['dico', 'pos', 'auftrag'], '@P24-0001\\Dokumente\\DiCo 2024-01.pdf', n0[0], True, 'projekt'] and da == 3, [t, da])
     await f.evaluate("ueStart()"); await f.set_input_files('#ueF', [D_('Zählung Magazin.xlsx', bytes(await xl('Alle Artikel', [KZ, Z('Dose', 'D1', 10, 7, 2), Z('Dose', 'D2', 5, 4, 3), Z('Weg', 'W', 3, 0, 10)])))]); await g.wait_for_timeout(500)
     t = await f.evaluate("async()=>{await ueGo();const v=invStand();window.pdfDesktop=()=>{};invAbschluss();const w=r2(lgRows('mag').reduce((s,r)=>s+r.wert,0)),i=S.inventuren.at(-1);invLoeschen(i);FIFO_C=null;return [v.f,v.n,w,i.quelle,lgRows('mag').length]}")
     R('Neue Zählung ergänzt, Abschluss bucht das Gezählte, alles rücknehmbar', t == [3, 3, 26, 'ue', 0], t)
@@ -605,6 +605,60 @@ async def uebernahme(b, U):
     t = await g.evaluate("async()=>{const o=readJ;readJ=async p=>/shm.liste/.test(p)?{b:[{nr:'R24-0007',a:5,n:100,k:'M',d:'2024-01-01',t:''}],ls:[]}:/rechnungen/.test(p)||/archiv/.test(p)&&!/einkauf/.test(p)?{b:[{id:'1',nr:'R24-0007',n:100,b:122,k:'M',d:'2024-01-01'},{id:'2',nr:'R24-0008',n:50,b:61,k:'M',d:'2024-01-01'}]}:o(p);SUCHE.idx=null;await sucheIndex();const q=x=>sucheTreffer(x).map(e=>e.art);const r=[q('R24-0007'),q('R24-0008')];readJ=o;return r}")
     R('Gleiche Rechnung aus SHM und Archiv steht nur einmal in der Suche', t == [['SHM-Rechnung'], ['Archiv-Rechnung']], t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
+
+async def projektordner(b, U):
+    """HTT Projekte\\Kunde\\Nummer Titel\\Angebot … – anlegen, ablegen, umbenennen, sichern, alte Kundenordner übernehmen"""
+    print('\nProjektordner')
+    B = 'C:\\Users\\Test\\Desktop\\HTT Projekte\\'; Z = 'G:\\Zweit'
+    pr = lambda t: json.dumps({'app': 'htt-daten', 'v': 1, 'typ': 'projekte', 'eintraege': [{'id': 'P-2027-001', 'kunde': 'k1', 'kundeName': 'Gruber Anna', 'titel': t}, {'id': 'P-2027-002', 'kunde': 'k2', 'kundeName': 'Mair: Söhne/Co.', 'titel': ''}]})
+    ku = lambda n: json.dumps({'app': 'htt-daten', 'v': 1, 'typ': 'kunden', 'eintraege': [{'id': 'k1', 'name': n}, {'id': 'k2', 'name': 'Mair: Söhne/Co.'}]})
+    dat = {**GRUND, K + '\\projekte.json': pr('Bad und Küche'), K + '\\kunden.json': ku('Gruber Anna'), K + '\\Projekte\\P-2027-001\\Angebot 2026-5.pdf': '%PDF alt', K + '\\Projekte\\P-2027-001\\Stromlaufplan DiCo 1.slp': '{}', K + '\\Projekte\\P-2027-001\\DiCo_1.pdf': '%PDF d',
+           K + '\\shm\\liste.json': json.dumps({'v': 1, 'stand': '2026-12-30', 'ls': [], 'b': [{'nr': 'P22-0012', 'a': 0, 'd': '2022-05-01', 'p': 'P22-0012', 'k': 'Almar', 't': 'Heizwerk', 'n': 0, 'b': 0, 'x': 0}]}),
+           'G:\\Alt\\Almar\\Angebot 1.pdf': '%PDF 1', 'G:\\Alt\\Almar\\Plan\\eg.pdf': '%PDF 2'}
+    liste = "p=>Object.values(__DATEIEN__).map(x=>x.p).filter(x=>x.startsWith(p)&&!x.endsWith('.ordner')).map(x=>x.slice(p.length)).sort()"
+    g = await seite(b, U, dat); await warte(g, "PO.map&&PO.map['P-2027-002']&&PO.map['P-2027-002'].alt"); d1 = 'Gruber Anna\\P-2027-001 Bad und Küche\\'
+    t = [sorted(await g.evaluate("p=>__TAURI__.core.invoke('list_subdirs',{dir:p})", B + d1[:-1])), await g.evaluate("p=>__TAURI__.core.invoke('list_subdirs',{dir:p})", B + 'Mair- Söhne-Co')]
+    R('Ordner je Kunde und Projekt mit fünf Unterordnern, verbotene Zeichen ersetzt', t == [['Angebot', 'Dokumente', 'Fotos', 'Material', 'Planung'], ['P-2027-002']], t)
+    t = await g.evaluate(liste, B); R('Bisherige Projektdateien einmal kopiert, Originale bleiben', t == [d1 + 'Angebot\\Angebot 2026-5.pdf', d1 + 'Dokumente\\DiCo_1.pdf', d1 + 'Planung\\Stromlaufplan DiCo 1.slp'] and len(await g.evaluate(liste, K + '\\Projekte')) == 3, t)
+    # alte Kundenordner übernehmen
+    await g.evaluate("modulZeigen('angebote')"); await g.wait_for_timeout(2500); f = next(x for x in g.frames if '/angebote/' in x.url); await f.get_by_role('button', name='🔗 Verbinden').last.click(); await warte(f, 'kernAn()'); await g.wait_for_timeout(800)
+    L = {'htt': 'kundenordner', 'basis': 'G:\\Alt', 'ordner': {'P22-0012': {'k': 'Almar Biomasse', 't': 'Heizwerk'}}, 'd': [['Almar/Angebot 1.pdf', 'P22-0012', 'Angebot'], ['Almar/Plan/eg.pdf', 'P22-0012', 'Planung\\1. Stock', 'Plan EG.pdf'], ['Almar/fehlt.pdf', 'P22-0012', 'Dokumente']]}
+    auf = {'name': 'Kundenordner.json', 'mimeType': '', 'buffer': json.dumps(L).encode()}
+    await f.evaluate("ueStart()"); await f.set_input_files('#ueF', [auf]); await g.wait_for_timeout(500); await f.evaluate("ueGo()"); await g.wait_for_timeout(1200); d2 = 'Almar Biomasse\\P22-0012 Heizwerk\\'
+    t = [[x for x in await g.evaluate(liste, B) if x.startswith('Almar')], await f.evaluate("shmP('P22-0012').dok.map(d=>[d.n,d.k])"), 'fehlt.pdf' in await f.evaluate("document.body.innerText"), len(await g.evaluate(liste, 'G:\\Alt'))]
+    R('Alte Kundenordner kopiert und beim SHM-Projekt eingetragen, Fehlendes gemeldet', t == [[d2 + 'Angebot\\Angebot 1.pdf', d2 + 'Planung\\1. Stock\\Plan EG.pdf'], [['Angebot 1.pdf', 'beleg'], ['Plan EG.pdf', 'plan']], True, 2], t)
+    await g.evaluate("__LOG__.length=0"); await f.evaluate("()=>{shProj('P22-0012','dok');shDokAuf('P22-0012',1);return shOrdner('P22-0012')}"); await g.wait_for_timeout(300); t = await g.evaluate("__LOG__.filter(x=>x.startsWith('öffnen'))")
+    R('Dokument und Projektordner lassen sich öffnen', t == ['öffnen ' + B + d2 + 'Planung\\1. Stock\\Plan EG.pdf', 'öffnen ' + B + d2[:-1]], t)
+    await f.evaluate("async()=>{ueStart();UE.ord=" + json.dumps({**L, 'd': L['d'][:2]}) + ";await ueGo()}"); t = await f.evaluate("shmP('P22-0012').dok.length"); R('Zweite Übernahme legt nichts doppelt an', t == 2, t)
+    # Sicherung
+    t = await g.evaluate("async z=>{cfg.settings.sichZweit=z;await sicherungMachen(true);return [cfg.settings.sichInfo,cfg.settings.sichZweitSeit||'']}", Z); n = len([x for x in await g.evaluate(liste, Z + '\\HTT-Projekte\\')]); R('Projektordner kommen an den zweiten Sicherungsort', 'auch am zweiten Ort' in t[0] and not t[1] and n == 5, [t, n])
+    # Angebot, Rechnung, Mail, Regiebericht, Foto, Mappe
+    await f.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));Object.assign(S.settings,{piva:'01234567890',cf:'01234567890',firma:'Test',strasse:'X 1',plz:'39012',ort:'Meran'});S.kunden.push({id:'kt',name:'Testkunde',strasse:'Weg 1',plz:'39012',ort:'Meran',prov:'BZ',land:'IT',cf:'RSSMRA80A01F205X',lang:'de',mail:'a@b.it'});
+      const a={id:'ta',root:'ta',typ:'AN',nr:nextNr('AN'),datum:today(),kundeId:'kt',lang:'de',status:'offen',iva:22,rabatt:0,betreff:'Neubau',pos:[{id:'p',kind:'f',e:'Stk',text:'Pos',menge:1,ep:100}],textIds:[],log:[]};S.docs.push(a);convert('ta','RE');const r=S.docs.at(-1);closeModal();S.pnr.ta='P-2027-009';pnrAll();
+      previewDoc(a);await pdfDesktop();closeModal();await xmlExport(r.id);await w(400);closeModal();previewHTML('Regiebericht',regieHTML('ta',today(),today(),'de',true,false),'','ta');await pdfDesktop();closeModal();previewHTML('Zählliste','<p>x</p>');await pdfDesktop();closeModal();
+      S.fotos.push({id:'f1',root:'ta',d:today(),tag:'vor',cap:'',src:'data:image/png;base64,AAAA',regie:true});await fotosAblegen();await mappeOpen('ta');await mappeErstellen();closeModal()}""")
+    nr = await f.evaluate("pnrOf('ta')"); d4 = 'Testkunde\\' + nr + ' Neubau\\'; t = [x[len(d4):] for x in await g.evaluate(liste, B) if x.startswith(d4)]; lose = [x for x in await g.evaluate(liste, B[:-len('HTT Projekte\\')]) if '\\' not in x]
+    R('PDF, SDI-Datei, Regiebericht, Foto und Mappe liegen nur im Projektordner, der Rest am Desktop', sorted({x.split('\\')[0] + x[-4:] for x in t}) == ['Angebot.pdf', 'Angebot.xml', 'Dokumente.pdf', 'Fotos.png'] and len(t) == 5 and lose == ['Zählliste.pdf'], [t, lose])
+    # Ablage in den übrigen Modulen
+    t = []
+    for m, js in (('elektroplan', "ablage('P-2027-001','Planung','x.pdf')"), ('badplaner', "ablage('P-2027-001','Planung','x.pdf')"), ('pos', "ablage('P-2027-001','Dokumente','x.pdf')"), ('dico-manager', "HTT.ziel('P-2027-001','Dokumente','x.pdf')"), ('pos', "ablage('','Dokumente','x.pdf')")):
+        await g.evaluate(f"modulZeigen('{m}')"); await g.wait_for_timeout(1500); t.append((await next(x for x in g.frames if f'/{m}/' in x.url).evaluate(js))['p'].replace(B + d1, ''))
+    R('Elektro- und Badplan nach „Planung“, POS und DiCo nach „Dokumente“, ohne Projekt auf den Desktop', t == ['Planung\\x.pdf'] * 2 + ['Dokumente\\x.pdf'] * 2 + ['C:\\Users\\Test\\Desktop\\x.pdf'], t)
+    # Pläne: neuer Plan mit Projekt, Plan vom Desktop zieht um, PDF
+    await g.evaluate("modulZeigen('stromlaufplan')"); await g.wait_for_timeout(2500); s = next(x for x in g.frames if '/stromlaufplan/' in x.url)
+    await s.evaluate("()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());slpModus('edit');curPath='';state.projekt.pnr='';state.projekt.kunde='Gruber';state.projekt.anlage='Haus'}"); await s.evaluate("saveProject()"); p1 = await s.evaluate('curPath'); await s.evaluate("async()=>{state.projekt.pnr='P-2027-001';await saveProject();await slpDruck()}"); await g.wait_for_timeout(500)
+    t = [p1, await s.evaluate('curPath'), await g.evaluate("p=>!!__DATEIEN__[p.toLowerCase()]", p1), [x for x in await g.evaluate(liste, B + d1 + 'Planung\\') if 'DiCo' not in x], await g.evaluate("k=>JSON.parse(__DATEIEN__[(k+'\\\\stromlaufplan\\\\plaene.json').toLowerCase()].d).eintraege.map(e=>e.pfad)", K)]; pl = t[1]
+    R('Plan ohne Projekt auf dem Desktop; mit Projekt zieht er samt Liste in „Planung“ um, PDF daneben', re.match(r'.*Desktop.[^\\]+\.slp$', p1) and pl.startswith(B + d1 + 'Planung\\') and not t[2] and sorted(x[-4:] for x in t[3]) == ['.pdf', '.slp'] and t[4] == [pl], t)
+    F_ = g.fehler; U_ = await g.evaluate('__UNBEKANNT__'); stand = await g.evaluate("Object.fromEntries(Object.values(__DATEIEN__).map(x=>[x.p,x.d]))"); await g.context.close()
+    # Kunde umbenannt, ein Ordner von Hand umbenannt, einer gelöscht
+    stand[K + '\\kunden.json'] = ku('Gruber Anna & Karl'); stand[K + '\\projekte.json'] = pr('Bad und Küche'); stand = {p: d for p, d in stand.items() if 'Mair- S' not in p}
+    g = await seite(b, U, stand); await warte(g, "PO.map&&PO.map['P-2027-001']&&PO.map['P-2027-001'].k.includes('Karl')"); await g.wait_for_timeout(600); d3 = 'Gruber Anna & Karl\\P-2027-001 Bad und Küche\\'
+    t = [sorted(await g.evaluate("p=>__TAURI__.core.invoke('list_subdirs',{dir:p})", B[:-1])), await g.evaluate("k=>JSON.parse(__DATEIEN__[(k+'\\\\stromlaufplan\\\\plaene.json').toLowerCase()].d).eintraege[0].pfad", K)]
+    R('Kunde umbenannt: Ordner und gemerkter Plan ziehen mit; gelöschter Ordner kommt nicht von selbst zurück', t == [['Almar Biomasse', 'Gruber Anna & Karl', 'Testkunde'], pl.replace(d1, d3)], t)
+    stand = await g.evaluate("Object.fromEntries(Object.values(__DATEIEN__).map(x=>[x.p,x.d]))"); F_ += g.fehler; await g.context.close()
+    hand = {p.replace(d3, 'Gruber\\P-2027-001 Hofstelle\\'): d for p, d in stand.items()}; g = await seite(b, U, hand); await g.wait_for_timeout(1500)
+    t = await g.evaluate("async()=>[await projDir('P-2027-001','Fotos'),await projDir('P-2027-002',''),await projDir('P99-1','')]"); R('Von Hand umbenannter Ordner wird an der Nummer erkannt und behält den Namen', t == [B + 'Gruber\\P-2027-001 Hofstelle\\Fotos', B + 'Mair- Söhne-Co\\P-2027-002', ''], t)
+    R('Dabei kein Programmfehler', not F_ + g.fehler and not U_, [F_ + g.fehler, U_]); await g.context.close()
 
 async def bilanz(b, U):
     """Jahresbilanz: Kostenart, abziehbarer Anteil, Auslandsrechnungen und Übernahme aus dem Einkauf (erfundene Belege)."""
@@ -823,13 +877,14 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
         if 'schliessen' in sys.argv[1:]: await schliessen(b, U); f = ERG.count(False); print(f'{len(ERG)} Prüfungen, {f} Fehler'); sys.exit(1 if f else 0)
+        if 'projektordner' in sys.argv[1:]: await projektordner(b, U); f = ERG.count(False); print(f'{len(ERG)} Prüfungen, {f} Fehler'); sys.exit(1 if f else 0)
         await module(b, U)
         if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await ablauf(b, U); await werkzeug(b, U); await einkauf(b, U); await lagerpreise(b, U); await handy(b, U)
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
         if {'angebote', 'jahresbilanz'} & set(WAHL): await dateien(b, U)
         if 'jahresbilanz' in WAHL: await bilanz(b, U)
         if 'angebote' in WAHL: await monat(b, U); await bereit(b, U); await jahresende(b, U); await anleitung(b, U)
-        if 'angebote' in WAHL: await uebernahme(b, U)
+        if 'angebote' in WAHL: await uebernahme(b, U); await projektordner(b, U)
         if 'angebote' in WAHL: await magazin(b, U)
         if 'dachplaner' in WAHL: await dachplaner(b, U)
         if not sys.argv[1:] or 'vorschau' in sys.argv[1:]: await vorschau(b, U)
