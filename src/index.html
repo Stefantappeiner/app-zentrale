@@ -185,6 +185,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 .hd-info{background:#60a5fa}.hd-gruen{background:#16a34a}.hd-grau{background:#94a3b8}
 .wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.wztile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer}.wztile:hover{border-color:var(--accent2)}.wztile .wzic{font-size:28px}.wztile b{font-size:16px;margin-top:4px}.wztile .muted{font-size:12.5px}
 .anl{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}#anlQ{width:100%;margin-bottom:6px}.anl-t{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}.anl-t>span:first-child{flex:none;width:20px;text-align:center}.anl-t .muted{display:block;font-size:12.5px}.anl-t:hover{background:var(--panel2)}.anl-t.on{background:#e4ebfb;color:#1d2433}.anl-t.on .muted{color:#4b5565}
+#nrmR{padding:22px 26px}#nrmR h2{margin:0 0 4px;font-size:22px}.nrm-g{font-size:12px;font-weight:650;color:#4b5565;text-transform:uppercase;letter-spacing:.03em;padding:12px 10px 4px}.nrm-z{font-size:11px;background:#fff1d6;color:#7a4b00;border-radius:6px;padding:1px 6px;font-weight:600}.nrm-seg{display:flex;flex-wrap:wrap;margin-bottom:4px}.nrm-b{background:#e4ebfb;color:#1d2433;border-radius:999px;padding:4px 10px;font-size:13px}.nrm-b.z{background:#fff1d6;color:#7a4b00}.nrm-b.a{background:#eef1f4;color:#1d2433}.nrm-t{max-width:740px;line-height:1.6;font-size:15px}.nrm-h,#nrmR .nrm-h,#anlR .nrm-h{font-size:15px;margin:22px 0 8px}.anl-g{margin-top:6px}.anl-g summary{cursor:pointer;color:#2457d6;font-size:14px}.anl-g[open] summary{margin-bottom:4px}.anl-g>div{color:#3b4352;line-height:1.55;background:#f6f8fb;border-radius:8px;padding:8px 12px}.nrm-bsp.anl-bsp{padding-left:36px}.anl-bsp li{margin:4px 0}.nrm-l{padding-left:20px;margin:0}.nrm-l li{margin:3px 0}.nrm-bsp{max-width:740px;line-height:1.6;font-size:15px;background:#f1f7ee;border-left:4px solid #5b9a45;border-radius:8px;padding:12px 14px;margin-bottom:14px}
 #anlR{padding:22px 26px}#anlR h2{margin:0 0 4px;font-size:20px}.anl-s{list-style:none;margin:0;padding:0}.anl-s li{display:flex;gap:14px;margin-bottom:16px;max-width:720px;line-height:1.5}.anl-n{flex:none;width:28px;height:28px;border-radius:50%;background:#1f3a5f;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.anl-h{background:#fff6e5;color:#1d2433;border-radius:10px;padding:12px 14px;margin-top:10px;max-width:740px;line-height:1.5}.anl-h.tipp{background:#eef4ff}@media(max-width:900px){.anl{grid-template-columns:1fr}}
 .wzcap{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:22px 0 6px}.wzz{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 4px;border-top:1px solid var(--line)}.wzz:first-child{border-top:0}.wzz:hover{background:var(--panel2)}
 #dbgToast{position:fixed;right:16px;bottom:16px;width:400px;max-width:92vw;background:var(--panel);color:var(--text);border:1px solid #fecaca;border-left:5px solid var(--bad);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 12px;z-index:70;font-size:13.5px}
@@ -224,6 +225,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
   <section id="tab-settings" class="hidden"></section>
   <section id="tab-jahr" class="hidden"></section>
   <section id="tab-werkzeuge" class="hidden"></section>
+  <section id="tab-normen" class="hidden"></section>
   <section id="tab-anleitung" class="hidden"></section>
   <section id="tab-katalog" class="hidden"></section>
 </main>
@@ -237,6 +239,7 @@ body.schmal #seite button.suchfeld .kb{display:none}body.schmal #seite button.su
 <script src="module/_vorschau.js"></script>
 <script src="planung.js"></script>
 <script src="pruefhandy.js"></script>
+<script src="normen.js"></script>
 <script src="anleitung.js"></script>
 <script>
 'use strict';
@@ -297,12 +300,12 @@ function render() {
   if (tab === 'einst') return einGehe(cfg.settings.einTab || 'firma');
   if (tab === 'stamm') einTab = stTab === 'firma' ? 'firma' : 'stamm'; else if (tab === 'katalog') einTab = 'katalog'; else if (tab === 'settings' && !['sicherung', 'handy', 'programm'].includes(einTab)) einTab = 'sicherung';
   const ein = EIN_GRP.includes(tab);
-  ['heute', 'stamm', 'settings', 'jahr', 'werkzeuge', 'anleitung', 'katalog'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  ['heute', 'stamm', 'settings', 'jahr', 'werkzeuge', 'normen', 'anleitung', 'katalog'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== tab));
   $('#einTabs').classList.toggle('hidden', !ein);
   if (ein) $('#einTabs').innerHTML = einLeiste(einTab);
   $('#q').parentElement.style.display = (tab === 'stamm' && stTab !== 'firma') ? '' : 'none';
-  $('#zentrale > header').style.display = tab === 'heute' || tab === 'werkzeuge' || tab === 'anleitung' ? 'none' : '';
-  if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else if (tab === 'jahr') renderJahr(); else if (tab === 'werkzeuge') renderWerkzeuge(); else if (tab === 'anleitung') renderAnleitung(); else if (tab === 'katalog') renderKatalog(); else renderSettings();
+  $('#zentrale > header').style.display = tab === 'heute' || tab === 'werkzeuge' || tab === 'normen' || tab === 'anleitung' ? 'none' : '';
+  if (tab === 'stamm') renderStamm(); else if (tab === 'heute') renderHeute(); else if (tab === 'jahr') renderJahr(); else if (tab === 'werkzeuge') renderWerkzeuge(); else if (tab === 'normen') renderNormen(); else if (tab === 'anleitung') renderAnleitung(); else if (tab === 'katalog') renderKatalog(); else renderSettings();
   $('#kopfTitel').textContent = ein ? 'Einstellungen' : {jahr: 'Jahresabschluss'}[tab] || '';
   seiteRender();
 }
@@ -1101,6 +1104,7 @@ const SEITE = [
   ['pos', '🦺', 'POS', {modul: 'pos', haupt: true, von: 'werkzeuge', info: 'Operative Sicherheitspläne, Mitarbeiter und Kurse'}],
   ['lager', '🏬', 'Lager', {modul: 'angebote', auftrag: {ziel: 'lager'}}],
   ['jb', '📊', 'Jahresbilanz', {modul: 'jahresbilanz', haupt: true}],
+  ['normen', '📘', 'Normen', {tab: 'normen', unten: true}],
   ['anleitung', '❓', 'Anleitung', {tab: 'anleitung', unten: true}],
   ['einst', '⚙', 'Einstellungen', {tab: 'einst', unten: true}]
 ];
@@ -1117,7 +1121,7 @@ function seiteSync(app) { try { const w = IFR[app] && IFR[app].contentWindow; if
 const schlafe = ms => new Promise(r => setTimeout(r, ms));
 function seiteRender() {
   const el = $('#seite'); if (!el) return;
-  const TABSEITE = {heute: 'heute', jahr: 'heute', werkzeuge: 'werkzeuge', anleitung: 'anleitung', settings: 'einst', stamm: 'einst', einst: 'einst', katalog: 'einst'};
+  const TABSEITE = {heute: 'heute', jahr: 'heute', werkzeuge: 'werkzeuge', normen: 'normen', anleitung: 'anleitung', settings: 'einst', stamm: 'einst', einst: 'einst', katalog: 'einst'};
   const wahl = seiteWahl || (aktivModul ? null : (TABSEITE[tab] || 'heute'));
   const wahlE = SEITE.find(e => istEintrag(e) && e[0] === wahl), elternWahl = wahlE && wahlE[3].von;
   // solange neu gelesen wird, bleibt die letzte Zahl stehen (sonst zeichnet sich die Leiste mitten im Klick neu)
