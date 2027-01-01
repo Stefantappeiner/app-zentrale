@@ -423,6 +423,7 @@ async function saveNow(){
  catch(e){toast('Speichern fehlgeschlagen: '+e);return false}
  finally{saving=false;$('#save').disabled=false}}
 function schedule(){clearTimeout(autoT);const a=S.auto??'0';if(a==='off'||!dirty)return;autoT=setTimeout(saveNow,a==='0'?800:a*60000)}
+window.HTT_SOFORT=async art=>{if(LESEF)return false;if(art==='zu'&&(S.auto??'0')==='off')return true;for(let i=0;saving&&i<30;i++)await new Promise(r=>setTimeout(r,100));return dirty?!!(await saveNow()):true};
 function markDirty(){dirty=true;showState();schedule()}
 const leaveDemo=()=>{if(demo){demo=false;entries=[]}};
 

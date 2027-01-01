@@ -37,7 +37,7 @@
     fs: {BaseDirectory: {}, writeTextFile: (p, d) => spaeter(() => schreibe(p, d)), readTextFile: p => spaeter(() => lies(p)), writeFile: (p, d) => spaeter(() => schreibe(p, '[binär ' + d.length + ']')), readFile: p => spaeter(() => new TextEncoder().encode(lies(p))),
       exists: p => ok(da(p)), mkdir: () => ok(), readDir: p => spaeter(() => kinder(p)), remove: p => spaeter(() => weg(p)), rename: (a, b) => spaeter(() => verschiebe(a, b)), copyFile: (a, b) => spaeter(() => schreibe(b, lies(a)))},
     dialog: {save: o => { LOG.push('speichern-unter ' + ((o && o.defaultPath) || '')); return ok((o && o.defaultPath) || null); }, open: () => ok(W.__ÖFFNEN__ || null), message: () => ok(), ask: () => ok(true), confirm: () => ok(true)},
-    window: {getCurrentWindow: () => ({setTitle: () => ok(), onCloseRequested: () => ok(() => {}), destroy: () => ok(), close: () => ok(), setFocus: () => ok(), listen: () => ok(() => {})})}
+    window: {getCurrentWindow: () => ({setTitle: () => ok(), onCloseRequested: f => { W.__ZU__ = f; return ok(() => {}); }, destroy: () => { LOG.push('fenster zu'); return ok(); }, close: () => ok(), setFocus: () => ok(), listen: () => ok(() => {})})}
   };
   // wie in echt: Tauri legt die Plugins mit defineProperty an, sie sind nicht aufzählbar (Object.assign kopiert sie nicht)
   W.__TAURI__.http = {fetch: () => Promise.reject(new Error('Test ohne Internet'))};

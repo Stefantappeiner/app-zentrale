@@ -865,6 +865,7 @@ async function pdfMachen(){await planSichern();await unterlageLaden();toast('PDF
 
 async function start(){await laden();render();if(K.pfad&&TAU){try{await inv('make_dir',{path:J(K.pfad,'_status')});await inv('write_text',{path:J(K.pfad,'_status','badplaner.json'),data:JSON.stringify({app:'badplaner',name:'Badplaner',an:true,last:new Date().toISOString()})})}catch(e){}}}
 window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(V==='plan'&&P){VW.ok=false;render()}},250)});
+window.HTT_AUTO=true;window.HTT_SOFORT=async art=>{if(GESPERRT)return false;const neu=P&&V!=='liste'&&!D.liste.includes(P);if(art==='auto'){if(P&&!neu&&V!=='liste')await planSichern();return true}if(neu&&!P.name){if(art==='taste'){toast('Bitte zuerst einen Namen eingeben');return 'still'}return true}if(neu||(art==='taste'&&P&&V!=='liste'))await planSichern();else await speichern();return true};
 const STARTP=start();STARTP.then(()=>{window.HTT_BEREIT=true},()=>{window.HTT_BEREIT=true});
 
 </script>

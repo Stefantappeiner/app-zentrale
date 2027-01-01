@@ -1702,14 +1702,17 @@ function finishNP(){ const m=NP.mode, t=NP.teile, ziel=t.haupt?'kreise':t.heiz?'
   const pd=npProjData(); $('#modalRoot').innerHTML='';
   state=m==='kopie'?clone(state):planBauen();
   if(!pd.anlage&&m!=='kopie'&&!t.haupt) pd.anlage=t.heiz?'Heizraum':t.motor?(NP.mb||'Motorschaltung'):'Plan';
-  applyProj(state,pd); startFresh(); auf(); toast('Neuer Plan angelegt');
+  applyProj(state,pd); startFresh(); NEU_HASH=''; auf(); toast('Neuer Plan angelegt');
 }
 
 /* ---- Speichern / Öffnen ---- */
+// Ohne Nachfrage speichern: neue Pläne bekommen selbst eine Datei auf dem Desktop (gleicher Name → 2, 3 …)
+async function freierPfad(ext){ const b=await desk(fname(ext)); for(let i=1;i<100;i++){ const p=i<2?b:b.replace(/(\.[^.\\/]+)$/,' '+i+'$1'); if(!(await TAU.fs.exists(p))) return p; } throw new Error('kein freier Dateiname'); }
+let NEU_HASH=null;   // Stand ohne Datei, der beim Öffnen schon da war – erst bei einer Änderung wird daraus eine Datei
 async function saveProject(as=false){
   syncProj(state); const txt=JSON.stringify(state,null,1);
-  if(TAU&&TAU.dialog&&TAU.fs){ try{ let p=curPath; if(as||!p){ p=await TAU.dialog.save({defaultPath:await desk(fname('.slp')),filters:[FILT['.slp']]}); if(!p) return false; if(!/\.slp$/i.test(p)) p+='.slp'; }
-      await TAU.fs.writeTextFile(p,txt); curPath=p; markSaved(); toast('Gespeichert: '+p.split(/[\\/]/).pop()); slpMelden(p); }catch(e){ toast('Speichern fehlgeschlagen: '+e,'err'); return false; } }
+  if(TAU&&TAU.dialog&&TAU.fs){ try{ let p=curPath; if(!as&&!p) p=await freierPfad('.slp'); if(as){ p=await TAU.dialog.save({defaultPath:await desk(fname('.slp')),filters:[FILT['.slp']]}); if(!p) return false; if(!/\.slp$/i.test(p)) p+='.slp'; }
+      const neu=!curPath&&!as; await TAU.fs.writeTextFile(p,txt); curPath=p; markSaved(); toast((neu?'Auf dem Desktop gespeichert: ':'Gespeichert: ')+p.split(/[\\/]/).pop()); slpMelden(p); }catch(e){ toast('Speichern fehlgeschlagen: '+e,'err'); return false; } }
   else { if(!(await saveFile(fname('.slp'),txt,'application/json'))) return false; markSaved(); }
   rememberKunde();
   return true;
@@ -1734,12 +1737,14 @@ async function slpMelden(pfad){ if(EMBED||!TAU) return; try{ const pf=await HTT.
 /* ===== HTT Büro 2.28: Kopfzeile mit ＋ Neu / ⋯, automatisches Speichern, Plan-Übersicht ===== */
 document.addEventListener('click',e=>{const k=e.target.closest('[data-nk]');if(k){const b=document.getElementById(k.dataset.nk);if(b)b.click()}
  document.querySelectorAll('details.hmehr[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.hmenu button'))d.removeAttribute('open')})});
-function saveStZeigen(){const el=$('#saveSt');if(!el||EMBED)return;if(!curPath){el.textContent='noch nicht gespeichert';el.className='';el.title='⋯ → Speichern legt die Datei an, danach wird automatisch gespeichert';return}
+function saveStZeigen(){const el=$('#saveSt');if(!el||EMBED)return;if(!curPath){el.textContent='noch nicht gespeichert';el.className='';el.title='Wird bei der ersten Änderung automatisch auf dem Desktop gespeichert';return}
  const d=isDirty();el.textContent=d?'wird gespeichert …':'✓ gespeichert';el.className=d?'':'ok';el.title=curPath}
 let AUTO_LAUF=false,MELD_T=0;
-async function autoSpeichern(){if(EMBED||!TAU||!TAU.fs||!curPath||AUTO_LAUF||!isDirty()||document.querySelector('.modal-bg'))return;AUTO_LAUF=true;
+async function autoSpeichern(zu){const M=!zu&&document.querySelector('.modal-bg');if(!EMBED&&TAU&&TAU.fs&&!curPath&&!AUTO_LAUF&&!M&&NEU_HASH!==null&&isDirty()&&hashState()!==NEU_HASH){AUTO_LAUF=true;try{await saveProject(false)}finally{AUTO_LAUF=false;saveStZeigen()}return}
+ if(EMBED||!TAU||!TAU.fs||!curPath||AUTO_LAUF||!isDirty()||M)return;AUTO_LAUF=true;
  try{syncProj(state);await TAU.fs.writeTextFile(curPath,JSON.stringify(state,null,1));markSaved();if(Date.now()-MELD_T>60000){MELD_T=Date.now();slpMelden(curPath)}}catch(e){}finally{AUTO_LAUF=false;saveStZeigen()}}
 setInterval(()=>{autoSpeichern();saveStZeigen()},2500);
+window.HTT_SOFORT=async art=>{ if(EMBED) return 'still'; if(art==='zu'){ for(let i=0;AUTO_LAUF&&i<30;i++) await new Promise(r=>setTimeout(r,100)); await autoSpeichern(true); return true; } if(document.querySelector('.modal-bg')) return 'still'; return (await saveProject(false))?'still':false; };
 let SLP_M='edit',SLP_L=[],SLP_F='',SLP_Q='';
 async function slpListeLaden(){SLP_L=[];try{if(!HTT.fs)return;const pf=await HTT.kernPfad();if(!pf)return;const f=HTT.j(pf,'stromlaufplan','plaene.json');if(await HTT.fs.exists(f))SLP_L=(JSON.parse(await HTT.fs.read(f)).eintraege||[])}catch(e){}}
 async function slpModus(m){if(EMBED)return;SLP_M=m;document.documentElement.classList.toggle('liste',m==='liste');$('#slpListe').hidden=m!=='liste';if(m!=='liste')renderEditor();if(m==='liste'){await slpListeLaden();slpListeZeigen()}}
@@ -2520,6 +2525,7 @@ if(!EMBED&&TAU){ window.HTT_BEREIT=true; setTimeout(slpAuftrag,2500); setInterva
 // Version und Auto-Update (wie Hydraulikschema, DiCo und Jahresbilanz)
 if(TAU&&TAU.app) TAU.app.getVersion().then(v=>{ $('#appVer').textContent='v'+v; }).catch(()=>{});
 renderEditor();
+if(!EMBED) setTimeout(()=>{ if(NEU_HASH===null) NEU_HASH=hashState(); },400);
 if(EMBED){ state=defaultState(); state.kreise=[]; window.parent.postMessage({type:'slp-ready'},'*'); }
 else { syncProj(state); if(startOrdnen&&altOrdnen(state,curPath)){ step='kreise'; renderEditor(); } if(firstRun) setTimeout(()=>newProjectDlg(true),300); else loadKunden().then(()=>{ if(step==='anlage'&&!document.querySelector('.modal-bg')&&!$('#editor').contains(document.activeElement)) renderEditor(); }); }
 

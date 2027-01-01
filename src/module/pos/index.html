@@ -623,6 +623,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kdel]');if
 
 /* ---------------- Start ---------------- */
 async function start(){await laden();render();heuteMelden()}
+window.HTT_AUTO=true;window.HTT_SOFORT=async art=>{if(GESPERRT)return false;const neu=P&&V==='pos'&&!D.liste.includes(P);if(neu){if(art==='auto')return true;if(art==='taste'||P.baustelle.name)await posSichern(true);return true}await speichern();return true};
 const STARTP=start();STARTP.then(()=>{window.HTT_BEREIT=true},()=>{window.HTT_BEREIT=true});
 </script>
 </body>

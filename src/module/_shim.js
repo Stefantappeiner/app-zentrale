@@ -24,6 +24,23 @@
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd') && P.HTT_BUERO && P.HTT_BUERO.debugNotiz) { e.preventDefault(); P.HTT_BUERO.debugNotiz(); } }, true);
   // Strg+K (Suche) auch aus dem Modul heraus
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && P.sucheOeffnen) { e.preventDefault(); P.sucheOeffnen(); } }, true);
+  // Schnell speichern (Strg+S) in jedem Modul: offenes Fenster mit „Speichern“ bestätigen, sonst sofort in die Datei schreiben.
+  // Module stellen dafür window.HTT_SOFORT(art) bereit: 'taste' = Strg+S, 'auto' = Wert geändert, 'zu' = HTT Büro wird geschlossen
+  function hinweis(t, rot) { var d = document.getElementById('httOk') || document.createElement('div'); d.id = 'httOk'; d.textContent = t; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99998;padding:9px 16px;border-radius:9px;font:600 14px Inter,system-ui,sans-serif;color:#fff;background:' + (rot ? '#b42318' : '#15803d');
+    document.body.appendChild(d); clearTimeout(hinweis.t); hinweis.t = setTimeout(function () { d.remove(); }, 1800); }
+  var sichtbar = function (e) { return e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  window.HTT_FELD = async function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; a.blur(); await new Promise(function (r) { setTimeout(r, 40); }); if (a.isConnected && sichtbar(a)) try { a.focus({ preventScroll: true }); } catch (e) {} };   // Feld übernehmen, in dem gerade geschrieben wird
+  window.HTT_SCHNELL = async function () {
+    var F = [].slice.call(document.querySelectorAll('.modal-bg,.modal,#modal')).filter(sichtbar);
+    for (var i = F.length - 1; i >= 0; i--) { var b = [].slice.call(F[i].querySelectorAll('button')).filter(function (x) { return !x.disabled && sichtbar(x) && /^[^A-Za-zÄÖÜäöü]*(Vorlage )?speichern$/i.test(x.textContent.trim()); })[0]; if (b) { b.focus(); b.click(); return; } }
+    await window.HTT_FELD();
+    if (typeof window.HTT_SOFORT !== 'function') return hinweis('✓ Wird automatisch gespeichert');
+    var ok; try { ok = await window.HTT_SOFORT('taste'); } catch (e) { ok = false; }
+    if (ok !== 'still') hinweis(ok === false ? 'Nicht gespeichert' : '✓ Gespeichert', ok === false);
+  };
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) window.HTT_SCHNELL(); } }, true);
+  var autoT; document.addEventListener('change', function () { if (!window.HTT_AUTO) return; clearTimeout(autoT); autoT = setTimeout(function () { try { window.HTT_SOFORT('auto'); } catch (e) {} }, 900); });
   function druckHtml() {
     var orig = document.querySelectorAll('canvas'), d = document.documentElement.cloneNode(true), kopie = d.querySelectorAll('canvas');
     for (var i = 0; i < kopie.length && i < orig.length; i++) {
@@ -71,7 +88,11 @@
   }) : T.fs;
   var fenster = function () {
     var w = T.window.getCurrentWindow();
-    return new Proxy(w, { get: function (t, k) { if (k === 'setTitle') return function () { return Promise.resolve(); }; var v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+    return new Proxy(w, { get: function (t, k) { if (k === 'setTitle') return function () { return Promise.resolve(); };
+      // Schließen regelt HTT Büro für alle Module gemeinsam (index.html, fensterZu): Modul meldet nur seine Rückfrage an und gibt frei
+      if (k === 'onCloseRequested') return function (cb) { window.HTT_ZU = cb; return Promise.resolve(function () { window.HTT_ZU = null; }); };
+      if (k === 'destroy' || k === 'close') return function () { window.HTT_ZU_OK = true; return Promise.resolve(); };
+      var v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
   };
   // Datei mit Schutz lesen (POS, Elektroplan, Badplaner): fehlt sie → null; ist sie da, aber nicht lesbar → Hinweis mit Sicherungen, und es wird ein Fehler geworfen (Modul speichert dann nicht)
   window.HTT_SCHUTZ = async function (o) {

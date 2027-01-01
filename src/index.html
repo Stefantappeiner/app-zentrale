@@ -268,7 +268,7 @@ let tab = 'heute', query = '';
 let saveT = null;
 function save() {
   clearTimeout(saveT);
-  saveT = setTimeout(() => call('save_config', {data: JSON.stringify(cfg, null, 2)}).catch(e => toast('Speichern fehlgeschlagen: ' + e, 'err')), 250);
+  saveT = setTimeout(() => { saveT = null; return call('save_config', {data: JSON.stringify(cfg, null, 2)}).catch(e => toast('Speichern fehlgeschlagen: ' + e, 'err')); }, 250);
 }
 
 // ------------------------------------------------------------------ Hilfsfunktionen
@@ -1193,6 +1193,36 @@ function kernMelden(von) {
   }
   if (von !== 'zentrale') { stamm.loaded = false; if (tab === 'stamm' && !aktivModul) setTimeout(() => render(), 900); }
 }
+// ------------------------------------------------------------------ Schließen (X): erst alle Module sichern, dann fragen, dann zu
+// Vorher fragte jedes Modul selbst – auch eines, das gerade nicht zu sehen war. Dann passierte beim X scheinbar nichts.
+let ZUGEHT = null;
+const hoechstens = (p, ms) => Promise.race([Promise.resolve(p).catch(() => false), schlafe(ms)]);
+async function alleSichern() {
+  for (const f of Object.values(IFR)) { try { const w = f.contentWindow; if (w.HTT_FELD) await hoechstens(w.HTT_FELD(), 500); if (typeof w.HTT_SOFORT === 'function') await hoechstens(w.HTT_SOFORT('zu'), 4000); } catch {} }
+  try { const d = IFR.dachplaner && IFR.dachplaner.contentDocument; for (let i = 0; d && i < 40 && d.body.textContent.includes('Speichert …'); i++) await schlafe(100); } catch {}
+  if (saveT) { clearTimeout(saveT); saveT = null; await hoechstens(call('save_config', {data: JSON.stringify(cfg, null, 2)}), 3000); }
+}
+async function fensterZu() {
+  if (ZUGEHT) { if (ZUGEHT.app) zeigeModulRahmen(ZUGEHT.app); return false; }   // zweites X: offene Frage nach vorne holen
+  ZUGEHT = {app: ''};
+  try {
+    await alleSichern();
+    for (const [app, f] of Object.entries(IFR)) {
+      let w; try { w = f.contentWindow; if (typeof w.HTT_ZU !== 'function') continue; } catch { continue; }
+      let halt = false; w.HTT_ZU_OK = false;
+      try { await w.HTT_ZU({preventDefault: () => { halt = true; ZUGEHT.app = app; seiteWahl = seiteFuer(app); zeigeModulRahmen(app); }, isPreventDefault: () => halt}); } catch (e) { continue; }   // ein Fehler im Modul darf das Schließen nicht verhindern
+      if (halt && !w.HTT_ZU_OK) return false;   // Abbrechen gewählt
+      ZUGEHT.app = '';
+    }
+    await T.window.getCurrentWindow().destroy(); return true;
+  } finally { ZUGEHT = null; }
+}
+if (T && T.window) try { T.window.getCurrentWindow().onCloseRequested(async ev => { ev.preventDefault(); await fensterZu(); }); } catch {}
+// Strg+S im Rahmen: offenes Fenster mit „Speichern“ bestätigen; alles andere wird ohnehin sofort gespeichert
+document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); if (e.repeat) return;
+  if (aktivModul && IFR[aktivModul] && !$('.modal-bg')) { try { IFR[aktivModul].contentWindow.HTT_SCHNELL(); } catch {} return; }
+  const bgs = [...document.querySelectorAll('.modal-bg')], b = [...(bgs.at(-1) || $('#zentrale')).querySelectorAll('button')].find(x => !x.disabled && x.getClientRects().length && /^[^A-Za-zÄÖÜäöü]*speichern( \(.*\))?$/i.test(x.textContent.trim()));
+  if (b) { b.focus(); b.click(); } else if (!bgs.length) toast('✓ Wird automatisch gespeichert', 'ok'); });
 // ------------------------------------------------------------------ Debug-Modus: Fehler mitschreiben, sofort zeigen, Notiz mit Bildschirmfoto
 const DBG = {log: [], ver: '', toastT: null, schreibT: null};
 try { DBG.log = JSON.parse(localStorage.getItem('htt-debug-log') || '[]'); } catch {}
@@ -1454,7 +1484,7 @@ async function selfUpdate(manual) {
           else if (ev.event === 'Progress') { got += ev.data.chunkLength; $('#selfUpdT').textContent = 'Lade Update … ' + (len ? Math.round(got / len * 100) + ' %' : fmtSize(got)); }
           else if (ev.event === 'Finished') $('#selfUpdT').textContent = 'Installiere Update …';
         });
-        await T.process.relaunch();
+        await alleSichern(); await T.process.relaunch();
       } catch (e) { selfLaeuft = false; $('#selfUpdT').textContent = 'Update fehlgeschlagen: ' + e; $('#selfUpdGo').disabled = false; $('#selfUpdLater').classList.remove('hidden'); }
     };
   } catch (e) { if (manual) toast('Update-Prüfung fehlgeschlagen: ' + e, 'err'); }

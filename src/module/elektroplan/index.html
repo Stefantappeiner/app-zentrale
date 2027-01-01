@@ -771,6 +771,7 @@ function regelSet(pfad,v){if(!D.regeln)D.regeln=clone(REGELN_STD);REG=D.regeln;c
 async function regelStd(){if(!(await frage('Richtwerte','Alle Werte auf die Richtwerte zurücksetzen?','Zurücksetzen')))return;D.regeln=null;REG=REGELN_STD;await speichern();render()}
 
 async function start(){await laden();render();if(K.pfad&&TAU){try{await inv('make_dir',{path:J(K.pfad,'_status')});await inv('write_text',{path:J(K.pfad,'_status','elektroplan.json'),data:JSON.stringify({app:'elektroplan',name:'Elektroplan',an:true,last:new Date().toISOString()})})}catch(e){}}}
+window.HTT_AUTO=true;window.HTT_SOFORT=async art=>{if(GESPERRT)return false;const neu=P&&V!=='liste'&&!D.liste.includes(P);if(art==='auto'){if(P&&!neu&&V!=='liste')await planSichern();return true}if(neu&&!P.name){if(art==='taste'){toast('Bitte zuerst einen Namen eingeben');return 'still'}return true}if(neu||(art==='taste'&&P&&V!=='liste'))await planSichern();else await speichern();return true};
 const STARTP=start();STARTP.then(()=>{window.HTT_BEREIT=true},()=>{window.HTT_BEREIT=true});
 </script>
 </body>

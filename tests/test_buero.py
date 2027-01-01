@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); SRC = os.path.join(W, 'src')
 K = 'C:\\Users\\Test\\Documents\\HTT-Daten'
 MODULE = {'angebote': 'projekte', 'dico-manager': 'dico', 'hydraulikschema': 'hs', 'stromlaufplan': 'slp', 'badplaner': 'bp', 'dachplaner': 'dp', 'elektroplan': 'ep', 'pos': 'pos', 'jahresbilanz': 'jb'}
-WAHL = [a for a in sys.argv[1:] if a in MODULE] or list(MODULE)
+WAHL = [a for a in sys.argv[1:] if a in MODULE] or ([] if 'schliessen' in sys.argv[1:] else list(MODULE))
 ERG = []
 def R(name, ok, info=''):
     ERG.append(bool(ok)); print(('  OK      ' if ok else '  FEHLER  ') + name + (f' – {info}' if info and not ok else ''), flush=True)
@@ -778,6 +778,43 @@ async def anleitung(b, U):
     await g.click('[data-nrmdico]'); await g.wait_for_timeout(600); t = await g.evaluate("tab!=='normen'||!!aktivModul"); R('„DiCo öffnen“ führt weiter', t)
     R('Dabei kein Programmfehler', not g.fehler, g.fehler); await g.context.close()
 
+ZU = "async()=>{let p=false;await __ZU__({preventDefault(){p=true},isPreventDefault:()=>p});if(!p)__LOG__.push('fenster zu')}"
+async def schliessen(b, U):
+    """X schließt immer (oder fragt sichtbar), Strg+S in jedem Modul, neue Pläne bekommen selbst eine Datei, Entwürfe der Assistenten bleiben."""
+    print('Schließen und Schnellspeichern')
+    fr = lambda g, m: next(x for x in g.frames if f'/{m}/' in x.url); D = {**GRUND, 'C:\\Users\\Test\\.htt\\einstellungen.json': json.dumps({'kernPfad': K})}
+    zahl = "__LOG__.filter(x=>x==='fenster zu').length"
+    async def auf(*ids, dat=D):
+        g = await seite(b, U, dat); await warte(g, "tab==='heute'&&heute.loaded")
+        for i in ids: await g.evaluate(f"seiteKlick('{MODULE[i]}')"); await warte(g, f"IFR['{i}']&&IFR['{i}'].contentDocument.readyState==='complete'"); await g.wait_for_timeout(900)
+        return g
+    # jedes Modul einzeln: X schließt ohne Frage, Strg+S ohne Fehler
+    aus = []
+    for m in MODULE:
+        g = await auf(m); f = fr(g, m); await g.wait_for_timeout(300); await f.evaluate("document.querySelectorAll('.modal-bg').forEach(x=>x.remove())"); await f.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,bubbles:true,cancelable:true}))"); await g.wait_for_timeout(500)
+        await g.evaluate(f"()=>{{window.zuP=({ZU})()}}"); await warte(g, zahl + '>0', 6000); n = await g.evaluate(zahl)
+        if n != 1 or g.fehler: aus.append([m, n, g.fehler, await f.evaluate("[...document.querySelectorAll('.modal-bg,.modal,#dlg')].filter(x=>x.getClientRects().length).map(x=>x.innerText.slice(0,80))")])
+        await g.context.close()
+    R(f'X schließt und Strg+S geht in allen {len(MODULE)} Modulen', not aus, aus)
+    # Stromlaufplan: alter Plan ohne Datei, danach anderes Modul offen
+    g = await auf('stromlaufplan'); f = fr(g, 'stromlaufplan'); await f.evaluate("()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());NEU_HASH=null;curPath='';savedHash='alt'}"); await g.evaluate("seiteKlick('angebote')"); await g.wait_for_timeout(900)
+    await g.evaluate(f"()=>{{window.zuP=({ZU})()}}"); await g.wait_for_timeout(700); t = [await g.evaluate("aktivModul"), await f.is_visible('[data-ask=save]'), await g.evaluate(zahl)]
+    await f.click('[data-ask=cancel]'); await g.wait_for_timeout(200); t.append(await g.evaluate(zahl)); await g.evaluate(f"()=>{{window.zuP=({ZU})()}}"); await g.wait_for_timeout(700); await f.click('[data-ask=discard]'); await g.wait_for_timeout(300); t.append(await g.evaluate(zahl))
+    R('X mit ungespeichertem Plan: Frage kommt sichtbar nach vorne, Abbrechen und Verwerfen gehen', t == ['stromlaufplan', True, 0, 0, 1], t); await g.context.close()
+    # neuer Plan: Datei auf dem Desktop ohne Nachfrage, zweiter mit eigenem Namen, Änderung landet darin
+    g = await auf('stromlaufplan'); f = fr(g, 'stromlaufplan'); neu = "async()=>{await newProjectDlg(true);NP.kd.name='Gruber Anna';NP.anlage='Haus';NP.dupOk=true;NP.teile={motor:true};npRender();document.querySelector('[data-npact=go]').click()}"
+    await f.evaluate(neu); await g.wait_for_timeout(3200); p1 = await f.evaluate('curPath'); await f.evaluate(neu); await g.wait_for_timeout(3200); p2 = await f.evaluate('curPath')
+    await f.fill('[data-ms=p]', '11'); await g.evaluate(f"()=>{{window.zuP=({ZU})()}}"); await warte(g, zahl + '>0', 6000); t = [p1, p2, await g.evaluate("p=>JSON.parse(__DATEIEN__[p.toLowerCase()].d).motoren[0].p", p2), await g.evaluate("__LOG__.filter(x=>/^speichern-unter/.test(x)).length"), await g.evaluate(zahl)]
+    R('Neuer Plan liegt sofort auf dem Desktop; X sichert auch das Feld, in dem man gerade schreibt', p1.startswith('C:\\Users\\Test\\Desktop\\Stromlaufplan Gruber Anna - Haus') and p2.endswith(' 2.slp') and t[2:] == ['11', 0, 1], t); await g.context.close()
+    g = await auf('hydraulikschema'); f = fr(g, 'hydraulikschema'); a = await f.evaluate('filePath'); await f.evaluate("()=>{doc.meta.projekt='Heizung Gruber';markDirty()}"); await g.wait_for_timeout(3600); t = [a, await f.evaluate('[filePath,dirty]')]
+    R('Hydraulikschema: erste Änderung legt die Datei auf dem Desktop an', t == ['', ['C:\\Users\\Test\\Desktop\\Heizung Gruber.hydraulik', False]], t); await g.context.close()
+    # Angebot: Entwurf überlebt das Schließen
+    g = await auf('angebote', dat=GRUND); f = fr(g, 'angebote'); await f.evaluate("()=>{go('neu');W=newW();render()}"); await g.wait_for_timeout(1700); await f.evaluate("()=>{W.doc.betreff='Badumbau';render()}"); await g.evaluate(f"()=>{{window.zuP=({ZU})()}}"); await warte(g, zahl + '>0', 6000)
+    await g.reload(); await warte(g, "tab==='heute'&&heute.loaded"); await g.evaluate("seiteKlick('angebote')"); await g.wait_for_timeout(4200); f = fr(g, 'angebote'); await f.evaluate("()=>{closeModal();go('docs')}"); t = [await f.inner_text('.ewbar')]; os.environ.get('BILD') and await g.screenshot(path=os.environ['BILD']); await f.click('.ewbar >> text=Fortsetzen'); await g.wait_for_timeout(200); t.append(await f.evaluate("[VIEW,W.doc.betreff,!!document.querySelector('.ewbar')]"))
+    await f.evaluate("()=>{W.step=4;W.generated=true;render();saveDoc()}"); await g.wait_for_timeout(200); t.append(await f.evaluate("[S.docs.at(-1).betreff,ewL().length]"))
+    await f.evaluate("()=>{const d=S.docs.at(-1);W={step:4,edit:true,doc:clone(d),open:{}};VIEW='neu';render();W.doc.betreff='Badumbau 2'}"); await f.evaluate("HTT_SCHNELL()"); await g.wait_for_timeout(300); t.append(await f.evaluate("[S.docs.at(-1).betreff,VIEW,S.docs.length]"))
+    R('Angefangenes Angebot bleibt nach dem Schließen; Strg+S speichert und lässt offen', 'Badumbau' in t[0] and t[1] == ['neu', 'Badumbau', False] and t[2] == ['Badumbau', 0] and t[3][:2] == ['Badumbau 2', 'neu'] and not g.fehler, [t, g.fehler]); await g.context.close()
+
 async def main():
     t0 = time.time(); aufbau()
     class H(http.server.SimpleHTTPRequestHandler):
@@ -785,6 +822,7 @@ async def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=SRC)); threading.Thread(target=srv.serve_forever, daemon=True).start(); U = f'http://127.0.0.1:{srv.server_port}/'
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
+        if 'schliessen' in sys.argv[1:]: await schliessen(b, U); f = ERG.count(False); print(f'{len(ERG)} Prüfungen, {f} Fehler'); sys.exit(1 if f else 0)
         await module(b, U)
         if 'angebote' in WAHL: await angebote(b, U); await preislisten(b, U); await smarthome(b, U); await loxone(b, U); await lieferangebote(b, U); await ablauf(b, U); await werkzeug(b, U); await einkauf(b, U); await lagerpreise(b, U); await handy(b, U)
         if {'angebote', 'elektroplan'} & set(WAHL): await elektro(b, U)
@@ -798,6 +836,6 @@ async def main():
         if 'angebote' in WAHL: await kalkulation(b, U)
         if 'stromlaufplan' in WAHL: await stromlaufplan(b, U)
         if {'dico-manager', 'stromlaufplan'} & set(WAHL): await eingebettet(b, U)
-        await schutz(b, U); await b.close()
+        await schutz(b, U); await schliessen(b, U); await b.close()
     f = ERG.count(False); print(f'\n{len(ERG)} Prüfungen, {f} Fehler, {time.time() - t0:.0f} s'); sys.exit(1 if f else 0)
 asyncio.run(main())

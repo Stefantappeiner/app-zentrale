@@ -359,6 +359,7 @@ function saveLater(store,obj,ms=350){if(!store||!obj)return;pending[obj.id]={sto
 function flushOne(id){const p=pending[id];if(!p)return;clearTimeout(p.t);delete pending[id];p.obj.updated=Date.now();return DB.put(p.store,p.obj)}
 async function flush(){await Promise.all(Object.keys(pending).map(flushOne))}
 window.addEventListener('beforeunload',()=>{flush()});
+window.HTT_SOFORT=async()=>{await flush();return true};
 
 /* ================= Zustand ================= */
 const S={company:null,customers:[],objects:[],decls:[],view:'list',curId:null,tab:'allg',custSel:null,
