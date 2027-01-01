@@ -767,12 +767,15 @@ function tAllg(d){
   ${techs().length&&Object.keys(GEW).some(k=>!techGew(k))?`<div class="hint">Ausgegraut: kein Techniker mit dieser Befähigung – in ${techOrtL()} ergänzen.</div>`:''}
   ${techs().length&&d.gewerke.length&&!techFor(d.gewerke).length?`<div style="margin-top:6px">${respTechPicker(d,'').hint}</div>`:''}
   </div>
-  <div class="card"><h3 style="margin-top:0">Auftraggeber &amp; Anlagenstandort</h3><div class="grid">
+  <div class="card"><h3 style="margin-top:0">Auftraggeber</h3><div class="grid">
     ${sel('customerId','Auftraggeber (Kunde)',d,[['','– bitte wählen –'],...S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.id,c.name]),...(kernOn()?KD.kunden.filter(r=>!S.customers.some(c=>c.kid===r.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>['k:'+r.id,'🔗 '+r.name+(r.ort?' ('+r.ort+')':'')+' – aus Datenkern']):[])],{rr:1,cls:'w2'})}
-    ${sel('objectId','Objekt / Anlagenstandort',d,[['','– bitte wählen –'],...objs.map(o=>[o.id,[o.label,o.street,o.nr,o.comune].filter(Boolean).join(' ')])],{rr:1,cls:'w2'})}
   </div>
   <div class="row" style="margin-top:10px"><button class="btn sm" data-act="quickCust">+ Neuer Kunde mit Objekt</button><button class="btn sm nur-einzel" data-nav="customers">Kunden verwalten</button>${custById(d.customerId)&&custById(d.customerId).kid?`<button class="btn sm nur-buero" data-act="kundenseite" data-id="${esc(custById(d.customerId).kid)}">Kundenseite (Standorte ändern)</button>`:''}
-  ${o?`<span class="hint">Eigentümer: <b>${esc(o.owner||'–')}</b> · Nutzung: ${esc(USE.find(u=>u[0]===o.usage)?.[1]||'')}</span>`:''}</div></div>
+</div></div>
+  <div class="card"><h3 style="margin-top:0">Standort der Anlage</h3><div class="grid">
+    ${sel('objectId','Objekt / Anlagenstandort',d,[['','– bitte wählen –'],...objs.map(o=>[o.id,[o.label,o.street,o.nr,o.comune].filter(Boolean).join(' ')])],{rr:1,cls:'w2'})}
+  </div>
+  <div class="row" style="margin-top:10px">${o?`<span class="hint">Eigentümer: <b>${esc(o.owner||'–')}</b> · Nutzung: ${esc(USE.find(u=>u[0]===o.usage)?.[1]||'')}</span>`:''}</div></div>
   <div class="card"><h3 style="margin-top:0">Anlage</h3><div class="grid">
     ${txa('desc','Kurzbeschreibung der Anlage (descrizione schematica)',d,{rows:3,ph:'z. B. Elektroanlage Wohnung im 2. OG, Verteiler mit 3 FI-Gruppen, 14 Stromkreise'})}
     ${sel('art','Art der Arbeiten',d,ART.map(a=>[a[0],a[1]+' / '+a[2]]),{rr:1})}
@@ -1202,7 +1205,7 @@ async function buildPrint(d){
   const OPT=(on,de,it)=>`<span class="opt">${CB(on)}${lang==='it'?it:de}${lang==='both'?` <span class="it">${it}</span>`:''}</span>`;
   const row2=(a,b)=>`<tr><th>${a[0]}</th><td>${a[1]}</td>${b?`<th>${b[0]}</th><td>${b[1]}</td>`:'<th></th><td></td>'}</tr>`;
   const row1=(a)=>`<tr><th>${a[0]}</th><td colspan="3">${a[1]}</td></tr>`;
-  const tbl=rows=>`<table class="kv4">${rows.join('')}</table>`;
+  const tbl=rows=>`<table class="kv4"><colgroup><col style="width:21%"><col style="width:29%"><col style="width:21%"><col style="width:29%"></colgroup>${rows.join('')}</table>`;
   const sigImg=src=>src?`<img src="${src}">`:'';
   const gewTxt=d.gewerke.map(g=>`<b>${g})</b> ${lang==='it'?GEW[g].it:esc(GEW[g].s)}${lang==='both'?` <span class="it">– ${GEW[g].it}</span>`:''}`).join('<br>');
   const projBy=d.project.mode==='none'?'':(d.project.by||(d.project.mode==='tecnico'?d.respTech:''));
@@ -1234,15 +1237,19 @@ async function buildPrint(d){
     row1([TH('Gebäudenutzung','Edificio adibito ad uso'),USE.map(u=>OPT(d.usage===u[0],u[1],u[2])).join('')+(d.usage==='alt'&&d.usageOther?`: <b>${esc(d.usageOther)}</b>`:'')])
   ]);
 
-  p+=SEC(3,'Auftraggeber und Standort','Committente e ubicazione');
+  p+=SEC(3,'Auftraggeber','Committente');
   p+=tbl([
-    row1([TH('Auftraggeber','Commissionato da'),VAL(cu?[cu.name,addr(cu.street,cu.zip,cu.city,cu.prov)].filter(Boolean).join(', '):'')]),
+    row2([TH('Name / Firma','Commissionato da'),VAL(cu?.name)],[TH('Anschrift','Indirizzo'),VAL(cu?addr(cu.street,cu.zip,cu.city,cu.prov):'')])
+  ]);
+
+  p+=SEC(4,'Standort der Anlage','Ubicazione dell\'impianto');
+  p+=tbl([
     row2([TH('Gemeinde (Prov.)','Comune (prov.)'),VAL(ob?[ob.comune,ob.prov&&`(${ob.prov})`].filter(Boolean).join(' '):'')],[TH('Straße, Nr.','Via, n.'),VAL(ob?[ob.street,ob.nr].filter(Boolean).join(' '):'')]),
     row2([TH('Stiege / Stock / Wohnung','Scala / piano / interno'),VAL(ob?[ob.scala,ob.piano,ob.interno].map(x=>x||'–').join(' / '):'')],[TH('Kataster','Dati catastali'),VAL(ob?.kataster)]),
     row1([TH('Eigentümer','Proprietario'),VAL(ob?.owner||cu?.name)])
   ]);
 
-  p+=SEC(4,'Erklärung','Dichiarazione');
+  p+=SEC(5,'Erklärung','Dichiarazione');
   p+=TX('<b>ERKLÄRT</b> unter seiner persönlichen Verantwortung, dass die Anlage gemäß den Regeln der Technik nach Art. 6 ausgeführt wurde, unter Berücksichtigung der Betriebsbedingungen und der Nutzung des Gebäudes, wobei insbesondere:',
         '<b>DICHIARA</b> sotto la propria personale responsabilità che l\'impianto è stato realizzato in modo conforme alla regola dell\'arte, secondo quanto previsto dall\'art. 6, tenuto conto delle condizioni di esercizio e degli usi a cui è destinato l\'edificio, avendo in particolare:');
   const DK=(on,de,it,val)=>`<tr><td class="c">${CB(on)}</td><td>${L(de,it)}${val!==undefined?`<div class="dv">${VAL(val)}</div>`:''}</td></tr>`;
@@ -1256,13 +1263,13 @@ async function buildPrint(d){
 
   /* Seite 2: Anlagen, Unterschriften, Hinweise */
   let q=head+`<div class="contd">${L('Konformitätserklärung','Dichiarazione di conformità')} ${L('Nr.','n.')} <b>${esc(d.nr)}</b> – ${L('Fortsetzung','segue')}</div>`;
-  q+=SEC(5,'Pflichtanlagen','Allegati obbligatori');
+  q+=SEC(6,'Pflichtanlagen','Allegati obbligatori');
   q+=`<table class="dk">${ALLEG.map(([k,de,it])=>`<tr><td class="c">${CB(d.alleg[k])}</td><td>${L(de,it)}${d.allegRef?.[k]?`<div class="dv">${esc(d.allegRef[k])}</div>`:''}</td></tr>`).join('')}</table>`;
   q+=tbl([row1([TH('Freiwillige Anlagen','Allegati facoltativi'),VAL(d.optional)])]);
-  q+=SEC(6,'Haftungsausschluss','Declinazione di responsabilità');
+  q+=SEC(7,'Haftungsausschluss','Declinazione di responsabilità');
   q+=TX('<b>LEHNT</b> jede Verantwortung für Schäden an Personen oder Sachen ab, die durch Manipulation der Anlage durch Dritte oder durch mangelnde Wartung oder Reparatur entstehen.',
         '<b>DECLINA</b> ogni responsabilità per sinistri a persone o a cose derivanti da manomissione dell\'impianto da parte di terzi ovvero da carenze di manutenzione o riparazione.');
-  q+=SEC(7,'Unterschriften','Firme');
+  q+=SEC(8,'Unterschriften','Firme');
   q+=`<div class="sig">
     <div><div class="sigarea">${esc(co.city||'')}, ${fmtD(d.date)}</div><div class="box">${L('Ort, Datum','Luogo, data')}</div></div>
     <div><div class="sigarea">${sigImg(sigFor(co,d.respTech))}</div><div class="box">${L('Der technische Verantwortliche','Il responsabile tecnico')}<br><b>${esc(d.respTech)}</b><br><span class="small">(${L('Stempel und Unterschrift','timbro e firma')})</span></div></div>
