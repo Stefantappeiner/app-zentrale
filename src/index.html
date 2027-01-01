@@ -1343,7 +1343,7 @@ window.HTT_BUERO = {
   einplanen: p => planEinplanen(p),
   planVomHandy: (j, von) => planVomHandy(j, von),
   handyWeg: id => hyWegName(id), handyGesehen: (id, t) => hyGesehen(id, t),
-  projDir: (p, art, info) => projDir(p, art, info), projAuf: f => projAuf(f),
+  projDir: (p, art, info) => projDir(p, art, info), projAuf: f => projAuf(f), projBasis: async () => await poLaden() ? PO.basis : '',
   name: 'HTT Büro'
 };
 document.addEventListener('click', e => { const sm = e.target.closest('[data-schmal]'); if (sm) { schmal = !schmal; try { localStorage.setItem('buero-schmal', schmal ? '1' : '0'); } catch {} seiteRender(); return; } const b = e.target.closest('[data-seite]'); if (b) seiteKlick(b.dataset.seite); });
