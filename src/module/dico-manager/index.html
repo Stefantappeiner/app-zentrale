@@ -64,6 +64,7 @@ table.t td input,table.t td select{padding:4px 6px;font-size:13px}
 .st-storniert{background:var(--badb);color:var(--bad)}
 .res-ok{color:var(--ok);font-weight:700}.res-nok{color:var(--bad);font-weight:700}
 .hint{font-size:12.5px;color:var(--mut)}
+.hinw>*{border-bottom:1px solid #d9dee6;padding:5px 0}.hinw>*:last-child{border-bottom:0}
 .hint.ok{color:var(--ok)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
@@ -207,6 +208,7 @@ input.ro{background:var(--bg,#f3f5f8);color:var(--muted,#64748b);cursor:default}
 <div id="toast"></div>
 <div id="normBar" class="hidden"></div>
 
+<script src="hinweise.js"></script>
 <script>
 'use strict';
 /* ================= Stammdaten / Konstanten ================= */
@@ -596,6 +598,8 @@ async function act(name,ds,ev,el){
   case 'useSug':setPath(d,ds.f,pickResp(d.gewerke));setPath(d,ds.f+'Other',false);saveLater('decls',d);render();break;
   case 'renum':{const old=d.nr;assignNr(d);saveLater('decls',d);render();toast(`Nummer ${old} → ${d.nr}`);break}
   case 'numStartSet':{S.company.numStartYear=new Date().getFullYear();saveLater('settings',S.company);render();break}
+  case 'hinwTog':{if(!d||d.status==='abgeschlossen')break;const h=hinwVon(d);hinwSetzen(d,ds.id,!h.liste.some(x=>x.id===ds.id));saveLater('decls',d);render();break}
+  case 'hinwPassend':{if(!d||d.status==='abgeschlossen')break;const t=hinwText(d);hinwVon(d);HINW.filter(x=>d.gewerke.includes(x.g)&&x.p.test(t)).forEach(x=>hinwSetzen(d,x.id,true));saveLater('decls',d);render();break}
   case 'setNorms':{d.norms=[...new Set(d.gewerke)].map(g=>S.company.norms?.[g]||NORM_DEF[g]).join('; ');saveLater('decls',d);render();break}
   case 'autoAlleg':{const h=allegHints(d);for(const k in h)if(h[k])d.alleg[k]=true;saveLater('decls',d);render();toast('Pflichtanlagen angehakt');break}
   case 'quickCust':openQuickCustomer();break;
@@ -825,7 +829,7 @@ function tErkl(d){
   </tbody></table>
   <p class="hint">Fehlende Unterlagen im Reiter „Anhänge“ hochladen (Kategorie wählen) – dann werden sie hier erkannt.</p>
   <div class="grid">${txa('optional','Freiwillige Anlagen (allegati facoltativi)',d,{rows:2,ph:'z. B. Messprotokoll, Fotodokumentation, Bedienungsanleitungen'})}</div>
-  </div>`;
+  </div>${tHinw(d)}`;
 }
 
 // Menge und Einheit getrennt (früher in einem Feld „qty“, z. B. „5 Stk“)
@@ -1312,6 +1316,13 @@ async function buildPrint(d){
     }
     q+=`<div class="sig" style="grid-template-columns:1fr 1fr"><div><div style="height:40px"></div><div class="box">${L('Ort, Datum','Luogo, data')}: ${esc(co.city||'')}, ${fmtD(m.date)}</div></div><div>${sigFor(co,m.tester)?`<img src="${sigFor(co,m.tester)}">`:'<div style="height:40px"></div>'}<div class="box">${L('Prüfer','Il verificatore')}: ${esc(m.tester)}</div></div></div>`;
     pages.push(q);
+  }
+  /* Hinweise für den Betreiber */
+  if(hinwDa(d)){const h=d.hinw,fd=esc((h.frei||'').trim()),fi=esc((h.freiIt||'').trim());
+    pages.push(sub('Hinweise für den Betreiber','Avvertenze per l\'utilizzatore')+
+     TX('Bitte aufbewahren und bei einem Wechsel des Eigentümers oder Mieters weitergeben.','Da conservare e consegnare in caso di cambio di proprietario o inquilino.')+
+     `<div class="hinw">${(h.liste||[]).map(x=>TX(x.de,x.it)).join('')}${fd||fi?TX(fd||fi,fi||fd):''}</div>
+     <div class="sig" style="grid-template-columns:1fr 1fr"><div><div style="height:40px"></div><div class="box">${L('Ort, Datum','Luogo, data')}</div></div><div><div style="height:40px"></div><div class="box">${L('Erhalten: der Auftraggeber','Per ricevuta: il committente')}</div></div></div>`);
   }
   /* Schaltschema */
   if(d.slp&&d.slpSheets&&d.slpSheets.length){d.slpSheets.forEach(sh=>pages.push('\u0001'+svgImg(sh.svg)))}
